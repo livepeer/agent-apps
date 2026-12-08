@@ -15,7 +15,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument(
-        "--tools", type=Path, default=repo / "tool-app/capabilities.example.json",
+        "--tools", type=Path, default=repo / "tool-app/capabilities.ffmpeg.json",
         help="Capability catalog to embed and use for generated definitions",
     )
     args = parser.parse_args()

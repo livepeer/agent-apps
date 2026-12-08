@@ -43,9 +43,9 @@ docker build --platform linux/amd64 -t "$image" "$work/context"
 docker push "$image"
 ```
 
-The build context contains the Fal model catalog and an off-chain FFmpeg capability
-example. To use operator-supplied tool capabilities and pricing, pass their JSON file
-to `prepare.py --tools PATH` before building. The catalog is embedded in the image.
+The build embeds the Fal model catalog and the bundled FFmpeg catalog with fixed
+USD prices per call. To use your own tool catalog and pricing, pass
+`--tools PATH` to `prepare.py` before building.
 
 Use the resulting immutable image reference in `images.json`. Replace the example
 digest below with the digest reported by the push.
@@ -57,8 +57,9 @@ python3 runtime-app/generate.py --context "$work/context" \
 ```
 
 This writes `fal.toml` and `tools.toml` for the Control Center app catalog. Omit `--all`
-for a smoke subset. Onchain assignments require a positive fixed price for every
-included entry. The FFmpeg example is for off-chain use.
+for a smoke subset. With the default FFmpeg catalog, the release assets `tools.toml`
+and `tools-smoke.toml` support both off-chain and on-chain payments. Every included
+capability needs a positive fixed price for on-chain payments.
 
 ## Sessions and artifacts
 
