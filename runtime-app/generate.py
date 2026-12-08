@@ -13,7 +13,7 @@ def main():
     parser.add_argument("--context", type=Path, required=True)
     parser.add_argument("--images", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--all", action="store_true", help="Include the full bundled catalogs")
+    parser.add_argument("--all", action="store_true", help="Include the full Fal catalog")
     args = parser.parse_args()
 
     models = json.loads((args.context / "models.json").read_text(), parse_float=Decimal)["models"]
@@ -30,7 +30,7 @@ def main():
     tool_rows = {
         row["name"]: row.get("price_usd", 0)
         for row in tools
-        if row.get("kind", "tool") == "tool" and (args.all or row["name"] in ("ffmpeg-trim", "ffprobe-info"))
+        if row.get("kind", "tool") == "tool"
     }
     definitions = {
         "fal": definition("fal", fal_rows, image),
