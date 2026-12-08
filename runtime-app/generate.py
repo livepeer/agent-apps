@@ -13,7 +13,8 @@ def main():
     parser.add_argument("--context", type=Path, required=True)
     parser.add_argument("--images", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--all", action="store_true", help="Include the full Fal catalog")
+    # Accept the former catalog switch for existing commands.
+    parser.add_argument("--all", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
 
     models = json.loads((args.context / "models.json").read_text(), parse_float=Decimal)["models"]
@@ -25,7 +26,6 @@ def main():
     fal_rows = {
         f"storyboard/fal-{name}": model.get("price", 0)
         for name, model in sorted(models.items())
-        if args.all or name in ("gemini-text", "flux-schnell")
     }
     tool_rows = {
         row["name"]: row.get("price_usd", 0)

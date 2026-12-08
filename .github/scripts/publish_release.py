@@ -8,7 +8,7 @@ from pathlib import Path
 import subprocess
 
 
-ASSETS = ("fal.toml", "tools.toml", "fal-smoke.toml")
+ASSETS = ("fal.toml", "tools.toml")
 IMAGES = ("runtime", "fal", "tool-adapter", "ffmpeg")
 
 
@@ -33,7 +33,7 @@ def notes_for(repository, tag, commit, images, compatibility):
     lines.extend(f"| {kind} | `{images[kind]}` |" for kind in IMAGES)
     lines.extend([
         "", "## Control Center definitions", "",
-        "Use `tools.toml` for FFmpeg. Choose `fal.toml` or `fal-smoke.toml` for Fal.", "",
+        "Both definitions use the runtime image above.", "",
         "| Download | Node payment compatibility |", "| --- | --- |",
     ])
     download = f"https://github.com/{repository}/releases/download/{tag}"

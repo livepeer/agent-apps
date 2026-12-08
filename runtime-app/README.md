@@ -8,8 +8,7 @@ supplies `FAL_KEY` from the `lp-app-fal` app secret with key `credential`.
 ## Use an image and definitions from GitHub
 
 Open the repository's **Releases** page and select `main-<commit>` for the
-commit you want. Use `tools.toml` for FFmpeg. For Fal, choose `fal.toml` for the full
-catalog or `fal-smoke.toml` for a two-model smoke test.
+commit you want. Use `fal.toml` and `tools.toml` for the full catalogs.
 The release notes say whether each file supports off-chain payments only or
 both off-chain and on-chain payments. In Control Center, open **Administration
 → App catalog**, paste each chosen TOML, validate it, and publish it.
@@ -52,13 +51,13 @@ digest below with the digest reported by the push.
 ```sh
 printf '{"apps":"registry.example/agent-apps@sha256:%064d"}\n' 0 > "$work/images.json"
 python3 runtime-app/generate.py --context "$work/context" \
-  --images "$work/images.json" --output "$work/definitions" --all
+  --images "$work/images.json" --output "$work/definitions"
 ```
 
-This writes `fal.toml` and `tools.toml` for the Control Center app catalog. Omit `--all`
-for the two-model Fal smoke subset. `tools.toml` always includes the full tool catalog.
-With the default FFmpeg catalog, it supports off-chain and on-chain payments. Every
-included capability needs a positive fixed price for on-chain payments.
+This writes the full `fal.toml` and `tools.toml` definitions for the Control Center
+app catalog. With the default FFmpeg catalog, `tools.toml` supports off-chain and
+on-chain payments. Every included capability needs a positive fixed price for
+on-chain payments.
 
 ## Sessions and artifacts
 

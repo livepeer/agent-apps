@@ -37,7 +37,7 @@ jobs:
         with:
           go-version-file: .control-center/go.mod
           cache: false
-      - name: Verify release helpers and both definition variants
+      - name: Verify release helpers and app definitions
         run: |
           python3 runtime-app/prepare.py --output "$RUNNER_TEMP/agent-context"
           python3 -m compileall -q runtime-app

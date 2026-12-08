@@ -103,7 +103,7 @@ class ReleaseTests(unittest.TestCase):
         ]) as gh:
             self.assertEqual(self.publish(), URL)
         self.assertEqual(gh.call_args_list[3], call(
-            "release", "upload", TAG, str(self.directory / "fal-smoke.toml"),
+            "release", "upload", TAG, str(self.directory / "tools.toml"),
             "--repo", REPOSITORY, json_output=False,
         ))
         self.assertEqual(gh.call_args.args, ("api", "--method", "PATCH", RELEASE_API, "--input", "-"))

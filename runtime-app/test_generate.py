@@ -17,11 +17,11 @@ class DefinitionTests(unittest.TestCase):
             root = Path(directory)
             images = root / "images.json"
             images.write_text(json.dumps({"apps": "registry.invalid/apps@sha256:" + "a" * 64}))
-            command = [
+            subprocess.run([
                 sys.executable, str(Path(__file__).with_name("generate.py")),
-                "--context", str(context), "--images", str(images),
-            ]
-            subprocess.run([*command, "--output", str(root), "--all"], check=True, capture_output=True)
+                "--context", str(context), "--images", str(images), "--output", str(root),
+            ], check=True, capture_output=True)
+            self.assertEqual({path.name for path in root.glob("*.toml")}, {"fal.toml", "tools.toml"})
             fal = tomllib.loads((root / "fal.toml").read_text())
             tools = tomllib.loads((root / "tools.toml").read_text())
             models = json.loads((context / "models.json").read_text(), parse_float=Decimal)["models"]
@@ -45,15 +45,6 @@ class DefinitionTests(unittest.TestCase):
             ])
             self.assertNotIn("secrets", tools["container"])
             self.assertEqual(tools["container"]["environment"], {"BACKEND_KIND": "tools"})
-
-            smoke = root / "smoke"
-            subprocess.run([*command, "--output", str(smoke)], check=True, capture_output=True)
-            self.assertEqual(tomllib.loads((smoke / "tools.toml").read_text()), tools)
-            fal_smoke = tomllib.loads((smoke / "fal.toml").read_text())
-            self.assertEqual(
-                [app["name"] for app in fal_smoke["apps"]],
-                ["storyboard/fal-flux-schnell", "storyboard/fal-gemini-text"],
-            )
 
 
 if __name__ == "__main__":
