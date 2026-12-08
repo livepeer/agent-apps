@@ -1,0 +1,542 @@
+{
+  "snapshot_date": "2026-11-16",
+  "prices": {
+    "bernini-r-edit": {
+      "per_call_usd": 0.08
+    },
+    "bernini-r-edit-image": {
+      "per_call_usd": 0.0075
+    },
+    "bernini-r-ref-edit": {
+      "per_call_usd": 0.08
+    },
+    "bernini-r-ref2v": {
+      "per_call_usd": 0.08
+    },
+    "bernini-r-t2v": {
+      "per_call_usd": 0.085
+    },
+    "bg-remove": {
+      "per_call_usd": 0.001
+    },
+    "bria-video-bg-remove": {
+      "per_call_usd": 0.05
+    },
+    "bria-video-bg-remove-rt": {
+      "per_call_usd": 0.0042
+    },
+    "chatterbox-tts": {
+      "per_call_usd": 2.5e-05
+    },
+    "cosmos-3-i2v": {
+      "per_call_usd": 0.05
+    },
+    "cosmos-3-image": {
+      "per_call_usd": 0.04
+    },
+    "eleven-v4-tts": {
+      "per_call_usd": 8e-05
+    },
+    "eleven-v4-turbo-tts": {
+      "per_call_usd": 4e-05
+    },
+    "fashn-tryon": {
+      "per_call_usd": 0.075
+    },
+    "flux-2-lora": {
+      "per_call_usd": 0.00525
+    },
+    "flux-3-draft-enhance": {
+      "per_call_usd": 0.29
+    },
+    "flux-3-draft-extend": {
+      "per_call_usd": 0.6
+    },
+    "flux-3-draft-i2v": {
+      "per_call_usd": 0.3
+    },
+    "flux-3-draft-keyframes": {
+      "per_call_usd": 0.3
+    },
+    "flux-3-draft-t2v": {
+      "per_call_usd": 0.3
+    },
+    "flux-3-draft-transition": {
+      "per_call_usd": 0.3
+    },
+    "flux-3-extend": {
+      "per_call_usd": 2.05
+    },
+    "flux-3-i2v": {
+      "per_call_usd": 0.85
+    },
+    "flux-3-image-edit": {
+      "per_call_usd": 0.048
+    },
+    "flux-3-image-t2i": {
+      "per_call_usd": 0.048
+    },
+    "flux-3-keyframes": {
+      "per_call_usd": 0.85
+    },
+    "flux-3-t2v": {
+      "per_call_usd": 0.85
+    },
+    "flux-3-transition": {
+      "per_call_usd": 0.85
+    },
+    "flux-dev": {
+      "per_call_usd": 0.00625
+    },
+    "flux-erase": {
+      "per_call_usd": 0.03
+    },
+    "flux-fill": {
+      "per_call_usd": 0.0125
+    },
+    "flux-flex": {
+      "per_call_usd": 0.0125
+    },
+    "flux-lora-training": {
+      "per_call_usd": 2
+    },
+    "flux-pro": {
+      "per_call_usd": 0.06
+    },
+    "flux-schnell": {
+      "per_call_usd": 0.00075
+    },
+    "flux-vto": {
+      "per_call_usd": 0.037505
+    },
+    "gemini-38-flash-lite-tts": {
+      "per_call_usd": 3e-05
+    },
+    "gemini-38-flash-tts": {
+      "per_call_usd": 4.5e-05
+    },
+    "gemini-image": {
+      "per_call_usd": 0.0041
+    },
+    "gemini-text": {
+      "per_call_usd": 1e-06
+    },
+    "gemini-tts": {
+      "per_call_usd": 5e-05
+    },
+    "gpt-image": {
+      "per_call_usd": 0.211
+    },
+    "gpt-image-edit": {
+      "per_call_usd": 0.219
+    },
+    "grok-image-2": {
+      "per_call_usd": 0.06
+    },
+    "grok-image-2-edit": {
+      "per_call_usd": 0.07
+    },
+    "grok-imagine-edit": {
+      "per_call_usd": 0.05
+    },
+    "grok-imagine-lite-i2v": {
+      "per_call_usd": 0.02
+    },
+    "grok-imagine-lite-t2v": {
+      "per_call_usd": 0.02
+    },
+    "grok-imagine-quality": {
+      "per_call_usd": 0.05
+    },
+    "grok-imagine-video": {
+      "per_call_usd": 0.14
+    },
+    "grok-imagine-video-ref2v": {
+      "per_call_usd": 0.14
+    },
+    "grok-imagine-video-t2v": {
+      "per_call_usd": 0.14
+    },
+    "grok-tts": {
+      "per_call_usd": 1.5e-05
+    },
+    "h3-max-3d2v": {
+      "per_call_usd": 0.55
+    },
+    "h3-max-extend": {
+      "per_call_usd": 0.05
+    },
+    "h3-max-insert": {
+      "per_call_usd": 0.05
+    },
+    "h3-max-recast": {
+      "per_call_usd": 0.3
+    },
+    "heygen-filler-removal": {
+      "per_call_usd": 0.6
+    },
+    "heygen-translate-precision": {
+      "per_call_usd": 0.1
+    },
+    "heygen-translate-speed": {
+      "per_call_usd": 0.05
+    },
+    "heygen-twin": {
+      "per_call_usd": 0.1
+    },
+    "ideogram-bg-remove": {
+      "per_call_usd": 0.01
+    },
+    "ideogram-v4": {
+      "per_call_usd": 0.00375
+    },
+    "ideogram-v45": {
+      "per_call_usd": 0.03
+    },
+    "ideogram-v45-edit": {
+      "per_call_usd": 0.008
+    },
+    "illusion-diffusion": {
+      "per_call_usd": 0.038095
+    },
+    "instant-id": {
+      "per_call_usd": 0.025
+    },
+    "inworld-tts": {
+      "per_call_usd": 1e-05
+    },
+    "ip-adapter-face": {
+      "per_call_usd": 0.038095
+    },
+    "kling-o3-i2v": {
+      "per_call_usd": 0.336
+    },
+    "kling-o3-ref2v": {
+      "per_call_usd": 0.336
+    },
+    "kling-o3-t2v": {
+      "per_call_usd": 0.336
+    },
+    "kling-v3-turbo-i2v": {
+      "per_call_usd": 0.336
+    },
+    "kling-v3-turbo-pro-i2v": {
+      "per_call_usd": 0.42
+    },
+    "kling-v3-turbo-pro-t2v": {
+      "per_call_usd": 0.42
+    },
+    "kling-v3-turbo-t2v": {
+      "per_call_usd": 0.336
+    },
+    "kontext-edit": {
+      "per_call_usd": 0.04
+    },
+    "krea-2": {
+      "per_call_usd": 0.03
+    },
+    "krea-2-large": {
+      "per_call_usd": 0.06
+    },
+    "krea-2-lora": {
+      "per_call_usd": 0.002
+    },
+    "krea-2-lora-training": {
+      "per_call_usd": 3
+    },
+    "krea-2-os": {
+      "per_call_usd": 0.002
+    },
+    "krea-2-turbo": {
+      "per_call_usd": 0.015
+    },
+    "lipsync": {
+      "per_call_usd": 0.133333
+    },
+    "ltx-25-a2v-fast": {
+      "per_call_usd": 0.13
+    },
+    "ltx-25-a2v-pro": {
+      "per_call_usd": 0.17
+    },
+    "ltx-25-i2v-fast": {
+      "per_call_usd": 0.45
+    },
+    "ltx-25-i2v-pro": {
+      "per_call_usd": 0.6
+    },
+    "ltx-25-t2v-fast": {
+      "per_call_usd": 0.45
+    },
+    "ltx-25-t2v-pro": {
+      "per_call_usd": 0.6
+    },
+    "ltx-extend": {
+      "per_call_usd": 0.1
+    },
+    "ltx-i2v": {
+      "per_call_usd": 0.48
+    },
+    "ltx-q-a2v": {
+      "per_call_usd": 0.053305
+    },
+    "ltx-q-a2v-lora": {
+      "per_call_usd": 0.053305
+    },
+    "ltx-q-extend": {
+      "per_call_usd": 0.108831
+    },
+    "ltx-q-hdr": {
+      "per_call_usd": 0.059886
+    },
+    "ltx-q-hdr-lora": {
+      "per_call_usd": 0.059886
+    },
+    "ltx-q-i2v": {
+      "per_call_usd": 0.053305
+    },
+    "ltx-q-i2v-lora": {
+      "per_call_usd": 0.053305
+    },
+    "ltx-q-ingredient": {
+      "per_call_usd": 0.053305
+    },
+    "ltx-q-ref2v": {
+      "per_call_usd": 0.053305
+    },
+    "ltx-q-ref2v-lora": {
+      "per_call_usd": 0.053305
+    },
+    "ltx-q-t2v": {
+      "per_call_usd": 0.053305
+    },
+    "ltx-q-t2v-lora": {
+      "per_call_usd": 0.053305
+    },
+    "ltx-t2v": {
+      "per_call_usd": 0.48
+    },
+    "mai-image-2.5": {
+      "per_call_usd": 0.05
+    },
+    "marlin-video": {
+      "per_call_usd": 3e-05
+    },
+    "meshy-v7-i3d": {
+      "per_call_usd": 0.8
+    },
+    "meshy-v7-mv3d": {
+      "per_call_usd": 0.8
+    },
+    "minimax-h3-i2v": {
+      "per_call_usd": 0.06
+    },
+    "minimax-h3-ref2v": {
+      "per_call_usd": 0.06
+    },
+    "minimax-h3-t2v": {
+      "per_call_usd": 0.06
+    },
+    "minimax-music-3": {
+      "per_call_usd": 0.12
+    },
+    "mirelo-sfx": {
+      "per_call_usd": 0.01
+    },
+    "mirelo-sfx-extend": {
+      "per_call_usd": 0.01
+    },
+    "mirelo-sfx-inpaint": {
+      "per_call_usd": 0.01
+    },
+    "mirelo-sfx-v2v": {
+      "per_call_usd": 0.01
+    },
+    "music": {
+      "per_call_usd": 0.03
+    },
+    "nano-banana": {
+      "per_call_usd": 0.08
+    },
+    "nemotron-asr": {
+      "per_call_usd": 0.000133
+    },
+    "nemotron-omni": {
+      "per_call_usd": 2e-05
+    },
+    "nemotron-omni-audio": {
+      "per_call_usd": 2e-05
+    },
+    "nemotron-omni-video": {
+      "per_call_usd": 1.2e-05
+    },
+    "nemotron-omni-vision": {
+      "per_call_usd": 1.2e-05
+    },
+    "pixelcut-loop": {
+      "per_call_usd": 0.08
+    },
+    "pixelcut-product-photo": {
+      "per_call_usd": 0.024
+    },
+    "pixelcut-video-bg-remove": {
+      "per_call_usd": 0.022
+    },
+    "pixverse-i2v": {
+      "per_call_usd": 0.065
+    },
+    "pixverse-ref2v": {
+      "per_call_usd": 0.065
+    },
+    "pixverse-t2v": {
+      "per_call_usd": 0.065
+    },
+    "pixverse-transition": {
+      "per_call_usd": 0.065
+    },
+    "qwen-2512-lora": {
+      "per_call_usd": 0.00875
+    },
+    "qwen-image-3-edit": {
+      "per_call_usd": 0.04
+    },
+    "qwen-image-3-t2i": {
+      "per_call_usd": 0.04
+    },
+    "ray-32-i2v": {
+      "per_call_usd": 0.3
+    },
+    "ray-32-reframe": {
+      "per_call_usd": 0.06
+    },
+    "ray-32-t2v": {
+      "per_call_usd": 0.3
+    },
+    "recraft-v4": {
+      "per_call_usd": 0.25
+    },
+    "recraft-v41-flash": {
+      "per_call_usd": 0.007
+    },
+    "rodin-i3d": {
+      "per_call_usd": 0.4
+    },
+    "rodin-t3d": {
+      "per_call_usd": 0.4
+    },
+    "sam3": {
+      "per_call_usd": 0.005
+    },
+    "seed-audio": {
+      "per_call_usd": 0.003124
+    },
+    "seedance-25-i2v": {
+      "per_call_usd": 0.882019
+    },
+    "seedance-25-ref2v": {
+      "per_call_usd": 0.882019
+    },
+    "seedance-25-t2v": {
+      "per_call_usd": 0.882019
+    },
+    "seedance-i2v": {
+      "per_call_usd": 1.2096
+    },
+    "seedance-i2v-fast": {
+      "per_call_usd": 0.967619
+    },
+    "seedance-mini-i2v": {
+      "per_call_usd": 0.618819
+    },
+    "seedance-mini-ref2v": {
+      "per_call_usd": 0.6048
+    },
+    "seedance-mini-t2v": {
+      "per_call_usd": 0.618819
+    },
+    "seedream-5-lite": {
+      "per_call_usd": 0.035
+    },
+    "sensenova-u1-infographic": {
+      "per_call_usd": 0.05
+    },
+    "sfx": {
+      "per_call_usd": 0.001
+    },
+    "sonilo-t2m": {
+      "per_call_usd": 0.002505
+    },
+    "sonilo-v2m": {
+      "per_call_usd": 0.009
+    },
+    "sync-lipsync-v3": {
+      "per_call_usd": 0.133305
+    },
+    "talking-head": {
+      "per_call_usd": 0.16
+    },
+    "topaz-upscale": {
+      "per_call_usd": 0.005
+    },
+    "tripo-i3d": {
+      "per_call_usd": 0.3
+    },
+    "tripo-mv3d": {
+      "per_call_usd": 0.3
+    },
+    "tripo-p1-i3d": {
+      "per_call_usd": 0.5
+    },
+    "tripo-p1-t3d": {
+      "per_call_usd": 0.2
+    },
+    "tripo-t3d": {
+      "per_call_usd": 0.2
+    },
+    "triposplat": {
+      "per_call_usd": 0.05
+    },
+    "uni-1-edit": {
+      "per_call_usd": 0.042
+    },
+    "uni-1-max": {
+      "per_call_usd": 0.102
+    },
+    "uni-1-max-edit": {
+      "per_call_usd": 0.102
+    },
+    "uni-1-t2i": {
+      "per_call_usd": 0.042
+    },
+    "veed-clean-audio": {
+      "per_call_usd": 0.012571
+    },
+    "veed-lipsync-v2": {
+      "per_call_usd": 0.07
+    },
+    "veo-i2v": {
+      "per_call_usd": 1.6
+    },
+    "veo-t2v": {
+      "per_call_usd": 0.6
+    },
+    "veo-transition": {
+      "per_call_usd": 1.6
+    },
+    "void-inpaint": {
+      "per_call_usd": 0.05
+    },
+    "wan-22-5b-t2v": {
+      "per_call_usd": 0.15
+    },
+    "wan-22-i2v-lora": {
+      "per_call_usd": 0.1
+    },
+    "wan-22-t2v-lora": {
+      "per_call_usd": 0.10625
+    },
+    "wan-vace-outpaint": {
+      "per_call_usd": 0.2025
+    }
+  }
+}

@@ -1,0 +1,128 @@
+[
+  {
+    "name": "ffmpeg-audio-arrange",
+    "container": "tool-ffmpeg",
+    "endpoint": "/run/ffmpeg-audio-arrange",
+    "description": "Place 1-8 audio sections on one timeline",
+    "capacity": 1
+  },
+  {
+    "name": "ffmpeg-audio-mix",
+    "container": "tool-ffmpeg",
+    "endpoint": "/run/ffmpeg-audio-mix",
+    "description": "Mix 1-8 audio tracks with per-track gain & delay",
+    "capacity": 1
+  },
+  {
+    "name": "ffmpeg-burn-subtitles",
+    "container": "tool-ffmpeg",
+    "endpoint": "/run/ffmpeg-burn-subtitles",
+    "description": "Burn .srt or inline cues into the video",
+    "capacity": 1
+  },
+  {
+    "name": "ffmpeg-colorgrade",
+    "container": "tool-ffmpeg",
+    "endpoint": "/run/ffmpeg-colorgrade",
+    "description": "Apply colour grading / LUT to a clip",
+    "capacity": 1
+  },
+  {
+    "name": "ffmpeg-concat",
+    "container": "tool-ffmpeg",
+    "endpoint": "/run/ffmpeg-concat",
+    "description": "Stitch 2-30 clips with optional transitions",
+    "capacity": 1
+  },
+  {
+    "name": "ffmpeg-denoise",
+    "container": "tool-ffmpeg",
+    "endpoint": "/run/ffmpeg-denoise",
+    "description": "Denoise video or audio",
+    "capacity": 1
+  },
+  {
+    "name": "ffmpeg-export",
+    "container": "tool-ffmpeg",
+    "endpoint": "/run/ffmpeg-export",
+    "description": "Re-encode for platform spec (ig/tiktok/yt/720p/1080p/mp3/aac/wav)",
+    "capacity": 1
+  },
+  {
+    "name": "ffmpeg-grid",
+    "container": "tool-ffmpeg",
+    "endpoint": "/run/ffmpeg-grid",
+    "description": "Arrange 2-16 clips/images in a rows x cols grid",
+    "capacity": 1
+  },
+  {
+    "name": "ffmpeg-kenburns",
+    "container": "tool-ffmpeg",
+    "endpoint": "/run/ffmpeg-kenburns",
+    "description": "Ken Burns pan/zoom from a still image",
+    "capacity": 1
+  },
+  {
+    "name": "ffmpeg-loop",
+    "container": "tool-ffmpeg",
+    "endpoint": "/run/ffmpeg-loop",
+    "description": "Repeat a clip N times or to a target duration",
+    "capacity": 1
+  },
+  {
+    "name": "ffmpeg-mux",
+    "container": "tool-ffmpeg",
+    "endpoint": "/run/ffmpeg-mux",
+    "description": "Mux audio onto a video (replace or mix); final compose",
+    "capacity": 1
+  },
+  {
+    "name": "ffmpeg-overlay",
+    "container": "tool-ffmpeg",
+    "endpoint": "/run/ffmpeg-overlay",
+    "description": "Overlay logo/watermark/PiP onto a base video",
+    "capacity": 1
+  },
+  {
+    "name": "ffmpeg-reframe",
+    "container": "tool-ffmpeg",
+    "endpoint": "/run/ffmpeg-reframe",
+    "description": "Reframe aspect ratio with padding or crop",
+    "capacity": 1
+  },
+  {
+    "name": "ffmpeg-last-frame",
+    "container": "tool-ffmpeg",
+    "endpoint": "/run/ffmpeg-last-frame",
+    "description": "Extract the final frame of a video as a full-resolution PNG",
+    "capacity": 1
+  },
+  {
+    "name": "ffmpeg-silence-cut",
+    "container": "tool-ffmpeg",
+    "endpoint": "/run/ffmpeg-silence-cut",
+    "description": "Remove silent segments from a clip",
+    "capacity": 1
+  },
+  {
+    "name": "ffmpeg-stabilize",
+    "container": "tool-ffmpeg",
+    "endpoint": "/run/ffmpeg-stabilize",
+    "description": "Stabilise shaky footage",
+    "capacity": 1
+  },
+  {
+    "name": "ffmpeg-trim",
+    "container": "tool-ffmpeg",
+    "endpoint": "/run/ffmpeg-trim",
+    "description": "Trim a clip to a window or duration",
+    "capacity": 1
+  },
+  {
+    "name": "ffprobe-info",
+    "container": "tool-ffmpeg",
+    "endpoint": "/run/ffprobe-info",
+    "description": "Probe a video/audio file: duration, dimensions, fps, codecs",
+    "capacity": 1
+  }
+]

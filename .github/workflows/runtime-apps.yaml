@@ -1,0 +1,63 @@
+name: Runtime apps
+
+on:
+  pull_request:
+    paths:
+      - ".dockerignore"
+      - "live-runner/**"
+      - "runtime-app/**"
+      - "fal-app/**"
+      - "tool-app/**"
+      - "tool-ffmpeg/**"
+      - ".github/scripts/**"
+      - ".github/workflows/publish-agent-apps.yaml"
+      - ".github/workflows/runtime-apps.yaml"
+
+permissions:
+  contents: read
+
+jobs:
+  runtime-apps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: livepeer/control-center
+          ref: 71553f687463a2bfa45f1529b896a78fd794430d
+          path: .control-center
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: .control-center/go.mod
+          cache: false
+      - name: Verify release helpers and both definition variants
+        run: |
+          python3 runtime-app/prepare.py --output "$RUNNER_TEMP/agent-context"
+          python3 -m compileall -q runtime-app
+          python3 -m unittest discover -s .github/scripts -p 'test_*.py'
+          image=$(printf 'ghcr.io/example/agent-apps-runtime@sha256:%064d' 0)
+          bash .github/scripts/check-definitions.sh "$RUNNER_TEMP/agent-context" "$image" "$RUNNER_TEMP/definitions"
+      - name: Build all runner images
+        run: |
+          docker build -f fal-app/Dockerfile -t agent-fal-test .
+          docker build -f tool-app/Dockerfile -t agent-tool-adapter-test .
+          docker build -t agent-ffmpeg-test tool-ffmpeg
+          docker build -t agent-runtime-test "$RUNNER_TEMP/agent-context"
+      - name: Verify standalone and managed session contracts
+        run: |
+          python -m pip install ./live-runner './tool-app[test]' ./tool-ffmpeg/tool-sdk ./tool-ffmpeg 'fal-client>=1.0.3,<2' httpx
+          python -m pytest fal-app tool-app/tests -q
+          python -m pytest tool-ffmpeg/tool-sdk/tests -q
+      - name: Verify the runner images
+        run: |
+          bash .github/scripts/check-image.sh fal agent-fal-test
+          bash .github/scripts/check-image.sh tool-adapter agent-tool-adapter-test
+          bash .github/scripts/check-image.sh ffmpeg agent-ffmpeg-test
+          bash .github/scripts/check-image.sh runtime agent-runtime-test

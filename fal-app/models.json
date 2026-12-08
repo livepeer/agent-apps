@@ -1,0 +1,947 @@
+{
+  "models": {
+    "bernini-r-edit": {
+      "model_id": "fal-ai/bernini-r/edit-video",
+      "price": 0.08,
+      "capacity": 4
+    },
+    "bernini-r-edit-image": {
+      "model_id": "fal-ai/bernini-r/edit-image",
+      "price": 0.0075,
+      "capacity": 12
+    },
+    "bernini-r-ref-edit": {
+      "model_id": "fal-ai/bernini-r/reference-edit-video",
+      "price": 0.08,
+      "capacity": 4
+    },
+    "bernini-r-ref2v": {
+      "model_id": "fal-ai/bernini-r/reference-to-video",
+      "price": 0.08,
+      "capacity": 4
+    },
+    "bernini-r-t2v": {
+      "model_id": "fal-ai/bernini-r/text-to-video",
+      "price": 0.085,
+      "capacity": 4
+    },
+    "bg-remove": {
+      "model_id": "fal-ai/birefnet",
+      "price": 0.001,
+      "capacity": 12
+    },
+    "bria-video-bg-remove": {
+      "model_id": "bria/video/background-removal/v3",
+      "price": 0.05,
+      "capacity": 4
+    },
+    "bria-video-bg-remove-rt": {
+      "model_id": "bria/video/background-removal/realtime",
+      "price": 0.0042,
+      "capacity": 4
+    },
+    "chatterbox-tts": {
+      "model_id": "fal-ai/chatterbox/text-to-speech",
+      "price": 2.5e-05,
+      "capacity": 4
+    },
+    "cosmos-3-i2v": {
+      "model_id": "nvidia/cosmos-3-super/image-to-video",
+      "price": 0.05,
+      "capacity": 4
+    },
+    "cosmos-3-image": {
+      "model_id": "nvidia/cosmos-3-super/text-to-image",
+      "price": 0.04,
+      "capacity": 12
+    },
+    "eleven-v4-tts": {
+      "model_id": "elevenlabs/tts/eleven-v4",
+      "price": 8e-05,
+      "capacity": 4
+    },
+    "eleven-v4-turbo-tts": {
+      "model_id": "elevenlabs/tts/eleven-v4-turbo",
+      "price": 4e-05,
+      "capacity": 4
+    },
+    "fashn-tryon": {
+      "model_id": "fal-ai/fashn/tryon/v1.5",
+      "price": 0.075,
+      "capacity": 2
+    },
+    "flux-2-lora": {
+      "model_id": "fal-ai/flux-2/lora",
+      "capacity": 2,
+      "price": 0.00525
+    },
+    "flux-2-lora-training": {
+      "model_id": "fal-ai/flux-2-trainer",
+      "capacity": 1
+    },
+    "flux-3-draft-enhance": {
+      "model_id": "blackforestlabs/flux-3/draft-enhance",
+      "price": 0.29,
+      "capacity": 4
+    },
+    "flux-3-draft-extend": {
+      "model_id": "blackforestlabs/flux-3/extend-video/draft",
+      "price": 0.6,
+      "capacity": 4
+    },
+    "flux-3-draft-i2v": {
+      "model_id": "blackforestlabs/flux-3/image-to-video/draft",
+      "price": 0.3,
+      "capacity": 4
+    },
+    "flux-3-draft-keyframes": {
+      "model_id": "blackforestlabs/flux-3/keyframes-to-video/draft",
+      "price": 0.3,
+      "capacity": 4
+    },
+    "flux-3-draft-t2v": {
+      "model_id": "blackforestlabs/flux-3/text-to-video/draft",
+      "price": 0.3,
+      "capacity": 4
+    },
+    "flux-3-draft-transition": {
+      "model_id": "blackforestlabs/flux-3/first-last-frame-to-video/draft",
+      "price": 0.3,
+      "capacity": 4
+    },
+    "flux-3-extend": {
+      "model_id": "blackforestlabs/flux-3/extend-video",
+      "price": 2.05,
+      "capacity": 4
+    },
+    "flux-3-i2v": {
+      "model_id": "blackforestlabs/flux-3/image-to-video",
+      "price": 0.85,
+      "capacity": 4
+    },
+    "flux-3-image-edit": {
+      "model_id": "blackforestlabs/flux-3/edit-image",
+      "price": 0.048,
+      "capacity": 12,
+      "source_key": "image_urls",
+      "source_is_list": true
+    },
+    "flux-3-image-t2i": {
+      "model_id": "blackforestlabs/flux-3/text-to-image",
+      "price": 0.048,
+      "capacity": 12
+    },
+    "flux-3-keyframes": {
+      "model_id": "blackforestlabs/flux-3/keyframes-to-video",
+      "price": 0.85,
+      "capacity": 4
+    },
+    "flux-3-t2v": {
+      "model_id": "blackforestlabs/flux-3/text-to-video",
+      "price": 0.85,
+      "capacity": 4
+    },
+    "flux-3-transition": {
+      "model_id": "blackforestlabs/flux-3/first-last-frame-to-video",
+      "price": 0.85,
+      "capacity": 4
+    },
+    "flux-dev": {
+      "model_id": "fal-ai/flux/dev",
+      "price": 0.00625,
+      "capacity": 12
+    },
+    "flux-erase": {
+      "model_id": "fal-ai/flux-pro/v1/erase",
+      "price": 0.03,
+      "capacity": 4
+    },
+    "flux-fill": {
+      "model_id": "fal-ai/flux-pro/v1/fill",
+      "price": 0.0125,
+      "capacity": 12
+    },
+    "flux-flex": {
+      "model_id": "fal-ai/flux-2-flex",
+      "price": 0.0125,
+      "capacity": 12
+    },
+    "flux-lora-training": {
+      "model_id": "fal-ai/flux-lora-fast-training",
+      "price": 2,
+      "capacity": 2
+    },
+    "flux-portrait-lora-training": {
+      "model_id": "fal-ai/flux-lora-portrait-trainer",
+      "capacity": 1
+    },
+    "flux-pro": {
+      "model_id": "fal-ai/flux-pro/v1.1-ultra",
+      "price": 0.06,
+      "capacity": 12
+    },
+    "flux-schnell": {
+      "model_id": "fal-ai/flux/schnell",
+      "price": 0.00075,
+      "capacity": 12
+    },
+    "flux-vto": {
+      "model_id": "fal-ai/flux-pro/v1/vto",
+      "price": 0.037505,
+      "capacity": 2
+    },
+    "gemini-38-flash-lite-tts": {
+      "model_id": "google/gemini-3.8-flash-lite-tts",
+      "price": 3e-05,
+      "capacity": 4
+    },
+    "gemini-38-flash-tts": {
+      "model_id": "google/gemini-3.8-flash-tts",
+      "price": 4.5e-05,
+      "capacity": 4
+    },
+    "gemini-image": {
+      "model_id": "fal-ai/gemini-25-flash-image",
+      "price": 0.0041,
+      "capacity": 12
+    },
+    "gemini-text": {
+      "model_id": "fal-ai/any-llm",
+      "price": 1e-06,
+      "capacity": 12,
+      "extra_args": {
+        "model": "google/gemini-2.5-flash"
+      }
+    },
+    "gemini-tts": {
+      "model_id": "fal-ai/gemini-3.1-flash-tts",
+      "price": 5e-05,
+      "capacity": 4
+    },
+    "gpt-image": {
+      "model_id": "openai/gpt-image-2",
+      "price": 0.211,
+      "capacity": 12
+    },
+    "gpt-image-edit": {
+      "model_id": "openai/gpt-image-2/edit",
+      "price": 0.219,
+      "capacity": 12,
+      "source_key": "image_urls",
+      "source_is_list": true
+    },
+    "grok-image-2": {
+      "model_id": "xai/grok-imagine-image/v2.0/text-to-image",
+      "price": 0.06,
+      "capacity": 12
+    },
+    "grok-image-2-edit": {
+      "model_id": "xai/grok-imagine-image/v2.0/edit",
+      "price": 0.07,
+      "capacity": 12
+    },
+    "grok-imagine-edit": {
+      "model_id": "xai/grok-imagine-image/quality/edit",
+      "price": 0.05,
+      "capacity": 12
+    },
+    "grok-imagine-lite-i2v": {
+      "model_id": "xai/grok-imagine-video/v1.5/lite/image-to-video",
+      "price": 0.02,
+      "capacity": 4
+    },
+    "grok-imagine-lite-t2v": {
+      "model_id": "xai/grok-imagine-video/v1.5/lite/text-to-video",
+      "price": 0.02,
+      "capacity": 4
+    },
+    "grok-imagine-quality": {
+      "model_id": "xai/grok-imagine-image/quality/text-to-image",
+      "price": 0.05,
+      "capacity": 12
+    },
+    "grok-imagine-video": {
+      "model_id": "xai/grok-imagine-video/v1.5/image-to-video",
+      "price": 0.14,
+      "capacity": 4
+    },
+    "grok-imagine-video-ref2v": {
+      "model_id": "xai/grok-imagine-video/v1.5/reference-to-video",
+      "price": 0.14,
+      "capacity": 4
+    },
+    "grok-imagine-video-t2v": {
+      "model_id": "xai/grok-imagine-video/v1.5/text-to-video",
+      "price": 0.14,
+      "capacity": 4
+    },
+    "grok-tts": {
+      "model_id": "xai/tts/v1",
+      "price": 1.5e-05,
+      "capacity": 4
+    },
+    "h3-max-3d2v": {
+      "model_id": "minimax/h3-max/3d-to-video",
+      "price": 0.55,
+      "capacity": 4,
+      "source_key": "video_url"
+    },
+    "h3-max-extend": {
+      "model_id": "minimax/h3-max/extend-video",
+      "price": 0.05,
+      "capacity": 4,
+      "source_key": "video_url"
+    },
+    "h3-max-insert": {
+      "model_id": "minimax/h3-max/insert-video",
+      "price": 0.05,
+      "capacity": 4,
+      "source_key": "video_url"
+    },
+    "h3-max-recast": {
+      "model_id": "minimax/h3-max/recast",
+      "price": 0.3,
+      "capacity": 4,
+      "source_key": "video_url"
+    },
+    "heygen-filler-removal": {
+      "model_id": "fal-ai/heygen/v3/filler-word-removal",
+      "price": 0.6,
+      "capacity": 4
+    },
+    "heygen-translate-precision": {
+      "model_id": "fal-ai/heygen/v2/translate/precision",
+      "capacity": 1,
+      "price": 0.1
+    },
+    "heygen-translate-speed": {
+      "model_id": "fal-ai/heygen/v2/translate/speed",
+      "capacity": 2,
+      "price": 0.05
+    },
+    "heygen-twin": {
+      "model_id": "fal-ai/heygen/avatar5/digital-twin",
+      "price": 0.1,
+      "capacity": 4
+    },
+    "ideogram-bg-remove": {
+      "model_id": "fal-ai/ideogram/remove-background",
+      "price": 0.01,
+      "capacity": 12
+    },
+    "ideogram-v4": {
+      "model_id": "ideogram/v4",
+      "price": 0.00375,
+      "capacity": 12
+    },
+    "ideogram-v45": {
+      "model_id": "ideogram/v4.5",
+      "price": 0.03,
+      "capacity": 12
+    },
+    "ideogram-v45-edit": {
+      "model_id": "ideogram/v4.5/edit",
+      "price": 0.008,
+      "capacity": 12
+    },
+    "illusion-diffusion": {
+      "model_id": "fal-ai/illusion-diffusion",
+      "price": 0.038095,
+      "capacity": 12
+    },
+    "instant-id": {
+      "model_id": "fal-ai/instant-character",
+      "price": 0.025,
+      "capacity": 12
+    },
+    "inworld-tts": {
+      "model_id": "fal-ai/inworld-tts",
+      "price": 1e-05,
+      "capacity": 4
+    },
+    "ip-adapter-face": {
+      "model_id": "fal-ai/ip-adapter-face-id",
+      "price": 0.038095,
+      "capacity": 12
+    },
+    "kling-o3-i2v": {
+      "model_id": "fal-ai/kling-video/o3/standard/image-to-video",
+      "price": 0.336,
+      "capacity": 4
+    },
+    "kling-o3-ref2v": {
+      "model_id": "fal-ai/kling-video/o3/standard/reference-to-video",
+      "price": 0.336,
+      "capacity": 4
+    },
+    "kling-o3-t2v": {
+      "model_id": "fal-ai/kling-video/o3/standard/text-to-video",
+      "price": 0.336,
+      "capacity": 4
+    },
+    "kling-v3-turbo-i2v": {
+      "model_id": "fal-ai/kling-video/v3/turbo/standard/image-to-video",
+      "price": 0.336,
+      "capacity": 4
+    },
+    "kling-v3-turbo-pro-i2v": {
+      "model_id": "fal-ai/kling-video/v3/turbo/pro/image-to-video",
+      "price": 0.42,
+      "capacity": 4
+    },
+    "kling-v3-turbo-pro-t2v": {
+      "model_id": "fal-ai/kling-video/v3/turbo/pro/text-to-video",
+      "price": 0.42,
+      "capacity": 4
+    },
+    "kling-v3-turbo-t2v": {
+      "model_id": "fal-ai/kling-video/v3/turbo/standard/text-to-video",
+      "price": 0.336,
+      "capacity": 4
+    },
+    "kontext-edit": {
+      "model_id": "fal-ai/flux-pro/kontext",
+      "price": 0.04,
+      "capacity": 12
+    },
+    "krea-2": {
+      "model_id": "krea/v2/medium/text-to-image",
+      "price": 0.03,
+      "capacity": 12
+    },
+    "krea-2-large": {
+      "model_id": "krea/v2/large/text-to-image",
+      "price": 0.06,
+      "capacity": 12
+    },
+    "krea-2-lora": {
+      "model_id": "fal-ai/krea-2/turbo/lora",
+      "price": 0.002,
+      "capacity": 12
+    },
+    "krea-2-lora-training": {
+      "model_id": "fal-ai/krea-2-trainer",
+      "price": 3,
+      "capacity": 2
+    },
+    "krea-2-os": {
+      "model_id": "fal-ai/krea-2/turbo",
+      "price": 0.002,
+      "capacity": 12
+    },
+    "krea-2-turbo": {
+      "model_id": "krea/v2/medium/turbo/text-to-image",
+      "price": 0.015,
+      "capacity": 12
+    },
+    "lipsync": {
+      "model_id": "fal-ai/sync-lipsync/v3",
+      "price": 0.133333,
+      "capacity": 4
+    },
+    "ltx-25-a2v-fast": {
+      "model_id": "fal-ai/ltx-2.5/audio-to-video/fast",
+      "price": 0.13,
+      "capacity": 4
+    },
+    "ltx-25-a2v-pro": {
+      "model_id": "fal-ai/ltx-2.5/audio-to-video/pro",
+      "price": 0.17,
+      "capacity": 4
+    },
+    "ltx-25-i2v-fast": {
+      "model_id": "fal-ai/ltx-2.5/image-to-video/fast",
+      "price": 0.45,
+      "capacity": 4
+    },
+    "ltx-25-i2v-pro": {
+      "model_id": "fal-ai/ltx-2.5/image-to-video/pro",
+      "price": 0.6,
+      "capacity": 4
+    },
+    "ltx-25-t2v-fast": {
+      "model_id": "fal-ai/ltx-2.5/text-to-video/fast",
+      "price": 0.45,
+      "capacity": 4
+    },
+    "ltx-25-t2v-pro": {
+      "model_id": "fal-ai/ltx-2.5/text-to-video/pro",
+      "price": 0.6,
+      "capacity": 4
+    },
+    "ltx-extend": {
+      "model_id": "fal-ai/ltx-2.3/extend-video",
+      "price": 0.1,
+      "capacity": 4,
+      "source_key": "video_url"
+    },
+    "ltx-i2v": {
+      "model_id": "fal-ai/ltx-2.3/image-to-video",
+      "price": 0.48,
+      "capacity": 4
+    },
+    "ltx-q-a2v": {
+      "model_id": "fal-ai/ltx-2.3-quality/audio-to-video",
+      "price": 0.053305,
+      "capacity": 4
+    },
+    "ltx-q-a2v-lora": {
+      "model_id": "fal-ai/ltx-2.3-quality/audio-to-video/lora",
+      "price": 0.053305,
+      "capacity": 4
+    },
+    "ltx-q-extend": {
+      "model_id": "fal-ai/ltx-2.3-quality/extend-video",
+      "price": 0.108831,
+      "capacity": 4,
+      "source_key": "video_url"
+    },
+    "ltx-q-hdr": {
+      "model_id": "fal-ai/ltx-2.3-quality/hdr",
+      "price": 0.059886,
+      "capacity": 1
+    },
+    "ltx-q-hdr-lora": {
+      "model_id": "fal-ai/ltx-2.3-quality/hdr/lora",
+      "price": 0.059886,
+      "capacity": 1
+    },
+    "ltx-q-i2v": {
+      "model_id": "fal-ai/ltx-2.3-quality/image-to-video",
+      "price": 0.053305,
+      "capacity": 4
+    },
+    "ltx-q-i2v-lora": {
+      "model_id": "fal-ai/ltx-2.3-quality/image-to-video/lora",
+      "price": 0.053305,
+      "capacity": 4
+    },
+    "ltx-q-ingredient": {
+      "model_id": "fal-ai/ltx-2.3-quality/ingredient",
+      "price": 0.053305,
+      "capacity": 4
+    },
+    "ltx-q-ref2v": {
+      "model_id": "fal-ai/ltx-2.3-quality/reference-video-to-video",
+      "price": 0.053305,
+      "capacity": 4
+    },
+    "ltx-q-ref2v-lora": {
+      "model_id": "fal-ai/ltx-2.3-quality/reference-video-to-video/lora",
+      "price": 0.053305,
+      "capacity": 4
+    },
+    "ltx-q-t2v": {
+      "model_id": "fal-ai/ltx-2.3-quality/text-to-video",
+      "price": 0.053305,
+      "capacity": 4
+    },
+    "ltx-q-t2v-lora": {
+      "model_id": "fal-ai/ltx-2.3-quality/text-to-video/lora",
+      "price": 0.053305,
+      "capacity": 4
+    },
+    "ltx-t2v": {
+      "model_id": "fal-ai/ltx-2.3/text-to-video",
+      "price": 0.48,
+      "capacity": 4
+    },
+    "mai-image-2.5": {
+      "model_id": "microsoft/mai-image-2.5",
+      "price": 0.05,
+      "capacity": 12
+    },
+    "marlin-video": {
+      "model_id": "fal-ai/marlin",
+      "capacity": 12,
+      "price": 3e-05
+    },
+    "meshy-v7-i3d": {
+      "model_id": "meshy/v7/image-to-3d",
+      "price": 0.8,
+      "capacity": 2
+    },
+    "meshy-v7-mv3d": {
+      "model_id": "meshy/v7/multi-image-to-3d",
+      "price": 0.8,
+      "capacity": 2
+    },
+    "minimax-h3-i2v": {
+      "model_id": "minimax/h3/image-to-video",
+      "price": 0.06,
+      "capacity": 4
+    },
+    "minimax-h3-ref2v": {
+      "model_id": "minimax/h3/reference-to-video",
+      "price": 0.06,
+      "capacity": 4
+    },
+    "minimax-h3-t2v": {
+      "model_id": "minimax/h3/text-to-video",
+      "price": 0.06,
+      "capacity": 4
+    },
+    "minimax-music-3": {
+      "model_id": "minimax/music-3",
+      "price": 0.12,
+      "capacity": 4
+    },
+    "mirelo-sfx": {
+      "model_id": "Mirelo-AI/sfx1.6/text-to-audio",
+      "price": 0.01,
+      "capacity": 4
+    },
+    "mirelo-sfx-extend": {
+      "model_id": "Mirelo-AI/sfx1.6/extend-audio",
+      "price": 0.01,
+      "capacity": 4
+    },
+    "mirelo-sfx-inpaint": {
+      "model_id": "Mirelo-AI/sfx1.6/inpaint-audio",
+      "price": 0.01,
+      "capacity": 2
+    },
+    "mirelo-sfx-v2v": {
+      "model_id": "Mirelo-AI/sfx1.6/video-to-video",
+      "price": 0.01,
+      "capacity": 4
+    },
+    "music": {
+      "model_id": "fal-ai/minimax-music/v2",
+      "price": 0.03,
+      "capacity": 2,
+      "default_args": {
+        "lyrics_prompt": "[instrumental]"
+      }
+    },
+    "nano-banana": {
+      "model_id": "fal-ai/nano-banana-2",
+      "price": 0.08,
+      "capacity": 12
+    },
+    "nemotron-asr": {
+      "model_id": "nvidia/nemotron-asr-multilingual/asr",
+      "price": 0.000133,
+      "capacity": 12
+    },
+    "nemotron-omni": {
+      "model_id": "nvidia/nemotron-3-nano-omni",
+      "price": 2e-05,
+      "capacity": 12
+    },
+    "nemotron-omni-audio": {
+      "model_id": "nvidia/nemotron-3-nano-omni/audio",
+      "price": 2e-05,
+      "capacity": 12
+    },
+    "nemotron-omni-video": {
+      "model_id": "nvidia/nemotron-3-nano-omni/video",
+      "price": 1.2e-05,
+      "capacity": 12
+    },
+    "nemotron-omni-vision": {
+      "model_id": "nvidia/nemotron-3-nano-omni/vision",
+      "price": 1.2e-05,
+      "capacity": 12
+    },
+    "pixelcut-loop": {
+      "model_id": "pixelcut/looping-video",
+      "price": 0.08,
+      "capacity": 4
+    },
+    "pixelcut-product-photo": {
+      "model_id": "pixelcut/product-photo",
+      "price": 0.024,
+      "capacity": 12
+    },
+    "pixelcut-video-bg-remove": {
+      "model_id": "Pixelcut/video-background-removal",
+      "price": 0.022,
+      "capacity": 4
+    },
+    "pixverse-i2v": {
+      "model_id": "fal-ai/pixverse/c1/image-to-video",
+      "price": 0.065,
+      "capacity": 4
+    },
+    "pixverse-ref2v": {
+      "model_id": "fal-ai/pixverse/c1/reference-to-video",
+      "price": 0.065,
+      "capacity": 4
+    },
+    "pixverse-t2v": {
+      "model_id": "fal-ai/pixverse/c1/text-to-video",
+      "price": 0.065,
+      "capacity": 4
+    },
+    "pixverse-transition": {
+      "model_id": "fal-ai/pixverse/c1/transition",
+      "price": 0.065,
+      "capacity": 4
+    },
+    "qwen-2512-lora": {
+      "model_id": "fal-ai/qwen-image-2512/lora",
+      "capacity": 2,
+      "price": 0.00875
+    },
+    "qwen-2512-lora-training": {
+      "model_id": "fal-ai/qwen-image-2512-trainer-v2",
+      "capacity": 1
+    },
+    "qwen-image-3-edit": {
+      "model_id": "alibaba/qwen-image-3/edit",
+      "price": 0.04,
+      "capacity": 12
+    },
+    "qwen-image-3-t2i": {
+      "model_id": "alibaba/qwen-image-3/text-to-image",
+      "price": 0.04,
+      "capacity": 12
+    },
+    "ray-32-i2v": {
+      "model_id": "luma/agent/ray/v3.2/image-to-video",
+      "price": 0.3,
+      "capacity": 4
+    },
+    "ray-32-reframe": {
+      "model_id": "luma/agent/ray/v3.2/reframe",
+      "price": 0.06,
+      "capacity": 4,
+      "source_key": "video_url"
+    },
+    "ray-32-t2v": {
+      "model_id": "luma/agent/ray/v3.2/text-to-video",
+      "price": 0.3,
+      "capacity": 4
+    },
+    "recraft-v4": {
+      "model_id": "fal-ai/recraft/v4/pro/text-to-image",
+      "price": 0.25,
+      "capacity": 12
+    },
+    "recraft-v41-flash": {
+      "model_id": "recraft/v4.1/flash/text-to-image",
+      "price": 0.007,
+      "capacity": 12
+    },
+    "rodin-i3d": {
+      "model_id": "fal-ai/hyper3d/rodin/v2.5",
+      "price": 0.4,
+      "capacity": 2
+    },
+    "rodin-t3d": {
+      "model_id": "fal-ai/hyper3d/rodin/v2.5/text-to-3d",
+      "price": 0.4,
+      "capacity": 2
+    },
+    "sam3": {
+      "model_id": "fal-ai/sam-3/image",
+      "price": 0.005,
+      "capacity": 12
+    },
+    "seed-audio": {
+      "model_id": "bytedance/seed-audio-1.0",
+      "price": 0.003124,
+      "capacity": 2
+    },
+    "seedance-25-i2v": {
+      "model_id": "bytedance/seedance-2.5/image-to-video",
+      "price": 0.882019,
+      "capacity": 4
+    },
+    "seedance-25-ref2v": {
+      "model_id": "bytedance/seedance-2.5/reference-to-video",
+      "price": 0.882019,
+      "capacity": 4
+    },
+    "seedance-25-t2v": {
+      "model_id": "bytedance/seedance-2.5/text-to-video",
+      "price": 0.882019,
+      "capacity": 4
+    },
+    "seedance-i2v": {
+      "model_id": "bytedance/seedance-2.0/image-to-video",
+      "price": 1.2096,
+      "capacity": 4
+    },
+    "seedance-i2v-fast": {
+      "model_id": "bytedance/seedance-2.0/fast/image-to-video",
+      "price": 0.967619,
+      "capacity": 4
+    },
+    "seedance-mini-i2v": {
+      "model_id": "bytedance/seedance-2.0/mini/image-to-video",
+      "price": 0.618819,
+      "capacity": 4
+    },
+    "seedance-mini-ref2v": {
+      "model_id": "bytedance/seedance-2.0/mini/reference-to-video",
+      "price": 0.6048,
+      "capacity": 4
+    },
+    "seedance-mini-t2v": {
+      "model_id": "bytedance/seedance-2.0/mini/text-to-video",
+      "price": 0.618819,
+      "capacity": 4
+    },
+    "seedream-5-lite": {
+      "model_id": "fal-ai/bytedance/seedream/v5/lite/text-to-image",
+      "price": 0.035,
+      "capacity": 12
+    },
+    "sensenova-u1-infographic": {
+      "model_id": "fal-ai/sensenova-u1-infographic",
+      "price": 0.05,
+      "capacity": 12
+    },
+    "sfx": {
+      "model_id": "fal-ai/mmaudio-v2",
+      "price": 0.001,
+      "capacity": 4
+    },
+    "sonilo-t2m": {
+      "model_id": "sonilo/v1.1/text-to-music",
+      "price": 0.002505,
+      "capacity": 2
+    },
+    "sonilo-v2m": {
+      "model_id": "sonilo/v1.1/video-to-music",
+      "price": 0.009,
+      "capacity": 2
+    },
+    "sync-lipsync-v3": {
+      "model_id": "fal-ai/sync-lipsync/v3/image-to-video",
+      "capacity": 4,
+      "price": 0.133305
+    },
+    "talking-head": {
+      "model_id": "fal-ai/bytedance/omnihuman/v1.5",
+      "price": 0.16,
+      "capacity": 4
+    },
+    "topaz-upscale": {
+      "model_id": "fal-ai/aura-sr",
+      "price": 0.005,
+      "capacity": 12
+    },
+    "tripo-i3d": {
+      "model_id": "tripo3d/h3.1/image-to-3d",
+      "price": 0.3,
+      "capacity": 2
+    },
+    "tripo-mv3d": {
+      "model_id": "tripo3d/h3.1/multiview-to-3d",
+      "price": 0.3,
+      "capacity": 2
+    },
+    "tripo-p1-i3d": {
+      "model_id": "tripo3d/p1/image-to-3d",
+      "price": 0.5,
+      "capacity": 2
+    },
+    "tripo-p1-t3d": {
+      "model_id": "tripo3d/p1/text-to-3d",
+      "price": 0.2,
+      "capacity": 2
+    },
+    "tripo-t3d": {
+      "model_id": "tripo3d/h3.1/text-to-3d",
+      "price": 0.2,
+      "capacity": 2
+    },
+    "triposplat": {
+      "model_id": "tripo3d/triposplat",
+      "price": 0.05,
+      "capacity": 2
+    },
+    "uni-1-edit": {
+      "model_id": "luma/agent/uni-1/v1/edit",
+      "price": 0.042,
+      "capacity": 12
+    },
+    "uni-1-max": {
+      "model_id": "luma/agent/uni-1/v1/max",
+      "price": 0.102,
+      "capacity": 12
+    },
+    "uni-1-max-edit": {
+      "model_id": "luma/agent/uni-1/v1/max/edit",
+      "price": 0.102,
+      "capacity": 12
+    },
+    "uni-1-t2i": {
+      "model_id": "luma/agent/uni-1/v1/text-to-image",
+      "price": 0.042,
+      "capacity": 12
+    },
+    "veed-clean-audio": {
+      "model_id": "veed/clean-audio",
+      "price": 0.012571,
+      "capacity": 4,
+      "source_key": "audio_url"
+    },
+    "veed-lipsync-v2": {
+      "model_id": "veed/lipsync/v2",
+      "price": 0.07,
+      "capacity": 4
+    },
+    "veo-i2v": {
+      "model_id": "fal-ai/veo3.1/image-to-video",
+      "price": 1.6,
+      "capacity": 4
+    },
+    "veo-t2v": {
+      "model_id": "fal-ai/veo3.1/fast",
+      "price": 0.6,
+      "capacity": 4
+    },
+    "veo-transition": {
+      "model_id": "fal-ai/veo3.1/first-last-frame-to-video",
+      "price": 1.6,
+      "capacity": 4
+    },
+    "void-inpaint": {
+      "model_id": "fal-ai/void-video-inpainting",
+      "price": 0.05,
+      "capacity": 4
+    },
+    "wan-22-5b-t2v": {
+      "model_id": "fal-ai/wan/v2.2-5b/text-to-video",
+      "price": 0.15,
+      "capacity": 4
+    },
+    "wan-22-i2v-lora": {
+      "model_id": "fal-ai/wan/v2.2-a14b/image-to-video/lora",
+      "capacity": 4,
+      "price": 0.1
+    },
+    "wan-22-i2v-lora-training": {
+      "model_id": "fal-ai/wan-22-trainer/i2v-a14b",
+      "capacity": 1
+    },
+    "wan-22-t2v-lora": {
+      "model_id": "fal-ai/wan/v2.2-a14b/text-to-video/lora",
+      "capacity": 4,
+      "price": 0.10625
+    },
+    "wan-22-t2v-lora-training": {
+      "model_id": "fal-ai/wan-22-trainer/t2v-a14b",
+      "capacity": 1
+    },
+    "wan-vace-outpaint": {
+      "model_id": "fal-ai/wan-vace-14b/outpainting",
+      "price": 0.2025,
+      "capacity": 4,
+      "source_key": "video_url",
+      "start_timeout_s": 560
+    },
+    "whisper-word": {
+      "model_id": "fal-ai/whisper",
+      "capacity": 12
+    },
+    "wizper": {
+      "model_id": "fal-ai/wizper",
+      "capacity": 12
+    }
+  }
+}

@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "livepeer-tool-sdk"
+version = "0.1.0"
+description = "Author-side helpers for Livepeer tool-host capabilities"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Livepeer" }]
+# Intentionally dependency-light — tool authors get a small surface,
+# the adapter handles transport. urllib (stdlib) for fetch; subprocess
+# (stdlib) for ffmpeg.
+dependencies = []
+
+[project.optional-dependencies]
+test = [
+  "pytest>=7",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

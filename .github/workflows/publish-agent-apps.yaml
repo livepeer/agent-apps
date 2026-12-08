@@ -1,0 +1,177 @@
+name: Publish agent apps
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-agent-apps-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  images:
+    name: Publish ${{ matrix.image.kind }} image
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      runtime: ${{ steps.publish.outputs.runtime }}
+      fal: ${{ steps.publish.outputs.fal }}
+      tool-adapter: ${{ steps.publish.outputs.tool-adapter }}
+      ffmpeg: ${{ steps.publish.outputs.ffmpeg }}
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - kind: runtime
+          - kind: fal
+            dockerfile: fal-app/Dockerfile
+            context: .
+          - kind: tool-adapter
+            dockerfile: tool-app/Dockerfile
+            context: .
+          - kind: ffmpeg
+            dockerfile: tool-ffmpeg/Dockerfile
+            context: tool-ffmpeg
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Find the commit image
+        id: existing
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KIND: ${{ matrix.image.kind }}
+        run: |
+          [[ $(git rev-parse HEAD) == "$GITHUB_SHA" ]]
+          reference=$(python3 .github/scripts/ghcr_image.py "$KIND" --allow-missing)
+          printf 'reference=%s\n' "$reference" >> "$GITHUB_OUTPUT"
+          repository=$(printf '%s' "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')
+          printf 'IMAGE_PACKAGE=%s-%s\n' "$repository" "$KIND" >> "$GITHUB_ENV"
+      - name: Build and verify image
+        shell: bash
+        env:
+          KIND: ${{ matrix.image.kind }}
+          DOCKERFILE: ${{ matrix.image.dockerfile }}
+          CONTEXT: ${{ matrix.image.context }}
+          EXISTING: ${{ steps.existing.outputs.reference }}
+        run: |
+          tag="ghcr.io/$IMAGE_PACKAGE:sha-$GITHUB_SHA"
+          if [[ -n $EXISTING ]]; then
+            docker pull --platform linux/amd64 "$EXISTING"
+          else
+            if [[ $KIND == runtime ]]; then
+              CONTEXT="$RUNNER_TEMP/agent-context"
+              python3 runtime-app/prepare.py --output "$CONTEXT"
+              DOCKERFILE="$CONTEXT/Dockerfile"
+            fi
+            docker buildx build --load --platform linux/amd64 --provenance=false --sbom=false \
+              --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+              --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+              -f "$DOCKERFILE" -t "$tag" "$CONTEXT"
+          fi
+          bash .github/scripts/check-image.sh "$KIND" "${EXISTING:-$tag}"
+      - name: Publish tested image
+        id: publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KIND: ${{ matrix.image.kind }}
+          EXISTING: ${{ steps.existing.outputs.reference }}
+        run: |
+          expected=$EXISTING
+          if [[ -z $EXISTING ]]; then
+            current=$(python3 .github/scripts/ghcr_image.py "$KIND" --allow-missing)
+            if [[ -n $current ]]; then
+              echo "::error::The commit tag appeared during the build. Rerun to verify the existing image."
+              exit 1
+            fi
+            docker push --platform linux/amd64 "ghcr.io/$IMAGE_PACKAGE:sha-$GITHUB_SHA" | tee "$RUNNER_TEMP/push.log"
+            digest=$(awk -v tag="sha-$GITHUB_SHA:" '$1 == tag && $2 == "digest:" {print $3}' "$RUNNER_TEMP/push.log")
+            [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]]
+            expected="ghcr.io/$IMAGE_PACKAGE@$digest"
+          fi
+          reference=$(python3 .github/scripts/ghcr_image.py "$KIND")
+          if [[ $reference != "$expected" ]]; then
+            echo "::error::The commit tag does not resolve to the tested image."
+            exit 1
+          fi
+          printf '%s=%s\n' "$KIND" "$reference" >> "$GITHUB_OUTPUT"
+
+  release:
+    name: Publish definitions and release
+    needs: images
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      packages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: livepeer/control-center
+          ref: 71553f687463a2bfa45f1529b896a78fd794430d
+          path: .control-center
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: .control-center/go.mod
+          cache: false
+      - name: Verify references to the four tested images
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNTIME: ${{ needs.images.outputs.runtime }}
+          FAL: ${{ needs.images.outputs.fal }}
+          TOOL_ADAPTER: ${{ needs.images.outputs.tool-adapter }}
+          FFMPEG: ${{ needs.images.outputs.ffmpeg }}
+        run: |
+          printf '%s\t%s\n' runtime "$RUNTIME" fal "$FAL" tool-adapter "$TOOL_ADAPTER" ffmpeg "$FFMPEG" > "$RUNNER_TEMP/images.tsv"
+          while IFS=$'\t' read -r kind tested; do
+            reference=$(python3 .github/scripts/ghcr_image.py "$kind")
+            if [[ $reference != "$tested" ]]; then
+              echo "::error::The $kind commit tag does not resolve to the image tested by this run."
+              exit 1
+            fi
+          done < "$RUNNER_TEMP/images.tsv"
+      - name: Pull runtime anonymously and verify its definitions
+        shell: bash
+        run: |
+          image=$(awk -F '\t' '$1 == "runtime" {print $2}' "$RUNNER_TEMP/images.tsv")
+          mkdir "$RUNNER_TEMP/anonymous-docker" "$RUNNER_TEMP/catalogs"
+          printf '%s\n' '{"auths":{"ghcr.io":{}}}' > "$RUNNER_TEMP/anonymous-docker/config.json"
+          if ! docker --config "$RUNNER_TEMP/anonymous-docker" pull --platform linux/amd64 "$image"; then
+            echo "::error::Anonymous runtime pull failed. Verify the runtime package is public and rerun the failed job."
+            exit 1
+          fi
+          container=$(docker create "$image")
+          trap 'docker rm "$container" >/dev/null' EXIT
+          docker cp "$container:/app/models.json" "$RUNNER_TEMP/catalogs/models.json"
+          docker cp "$container:/app/tools.json" "$RUNNER_TEMP/catalogs/tools.json"
+          bash .github/scripts/check-definitions.sh "$RUNNER_TEMP/catalogs" "$image" "$RUNNER_TEMP/definitions"
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/publish_release.py "$RUNNER_TEMP/definitions" "$RUNNER_TEMP/images.tsv"

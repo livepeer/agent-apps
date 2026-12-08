@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "livepeer-tool-adapter"
+version = "0.2.0"
+description = "Live Runner tool-app for Livepeer tool capabilities"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Livepeer" }]
+dependencies = [
+  "aiohttp>=3.9",
+  "livepeer-live-runner==0.1.0",
+]
+
+[project.optional-dependencies]
+test = [
+  "pytest>=7",
+  "pytest-asyncio>=0.23",
+]
+
+[project.scripts]
+livepeer-tool-adapter = "livepeer_tool_adapter.main:cli"
+
+[tool.setuptools.packages.find]
+where = ["src"]

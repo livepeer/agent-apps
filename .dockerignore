@@ -1,0 +1,11 @@
+**
+!fal-app/Dockerfile
+!fal-app/app.py
+!fal-app/models.json
+!live-runner/README.md
+!live-runner/pyproject.toml
+!live-runner/*.py
+!tool-app/Dockerfile
+!tool-app/README.md
+!tool-app/pyproject.toml
+!tool-app/src/livepeer_tool_adapter/*.py

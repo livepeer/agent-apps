@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "livepeer-live-runner"
+version = "0.1.0"
+description = "In-process Live Runner sessions and HTTP routes"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["aiohttp>=3.9"]
+
+[tool.setuptools]
+packages = ["livepeer_live_runner"]
+package-dir = { livepeer_live_runner = "." }

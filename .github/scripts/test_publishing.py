@@ -1,0 +1,144 @@
+import hashlib
+import io
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import call, patch
+from urllib.error import HTTPError
+
+import ghcr_image
+import publish_release
+
+
+REPOSITORY = "example/agent-apps"
+SOURCE = f"https://github.com/{REPOSITORY}"
+COMMIT = "a" * 40
+TAG = f"main-{COMMIT}"
+RELEASE_API = f"repos/{REPOSITORY}/releases/10"
+TAG_REF = {"object": {"type": "commit", "sha": COMMIT}}
+URL = f"https://github.com/{REPOSITORY}/releases/tag/{TAG}"
+
+
+class RegistryTests(unittest.TestCase):
+    def test_only_explicit_manifest_absence_allows_a_build(self):
+        for status, code, allowed in (
+            (404, "MANIFEST_UNKNOWN", True), (404, "DENIED", False), (403, "DENIED", False),
+        ):
+            with self.subTest(status=status, code=code):
+                error = HTTPError("https://ghcr.io/", status, code, {}, io.BytesIO(
+                    json.dumps({"errors": [{"code": code}]}).encode(),
+                ))
+                with patch.object(ghcr_image, "fetch", side_effect=[b'{"token":"token"}', error]):
+                    if allowed:
+                        self.assertIsNone(ghcr_image.resolve(REPOSITORY, COMMIT, SOURCE, "user:token", allow_missing=True))
+                    else:
+                        with self.assertRaises(HTTPError):
+                            ghcr_image.resolve(REPOSITORY, COMMIT, SOURCE, "user:token", allow_missing=True)
+
+    def test_existing_image_must_match_the_commit_platform_and_source(self):
+        for architecture, revision, source, error in (
+            ("amd64", COMMIT, SOURCE, None), ("arm64", COMMIT, SOURCE, "expected a linux/amd64 image"),
+            ("amd64", "b" * 40, SOURCE, "expected a linux/amd64 image"),
+            ("amd64", COMMIT, None, "expected an image from"),
+        ):
+            with self.subTest(architecture=architecture, revision=revision, source=source):
+                config = json.dumps({
+                    "os": "linux", "architecture": architecture,
+                    "config": {"Labels": {
+                        "org.opencontainers.image.revision": revision, "org.opencontainers.image.source": source,
+                    }},
+                }).encode()
+                manifest = json.dumps({
+                    "mediaType": ghcr_image.MANIFEST_TYPES[0], "config": {"digest": ghcr_image.digest(config)},
+                }).encode()
+                with patch.object(ghcr_image, "fetch", side_effect=[b'{"token":"token"}', manifest, config]):
+                    if error is None:
+                        actual = ghcr_image.resolve(REPOSITORY, COMMIT, SOURCE, "user:token", allow_missing=True)
+                        self.assertEqual(actual, f"ghcr.io/{REPOSITORY}@{ghcr_image.digest(manifest)}")
+                    else:
+                        with self.assertRaisesRegex(ValueError, error):
+                            ghcr_image.resolve(REPOSITORY, COMMIT, SOURCE, "user:token", allow_missing=True)
+
+    def test_standalone_package_needs_private_visibility(self):
+        api = "https://api.github.com"
+        package = REPOSITORY + "-fal"
+        for visibility in ("private", "public", "internal", None):
+            with self.subTest(visibility=visibility):
+                metadata = json.dumps({"visibility": visibility}).encode() if visibility else HTTPError(
+                    api, 404, "Not Found", {}, None,
+                )
+                with patch.object(ghcr_image, "fetch", side_effect=[b'{"owner":{"type":"Organization"}}', metadata]) as fetch:
+                    if visibility in ("public", "internal"):
+                        with self.assertRaisesRegex(ValueError, f"has {visibility} visibility"):
+                            ghcr_image.require_private(package, REPOSITORY, api, "token")
+                    else:
+                        ghcr_image.require_private(package, REPOSITORY, api, "token")
+                    fetch.assert_called_with(f"{api}/orgs/example/packages/container/agent-apps-fal", "Bearer token")
+
+
+class ReleaseTests(unittest.TestCase):
+    def setUp(self):
+        self.directory = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.images = {
+            kind: f"ghcr.io/{REPOSITORY}-{kind}@sha256:" + "b" * 64 for kind in publish_release.IMAGES
+        }
+        self.compatibility = {name: "Off-chain only" for name in publish_release.ASSETS}
+        self.assets = []
+        for name in publish_release.ASSETS:
+            contents = name.encode()
+            (self.directory / name).write_bytes(contents)
+            self.assets.append({"name": name, "state": "uploaded", "digest": "sha256:" + hashlib.sha256(contents).hexdigest()})
+        (self.directory / "compatibility.tsv").write_text("".join(
+            f"{name}\t{mode}\n" for name, mode in self.compatibility.items()
+        ))
+
+    def publish(self):
+        return publish_release.publish(REPOSITORY, COMMIT, self.directory, self.images)
+
+    def test_resume_draft_uploads_only_missing_assets(self):
+        with patch.object(publish_release, "gh", side_effect=[
+            {"databaseId": 10, "isDraft": True}, TAG_REF, self.assets[:-1],
+            None, self.assets, {"html_url": URL},
+        ]) as gh:
+            self.assertEqual(self.publish(), URL)
+        self.assertEqual(gh.call_args_list[3], call(
+            "release", "upload", TAG, str(self.directory / "tools-smoke.toml"),
+            "--repo", REPOSITORY, json_output=False,
+        ))
+        self.assertEqual(gh.call_args.args, ("api", "--method", "PATCH", RELEASE_API, "--input", "-"))
+        self.assertEqual(gh.call_args.kwargs["payload"]["make_latest"], "legacy")
+
+    def test_failed_upload_keeps_the_release_in_draft(self):
+        with patch.object(publish_release, "gh", side_effect=[
+            None, None, TAG_REF, {"id": 10}, [], RuntimeError("upload failed"),
+        ]) as gh:
+            with self.assertRaisesRegex(RuntimeError, "upload failed"):
+                self.publish()
+        self.assertEqual(gh.call_args_list[2].kwargs["payload"]["sha"], COMMIT)
+        self.assertTrue(gh.call_args_list[3].kwargs["payload"]["draft"])
+        self.assertFalse(any("PATCH" in command.args for command in gh.call_args_list))
+
+    def test_published_release_is_verified_without_writes(self):
+        notes = publish_release.notes_for(REPOSITORY, TAG, COMMIT, self.images, self.compatibility)
+        with patch.object(publish_release, "gh", side_effect=[
+            {"databaseId": 10, "isDraft": False}, {"object": {"type": "tag", "sha": "b" * 40}}, TAG_REF, self.assets,
+            {"html_url": URL, "body": notes, "prerelease": False},
+        ]) as gh:
+            self.assertEqual(self.publish(), URL)
+        self.assertEqual(gh.call_args_list[2], call("api", f"repos/{REPOSITORY}/git/tags/" + "b" * 40))
+        self.assertFalse(any("--method" in command.args or "upload" in command.args for command in gh.call_args_list))
+
+    def test_tag_creation_failure_gives_the_recovery_target(self):
+        with patch.object(publish_release, "gh", side_effect=[None, None, RuntimeError("Forbidden (HTTP 403)")]):
+            with self.assertRaisesRegex(RuntimeError, f"push tag {TAG} at {COMMIT}"):
+                self.publish()
+
+    def test_mismatched_published_asset_is_preserved(self):
+        self.assets[0]["digest"] = "sha256:" + "c" * 64
+        with patch.object(publish_release, "gh", side_effect=[
+            {"databaseId": 10, "isDraft": False}, TAG_REF, self.assets,
+        ]) as gh:
+            with self.assertRaisesRegex(ValueError, "existing release asset fal.toml differs"):
+                self.publish()
+        self.assertEqual(gh.call_count, 3)

@@ -1,0 +1,957 @@
+#!/usr/bin/env python3
+"""Persistent Fal runner: one fixed-price capability per catalog entry.
+
+Reservations own in-memory jobs and SDK heartbeat leases. App endpoints submit
+one generation and expose progress/results; release or lease expiry tears it
+down using Fal cancellation and the gateway's cached session credentials.
+FAL_KEY/FAL_API_KEY authenticate Fal. LR_PRICE_OVERRIDE replaces catalog prices.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import logging
+import math
+import os
+import pathlib
+import re
+from collections.abc import Awaitable, Callable
+from contextlib import suppress
+from typing import Any
+
+import fal_client
+from aiohttp import web
+
+from livepeer_live_runner.routes import SESSIONS_KEY, add_routes, submit_request
+from livepeer_live_runner.sessions import Result, Sessions, cancel_quietly
+
+APP_ID = "storyboard/fal-app"
+# Per-model apps are advertised as storyboard/fal-<cap>, which is exactly what
+# lr_offerings.fal_app_for() builds SDK-side, so the offerings table needs no
+# per-deployment override once the catalog is in use.
+APP_PREFIX = "storyboard/fal-"
+_MODELS_DEFAULT = pathlib.Path(__file__).with_name("models.json")
+
+
+def _load_models(path: str | pathlib.Path, *, required: bool = False) -> dict:
+    """Load a model catalog, requiring every entry when an operator supplies the path."""
+    try:
+        doc = json.loads(pathlib.Path(path).read_text())
+        models = doc.get("models") if isinstance(doc, dict) else None
+        if not isinstance(models, dict) or not models:
+            raise ValueError("expected a nonempty 'models' object")
+        valid = {
+            name: row
+            for name, row in models.items()
+            if isinstance(row, dict)
+            and isinstance(row.get("model_id"), str)
+            and row["model_id"].strip()
+        }
+        if required:
+            if len(valid) != len(models):
+                raise ValueError("each model needs a nonempty string 'model_id'")
+            for name, row in valid.items():
+                price = row.get("price", 0)
+                capacity = row.get("capacity", 1)
+                if type(price) not in (int, float) or not 0 <= price < math.inf:
+                    raise ValueError(f"{name}: price must be a finite nonnegative number")
+                if type(capacity) is not int or capacity < 1:
+                    raise ValueError(f"{name}: capacity must be a positive integer")
+        return valid
+    except (OSError, ValueError) as exc:
+        if required:
+            raise SystemExit(f"Invalid model catalog at {path}: {exc}") from None
+        log.warning("no model catalog at %s (%s); using the shared app", path, exc)
+        return {}
+# fal i2v / edit models take the source image under this input key. A model whose
+# API wants a different name -- or a LIST -- overrides it per entry in
+# models.json with `source_key` / `source_is_list`; see build_input.
+SOURCE_KEY = "image_url"
+
+log = logging.getLogger("fal-app")
+
+# The provider queue can hold a request for many minutes before it starts
+# (measured 2026-09-26: fal-ai/bernini-r/text-to-video waited up to ~11 min at
+# fal, one request at a time, while every other endpoint started in 0s). The
+# SDK stops waiting at 600s, but fal kept the request, rendered it and BILLED it
+# a minute later — a paid, discarded render every time. fal's server-side start
+# timeout (X-Fal-Request-Timeout) cancels a request that has not STARTED within
+# N seconds, before any processing, so it is never billed; the caller gets a
+# clean, retryable refusal instead of a hang. It must stay well below the SDK's
+# 600s wall so the refusal arrives while someone is still listening.
+def _env_seconds(name: str, default: float | None, minimum: float) -> float | None:
+    """A seconds setting, validated at import so a bad value fails the boot
+    loudly instead of turning every call into a silent 502. Empty/unset → default."""
+    raw = os.getenv(name, "").strip()
+    if not raw:
+        return default
+    try:
+        v = float(raw)
+    except ValueError as exc:
+        raise SystemExit(f"{name}={raw!r} is not a number of seconds") from exc
+    if not math.isfinite(v) or v <= minimum:
+        raise SystemExit(f"{name}={raw!r} must be > {minimum}s")
+    return v
+
+
+START_TIMEOUT_S: float = _env_seconds("LR_FAL_START_TIMEOUT_S", 240.0, 1.0)  # type: ignore[assignment]
+# LPA-527: how long fal keeps a result on its CDN. Unset, fal applies an account default it does not publish
+# ("at least 7 days"), and the SDK falls back to that URL whenever it cannot copy a result into the fleet's own
+# bucket. 30 days matches the fleet's tool-output bucket. fal reads it per request from this header.
+OUTPUT_TTL_S: int = int(_env_seconds("FAL_OUTPUT_TTL_S", 2_592_000.0, 86_399.0))  # type: ignore[arg-type]
+OBJECT_LIFECYCLE_HEADERS: dict[str, str] = {
+    "X-Fal-Object-Lifecycle-Preference": json.dumps({"expiration_duration_seconds": OUTPUT_TTL_S}),
+}
+# LPA-506 (staging 2026-11-15, fal request 01a1dcb2-87e6-75a3-b093-cd9b88849452): fal polled 202 for 20.5 min,
+# then answered the result with its start-timeout 504, and billed the render. fal retries queued requests on its own
+# server errors and re-queues them, so a request can run (and bill) and still end in a start-timeout 504 later.
+# Such a 504 is "nothing ran" only when fal never reported the request in progress AND it came inside the start
+# deadline (plus this grace for polling and submit latency). Otherwise it ran at the provider.
+START_TIMEOUT_GRACE_S = 60.0
+# LPA-506 run 2 (staging 2026-11-15, fal request 01a1dd10-9cc9-7af0-b3aa-b4cfa100e80a): Wan sat Queued for 241 s and
+# the 240 s default cut it. The network pays its fixed per-call price when a session is reserved, so the Agent's retry
+# paid it twice. A model whose provider queue is known to be long carries its own `start_timeout_s` in models.json.
+# The SDK cuts the Live Runner hop at max(600, timeout), so a per-model value is capped to leave room to render.
+MAX_MODEL_START_TIMEOUT_S = 560.0
+
+
+def start_timeout_for(model_id: str, meta: dict) -> float | None:
+    """The provider start deadline for one request: trainers keep the client timeout; a model may wait longer in the
+    provider queue (models.json `start_timeout_s`, 1..MAX_MODEL_START_TIMEOUT_S); anything else gets START_TIMEOUT_S."""
+    if is_trainer(model_id):
+        return CLIENT_TIMEOUT_S
+    v = meta.get("start_timeout_s")
+    if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and 1 <= v <= MAX_MODEL_START_TIMEOUT_S:
+        return float(v)
+    if v is not None:
+        log.error("start_timeout_s=%r for %s is not a number of seconds in 1..%.0f; using %.0fs",
+                  v, model_id, MAX_MODEL_START_TIMEOUT_S, START_TIMEOUT_S)
+    return START_TIMEOUT_S
+# Total client-side wall time for one queued fal call (subscribe_async's
+# `client_timeout`, including queue wait; on expiry fal-client sends a cancel).
+# UNSET by default = no ceiling: LoRA trainers go through this same handler for
+# up to an hour (the SDK's LR hop waits max(600, req.timeout), storyboard asks
+# 3600s), and the queue path polls with short requests, so waiting indefinitely
+# holds no silent connection. If set, fal-client also uses it as the start
+# timeout for trainers (which otherwise have none).
+CLIENT_TIMEOUT_S: float | None = _env_seconds("LR_FAL_CLIENT_TIMEOUT_S", None, 1.0)
+
+# LoRA trainers are exempt from the start timeout: their fal capacity is 1, a
+# slow start is normal, and they are long-running jobs whose callers wait up to
+# an hour — a queue refusal would lose a job that used to succeed.
+_TRAINER_RE = re.compile(r"train(?:er|ing)")
+
+
+def price_override() -> float | None:
+    """LR_PRICE_OVERRIDE (a price per call, USD): advertise it for EVERY capability.
+
+    Unset or empty = each capability keeps the price from models.json (the legacy
+    behaviour). A bad value fails the boot loudly rather than advertising a wrong price.
+    """
+    raw = os.getenv("LR_PRICE_OVERRIDE", "").strip()
+    if not raw:
+        return None
+    try:
+        value = float(raw)
+    except ValueError as exc:
+        raise SystemExit(f"LR_PRICE_OVERRIDE={raw!r} is not a number") from exc
+    if not value >= 0 or value == float("inf"):
+        raise SystemExit(f"LR_PRICE_OVERRIDE={raw!r} must be a finite number >= 0")
+    return value
+
+
+def effective_price(meta: dict, default: float, override: float | None) -> float:
+    """The price to advertise: the override if set, else the catalog price, else default."""
+    if override is not None:
+        return override
+    return meta.get("price", default)
+
+
+def capacity_overrides(raw: str | None) -> dict[str, int]:
+    """LR_CAPACITY_OVERRIDES -> {capability: capacity} (pure). Empty, unset or unparseable -> {}.
+
+    The stack's per-capability capacity ceiling, advertised instead of the models.json value, so
+    capacity changes without an image rebuild. A bad entry is dropped with an error, never guessed."""
+    if not raw or not raw.strip():
+        return {}
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        log.error("LR_CAPACITY_OVERRIDES is not JSON; capacity overrides DISABLED")
+        return {}
+    if not isinstance(data, dict):
+        log.error("LR_CAPACITY_OVERRIDES must be an object; capacity overrides DISABLED")
+        return {}
+    out: dict[str, int] = {}
+    for cap, n in data.items():
+        if isinstance(cap, str) and isinstance(n, int) and not isinstance(n, bool) and n > 0:
+            out[cap] = n
+        else:
+            log.error("LR_CAPACITY_OVERRIDES: ignoring %r=%r (need a positive integer)", cap, n)
+    return out
+
+
+def effective_capacity(name: str | None, meta: dict, default: int, overrides: dict[str, int]) -> int:
+    """The capacity to advertise: the stack's override, else the catalog value, else default."""
+    if name is not None and name in overrides:
+        return overrides[name]
+    return int(meta.get("capacity", default))
+
+
+# Node drops a registration 30 s after the runner's last heartbeat (its default
+# --heartbeat-ttl), so a refused registration is worth trying again after that long.
+RETRY_DELAY_S = 30.0
+
+
+async def register_missing(
+    pending: dict[str, dict],
+    register_one: Callable[[str, dict], Awaitable[Any]],
+    registrations: list,
+    *,
+    delay: float = RETRY_DELAY_S,
+    sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
+    concurrency: int = 8,
+) -> None:
+    """Keep registering the apps in `pending` until every one is registered.
+
+    Successful handles are appended to `registrations` and removed from `pending`. One
+    summary line per round is logged (not one per app), with the first error.
+    """
+    rounds = 0
+    while pending:
+        rounds += 1
+        await sleep(delay)
+        sem = asyncio.Semaphore(concurrency)
+        errors: list[str] = []
+
+        async def _one(name: str, meta: dict) -> tuple[str, Any]:
+            async with sem:
+                try:
+                    return name, await register_one(name, meta)
+                except Exception as exc:  # noqa: BLE001 - try again next round
+                    errors.append(f"{name}: {exc}")
+                    return name, None
+
+        results = await asyncio.gather(*(_one(n, m) for n, m in list(pending.items())))
+        for name, handle in results:
+            if handle is not None:
+                registrations.append(handle)
+                pending.pop(name, None)
+        log.info(
+            "registration retry %d: %d still missing%s",
+            rounds,
+            len(pending),
+            f" (first error: {errors[0]})" if errors else "",
+        )
+
+
+def is_trainer(model_id: str) -> bool:
+    """A LoRA-trainer endpoint (pure): fal ids like fal-ai/flux-lora-fast-training."""
+    return bool(_TRAINER_RE.search(model_id or ""))
+
+
+# Seconds between queue status polls. Each poll is a short request, so no
+# connection sits silent while a render waits or runs (see _handle_generate).
+QUEUE_POLL_INTERVAL_S = 1.0
+
+
+def build_input(payload: dict[str, Any], meta: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Normalize a storyboard payload into fal `arguments` (pure, unit-testable).
+
+    `meta` is the model's catalog entry. Two optional keys let a model declare an
+    input shape that differs from the i2v default:
+
+      source_key      the argument name carrying the source asset (default image_url)
+      source_is_list  wrap it in a list (default false)
+      extra_args      fixed arguments merged in LAST, overriding the payload
+      default_args    fallback arguments merged in FIRST; the payload overrides them
+
+    Both default to today's behaviour, so the 170 existing models are unaffected.
+    They exist because a model that wants a different name rejects the request
+    outright -- openai/gpt-image-2/edit returns
+    `{'loc': ['body','image_urls'], 'msg': 'Field required'}` for image_url --
+    and that is a 502 at call time, not something registration can catch.
+    """
+    meta = meta or {}
+    # Required-but-defaultable inputs. Applied FIRST so the caller's payload wins:
+    # fal-ai/minimax-music/v2 rejects any request without `lyrics_prompt`
+    # ({'loc': ['body','lyrics_prompt'], 'msg': 'Field required'}), but a caller
+    # asking for sung lyrics must still be able to supply their own. Contrast
+    # extra_args below, which are identity and deliberately override.
+    args = dict(meta.get("default_args") or {})
+    args.update({k: v for k, v in payload.items() if k not in ("model_id", "source_url")})
+    src = payload.get("source_url")
+    if src:
+        key = meta.get("source_key") or SOURCE_KEY
+        args[key] = [src] if meta.get("source_is_list") else src
+    # Fixed arguments that are part of the capability's IDENTITY, not tunables.
+    # gemini-text is fal-ai/any-llm pinned to google/gemini-2.5-flash; letting a
+    # caller's payload override `model` there would silently bill a different
+    # model than the one the capability advertises, so these are applied last
+    # and deliberately win.
+    args.update(meta.get("extra_args") or {})
+    return args
+
+
+def extract_text(result: Any) -> str | None:
+    """Text-output caps (ASR, multimodal reasoning) return prose, never an asset URL."""
+    if not isinstance(result, dict):
+        return None
+    for key in ("text", "output", "transcription"):
+        v = result.get(key)
+        if isinstance(v, str) and v.strip():
+            return v
+    return None
+
+
+def extract_chunks(result: Any) -> list[Any] | None:
+    """Timed segments from an ASR result.
+
+    fal's whisper returns `chunks: [{"timestamp": [start, end], "text": ...}]`
+    alongside the flat transcript, and `chunk_level` defaults to "segment", so
+    they arrive whether or not a caller asks. The text path below used to build
+    a fresh dict holding only `text` and `model_id`, which dropped them.
+
+    Nothing downstream can recover a timing that was never forwarded, and
+    without timings a transcript cannot drive filler removal, pause
+    tightening, synced captions or clip boundaries. Measured 2026-10-02 from
+    the agent side: a 14s speech clip transcribed correctly through both
+    `wizper` and `whisper-word` and came back with zero cues, an empty SRT and
+    no warning — three separate verbs then reported three different wrong
+    causes, none of them this one.
+    """
+    if not isinstance(result, dict):
+        return None
+    v = result.get("chunks")
+    if isinstance(v, list) and v:
+        return v
+    return None
+
+
+_ASSET_KEYS = ("images", "video", "audio", "image", "model_mesh", "model_meshes", "model_glb", "preview_video")
+
+
+def extract_url(result: Any) -> str | None:
+    """Pull the primary asset URL out of a fal result across image/video/audio/3D shapes."""
+    if not isinstance(result, dict):
+        return None
+    if isinstance(result.get("url"), str):
+        return result["url"]
+    # `model_mesh` / `model_meshes` carry the 3D caps' asset (tripo, rodin, triposplat).
+    # Those renders SUCCEED — they just never populate `url`, so omitting these keys
+    # reported a completed, billed render as a failure.
+    # `preview_video` is the HDR caps' viewable output (the EXR frames ship separately).
+    # `model_glb` is meshy v7's asset (image-to-3d and multi-image-to-3d). Without it a
+    # finished, billed meshy render came back as "no asset url" (LPA-516: 4 in 36 h on prod).
+    for key in _ASSET_KEYS:
+        v = result.get(key)
+        if isinstance(v, list) and v and isinstance(v[0], dict) and v[0].get("url"):
+            return v[0]["url"]
+        if isinstance(v, dict) and isinstance(v.get("url"), str):
+            return v["url"]
+    return _any_file_url(result)
+
+
+# Keys that hold a by-product, never the asset itself: only used when nothing else is there.
+_SECONDARY_FILE_KEYS = ("thumbnail", "preview", "poster", "mask", "debug")
+_INPUT_KEYS = {"input", "inputs", "request", "params", "arguments"}
+
+
+def _file_url(item: Any) -> str | None:
+    if isinstance(item, dict) and isinstance(url := item.get("url"), str) and url.strip():
+        return url
+    return None
+
+
+def _any_file_url(result: dict) -> str | None:
+    """Last resort before reporting a paid result as failed: any fal File object in the result.
+
+    fal adds output keys per endpoint (meshy's `model_glb` was one). A new key used to turn a
+    finished, billed render into a 502 "no asset url", with the asset sitting in `raw`. A top-level
+    `{url, content_type}` (or a list of them) is a fal File, so it is the product; by-products
+    (thumbnails, previews) are taken only when nothing else is there.
+    """
+    secondary: str | None = None
+    for key, v in result.items():
+        item = v[0] if isinstance(v, list) and v else v
+        if not (url := _file_url(item)) or "content_type" not in item:
+            continue
+        if not any(s in key.lower() for s in _SECONDARY_FILE_KEYS):
+            return url
+        secondary = secondary or url
+    return secondary
+
+
+def extract_draft_cache_url(result: Any) -> str | None:
+    """Draft-tier FLUX.3 returns a cache handle alongside the asset.
+
+    It is the ONLY handle `flux-3-draft-enhance` can use to promote that exact
+    take to full quality, so dropping it here makes the draft unpromotable and
+    the caller has to re-render (and re-pay) to get another one.
+    """
+    if not isinstance(result, dict):
+        return None
+    v = result.get("draft_cache")
+    if isinstance(v, dict) and isinstance(v.get("url"), str) and v["url"].strip():
+        return v["url"]
+    v2 = result.get("draft_cache_url")
+    if isinstance(v2, str) and v2.strip():
+        return v2
+    return None
+
+
+def extract_usage(result: Any) -> dict[str, Any] | None:
+    """What the provider says it actually billed, for per-token capabilities.
+
+    Capabilities priced per 1000 tokens are billed on input PLUS generated
+    tokens, and the generated count is not knowable before dispatch. So the
+    caller's cost estimate has to assume the endpoint's `max_tokens` ceiling,
+    which is an upper bound and nothing better: on a one-word answer it
+    over-quotes by ~50x.
+
+    fal reports the real numbers as `usage: {input_tokens, output_tokens}` and
+    this runner was dropping them on the floor. Passing them through is what
+    lets spend reconcile to what was actually billed instead of to a ceiling.
+
+    Additive by construction: returns None unless the provider sent it, so every
+    capability that does not report usage keeps its exact existing body.
+    """
+    if not isinstance(result, dict):
+        return None
+    usage = result.get("usage")
+    if not isinstance(usage, dict):
+        return None
+    counts = {
+        k: usage[k]
+        for k in ("input_tokens", "output_tokens")
+        if isinstance(usage.get(k), int)
+    }
+    return counts or None
+
+
+# LoRA trainers return their product as a weights FILE, not a media asset:
+# fal-ai/flux-lora-fast-training / flux-2 / qwen trainers -> `diffusers_lora_file`,
+# the wan trainers -> `lora_file`. None of the media keys match, so until
+# 2026-09-25 a training run that fal completed (and billed) came back as a 502
+# "no asset url in fal result" with the weights sitting in `raw` — measured on
+# flux-lora-training: 152s, 131 MB safetensors produced, job reported failed.
+TRAINER_WEIGHT_KEYS = ("diffusers_lora_file", "lora_file")
+
+
+def extract_trainer_weights(result: Any) -> str | None:
+    """The weights URL of a LoRA-trainer result, or None."""
+    if not isinstance(result, dict):
+        return None
+    for key in TRAINER_WEIGHT_KEYS:
+        v = result.get(key)
+        if isinstance(v, dict) and isinstance(v.get("url"), str) and v["url"].strip():
+            return v["url"]
+        if isinstance(v, str) and v.strip():
+            return v
+    return None
+
+
+def extract_seed(result: Any) -> int | None:
+    """The seed the provider says it actually used, when it reports one.
+
+    A caller that pins `seed` needs the provider's own echo to prove the pin
+    was honoured: the value the caller sent proves only that it was sent. fal
+    reports it as a top-level `seed` on every endpoint whose output schema
+    declares one (e.g. bytedance seedance, bernini-r, wan-2.2), and this runner
+    was dropping it, so every scene's reported seed read as absent.
+
+    Additive by construction: returns None unless the provider sent an integer
+    seed (bool is rejected - it is an int subclass in Python), so a capability
+    that reports no seed keeps its exact existing body.
+    """
+    if not isinstance(result, dict):
+        return None
+    v = result.get("seed")
+    if isinstance(v, bool) or not isinstance(v, int):
+        return None
+    return v
+
+
+def moderated_output_response(model_id: str, result: Any) -> dict[str, Any] | None:
+    """Body for an output fal's safety checker blacked out (pure), or None when it did not.
+
+    fal does not refuse a flagged render: it answers 200 with a black placeholder in `images`
+    and `has_nsfw_concepts: [true]` (LPA-662: fal-ai/flux-pro/kontext, 7 black 1024x768 frames
+    booked and billed as success). Every image flagged is a content-policy refusal of the
+    output, worded as fal's own typed entry so the Agent's existing parser reads
+    `generated_image` as "the finished render was refused". A flag list that does not line up
+    with `images` is not evidence and changes nothing.
+    """
+    if not isinstance(result, dict):
+        return None
+    images, flags = result.get("images"), result.get("has_nsfw_concepts")
+    if not (isinstance(images, list) and isinstance(flags, list) and images and len(flags) == len(images)):
+        return None
+    if not all(flag is True for flag in flags):
+        return None
+    entry = ("[{'loc': ['body', 'generated_image'], 'msg': 'The provider safety checker flagged every "
+             "generated image (has_nsfw_concepts); it returned a black placeholder.', "
+             "'type': 'content_policy_violation'}]")
+    # The typed entry must hold the FIRST `content_policy_violation` in the text: the Agent's
+    # parser (lib/sdk/content-policy.ts) reads the entry around that first match.
+    return {
+        "error": f"provider_rejected_input: {model_id} refused the output (safety checker): {entry}",
+        "model_id": model_id,
+        "retryable": False,
+        "kind": "content_policy",
+    }
+
+
+def _without_flagged_images(result: Any) -> Any:
+    """`result` with the images fal's safety checker flagged removed, when some (not all) were (pure)."""
+    if not isinstance(result, dict):
+        return result
+    images, flags = result.get("images"), result.get("has_nsfw_concepts")
+    if not (isinstance(images, list) and isinstance(flags, list) and len(flags) == len(images)):
+        return result
+    if not any(flag is True for flag in flags):
+        return result
+    blocked = {url for img, flag in zip(images, flags) if flag is True and (url := _file_url(img))}
+    clean = {**result, "images": [img for img, flag in zip(images, flags) if flag is not True]}
+    return {
+        key: [item for item in value if _file_url(item) not in blocked] if isinstance(value, list) else value
+        for key, value in clean.items()
+        if (value if key == "url" and isinstance(value, str) else _file_url(value)) not in blocked
+    }
+
+
+def _batch_outputs(original: Any, accepted: Any, primary: str | None) -> list[dict[str, str]]:
+    """Prefer known asset keys and retain the provider's order within each batch."""
+    if not isinstance(original, dict):
+        return []
+    outputs = []
+    seen = set()
+    for key in dict.fromkeys((*_ASSET_KEYS, *original)):
+        assets = original.get(key)
+        if not isinstance(assets, list) or len(assets) < 2 or not (items := accepted[key]):
+            continue
+        known = key in _ASSET_KEYS
+        if not known and (
+            not primary or key.lower() in _INPUT_KEYS or any(part in key.lower() for part in _SECONDARY_FILE_KEYS)
+        ):
+            continue
+        urls = [url for item in items if (url := _file_url(item)) and (known or "content_type" in item)]
+        outputs.extend({"url": url} for url in urls if url not in seen)
+        seen.update(urls)
+    return outputs
+
+
+def build_response(model_id: str, result: Any) -> dict[str, Any]:
+    """Build the runner's JSON body for a fal result (pure, unit-testable)."""
+    moderated = moderated_output_response(model_id, result)
+    if moderated:
+        return moderated
+    original, result = result, _without_flagged_images(result)
+    weights = extract_trainer_weights(result)
+    if weights:
+        # The weights are the asset. The whole provider payload rides along as
+        # `raw` because a trainer's other outputs (config_file, preprocessed
+        # debug output) are part of the product and have no other channel.
+        return {"url": weights, "model_id": model_id, "raw": result}
+    url = extract_url(result)
+    outputs = _batch_outputs(original, result, url)
+    if not url and outputs:
+        url = outputs[0]["url"]
+    if url:
+        out: dict[str, Any] = {"url": url, "model_id": model_id}
+        if outputs:
+            out["outputs"] = outputs
+        # Additive: only draft-tier caps carry this, so non-draft responses keep
+        # their exact existing shape rather than growing a null field.
+        draft_cache_url = extract_draft_cache_url(result)
+        if draft_cache_url:
+            out["draft_cache_url"] = draft_cache_url
+        usage = extract_usage(result)
+        if usage:
+            out["usage"] = usage
+        seed = extract_seed(result)
+        if seed is not None:
+            out["seed"] = seed
+        return out
+    text = extract_text(result)
+    if text:
+        out_text: dict[str, Any] = {"text": text, "model_id": model_id}
+        chunks = extract_chunks(result)
+        if chunks:
+            out_text["chunks"] = chunks
+        usage = extract_usage(result)
+        if usage:
+            out_text["usage"] = usage
+        return out_text
+    return {"error": "no asset url in fal result", "model_id": model_id, "raw": result}
+
+
+def response_status(response: dict[str, Any]) -> int:
+    """HTTP status for a built response (pure, unit-testable).
+
+    A result with neither an asset nor text must NOT come back as 200: the
+    caller would book the run as a success, be billed for it, and only discover
+    the failure when someone opens the missing asset. A content-policy refusal
+    of the output is the caller's content, not a gateway fault: 422, like
+    fal's own refusal of the input (rejected_input_response).
+    """
+    if "error" not in response:
+        return 200
+    return 422 if response.get("kind") == "content_policy" else 502
+
+
+def is_start_timeout(exc: BaseException) -> bool:
+    """fal's own "did not start within the start timeout" refusal (pure).
+
+    fal answers 504 with an X-Fal-Request-Timeout-Type header when a request
+    hit the caller-set start timeout — cancelled before processing, not billed.
+    Any other 504 (an ingress blip) is not this and must not be relabelled.
+    """
+    if getattr(exc, "status_code", None) != 504:
+        return False
+    headers = getattr(exc, "response_headers", None) or {}
+    return any(k.lower() == "x-fal-request-timeout-type" for k in headers)
+
+
+def is_cancel_too_late(exc: BaseException) -> bool:
+    """fal's answer to cancelling a request that already finished (pure).
+
+    The queue API documents 400 {"status": "ALREADY_COMPLETED"}, its only 400 on
+    this endpoint. Nothing is left to cancel, so it is not a failure. Depending
+    on its version, the SDK raises httpx.HTTPStatusError (status on `.response`)
+    or an error with its own `status_code`.
+    """
+    response = getattr(exc, "response", None)
+    status = getattr(exc, "status_code", None) or getattr(response, "status_code", None)
+    return status == 400
+
+
+def ran_after_start_response(model_id: str, elapsed_s: float) -> dict[str, Any]:
+    """Body for fal's start-timeout 504 on a request that ran: not retryable as free, and explicit about billing."""
+    return {
+        "error": (
+            f"provider_failed_after_start: {model_id} ran at the provider and then ended with its start-timeout "
+            f"answer after {elapsed_s:.0f}s (the provider re-queued it); no result came back and the provider "
+            "may have been billed"
+        ),
+        "model_id": model_id,
+        "retryable": False,
+    }
+
+
+def rejected_input_response(model_id: str, exc: BaseException) -> dict[str, Any] | None:
+    """Body for fal refusing the caller's input (pure), or None for any other failure.
+
+    fal answers 422 for input validation, its content-policy refusals included:
+    seedance-2.5 i2v refused a people-free sunset with `content_policy_violation`
+    (2026-11-16, 0 billable units). That is the caller's input, not a gateway
+    fault, and the same input fails the same way, so it is not retryable. Any other
+    status (401/403 are our key, 429 our rate limit) stays a 502.
+    """
+    if getattr(exc, "status_code", None) != 422:
+        return None
+    detail = str(exc)
+    # `kind` splits the two refusals a caller must handle oppositely (LPA-516): a content-policy
+    # refusal is one provider's moderation, so another provider may take the same input; a
+    # validation refusal (bad enum, invalid voice id, a missing side) fails on every provider the
+    # same way, so the caller must change the input, not move it.
+    kind = "content_policy" if "content_policy_violation" in detail else "validation"
+    reason = " (content_policy_violation)" if kind == "content_policy" else " (validation)"
+    body: dict[str, Any] = {
+        "error": f"provider_rejected_input: {model_id} refused the input{reason}: {detail}",
+        "model_id": model_id,
+        "retryable": False,
+        "kind": kind,
+    }
+    headers = getattr(exc, "response_headers", None) or {}
+    billable = next((v for k, v in headers.items() if k.lower() == "x-fal-billable-units"), None)
+    if billable is not None:
+        body["provider_billable_units"] = billable
+    return body
+
+
+def start_timeout_response(model_id: str, start_timeout: float | None = None) -> dict[str, Any]:
+    """Body for a provider-queue timeout: retryable, and explicit that nothing ran."""
+    waited = START_TIMEOUT_S if start_timeout is None else start_timeout
+    return {
+        "error": (
+            f"provider_queue_timeout: {model_id} did not start at the provider within "
+            f"{waited:.0f}s (provider queue full) — cancelled before processing, not billed by the provider"
+        ),
+        "model_id": model_id,
+        "retryable": True,
+    }
+
+
+# The lease belongs to the SDK operation, including time before /generate.
+LEASE_S: float = _env_seconds("LR_FAL_LEASE_S", 60.0, 0.0)
+CLEANUP_TIMEOUT_S = 5.0
+# How long a request for a session waits for the session's O2R reserve event
+# (LPA-351): Node can proxy the first request before the event is read. It was a
+# fixed 5 s, which a short backlog on the event stream outlasted; it stays well
+# under the 60 s lease.
+RESERVE_WAIT_S: float = _env_seconds("LR_FAL_RESERVE_WAIT_S", 15.0, 0.0)  # type: ignore[assignment]
+# A request that had to wait for its reserve event logs reserve_wait_ms (LPA-359);
+# above this it is a warning: the lag is approaching the SDK's per-request timeout
+# (LR_SESSION_HTTP_TIMEOUT_S, which must stay above RESERVE_WAIT_S).
+RESERVE_WAIT_WARN_MS = 5000
+SSE_HEARTBEAT_S = 10.0
+
+
+class FalJob:
+    def __init__(self, session_id, meta):
+        self.session_id = session_id
+        self.meta = meta
+        self.submission = None
+        self.handle = None
+        self.provider_finished = False
+
+    async def cancel(self):
+        if self.provider_finished or (self.submission is None and self.handle is None):
+            return None
+        if self.submission is not None and not self.submission.done():
+            pending = asyncio.create_task(self._cancel_provider())
+            # Also cancel submission if the cleanup never starts awaiting it.
+            pending.add_done_callback(lambda _: self.submission.cancel())
+            return pending
+        await self._cancel_provider()
+
+    async def _cancel_provider(self):
+        if self.handle is None:
+            try:
+                self.handle = await self.submission
+            except Exception:
+                return  # The request failure is reported by run().
+        try:
+            await asyncio.wait_for(self.handle.cancel(), CLEANUP_TIMEOUT_S)
+        except Exception as exc:
+            if is_cancel_too_late(exc):
+                log.info("Fal request for session %s finished before the cancel", self.session_id)
+                return
+            log.warning("Fal cancellation failed for session %s", self.session_id, exc_info=True)
+
+    async def run(self, payload, report_progress):
+        model_id = payload["model_id"]
+        start_timeout = start_timeout_for(model_id, self.meta)
+        submitted_at = asyncio.get_running_loop().time()
+        provider_started = False
+        deadline = asyncio.timeout(CLIENT_TIMEOUT_S)
+        failure = None
+        try:
+            self.submission = asyncio.create_task(fal_client.submit_async(
+                model_id, arguments=build_input(payload, self.meta), start_timeout=start_timeout,
+                headers=dict(OBJECT_LIFECYCLE_HEADERS),
+            ))
+            async with deadline:
+                # Keep the HTTP request alive so cancellation can collect a late handle.
+                handle = self.handle = await asyncio.shield(self.submission)
+                last_status = None
+                async for update in handle.iter_events(with_logs=True, interval=QUEUE_POLL_INTERVAL_S):
+                    status_name = type(update).__name__
+                    if status_name == "InProgress":
+                        provider_started = True
+                    if status_name != last_status:
+                        # One line per change, so a long provider wait shows its states (LPA-506).
+                        log.info("Fal request %s for session %s is %s after %.0fs",
+                                 getattr(handle, "request_id", None), self.session_id, status_name,
+                                 asyncio.get_running_loop().time() - submitted_at)
+                        last_status = status_name
+                    # Only progress metadata, never the provider result or binary.
+                    progress = {"status": status_name}
+                    if hasattr(update, "position"):
+                        progress["position"] = update.position
+                    logs = getattr(update, "logs", None)
+                    if logs:
+                        progress["logs"] = [
+                            {k: entry[k] for k in ("message", "timestamp", "level")
+                             if isinstance(entry.get(k), (str, int, float))}
+                            for entry in logs if isinstance(entry, dict)
+                        ]
+                    report_progress(progress)
+                result = await handle.get(interval=QUEUE_POLL_INTERVAL_S)
+                self.provider_finished = True
+                if isinstance(result, bytes):
+                    return Result(200, result, "application/octet-stream")
+                result = build_response(model_id, result)
+                status = response_status(result)
+        except Exception as exc:
+            failure = exc
+            if deadline.expired():
+                request_id = getattr(self.handle, "request_id", None)
+                label = f"Request {request_id}" if request_id else "Request"
+                error = f"{label} timed out after {CLIENT_TIMEOUT_S} seconds"
+            else:
+                error = str(exc)
+            elapsed = asyncio.get_running_loop().time() - submitted_at
+            late = start_timeout is not None and elapsed > start_timeout + START_TIMEOUT_GRACE_S
+            start_expired = is_start_timeout(exc)
+            if start_expired and (provider_started or late):
+                status = 502
+                result = ran_after_start_response(model_id, elapsed)
+            elif (rejected := rejected_input_response(model_id, exc)) is not None:
+                status = 422
+                result = rejected
+            else:
+                status = 503 if start_expired else 502
+                result = (start_timeout_response(model_id, start_timeout) if start_expired
+                              else {"error": error, "model_id": model_id})
+        if status != 200:
+            response = getattr(failure, "response", None)
+            request_id = getattr(self.handle, "request_id", None) or getattr(failure, "request_id", None)
+            if not request_id:
+                headers = getattr(failure, "response_headers", None) or getattr(response, "headers", None) or {}
+                request_id = next((value for name, value in headers.items() if name.lower() == "x-fal-request-id"), None)
+            category = type(failure).__name__ if failure is not None else "invalid_provider_result"
+            log.warning("%s", json.dumps({
+                "event": "fal_job_failed", "model_id": model_id, "session_id": self.session_id,
+                "fal_request_id": request_id, "error_category": result.get("kind", category),
+                "upstream_status": getattr(failure, "status_code", None) or getattr(response, "status_code", None),
+            }))
+        return Result(status, result)
+
+
+def fal_sessions(catalog, lease_s=None, **options):
+    models = {APP_PREFIX + name: meta for name, meta in catalog.items()} if catalog else {APP_ID: {}}
+    return Sessions(
+        LEASE_S if lease_s is None else lease_s, lambda sid, name: FalJob(sid, models[name]), initial_state="submitting",
+        reserve_wait_s=RESERVE_WAIT_S, reserve_warn_ms=RESERVE_WAIT_WARN_MS, logger=log,
+        shutdown_timeout_s=5.0, **options,
+    )
+
+
+def add_fal_routes(app, sessions, route=None):
+    add_routes(app, sessions, route=route, sse_heartbeat=lambda: SSE_HEARTBEAT_S)
+
+    def validate(backend, payload):
+        if not isinstance(payload, dict) or not isinstance(payload.get("model_id"), str) or not payload["model_id"].strip():
+            raise web.HTTPBadRequest(text="model_id is required")
+        if backend.meta.get("model_id") and payload["model_id"] != backend.meta["model_id"]:
+            raise web.HTTPBadRequest(text="model_id does not match the reserved offering")
+
+    async def generate(request):
+        return await submit_request(
+            request, sessions, route=route, validate=validate,
+            conflict="session already has different generation parameters",
+        )
+
+    app.router.add_post((route.path if route else "") + "/generate", generate)
+
+
+async def _handle_health(_: web.Request) -> web.Response:
+    return web.json_response({"status": "ok"})
+
+
+def _parse_args() -> argparse.Namespace:
+    p = argparse.ArgumentParser(description="Generic fal proxy Live Runner app.")
+    p.add_argument("--orchestrator", default="https://orchestrator:8935")
+    p.add_argument("--orchSecret", default=os.getenv("ORCH_SECRET"))
+    p.add_argument("--runner-url", default="http://fal-app:8990")
+    p.add_argument("--host", default="0.0.0.0")
+    # Fallback price/capacity for the shared-app path (no catalog). Per-model
+    # registration takes price and capacity from models.json instead.
+    # SDK signature is price/currency/unit — NOT price_per_unit/pixels_per_unit.
+    p.add_argument("--price", type=float, default=float(os.getenv("LR_PRICE", "0")))
+    p.add_argument("--capacity", type=int, default=int(os.getenv("LR_CAPACITY", "4")))
+    p.add_argument("--models", default=os.getenv("LR_MODELS_FILE"))
+    args = p.parse_args()
+    if not args.orchSecret or not args.orchSecret.strip():
+        p.error("set ORCH_SECRET or pass --orchSecret")
+    return args
+
+
+def create_app(args, catalog, override=None, *, lease_s=LEASE_S, register_runner=None):
+    if register_runner is None:
+        from livepeer_gateway.live_runner import register_runner
+
+    sessions = fal_sessions(catalog, lease_s)
+    capacity = capacity_overrides(os.getenv("LR_CAPACITY_OVERRIDES"))
+    unknown = sorted(set(capacity) - set(catalog))
+    if unknown:
+        log.warning("LR_CAPACITY_OVERRIDES names capabilities not in the catalog: %s", unknown)
+    if override is not None:
+        log.warning("LR_PRICE_OVERRIDE set: every capability is advertised at %s USD", override)
+
+    async def _register(name, meta):
+        app_id = f"{APP_PREFIX}{name}" if name else APP_ID
+        reg = None
+        reg = await register_runner(  # Livepeer: 1
+            args.orchestrator,
+            secret=args.orchSecret,
+            runner_url=args.runner_url,
+            app=app_id,
+            mode="persistent",
+            price=effective_price(meta, args.price, override),
+            currency="usd",
+            # per-call fixed price, matching echo-app/runners-offchain.json
+            unit="fixed",
+            capacity=effective_capacity(name, meta, args.capacity, capacity),
+            **sessions.standalone_callbacks(app_id, lambda: reg),
+        )
+        return reg
+
+    registrations = []
+    registration_retry = None
+
+    async def _on_startup(app: web.Application) -> None:
+        nonlocal registration_retry
+        if not catalog:
+            # No catalog: retain the shared app name and default price/capacity.
+            reg = await _register(None, {})
+            registrations.append(reg)
+            log.info("registered runner_id=%s app=%s (shared, no catalog)", reg.runner_id, APP_ID)
+            return
+        # Bounded concurrency: 170 sequential registrations is minutes of startup,
+        # and an unbounded gather stampedes the orchestrator.
+        sem = asyncio.Semaphore(8)
+
+        async def _guarded(n: str, m: dict):
+            async with sem:
+                try:
+                    return n, await _register(n, m)
+                except Exception as exc:  # noqa: BLE001 — one bad model must not sink the app
+                    log.warning("register failed for %s: %s", n, exc)
+                    return n, None
+
+        results = await asyncio.gather(*(_guarded(n, m) for n, m in catalog.items()))
+        ok = [(n, r) for n, r in results if r is not None]
+        registrations.extend(r for _, r in ok)
+        log.info("registered %d/%d per-model apps (prefix %s)", len(ok), len(catalog), APP_PREFIX)
+        missing = {n: catalog[n] for n, r in results if r is None}
+        if missing:
+            log.warning("%d apps were refused; retrying every %ss", len(missing), RETRY_DELAY_S)
+            registration_retry = asyncio.create_task(register_missing(missing, _register, registrations))
+
+    async def _on_shutdown(app: web.Application) -> None:
+        await cancel_quietly(registration_retry)
+        await sessions.close()
+
+    async def _on_cleanup(app: web.Application) -> None:
+        for reg in registrations:
+            with suppress(Exception):
+                await reg.close()  # Livepeer: 2
+
+    app = web.Application()
+    app[SESSIONS_KEY] = sessions
+    add_fal_routes(app, sessions)
+    app.router.add_get("/health", _handle_health)
+    app.on_startup.append(_on_startup)
+    app.on_shutdown.append(_on_shutdown)
+    app.on_cleanup.append(_on_cleanup)
+    return app
+
+
+def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    args = _parse_args()
+    catalog = (
+        _load_models(_MODELS_DEFAULT)
+        if args.models is None
+        else _load_models(args.models, required=True)
+    )
+    web.run_app(create_app(args, catalog, price_override()), host=args.host, port=8990)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,13 @@
+**
+!Dockerfile
+!README.md
+!pyproject.toml
+!src/
+!src/livepeer_tool_ffmpeg/
+!src/livepeer_tool_ffmpeg/*.py
+!tool-sdk/
+!tool-sdk/README.md
+!tool-sdk/pyproject.toml
+!tool-sdk/src/
+!tool-sdk/src/livepeer_tool_sdk/
+!tool-sdk/src/livepeer_tool_sdk/*.py

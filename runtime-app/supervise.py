@@ -1,0 +1,25 @@
+"""Run a managed FFmpeg job in its own process group."""
+import json
+import os
+
+from livepeer_tool_ffmpeg.supervise import run
+
+
+async def execute_process(worker_path, timeout, cap, params, work_dir, auth, record_failure):
+    # Each job gets a fresh process group and only the environment needed by FFmpeg.
+    child_env = {key: os.environ[key] for key in ("PATH", "PYTHONPATH", "LANG") if key in os.environ}
+    child_env.update(HOME="/tmp", TMPDIR="/tmp")
+    payload = {"capability": cap.name, "params": params, "work_dir": str(work_dir)}
+    code, output = await run(
+        ["python", str(worker_path)], json.dumps(payload).encode(), timeout, child_env,
+    )
+    record_failure("worker_exit" if code else "invalid_worker_output", code or None)
+    if code or len(output) > 1048576:
+        return 502, {"error": "tool job failed"}
+    result = json.loads(output)
+    if "error" in result:
+        status = result.get("status", 400)
+        if type(status) is int and 400 <= status <= 599:
+            record_failure("worker_timeout" if result.get("timed_out") is True else "tool_error")
+        return status, {"error": result["error"]}
+    return 200, result
