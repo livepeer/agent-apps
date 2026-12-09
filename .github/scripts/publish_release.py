@@ -6,9 +6,12 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import tomllib
 
 
-ASSETS = ("fal.toml", "tools.toml")
+TOML_ASSETS = ("fal.toml", "tools.toml")
+OPENAPI_ASSETS = ("fal.openapi.json", "tools.openapi.json")
+ASSETS = TOML_ASSETS + OPENAPI_ASSETS
 IMAGES = ("runtime", "fal", "tool-adapter", "ffmpeg")
 
 
@@ -36,7 +39,9 @@ def notes_for(repository, tag, commit, images):
         "Both definitions use the runtime image above.", "",
     ])
     download = f"https://github.com/{repository}/releases/download/{tag}"
-    lines.extend(f"- [{name}]({download}/{name})" for name in ASSETS)
+    lines.extend(f"- [{name}]({download}/{name})" for name in TOML_ASSETS)
+    lines.extend(["", "## App session OpenAPI specifications", ""])
+    lines.extend(f"- [{name}]({download}/{name})" for name in OPENAPI_ASSETS)
     return "\n".join(lines) + "\n"
 
 
@@ -48,6 +53,12 @@ def publish(repository, commit, directory, images):
         name: "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
         for name, path in files.items()
     }
+    download = f"https://github.com/{repository}/releases/download/{tag}"
+    for name in TOML_ASSETS:
+        kind = name.removesuffix(".toml")
+        definition = tomllib.loads(files[name].read_text(encoding="utf-8"))
+        if definition.get("openapi_url") != f"{download}/{kind}.openapi.json":
+            raise ValueError(f"{name} must link to the matching OpenAPI asset on release {tag}")
     notes = notes_for(repository, tag, commit, images)
 
     release = gh("release", "view", tag, "--repo", repository, "--json", "databaseId,isDraft",
@@ -92,13 +103,13 @@ def publish(repository, commit, directory, images):
         if asset is None:
             missing.append(str(path))
         elif asset["state"] != "uploaded" or asset["digest"] != checksums[name]:
-            raise ValueError(f"existing release asset {name} differs from the verified TOML")
+            raise ValueError(f"existing release asset {name} differs from the verified file")
 
     if draft and missing:
         gh("release", "upload", tag, *missing, "--repo", repository, json_output=False)
         assets = {asset["name"]: asset for asset in gh("api", f"{release_api}/assets")}
     if {name: asset["digest"] for name, asset in assets.items() if asset["state"] == "uploaded"} != checksums:
-        raise ValueError(f"release {tag} does not have all verified TOMLs")
+        raise ValueError(f"release {tag} is missing verified definition assets")
 
     if draft:
         release_info = gh("api", "--method", "PATCH", release_api, "--input", "-", payload={
@@ -123,7 +134,7 @@ def main():
         parser.exit(1, f"{error}\n")
     print(url)
     with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a") as summary:
-        summary.write(f"[Download the verified TOMLs and copy the image digests]({url})\n")
+        summary.write(f"[Download the verified TOMLs and OpenAPI specs and copy the image digests]({url})\n")
 
 
 if __name__ == "__main__":

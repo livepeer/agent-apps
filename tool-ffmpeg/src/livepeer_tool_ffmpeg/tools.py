@@ -41,6 +41,10 @@ from livepeer_tool_sdk import ToolError, sdk, tool
 # and what every one of these schemas declares.
 _VIDEO_KEYS = ("source_url", "video_url", "url")
 _IMAGE_KEYS = ("source_url", "image_url", "url")
+_OVERLAY_BASE_KEYS = ("base_url", "source_url", "video_url")
+_OVERLAY_ASSET_KEYS = ("overlay_url", "image_url")
+_MUX_VIDEO_KEYS = ("video_url", "source_url")
+_MUX_AUDIO_KEYS = ("audio_url",)
 
 logger = logging.getLogger(__name__)
 
@@ -893,6 +897,8 @@ def _remux_mp4(inp: Path, out: Path) -> bool:
 
 @tool(
     "ffmpeg-trim",
+    media_inputs=(_VIDEO_KEYS,),
+    exactly_one=("end_sec", "duration_sec"),
     schema={
         "source_url": {"type": "string", "format": "url"},
         "start_sec": {"type": "number", "min": 0.0},
@@ -980,6 +986,7 @@ def _build_colorgrade_filter(
 
 @tool(
     "ffmpeg-colorgrade",
+    media_inputs=(_VIDEO_KEYS,),
     schema={
         "source_url": {"type": "string", "format": "url"},
         "preset": {
@@ -1033,6 +1040,7 @@ _KENBURNS_MAX_PIXEL_FRAMES = 3840 * 2160 * 30 * 30
 
 @tool(
     "ffmpeg-kenburns",
+    media_inputs=(_IMAGE_KEYS,),
     schema={
         "source_url": {"type": "string", "format": "url"},
         "duration_sec": {"type": "number", "min": 1.0, "max": 30.0, "default": 5.0},
@@ -1107,6 +1115,7 @@ def ffmpeg_kenburns(params: dict, work_dir: Path, auth: dict) -> dict:
 
 @tool(
     "ffmpeg-denoise",
+    media_inputs=(_VIDEO_KEYS,),
     schema={
         "source_url": {"type": "string", "format": "url"},
         "strength": {"type": "number", "min": 0.0, "max": 97.0, "default": 12.0},
@@ -1145,6 +1154,7 @@ def ffmpeg_denoise(params: dict, work_dir: Path, auth: dict) -> dict:
 
 @tool(
     "ffmpeg-stabilize",
+    media_inputs=(_VIDEO_KEYS,),
     schema={
         "source_url": {"type": "string", "format": "url"},
         "smoothing": {"type": "integer", "min": 1, "max": 100, "default": 15},
@@ -1190,6 +1200,7 @@ _ASPECT_RATIOS = {
 
 @tool(
     "ffmpeg-reframe",
+    media_inputs=(_VIDEO_KEYS,),
     schema={
         "source_url": {"type": "string", "format": "url"},
         "aspect": {
@@ -1344,6 +1355,7 @@ def _ratio(raw: object) -> tuple[int, int] | None:
 
 @tool(
     "ffmpeg-last-frame",
+    media_inputs=(_VIDEO_KEYS,),
     schema={
         "source_url": {"type": "string", "format": "url"},
     },
@@ -1391,6 +1403,7 @@ def ffmpeg_last_frame(params: dict, work_dir: Path, auth: dict) -> dict:
 
 @tool(
     "ffmpeg-silence-cut",
+    media_inputs=(_VIDEO_KEYS,),
     schema={
         "source_url": {"type": "string", "format": "url"},
         "threshold_db": {"type": "number", "min": -80.0, "max": -10.0, "default": -35.0},
@@ -1642,6 +1655,7 @@ def _build_overlay_chain(
 
 @tool(
     "ffmpeg-overlay",
+    media_inputs=(_OVERLAY_BASE_KEYS, _OVERLAY_ASSET_KEYS),
     schema={
         "base_url": {"type": "string", "format": "url"},
         "overlay_url": {"type": "string", "format": "url"},
@@ -1665,6 +1679,7 @@ def _build_overlay_chain(
         # overlay follows over time (the "overlay stuck to a moving subject" demo).
         "track": {
             "type": "array",
+            "min": 1,
             "optional": True,
             "items": {
                 "t": {"type": "number", "min": 0.0},
@@ -1683,10 +1698,10 @@ def _build_overlay_chain(
 )
 def ffmpeg_overlay(params: dict, work_dir: Path, auth: dict) -> dict:
     base_url = sdk.resolve_media_input(
-        params, keys=("base_url", "source_url", "video_url"), label="a base clip URL"
+        params, keys=_OVERLAY_BASE_KEYS, label="a base clip URL"
     )
     over_url = sdk.resolve_media_input(
-        params, keys=("overlay_url", "image_url"), label="an overlay image/clip URL"
+        params, keys=_OVERLAY_ASSET_KEYS, label="an overlay image/clip URL"
     )
     position = params.get("position", "bottom-right")
     scale = float(params.get("scale", 0.2))
@@ -1809,6 +1824,7 @@ _EXPORT_PRESETS: dict[str, dict] = {
 
 @tool(
     "ffmpeg-export",
+    media_inputs=(_VIDEO_KEYS,),
     schema={
         "source_url": {"type": "string", "format": "url"},
         # `required: True` explicitly. The derivation `ToolDef.validate`
@@ -1916,7 +1932,7 @@ _MIX_MAX_DELAY_MS = 30 * 60 * 1000
             "min": 1,
             "max": 8,
             "items": {
-                "url": {"type": "string", "format": "url"},
+                "url": {"type": "string", "format": "url", "required": True},
                 "volume": {"type": "number", "min": 0.0, "max": 4.0, "default": 1.0},
                 "delay_ms": {"type": "integer", "min": 0, "max": _MIX_MAX_DELAY_MS, "default": 0},
             },
@@ -2067,7 +2083,7 @@ def _arrange_source_end(index: int, path: Path, in_s: float) -> float:
             "max": 8,
             "required": True,
             "items": {
-                "url": {"type": "string", "format": "url"},
+                "url": {"type": "string", "format": "url", "required": True},
                 "in_s": {"type": "number", "min": 0.0, "optional": True},
                 "out_s": {"type": "number", "optional": True},
                 "at_s": {"type": "number", "min": 0.0},
@@ -2150,6 +2166,8 @@ def ffmpeg_audio_arrange(params: dict, work_dir: Path, auth: dict) -> dict:
 
 @tool(
     "ffmpeg-loop",
+    media_inputs=(_VIDEO_KEYS,),
+    exactly_one=("count", "target_duration_sec"),
     schema={
         "source_url": {"type": "string", "format": "url"},
         "count": {"type": "integer", "min": 2, "max": 100, "optional": True},
@@ -2207,11 +2225,14 @@ def ffmpeg_loop(params: dict, work_dir: Path, auth: dict) -> dict:
 
 @tool(
     "ffmpeg-burn-subtitles",
+    media_inputs=(_VIDEO_KEYS,),
+    exactly_one=("srt_url", "cues"),
     schema={
         "source_url": {"type": "string", "format": "url"},
         "srt_url": {"type": "string", "format": "url", "optional": True},
         "cues": {
             "type": "array",
+            "min": 1,
             "optional": True,
             "items": {
                 "start_sec": {"type": "number", "min": 0.0},
@@ -2601,6 +2622,7 @@ def _mux_video_end(path: Path, profile: dict, work_dir: Path, *, replace: bool) 
 
 @tool(
     "ffmpeg-mux",
+    media_inputs=(_MUX_VIDEO_KEYS, _MUX_AUDIO_KEYS),
     schema={
         "video_url": {"type": "string", "format": "url"},
         "audio_url": {"type": "string", "format": "url"},
@@ -2642,10 +2664,10 @@ def _mux_video_end(path: Path, profile: dict, work_dir: Path, *, replace: bool) 
 def ffmpeg_mux(params: dict, work_dir: Path, auth: dict) -> dict:
     """Final compose: video track + audio track → MP4 with new audio."""
     v_url = sdk.resolve_media_input(
-        params, keys=("video_url", "source_url"), label="a video URL"
+        params, keys=_MUX_VIDEO_KEYS, label="a video URL"
     )
     a_url = sdk.resolve_media_input(
-        params, keys=("audio_url",), label="an audio URL"
+        params, keys=_MUX_AUDIO_KEYS, label="an audio URL"
     )
     mode = params.get("audio_mode", "replace")
     if mode not in ("replace", "mix"):
@@ -2889,6 +2911,7 @@ def _probe_extent(fmt: dict, streams: list[dict]) -> dict:
 
 @tool(
     "ffprobe-info",
+    media_inputs=(_PROBE_KEYS,),
     schema={
         "source_url": {"type": "string", "format": "url"},
     },

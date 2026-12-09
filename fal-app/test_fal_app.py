@@ -226,11 +226,13 @@ def test_response_status_maps_error_to_502_and_success_to_200():
 
 # ── per-model app registration (one cap per app, so each carries its own price) ──
 
-def test_catalog_loads_every_model_with_a_model_id():
+@pytest.mark.parametrize("required", [False, True])
+def test_catalog_loads_active_models(required):
     app = fal_app
-    cat = app._load_models(str(app._MODELS_DEFAULT))
+    cat = app._load_models(app._MODELS_DEFAULT, required=required)
     assert len(cat) > 100, "the committed catalog should carry the full fal set"
-    assert all(v.get("model_id") for v in cat.values())
+    assert all(model.get("model_id") and model.get("capacity", 1) > 0 for model in cat.values())
+    assert all(model.get("price", 0) > 0 for model in cat.values())
 
 
 def test_app_ids_match_what_the_sdk_builds():

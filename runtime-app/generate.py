@@ -7,6 +7,8 @@ import json
 from pathlib import Path
 import re
 
+from openapi_spec import fal_spec, tools_spec
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -19,35 +21,54 @@ def main():
 
     models = json.loads((args.context / "models.json").read_text(), parse_float=Decimal)["models"]
     tools = json.loads((args.context / "tools.json").read_text(), parse_float=Decimal)
+    registry = json.loads((args.context / "tool-registry.json").read_text())
+    revision = json.loads((args.context / "source-manifest.json").read_text())["source_revision"]
     image = json.loads(args.images.read_text())["apps"]
     if not isinstance(image, str) or not re.fullmatch(r"[^@\s]+@sha256:[0-9a-f]{64}", image):
         parser.error("images.json must provide an image pinned by SHA-256 in 'apps'")
+    if not isinstance(revision, str) or not re.fullmatch(r"[0-9a-f]{40}", revision):
+        parser.error("source-manifest.json must provide a full commit SHA in 'source_revision'")
 
-    fal_rows = {}
+    fal_models = {}
     for name, model in sorted(models.items()):
-        fal_rows[f"storyboard/fal-{name}"] = model.get("price", 0)
-        # Each size variant (LPA-819) is an app of its own, paid fal's cost of its largest request.
-        for variant in model.get("size", {}).get("variants", []):
-            fal_rows[f"storyboard/fal-{name}--{variant['label']}"] = variant["price"]
+        if model.get("capacity") == 0:
+            continue
+        app = f"storyboard/fal-{name}"
+        fal_models[app] = model
+        size = model.get("size") or {}
+        for variant in size.get("variants") or []:
+            fal_models[f"{app}--{variant['label']}"] = {
+                "model_id": model["model_id"],
+                "price": variant["price"],
+                "size_limit": {"kind": size["rule"]["kind"], "max": float(variant["max"])},
+            }
+    if not fal_models:
+        parser.error("models.json must contain at least one enabled Fal model")
     tool_rows = {
         row["name"]: row.get("price_usd", 0)
         for row in tools
         if row.get("kind", "tool") == "tool"
     }
-    definitions = {
-        "fal": definition("fal", fal_rows, image),
-        "tools": definition("tools", tool_rows, image),
+    release = f"https://github.com/livepeer/agent-apps/releases/download/main-{revision}"
+    catalogs = {
+        "fal": ({name: model.get("price", 0) for name, model in fal_models.items()}, fal_spec(fal_models)),
+        "tools": (tool_rows, tools_spec(tool_rows, registry)),
     }
+    files = {}
+    for kind, (prices, spec) in catalogs.items():
+        spec_name = f"{kind}.openapi.json"
+        files[f"{kind}.toml"] = definition(kind, prices, image, f"{release}/{spec_name}")
+        files[spec_name] = json.dumps(spec, indent=2, allow_nan=False) + "\n"
     args.output.mkdir(parents=True, exist_ok=True)
-    for kind, content in definitions.items():
-        output = args.output / f"{kind}.toml"
-        output.write_text(content)
+    for name, content in files.items():
+        output = args.output / name
+        output.write_text(content, encoding="utf-8")
         print(f"{output}: {len(content.encode())} bytes")
 
 
-def definition(kind, rows, image):
+def definition(kind, rows, image, openapi_url):
     quote = json.dumps
-    lines = [f'name = "agent-{kind}"', "schema_version = 1"]
+    lines = [f'name = "agent-{kind}"', "schema_version = 1", f"openapi_url = {quote(openapi_url)}"]
     for index, (name, price) in enumerate(rows.items()):
         amount = Decimal(str(price))
         if not amount.is_finite() or amount < 0:
