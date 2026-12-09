@@ -6,6 +6,10 @@ from urllib.parse import quote
 STRING = {"type": "string"}
 INTEGER = {"type": "integer"}
 URI = {"type": "string", "format": "uri"}
+SESSION_ERRORS = {
+    "404": {"description": "Session or route not found"},
+    "410": {"description": "Session ended or its lease expired"},
+}
 
 
 def object_schema(properties, *required):
@@ -23,13 +27,6 @@ def json_response(description, schema):
     return {"description": description, "content": {"application/json": {"schema": schema}}}
 
 
-def session_errors():
-    return {
-        "404": {"description": "Session or route not found"},
-        "410": {"description": "Session ended or its lease expired"},
-    }
-
-
 def submission(summary, description, schema, bad_request):
     return {"post": {
         "summary": summary,
@@ -39,7 +36,7 @@ def submission(summary, description, schema, bad_request):
             "202": json_response("Submission accepted", schema_ref("SessionStatus")),
             "400": bad_request,
             "409": {"description": "The session already has a submission with different parameters"},
-            **session_errors(),
+            **SESSION_ERRORS,
         },
     }}
 
@@ -47,7 +44,7 @@ def submission(summary, description, schema, bad_request):
 def session_spec(title, results, schemas):
     status_responses = {
         "200": json_response("Current job state", schema_ref("SessionStatus")),
-        **session_errors(),
+        **SESSION_ERRORS,
     }
     return {
         "openapi": "3.1.0",
@@ -80,7 +77,7 @@ def session_spec(title, results, schemas):
                 "summary": "Collect the job result",
                 "responses": {
                     "202": json_response("Result pending", schema_ref("SessionStatus")),
-                    **session_errors(),
+                    **SESSION_ERRORS,
                     **results,
                 },
             }},
@@ -159,7 +156,7 @@ def fal_spec(models):
                 ),
                 "content": {"text/event-stream": {"schema": STRING}},
             },
-            **session_errors(),
+            **SESSION_ERRORS,
         },
     }}
     offerings = {}
@@ -260,7 +257,7 @@ def tools_spec(enabled, registry):
         }],
         "responses": {
             "200": {"description": "Artifact bytes in the artifact's media type", "content": {"*/*": {}}},
-            **session_errors(),
+            **SESSION_ERRORS,
         },
     }}
     for tool in registry:

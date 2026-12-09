@@ -329,7 +329,7 @@ def test_the_runtime_context_carries_the_sizing_module():
 
 
 def test_fal_toml_stays_within_control_centers_app_limit():
-    """Control Center refuses a definition with more than 256 apps (control-center schema/v1.go). fal.toml lists every
-    model plus every variant, so only the busiest size-priced models carry variants until that limit is raised."""
-    apps = len(MODELS) + sum(len(e["size"]["variants"]) for e in SIZED.values())
-    assert apps <= 256, f"fal.toml would list {apps} apps; Control Center allows 256"
+    """Control Center accepts up to 1,024 entries in a definition."""
+    active = (row for row in MODELS.values() if row.get("capacity") != 0)
+    apps = sum(1 + len(row.get("size", {}).get("variants", [])) for row in active)
+    assert apps <= 1024, f"fal.toml would list {apps} apps; Control Center allows 1,024"

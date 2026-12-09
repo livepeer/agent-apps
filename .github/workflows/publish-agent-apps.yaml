@@ -129,7 +129,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: livepeer/control-center
-          ref: 71553f687463a2bfa45f1529b896a78fd794430d
+          ref: d320f667109c7c7650c63d512f6ec6d0babb22eb # livepeer/control-center#162
           path: .control-center
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
