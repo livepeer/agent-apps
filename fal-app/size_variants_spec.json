@@ -1,0 +1,1112 @@
+{
+ "_what": "Hand-reviewed size rules and variant maximums per size-priced fal capability (LPA-819). build_variants.py turns this plus catalogue-prices.json into variants.json.",
+ "_generated_from": "fal OpenAPI input schemas, 2026-12-09; review every change by hand",
+ "spec": {
+  "eleven-v4-tts": {
+   "rule": {
+    "kind": "characters",
+    "param": "text"
+   },
+   "maxes": [
+    0.5,
+    1,
+    2,
+    5
+   ]
+  },
+  "eleven-v4-turbo-tts": {
+   "rule": {
+    "kind": "characters",
+    "param": "text"
+   },
+   "maxes": [
+    0.5,
+    1,
+    2,
+    5
+   ]
+  },
+  "flux-2-lora": {
+   "rule": {
+    "kind": "megapixels",
+    "default_image_size": "landscape_4_3",
+    "default_num_images": 1
+   },
+   "maxes": [
+    1,
+    2,
+    4,
+    8,
+    16
+   ]
+  },
+  "flux-dev": {
+   "rule": {
+    "kind": "megapixels",
+    "default_image_size": "landscape_4_3",
+    "default_num_images": 1
+   },
+   "maxes": [
+    1,
+    2,
+    4,
+    8,
+    16
+   ]
+  },
+  "flux-flex": {
+   "rule": {
+    "kind": "megapixels",
+    "default_image_size": "landscape_4_3",
+    "default_num_images": 1
+   },
+   "maxes": [
+    1,
+    2,
+    4,
+    8,
+    16
+   ]
+  },
+  "flux-schnell": {
+   "rule": {
+    "kind": "megapixels",
+    "default_image_size": "landscape_4_3",
+    "default_num_images": 1
+   },
+   "maxes": [
+    1,
+    2,
+    4,
+    8,
+    16
+   ]
+  },
+  "gemini-38-flash-lite-tts": {
+   "rule": {
+    "kind": "characters",
+    "param": "prompt"
+   },
+   "maxes": [
+    0.5,
+    1,
+    2,
+    5
+   ]
+  },
+  "gemini-38-flash-tts": {
+   "rule": {
+    "kind": "characters",
+    "param": "prompt"
+   },
+   "maxes": [
+    0.5,
+    1,
+    2,
+    5
+   ]
+  },
+  "gemini-tts": {
+   "rule": {
+    "kind": "characters",
+    "param": "prompt"
+   },
+   "maxes": [
+    0.5,
+    1,
+    2,
+    5
+   ]
+  },
+  "grok-imagine-lite-i2v": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 6,
+    "tier": {
+     "param": "resolution",
+     "allowed": [
+      "480p"
+     ],
+     "default": "480p"
+    }
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15
+   ]
+  },
+  "grok-imagine-lite-t2v": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 6,
+    "tier": {
+     "param": "resolution",
+     "allowed": [
+      "480p"
+     ],
+     "default": "480p"
+    }
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15
+   ]
+  },
+  "grok-imagine-video": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 6
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15
+   ]
+  },
+  "grok-imagine-video-ref2v": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 8
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15
+   ]
+  },
+  "grok-imagine-video-t2v": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 6
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15
+   ]
+  },
+  "grok-tts": {
+   "rule": {
+    "kind": "characters",
+    "param": "text"
+   },
+   "maxes": [
+    0.5,
+    1,
+    2,
+    5
+   ]
+  },
+  "h3-max-extend": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 5,
+    "tier": {
+     "param": "resolution",
+     "allowed": [
+      "480p"
+     ],
+     "default": "480p"
+    }
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15
+   ]
+  },
+  "h3-max-insert": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 5,
+    "tier": {
+     "param": "resolution",
+     "allowed": [
+      "480p"
+     ],
+     "default": "480p"
+    }
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    13
+   ]
+  },
+  "ideogram-v4": {
+   "rule": {
+    "kind": "megapixels",
+    "default_image_size": "square_hd",
+    "default_num_images": 1
+   },
+   "maxes": [
+    1,
+    2,
+    4,
+    8,
+    16
+   ]
+  },
+  "inworld-tts": {
+   "rule": {
+    "kind": "characters",
+    "param": "text"
+   },
+   "maxes": [
+    0.5,
+    1,
+    2,
+    5
+   ]
+  },
+  "kling-o3-i2v": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": "5"
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15
+   ]
+  },
+  "kling-o3-ref2v": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": "5"
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15
+   ]
+  },
+  "kling-o3-t2v": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": "5"
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15
+   ]
+  },
+  "kling-v3-turbo-i2v": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": "5"
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15
+   ]
+  },
+  "kling-v3-turbo-pro-i2v": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": "5"
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15
+   ]
+  },
+  "kling-v3-turbo-pro-t2v": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": "5"
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15
+   ]
+  },
+  "kling-v3-turbo-t2v": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": "5"
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15
+   ]
+  },
+  "krea-2-lora": {
+   "rule": {
+    "kind": "megapixels",
+    "default_image_size": "square_hd",
+    "default_num_images": 1
+   },
+   "maxes": [
+    1,
+    2,
+    4,
+    8,
+    16
+   ]
+  },
+  "krea-2-os": {
+   "rule": {
+    "kind": "megapixels",
+    "default_image_size": "square_hd",
+    "default_num_images": 1
+   },
+   "maxes": [
+    1,
+    2,
+    4,
+    8,
+    16
+   ]
+  },
+  "ltx-extend": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 5
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15,
+    20
+   ]
+  },
+  "ltx-q-a2v": {
+   "rule": {
+    "kind": "frames",
+    "param": "num_frames",
+    "default": 121,
+    "fps": 24
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15,
+    20
+   ]
+  },
+  "ltx-q-a2v-lora": {
+   "rule": {
+    "kind": "frames",
+    "param": "num_frames",
+    "default": 121,
+    "fps": 24
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15,
+    20
+   ]
+  },
+  "ltx-q-extend": {
+   "rule": {
+    "kind": "frames",
+    "param": "num_frames",
+    "default": 121,
+    "fps": 24
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15,
+    20
+   ]
+  },
+  "ltx-q-hdr": {
+   "rule": {
+    "kind": "frames",
+    "param": "num_frames",
+    "default": 121,
+    "fps": 24
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15,
+    20
+   ]
+  },
+  "ltx-q-hdr-lora": {
+   "rule": {
+    "kind": "frames",
+    "param": "num_frames",
+    "default": 121,
+    "fps": 24
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15,
+    20
+   ]
+  },
+  "ltx-q-i2v": {
+   "rule": {
+    "kind": "frames",
+    "param": "num_frames",
+    "default": 121,
+    "fps": 24
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15,
+    20
+   ]
+  },
+  "ltx-q-i2v-lora": {
+   "rule": {
+    "kind": "frames",
+    "param": "num_frames",
+    "default": 121,
+    "fps": 24
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15,
+    20
+   ]
+  },
+  "ltx-q-ingredient": {
+   "rule": {
+    "kind": "frames",
+    "param": "num_frames",
+    "default": 121,
+    "fps": 24
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15,
+    20
+   ]
+  },
+  "ltx-q-ref2v": {
+   "rule": {
+    "kind": "frames",
+    "param": "num_frames",
+    "default": 121,
+    "fps": 24
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15,
+    20
+   ]
+  },
+  "ltx-q-ref2v-lora": {
+   "rule": {
+    "kind": "frames",
+    "param": "num_frames",
+    "default": 121,
+    "fps": 24
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15,
+    20
+   ]
+  },
+  "ltx-q-t2v": {
+   "rule": {
+    "kind": "frames",
+    "param": "num_frames",
+    "default": 121,
+    "fps": 24
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15,
+    20
+   ]
+  },
+  "ltx-q-t2v-lora": {
+   "rule": {
+    "kind": "frames",
+    "param": "num_frames",
+    "default": 121,
+    "fps": 24
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15,
+    20
+   ]
+  },
+  "minimax-h3-i2v": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 5,
+    "tier": {
+     "param": "resolution",
+     "allowed": [
+      "768p"
+     ],
+     "default": "768p"
+    }
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15
+   ]
+  },
+  "minimax-h3-ref2v": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 5,
+    "tier": {
+     "param": "resolution",
+     "allowed": [
+      "768p"
+     ],
+     "default": "768p"
+    }
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15
+   ]
+  },
+  "minimax-h3-t2v": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 5,
+    "tier": {
+     "param": "resolution",
+     "allowed": [
+      "768p"
+     ],
+     "default": "768p"
+    }
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15
+   ]
+  },
+  "mirelo-sfx": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 10
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15,
+    20,
+    30,
+    60
+   ]
+  },
+  "mirelo-sfx-extend": {
+   "rule": {
+    "kind": "duration",
+    "param": "append_duration",
+    "default": 10
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15,
+    20,
+    30,
+    57
+   ]
+  },
+  "mirelo-sfx-v2v": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 10
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15,
+    20,
+    30,
+    60
+   ]
+  },
+  "nemotron-omni": {
+   "rule": {
+    "kind": "tokens",
+    "default_max_tokens": 1024
+   },
+   "maxes": [
+    2,
+    4,
+    8,
+    16,
+    24
+   ]
+  },
+  "pixelcut-loop": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 5,
+    "tier": {
+     "param": "resolution",
+     "allowed": [
+      "480p"
+     ],
+     "default": "480p"
+    }
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15
+   ]
+  },
+  "pixverse-i2v": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 5
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15
+   ]
+  },
+  "pixverse-ref2v": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 5
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15
+   ]
+  },
+  "pixverse-t2v": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 5
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15
+   ]
+  },
+  "pixverse-transition": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 5
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15
+   ]
+  },
+  "qwen-2512-lora": {
+   "rule": {
+    "kind": "megapixels",
+    "default_image_size": "landscape_4_3",
+    "default_num_images": 1
+   },
+   "maxes": [
+    1,
+    2,
+    4,
+    8,
+    16
+   ]
+  },
+  "ray-32-reframe": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 10.0,
+    "tier": {
+     "param": "resolution",
+     "allowed": [
+      "540p"
+     ],
+     "default": "540p"
+    }
+   },
+   "maxes": [
+    5,
+    10
+   ]
+  },
+  "seedance-25-i2v": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": "auto",
+    "auto": 30.0,
+    "tier": {
+     "param": "resolution",
+     "allowed": [
+      "480p"
+     ],
+     "default": "480p"
+    }
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15,
+    20,
+    25,
+    30
+   ]
+  },
+  "seedance-25-ref2v": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": "auto",
+    "auto": 30.0,
+    "tier": {
+     "param": "resolution",
+     "allowed": [
+      "480p"
+     ],
+     "default": "480p"
+    }
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15,
+    20,
+    25,
+    30
+   ]
+  },
+  "seedance-25-t2v": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": "auto",
+    "auto": 30.0,
+    "tier": {
+     "param": "resolution",
+     "allowed": [
+      "480p"
+     ],
+     "default": "480p"
+    }
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15,
+    20,
+    25,
+    30
+   ]
+  },
+  "seedance-i2v": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": "auto",
+    "auto": 15.0
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15
+   ]
+  },
+  "seedance-i2v-fast": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": "auto",
+    "auto": 15.0
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15
+   ]
+  },
+  "seedance-mini-i2v": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": "auto",
+    "auto": 15.0
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15
+   ]
+  },
+  "seedance-mini-ref2v": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": "auto",
+    "auto": 15.0
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15
+   ]
+  },
+  "seedance-mini-t2v": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": "auto",
+    "auto": 15.0
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15
+   ]
+  },
+  "sfx": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 8
+   },
+   "maxes": [
+    5,
+    8,
+    10,
+    15,
+    20,
+    30
+   ]
+  },
+  "sonilo-t2m": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 90
+   },
+   "maxes": [
+    10,
+    30,
+    60,
+    120,
+    300,
+    600
+   ]
+  },
+  "veo-i2v": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": "8s",
+    "tier": {
+     "param": "resolution",
+     "allowed": [
+      "1080p",
+      "720p"
+     ],
+     "default": "1080p"
+    }
+   },
+   "maxes": [
+    4,
+    6,
+    8
+   ]
+  },
+  "veo-t2v": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": "8s",
+    "tier": {
+     "param": "resolution",
+     "allowed": [
+      "1080p",
+      "720p"
+     ],
+     "default": "1080p"
+    }
+   },
+   "maxes": [
+    4,
+    6,
+    8
+   ]
+  },
+  "veo-transition": {
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": "8s",
+    "tier": {
+     "param": "resolution",
+     "allowed": [
+      "1080p",
+      "720p"
+     ],
+     "default": "1080p"
+    }
+   },
+   "maxes": [
+    4,
+    6,
+    8
+   ]
+  },
+  "wan-22-i2v-lora": {
+   "rule": {
+    "kind": "frames",
+    "param": "num_frames",
+    "default": 81,
+    "fps": 16
+   },
+   "maxes": [
+    5,
+    8,
+    10
+   ]
+  },
+  "wan-22-t2v-lora": {
+   "rule": {
+    "kind": "frames",
+    "param": "num_frames",
+    "default": 81,
+    "fps": 16
+   },
+   "maxes": [
+    5,
+    8,
+    10
+   ]
+  }
+ },
+ "not_covered": {
+  "bernini-r-edit": "no public fal schema to read the size parameter from",
+  "bernini-r-edit-image": "no public fal schema to read the size parameter from",
+  "bernini-r-ref-edit": "no public fal schema to read the size parameter from",
+  "bernini-r-ref2v": "no public fal schema to read the size parameter from",
+  "bernini-r-t2v": "no public fal schema to read the size parameter from",
+  "bria-video-bg-remove": "size depends on an input media length or an unverified frame rate; the runner cannot measure it before calling fal",
+  "bria-video-bg-remove-rt": "size depends on an input media length or an unverified frame rate; the runner cannot measure it before calling fal",
+  "cosmos-3-i2v": "size depends on an input media length or an unverified frame rate; the runner cannot measure it before calling fal",
+  "flux-3-draft-enhance": "size depends on an input media length or an unverified frame rate; the runner cannot measure it before calling fal",
+  "flux-fill": "image size comes from the input image",
+  "gemini-text": "no cost basis in the catalogue",
+  "h3-max-3d2v": "size depends on an input media length or an unverified frame rate; the runner cannot measure it before calling fal",
+  "h3-max-recast": "size depends on an input media length or an unverified frame rate; the runner cannot measure it before calling fal",
+  "heygen-translate-precision": "size depends on an input media length or an unverified frame rate; the runner cannot measure it before calling fal",
+  "heygen-translate-speed": "size depends on an input media length or an unverified frame rate; the runner cannot measure it before calling fal",
+  "heygen-twin": "size depends on an input media length or an unverified frame rate; the runner cannot measure it before calling fal",
+  "instant-id": "no public fal schema to read the size parameter from",
+  "lipsync": "size depends on an input media length or an unverified frame rate; the runner cannot measure it before calling fal",
+  "ltx-25-a2v-fast": "no public fal schema to read the size parameter from",
+  "ltx-25-a2v-pro": "no public fal schema to read the size parameter from",
+  "marlin-video": "input media tokens are not countable before the call",
+  "meshy-v7-i3d": "unit mesh is not size-priced",
+  "meshy-v7-mv3d": "unit mesh is not size-priced",
+  "mirelo-sfx-inpaint": "size depends on an input media length or an unverified frame rate; the runner cannot measure it before calling fal",
+  "nemotron-asr": "no public fal schema to read the size parameter from",
+  "nemotron-omni-audio": "input media tokens are not countable before the call",
+  "nemotron-omni-video": "input media tokens are not countable before the call",
+  "nemotron-omni-vision": "input media tokens are not countable before the call",
+  "pixelcut-video-bg-remove": "size depends on an input media length or an unverified frame rate; the runner cannot measure it before calling fal",
+  "seed-audio": "size depends on an input media length or an unverified frame rate; the runner cannot measure it before calling fal",
+  "sonilo-v2m": "duration has no stated maximum and follows the input media",
+  "sync-lipsync-v3": "size depends on an input media length or an unverified frame rate; the runner cannot measure it before calling fal",
+  "talking-head": "size depends on an input media length or an unverified frame rate; the runner cannot measure it before calling fal",
+  "veed-lipsync-v2": "size depends on an input media length or an unverified frame rate; the runner cannot measure it before calling fal"
+ },
+ "_tiers_from": "livepeer-agent 32c41f9524cd lib/mcp-server/pricing/generated/tiers-and-pins.json: a variant accepts only the tiers priced at or below the catalogue default tier"
+}

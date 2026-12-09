@@ -42,7 +42,7 @@
     },
     "chatterbox-tts": {
       "model_id": "fal-ai/chatterbox/text-to-speech",
-      "price": 2.5e-05,
+      "price": 0.025,
       "capacity": 4
     },
     "cosmos-3-i2v": {
@@ -202,7 +202,7 @@
     },
     "gemini-image": {
       "model_id": "fal-ai/gemini-25-flash-image",
-      "price": 0.0041,
+      "price": 0.0398,
       "capacity": 12
     },
     "gemini-text": {
@@ -588,12 +588,12 @@
     },
     "mirelo-sfx": {
       "model_id": "Mirelo-AI/sfx1.6/text-to-audio",
-      "price": 0.01,
+      "price": 0.02,
       "capacity": 4
     },
     "mirelo-sfx-extend": {
       "model_id": "Mirelo-AI/sfx1.6/extend-audio",
-      "price": 0.01,
+      "price": 0.02,
       "capacity": 4
     },
     "mirelo-sfx-inpaint": {
@@ -603,7 +603,7 @@
     },
     "mirelo-sfx-v2v": {
       "model_id": "Mirelo-AI/sfx1.6/video-to-video",
-      "price": 0.01,
+      "price": 0.02,
       "capacity": 4
     },
     "music": {
@@ -690,7 +690,7 @@
     },
     "qwen-image-3-edit": {
       "model_id": "alibaba/qwen-image-3/edit",
-      "price": 0.04,
+      "price": 0.081,
       "capacity": 12
     },
     "qwen-image-3-t2i": {
@@ -821,7 +821,7 @@
     },
     "topaz-upscale": {
       "model_id": "fal-ai/aura-sr",
-      "price": 0.005,
+      "price": 0.026667,
       "capacity": 12
     },
     "tripo-i3d": {

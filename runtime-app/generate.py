@@ -27,6 +27,12 @@ def main():
         f"storyboard/fal-{name}": model.get("price", 0)
         for name, model in sorted(models.items())
     }
+    # fal-sized.toml: the same apps plus the size variants (LPA-819), each paid fal's cost of its largest request.
+    variants = json.loads((args.context / "variants.json").read_text(), parse_float=Decimal)["variants"]
+    sized_rows = dict(fal_rows)
+    for cap, row in sorted(variants.items()):
+        if cap in models:
+            sized_rows.update({f"storyboard/fal-{v['name']}": v["price"] for v in row["variants"]})
     tool_rows = {
         row["name"]: row.get("price_usd", 0)
         for row in tools
@@ -34,6 +40,7 @@ def main():
     }
     definitions = {
         "fal": definition("fal", fal_rows, image),
+        "fal-sized": definition("fal", sized_rows, image),
         "tools": definition("tools", tool_rows, image),
     }
     args.output.mkdir(parents=True, exist_ok=True)

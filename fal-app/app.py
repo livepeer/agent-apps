@@ -27,12 +27,15 @@ from aiohttp import web
 from livepeer_live_runner.routes import SESSIONS_KEY, add_routes, submit_request
 from livepeer_live_runner.sessions import Result, Sessions, cancel_quietly
 
+import size_variants
+
 APP_ID = "storyboard/fal-app"
 # Per-model apps are advertised as storyboard/fal-<cap>, which is exactly what
 # lr_offerings.fal_app_for() builds SDK-side, so the offerings table needs no
 # per-deployment override once the catalog is in use.
 APP_PREFIX = "storyboard/fal-"
 _MODELS_DEFAULT = pathlib.Path(__file__).with_name("models.json")
+_VARIANTS_DEFAULT = pathlib.Path(__file__).with_name("variants.json")
 
 
 def _load_models(path: str | pathlib.Path, *, required: bool = False) -> dict:
@@ -71,6 +74,63 @@ def _load_models(path: str | pathlib.Path, *, required: bool = False) -> dict:
 SOURCE_KEY = "image_url"
 
 log = logging.getLogger("fal-app")
+
+def size_variants_enabled() -> bool:
+    """FAL_SIZE_VARIANTS=1 registers the size variants in variants.json next to each base capability (LPA-819).
+    Off by default: variants change what the host is paid, so an operator turns them on."""
+    return os.getenv("FAL_SIZE_VARIANTS", "").strip().lower() in ("1", "true", "yes")
+
+
+def with_variants(catalog: dict, path: str | pathlib.Path = _VARIANTS_DEFAULT) -> dict:
+    """The catalog plus one entry per size variant of a capability it holds.
+
+    A variant is the base model at a fixed price that covers requests up to its `max` size (fal's cost of that
+    largest request); its entry carries `variant_of` and `size` so the runner can refuse a bigger request. A base
+    capability with variants carries `size_rule`, only to log each job's size. An unreadable variants.json adds
+    no variant, loudly."""
+    try:
+        table = json.loads(pathlib.Path(path).read_text())["variants"]
+    except Exception as exc:  # noqa: BLE001 — the base catalog must still register
+        log.error("size variants requested but %s is unreadable (%s); registering no size variants", path, exc)
+        return catalog
+    out = dict(catalog)
+    for cap, row in table.items():
+        base = catalog.get(cap)
+        if base is None:
+            continue
+        out[cap] = {**base, "size_rule": row}
+        for v in row["variants"]:
+            out[v["name"]] = {**base, "price": v["price"], "variant_of": cap, "size": {"row": row, "variant": v}}
+    return out
+
+
+def size_refusal(meta: dict, payload: dict) -> dict | None:
+    """None when the request may run on this registration; else the 413 body. Also logs the request's size.
+
+    A variant was paid fal's cost of its largest request, so a bigger one (or one whose size or tier cannot be
+    checked) is refused before anything is sent to fal: nothing is billed."""
+    size = meta.get("size")
+    if size:
+        ok, quantity, reason = size_variants.check(size["row"], size["variant"], payload)
+        log.info("size variant=%s max=%g quantity=%s fits=%s", size["variant"]["name"], size["variant"]["max"],
+                 "unknown" if quantity is None else f"{quantity:g}", ok)
+        if ok:
+            return None
+        return {"error": f"request too large for this offering: {reason}", "model_id": meta.get("model_id"),
+                "code": "size_above_variant", "variant": size["variant"]["name"], "max": size["variant"]["max"],
+                "quantity": quantity}
+    row = meta.get("size_rule")
+    if row:
+        quantity = size_variants.request_quantity(row.get("rule") or {}, payload)
+        log.info("size base=%s quantity=%s base_max=%g", meta.get("model_id"),
+                 "unknown" if quantity is None else f"{quantity:g}", row.get("base_max", 0))
+    return None
+
+
+class SizeAboveVariant(web.HTTPClientError):
+    status_code = 413
+
+
 
 # The provider queue can hold a request for many minutes before it starts
 # (measured 2026-09-26: fal-ai/bernini-r/text-to-video waited up to ~11 min at
@@ -829,6 +889,8 @@ def add_fal_routes(app, sessions, route=None):
             raise web.HTTPBadRequest(text="model_id is required")
         if backend.meta.get("model_id") and payload["model_id"] != backend.meta["model_id"]:
             raise web.HTTPBadRequest(text="model_id does not match the reserved offering")
+        if (refusal := size_refusal(backend.meta, payload)) is not None:
+            raise SizeAboveVariant(text=json.dumps(refusal), content_type="application/json")
 
     async def generate(request):
         return await submit_request(
@@ -950,6 +1012,8 @@ def main() -> None:
         if args.models is None
         else _load_models(args.models, required=True)
     )
+    if catalog and size_variants_enabled():
+        catalog = with_variants(catalog)
     web.run_app(create_app(args, catalog, price_override()), host=args.host, port=8990)
 
 

@@ -1,0 +1,2535 @@
+{
+  "_what": "The provider cost of the SMALLEST call the Agent can bill for each fal-app capability, from the Agent's catalogue (no markup). sync_prices.py copies per_call_usd into models.json `price`. The network books one fixed price per call while the Agent bills per unit, so pricing the network at the smallest call keeps the booked fee at or under the user's charge for every call (LPA-347).",
+  "_source": {
+    "repo": "livepeer/livepeer-agent",
+    "commit": "672af367914906c0e1111fd6942d0469f61d72d3",
+    "commit_date": "2026-12-04",
+    "exported_with": "agent-fleet/images/fal-app/export_catalogue_prices.ts, run from a checkout of that commit"
+  },
+  "_rule": "Each call is priced by estimateCost(capability, params, auth, V2_PRICING) with no live registry: lib/mcp-server/pricing/static-pricing.json (generated from upstream-costs.ts) plus the estimator's own rules (tiers and resolution pins, provider duration defaults, frame-length contracts, max_tokens defaults, MIN_BILLED_UNITS, per-request fees, option add-ons). The smallest call is the cheapest of: the default request, and the smallest request of the capability's unit (seconds: the schema's smallest numeric duration choice, else 1 s; megapixels: 512x512; 1000 characters: one character; 1000 tokens: a one-character prompt with max_tokens 1) at every tier and every option add-on. per_call_usd is that call without the house margin: the unrounded display total / (1 + margin_pct/100), rounded to 6 decimals, at least $0.000001; charged_per_call_usd is what the user is charged for it (4 decimals, $0.0001 floor); min_quantity and min_request name it. default_* is the same for the default request, for reference only. cost_basis none means upstream-costs.ts records no provider cost, so the display price is used as is.",
+  "prices": {
+    "bernini-r-edit": {
+      "per_call_usd": 0.08,
+      "charged_per_call_usd": 0.0924,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.084,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.4,
+      "default_charged_per_call_usd": 0.462
+    },
+    "bernini-r-edit-image": {
+      "per_call_usd": 0.0075,
+      "charged_per_call_usd": 0.0087,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0315,
+      "unit": "megapixel",
+      "min_quantity": 0.25,
+      "min_request": {
+        "width": 512,
+        "height": 512
+      },
+      "default_quantity": 1,
+      "default_per_call_usd": 0.03,
+      "default_charged_per_call_usd": 0.0347
+    },
+    "bernini-r-ref-edit": {
+      "per_call_usd": 0.08,
+      "charged_per_call_usd": 0.0924,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.084,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.4,
+      "default_charged_per_call_usd": 0.462
+    },
+    "bernini-r-ref2v": {
+      "per_call_usd": 0.08,
+      "charged_per_call_usd": 0.0924,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.084,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.4,
+      "default_charged_per_call_usd": 0.462
+    },
+    "bernini-r-t2v": {
+      "per_call_usd": 0.085,
+      "charged_per_call_usd": 0.0982,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.084,
+      "unit": "second",
+      "min_quantity": 1.0625,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5.0625,
+      "default_per_call_usd": 0.405,
+      "default_charged_per_call_usd": 0.4678
+    },
+    "bg-remove": {
+      "per_call_usd": 0.001,
+      "charged_per_call_usd": 0.0012,
+      "margin_pct": 5,
+      "cost_basis": "legacy_unverified",
+      "display_price_usd": 0.00105,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.001,
+      "default_charged_per_call_usd": 0.0012
+    },
+    "bria-video-bg-remove": {
+      "per_call_usd": 0.05,
+      "charged_per_call_usd": 0.0578,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0525,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.25,
+      "default_charged_per_call_usd": 0.2888
+    },
+    "bria-video-bg-remove-rt": {
+      "per_call_usd": 0.0042,
+      "charged_per_call_usd": 0.0049,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.00441,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.021,
+      "default_charged_per_call_usd": 0.0243
+    },
+    "chatterbox-tts": {
+      "per_call_usd": 0.025,
+      "charged_per_call_usd": 0.0289,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.02625,
+      "unit": "1000_characters",
+      "min_quantity": 1,
+      "min_request": {
+        "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "default_quantity": 1,
+      "default_per_call_usd": 0.025,
+      "default_charged_per_call_usd": 0.0289,
+      "min_billed_units": 1
+    },
+    "cosmos-3-i2v": {
+      "per_call_usd": 0.05,
+      "charged_per_call_usd": 0.0578,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0525,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.25,
+      "default_charged_per_call_usd": 0.2888
+    },
+    "cosmos-3-image": {
+      "per_call_usd": 0.04,
+      "charged_per_call_usd": 0.0462,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.042,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.04,
+      "default_charged_per_call_usd": 0.0462
+    },
+    "eleven-v4-tts": {
+      "per_call_usd": 0.00008,
+      "charged_per_call_usd": 0.0001,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.084,
+      "unit": "1000_characters",
+      "min_quantity": 0.001,
+      "min_request": {
+        "text": "x"
+      },
+      "default_quantity": 0.2,
+      "default_per_call_usd": 0.016,
+      "default_charged_per_call_usd": 0.0185
+    },
+    "eleven-v4-turbo-tts": {
+      "per_call_usd": 0.00004,
+      "charged_per_call_usd": 0.0001,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.042,
+      "unit": "1000_characters",
+      "min_quantity": 0.001,
+      "min_request": {
+        "text": "x"
+      },
+      "default_quantity": 0.2,
+      "default_per_call_usd": 0.008,
+      "default_charged_per_call_usd": 0.0092
+    },
+    "fashn-tryon": {
+      "per_call_usd": 0.075,
+      "charged_per_call_usd": 0.0866,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.07875,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.075,
+      "default_charged_per_call_usd": 0.0866
+    },
+    "flux-2-lora": {
+      "per_call_usd": 0.00525,
+      "charged_per_call_usd": 0.0061,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.02205,
+      "unit": "megapixel",
+      "min_quantity": 0.25,
+      "min_request": {
+        "width": 512,
+        "height": 512
+      },
+      "default_quantity": 1,
+      "default_per_call_usd": 0.021,
+      "default_charged_per_call_usd": 0.0243
+    },
+    "flux-3-draft-enhance": {
+      "per_call_usd": 0.29,
+      "charged_per_call_usd": 0.335,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.3045,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 1.45,
+      "default_charged_per_call_usd": 1.6748
+    },
+    "flux-3-draft-extend": {
+      "per_call_usd": 0.6,
+      "charged_per_call_usd": 0.693,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.126,
+      "unit": "second",
+      "min_quantity": 5,
+      "default_quantity": 5,
+      "default_per_call_usd": 0.6,
+      "default_charged_per_call_usd": 0.693
+    },
+    "flux-3-draft-i2v": {
+      "per_call_usd": 0.3,
+      "charged_per_call_usd": 0.3465,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.063,
+      "unit": "second",
+      "min_quantity": 5,
+      "default_quantity": 5,
+      "default_per_call_usd": 0.3,
+      "default_charged_per_call_usd": 0.3465
+    },
+    "flux-3-draft-keyframes": {
+      "per_call_usd": 0.3,
+      "charged_per_call_usd": 0.3465,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.063,
+      "unit": "second",
+      "min_quantity": 5,
+      "default_quantity": 5,
+      "default_per_call_usd": 0.3,
+      "default_charged_per_call_usd": 0.3465
+    },
+    "flux-3-draft-t2v": {
+      "per_call_usd": 0.3,
+      "charged_per_call_usd": 0.3465,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.063,
+      "unit": "second",
+      "min_quantity": 5,
+      "default_quantity": 5,
+      "default_per_call_usd": 0.3,
+      "default_charged_per_call_usd": 0.3465
+    },
+    "flux-3-draft-transition": {
+      "per_call_usd": 0.3,
+      "charged_per_call_usd": 0.3465,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.063,
+      "unit": "second",
+      "min_quantity": 5,
+      "default_quantity": 5,
+      "default_per_call_usd": 0.3,
+      "default_charged_per_call_usd": 0.3465
+    },
+    "flux-3-extend": {
+      "per_call_usd": 2.05,
+      "charged_per_call_usd": 2.3678,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.4305,
+      "unit": "second",
+      "min_quantity": 5,
+      "default_quantity": 5,
+      "default_per_call_usd": 2.05,
+      "default_charged_per_call_usd": 2.3678
+    },
+    "flux-3-i2v": {
+      "per_call_usd": 0.85,
+      "charged_per_call_usd": 0.9818,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.1785,
+      "unit": "second",
+      "min_quantity": 5,
+      "default_quantity": 5,
+      "default_per_call_usd": 0.85,
+      "default_charged_per_call_usd": 0.9818
+    },
+    "flux-3-image-edit": {
+      "per_call_usd": 0.048,
+      "charged_per_call_usd": 0.0554,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0504,
+      "unit": "image",
+      "min_quantity": 1,
+      "tier": "1k",
+      "default_quantity": 1,
+      "default_per_call_usd": 0.048,
+      "default_charged_per_call_usd": 0.0554
+    },
+    "flux-3-image-t2i": {
+      "per_call_usd": 0.048,
+      "charged_per_call_usd": 0.0554,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0504,
+      "unit": "image",
+      "min_quantity": 1,
+      "tier": "1k",
+      "default_quantity": 1,
+      "default_per_call_usd": 0.048,
+      "default_charged_per_call_usd": 0.0554
+    },
+    "flux-3-keyframes": {
+      "per_call_usd": 0.85,
+      "charged_per_call_usd": 0.9818,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.1785,
+      "unit": "second",
+      "min_quantity": 5,
+      "default_quantity": 5,
+      "default_per_call_usd": 0.85,
+      "default_charged_per_call_usd": 0.9818
+    },
+    "flux-3-t2v": {
+      "per_call_usd": 0.85,
+      "charged_per_call_usd": 0.9818,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.1785,
+      "unit": "second",
+      "min_quantity": 5,
+      "default_quantity": 5,
+      "default_per_call_usd": 0.85,
+      "default_charged_per_call_usd": 0.9818
+    },
+    "flux-3-transition": {
+      "per_call_usd": 0.85,
+      "charged_per_call_usd": 0.9818,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.1785,
+      "unit": "second",
+      "min_quantity": 5,
+      "default_quantity": 5,
+      "default_per_call_usd": 0.85,
+      "default_charged_per_call_usd": 0.9818
+    },
+    "flux-dev": {
+      "per_call_usd": 0.00625,
+      "charged_per_call_usd": 0.0072,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.02625,
+      "unit": "megapixel",
+      "min_quantity": 0.25,
+      "min_request": {
+        "width": 512,
+        "height": 512
+      },
+      "default_quantity": 1,
+      "default_per_call_usd": 0.025,
+      "default_charged_per_call_usd": 0.0289
+    },
+    "flux-erase": {
+      "per_call_usd": 0.03,
+      "charged_per_call_usd": 0.0347,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0315,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.03,
+      "default_charged_per_call_usd": 0.0347
+    },
+    "flux-fill": {
+      "per_call_usd": 0.0125,
+      "charged_per_call_usd": 0.0144,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0525,
+      "unit": "megapixel",
+      "min_quantity": 0.25,
+      "min_request": {
+        "width": 512,
+        "height": 512
+      },
+      "default_quantity": 1,
+      "default_per_call_usd": 0.05,
+      "default_charged_per_call_usd": 0.0578
+    },
+    "flux-flex": {
+      "per_call_usd": 0.0125,
+      "charged_per_call_usd": 0.0144,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0525,
+      "unit": "megapixel",
+      "min_quantity": 0.25,
+      "min_request": {
+        "width": 512,
+        "height": 512
+      },
+      "default_quantity": 1,
+      "default_per_call_usd": 0.05,
+      "default_charged_per_call_usd": 0.0578
+    },
+    "flux-lora-training": {
+      "per_call_usd": 2,
+      "charged_per_call_usd": 2.31,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 2.1,
+      "unit": "call",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 2,
+      "default_charged_per_call_usd": 2.31
+    },
+    "flux-pro": {
+      "per_call_usd": 0.06,
+      "charged_per_call_usd": 0.0693,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.063,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.06,
+      "default_charged_per_call_usd": 0.0693
+    },
+    "flux-schnell": {
+      "per_call_usd": 0.00075,
+      "charged_per_call_usd": 0.0009,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.00315,
+      "unit": "megapixel",
+      "min_quantity": 0.25,
+      "min_request": {
+        "width": 512,
+        "height": 512
+      },
+      "default_quantity": 1,
+      "default_per_call_usd": 0.003,
+      "default_charged_per_call_usd": 0.0035
+    },
+    "flux-vto": {
+      "per_call_usd": 0.037505,
+      "charged_per_call_usd": 0.0433,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.03938,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.037505,
+      "default_charged_per_call_usd": 0.0433
+    },
+    "gemini-38-flash-lite-tts": {
+      "per_call_usd": 0.00003,
+      "charged_per_call_usd": 0.0001,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0315,
+      "unit": "1000_characters",
+      "min_quantity": 0.001,
+      "min_request": {
+        "text": "x"
+      },
+      "default_quantity": 0.2,
+      "default_per_call_usd": 0.006,
+      "default_charged_per_call_usd": 0.0069
+    },
+    "gemini-38-flash-tts": {
+      "per_call_usd": 0.000045,
+      "charged_per_call_usd": 0.0001,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.04725,
+      "unit": "1000_characters",
+      "min_quantity": 0.001,
+      "min_request": {
+        "text": "x"
+      },
+      "default_quantity": 0.2,
+      "default_per_call_usd": 0.009,
+      "default_charged_per_call_usd": 0.0104
+    },
+    "gemini-image": {
+      "per_call_usd": 0.0398,
+      "charged_per_call_usd": 0.046,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.04179,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.0398,
+      "default_charged_per_call_usd": 0.046
+    },
+    "gemini-text": {
+      "per_call_usd": 0.000001,
+      "charged_per_call_usd": 0.0001,
+      "margin_pct": null,
+      "cost_basis": "none",
+      "display_price_usd": 0.0000788,
+      "unit": "1000_tokens",
+      "min_quantity": 0.002,
+      "min_request": {
+        "prompt": "x",
+        "max_tokens": 1
+      },
+      "default_quantity": 1,
+      "default_per_call_usd": 0.000079,
+      "default_charged_per_call_usd": 0.0001
+    },
+    "gemini-tts": {
+      "per_call_usd": 0.00005,
+      "charged_per_call_usd": 0.0001,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0525,
+      "unit": "1000_characters",
+      "min_quantity": 0.001,
+      "min_request": {
+        "text": "x"
+      },
+      "default_quantity": 0.2,
+      "default_per_call_usd": 0.01,
+      "default_charged_per_call_usd": 0.0116
+    },
+    "gpt-image": {
+      "per_call_usd": 0.211,
+      "charged_per_call_usd": 0.2437,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.22155,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.211,
+      "default_charged_per_call_usd": 0.2437
+    },
+    "gpt-image-edit": {
+      "per_call_usd": 0.219,
+      "charged_per_call_usd": 0.2529,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.22995,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.219,
+      "default_charged_per_call_usd": 0.2529
+    },
+    "grok-image-2": {
+      "per_call_usd": 0.06,
+      "charged_per_call_usd": 0.0693,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.063,
+      "unit": "image",
+      "min_quantity": 1,
+      "tier": "1k",
+      "default_quantity": 1,
+      "default_per_call_usd": 0.06,
+      "default_charged_per_call_usd": 0.0693
+    },
+    "grok-image-2-edit": {
+      "per_call_usd": 0.07,
+      "charged_per_call_usd": 0.0809,
+      "margin_pct": 5,
+      "cost_basis": "provider_published (assumption)",
+      "display_price_usd": 0.0735,
+      "unit": "image",
+      "min_quantity": 1,
+      "tier": "1k",
+      "default_quantity": 1,
+      "default_per_call_usd": 0.07,
+      "default_charged_per_call_usd": 0.0809
+    },
+    "grok-imagine-edit": {
+      "per_call_usd": 0.05,
+      "charged_per_call_usd": 0.0578,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0525,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.05,
+      "default_charged_per_call_usd": 0.0578
+    },
+    "grok-imagine-lite-i2v": {
+      "per_call_usd": 0.02,
+      "charged_per_call_usd": 0.0231,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.021,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "tier": "480p",
+      "default_quantity": 6,
+      "default_per_call_usd": 0.12,
+      "default_charged_per_call_usd": 0.1386
+    },
+    "grok-imagine-lite-t2v": {
+      "per_call_usd": 0.02,
+      "charged_per_call_usd": 0.0231,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.021,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "tier": "480p",
+      "default_quantity": 6,
+      "default_per_call_usd": 0.12,
+      "default_charged_per_call_usd": 0.1386
+    },
+    "grok-imagine-quality": {
+      "per_call_usd": 0.05,
+      "charged_per_call_usd": 0.0578,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0525,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.05,
+      "default_charged_per_call_usd": 0.0578
+    },
+    "grok-imagine-video": {
+      "per_call_usd": 0.14,
+      "charged_per_call_usd": 0.1617,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.147,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 6,
+      "default_per_call_usd": 0.84,
+      "default_charged_per_call_usd": 0.9702
+    },
+    "grok-imagine-video-ref2v": {
+      "per_call_usd": 0.14,
+      "charged_per_call_usd": 0.1617,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.147,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 8,
+      "default_per_call_usd": 1.12,
+      "default_charged_per_call_usd": 1.2936
+    },
+    "grok-imagine-video-t2v": {
+      "per_call_usd": 0.14,
+      "charged_per_call_usd": 0.1617,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.147,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 6,
+      "default_per_call_usd": 0.84,
+      "default_charged_per_call_usd": 0.9702
+    },
+    "grok-tts": {
+      "per_call_usd": 0.000015,
+      "charged_per_call_usd": 0.0001,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.01575,
+      "unit": "1000_characters",
+      "min_quantity": 0.001,
+      "min_request": {
+        "text": "x"
+      },
+      "default_quantity": 0.2,
+      "default_per_call_usd": 0.003,
+      "default_charged_per_call_usd": 0.0035
+    },
+    "h3-max-3d2v": {
+      "per_call_usd": 0.55,
+      "charged_per_call_usd": 0.6353,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0525,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "tier": "480p",
+      "default_quantity": 5,
+      "default_per_call_usd": 0.75,
+      "default_charged_per_call_usd": 0.8663,
+      "per_request_usd": 0.525
+    },
+    "h3-max-extend": {
+      "per_call_usd": 0.05,
+      "charged_per_call_usd": 0.0578,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0525,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "tier": "480p",
+      "default_quantity": 5,
+      "default_per_call_usd": 0.25,
+      "default_charged_per_call_usd": 0.2888
+    },
+    "h3-max-insert": {
+      "per_call_usd": 0.05,
+      "charged_per_call_usd": 0.0578,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0525,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "tier": "480p",
+      "default_quantity": 5,
+      "default_per_call_usd": 0.25,
+      "default_charged_per_call_usd": 0.2888
+    },
+    "h3-max-recast": {
+      "per_call_usd": 0.3,
+      "charged_per_call_usd": 0.3465,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.315,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "tier": "768p",
+      "default_quantity": 5,
+      "default_per_call_usd": 1.5,
+      "default_charged_per_call_usd": 1.7325
+    },
+    "heygen-filler-removal": {
+      "per_call_usd": 0.6,
+      "charged_per_call_usd": 0.693,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0105,
+      "unit": "second",
+      "min_quantity": 60,
+      "default_quantity": 60,
+      "default_per_call_usd": 0.6,
+      "default_charged_per_call_usd": 0.693,
+      "min_billed_units": 60
+    },
+    "heygen-translate-precision": {
+      "per_call_usd": 0.1,
+      "charged_per_call_usd": 0.1155,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.105,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.5,
+      "default_charged_per_call_usd": 0.5775
+    },
+    "heygen-translate-speed": {
+      "per_call_usd": 0.05,
+      "charged_per_call_usd": 0.0578,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0525,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.25,
+      "default_charged_per_call_usd": 0.2888
+    },
+    "heygen-twin": {
+      "per_call_usd": 0.1,
+      "charged_per_call_usd": 0.1155,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.105,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.5,
+      "default_charged_per_call_usd": 0.5775
+    },
+    "ideogram-bg-remove": {
+      "per_call_usd": 0.01,
+      "charged_per_call_usd": 0.0116,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0105,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.01,
+      "default_charged_per_call_usd": 0.0116
+    },
+    "ideogram-v4": {
+      "per_call_usd": 0.00375,
+      "charged_per_call_usd": 0.0043,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.01575,
+      "unit": "megapixel",
+      "min_quantity": 0.25,
+      "min_request": {
+        "width": 512,
+        "height": 512
+      },
+      "default_quantity": 1,
+      "default_per_call_usd": 0.015,
+      "default_charged_per_call_usd": 0.0173
+    },
+    "ideogram-v45": {
+      "per_call_usd": 0.03,
+      "charged_per_call_usd": 0.0347,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0315,
+      "unit": "image",
+      "min_quantity": 1,
+      "tier": "low",
+      "default_quantity": 1,
+      "default_per_call_usd": 0.03,
+      "default_charged_per_call_usd": 0.0347
+    },
+    "ideogram-v45-edit": {
+      "per_call_usd": 0.008,
+      "charged_per_call_usd": 0.0092,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0084,
+      "unit": "image",
+      "min_quantity": 1,
+      "tier": "very_low",
+      "default_quantity": 1,
+      "default_per_call_usd": 0.008,
+      "default_charged_per_call_usd": 0.0092
+    },
+    "illusion-diffusion": {
+      "per_call_usd": 0.038095,
+      "charged_per_call_usd": 0.044,
+      "margin_pct": 5,
+      "cost_basis": "legacy_unverified",
+      "display_price_usd": 0.04,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.038095,
+      "default_charged_per_call_usd": 0.044
+    },
+    "instant-id": {
+      "per_call_usd": 0.025,
+      "charged_per_call_usd": 0.0289,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.105,
+      "unit": "megapixel",
+      "min_quantity": 0.25,
+      "min_request": {
+        "width": 512,
+        "height": 512
+      },
+      "default_quantity": 1,
+      "default_per_call_usd": 0.1,
+      "default_charged_per_call_usd": 0.1155
+    },
+    "inworld-tts": {
+      "per_call_usd": 0.00001,
+      "charged_per_call_usd": 0.0001,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0105,
+      "unit": "1000_characters",
+      "min_quantity": 0.001,
+      "min_request": {
+        "text": "x"
+      },
+      "default_quantity": 0.2,
+      "default_per_call_usd": 0.002,
+      "default_charged_per_call_usd": 0.0023
+    },
+    "ip-adapter-face": {
+      "per_call_usd": 0.038095,
+      "charged_per_call_usd": 0.044,
+      "margin_pct": 5,
+      "cost_basis": "legacy_unverified",
+      "display_price_usd": 0.04,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.038095,
+      "default_charged_per_call_usd": 0.044
+    },
+    "kling-o3-i2v": {
+      "per_call_usd": 0.336,
+      "charged_per_call_usd": 0.3881,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.1176,
+      "unit": "second",
+      "min_quantity": 3,
+      "min_request": {
+        "duration": 3
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.56,
+      "default_charged_per_call_usd": 0.6468
+    },
+    "kling-o3-ref2v": {
+      "per_call_usd": 0.336,
+      "charged_per_call_usd": 0.3881,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.1176,
+      "unit": "second",
+      "min_quantity": 3,
+      "min_request": {
+        "duration": 3
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.56,
+      "default_charged_per_call_usd": 0.6468
+    },
+    "kling-o3-t2v": {
+      "per_call_usd": 0.336,
+      "charged_per_call_usd": 0.3881,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.1176,
+      "unit": "second",
+      "min_quantity": 3,
+      "min_request": {
+        "duration": 3
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.56,
+      "default_charged_per_call_usd": 0.6468
+    },
+    "kling-v3-turbo-i2v": {
+      "per_call_usd": 0.336,
+      "charged_per_call_usd": 0.3881,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.1176,
+      "unit": "second",
+      "min_quantity": 3,
+      "min_request": {
+        "duration": 3
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.56,
+      "default_charged_per_call_usd": 0.6468
+    },
+    "kling-v3-turbo-pro-i2v": {
+      "per_call_usd": 0.42,
+      "charged_per_call_usd": 0.4851,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.147,
+      "unit": "second",
+      "min_quantity": 3,
+      "min_request": {
+        "duration": 3
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.7,
+      "default_charged_per_call_usd": 0.8085
+    },
+    "kling-v3-turbo-pro-t2v": {
+      "per_call_usd": 0.42,
+      "charged_per_call_usd": 0.4851,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.147,
+      "unit": "second",
+      "min_quantity": 3,
+      "min_request": {
+        "duration": 3
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.7,
+      "default_charged_per_call_usd": 0.8085
+    },
+    "kling-v3-turbo-t2v": {
+      "per_call_usd": 0.336,
+      "charged_per_call_usd": 0.3881,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.1176,
+      "unit": "second",
+      "min_quantity": 3,
+      "min_request": {
+        "duration": 3
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.56,
+      "default_charged_per_call_usd": 0.6468
+    },
+    "kontext-edit": {
+      "per_call_usd": 0.04,
+      "charged_per_call_usd": 0.0462,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.042,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.04,
+      "default_charged_per_call_usd": 0.0462
+    },
+    "krea-2": {
+      "per_call_usd": 0.03,
+      "charged_per_call_usd": 0.0347,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0315,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.03,
+      "default_charged_per_call_usd": 0.0347
+    },
+    "krea-2-large": {
+      "per_call_usd": 0.06,
+      "charged_per_call_usd": 0.0693,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.063,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.06,
+      "default_charged_per_call_usd": 0.0693
+    },
+    "krea-2-lora": {
+      "per_call_usd": 0.002,
+      "charged_per_call_usd": 0.0023,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0084,
+      "unit": "megapixel",
+      "min_quantity": 0.25,
+      "min_request": {
+        "width": 512,
+        "height": 512
+      },
+      "default_quantity": 1,
+      "default_per_call_usd": 0.008,
+      "default_charged_per_call_usd": 0.0092
+    },
+    "krea-2-lora-training": {
+      "per_call_usd": 3,
+      "charged_per_call_usd": 3.465,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 3.15,
+      "unit": "call",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 3,
+      "default_charged_per_call_usd": 3.465
+    },
+    "krea-2-os": {
+      "per_call_usd": 0.002,
+      "charged_per_call_usd": 0.0023,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0084,
+      "unit": "megapixel",
+      "min_quantity": 0.25,
+      "min_request": {
+        "width": 512,
+        "height": 512
+      },
+      "default_quantity": 1,
+      "default_per_call_usd": 0.008,
+      "default_charged_per_call_usd": 0.0092
+    },
+    "krea-2-turbo": {
+      "per_call_usd": 0.015,
+      "charged_per_call_usd": 0.0173,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.01575,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.015,
+      "default_charged_per_call_usd": 0.0173
+    },
+    "lipsync": {
+      "per_call_usd": 0.133333,
+      "charged_per_call_usd": 0.154,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.14,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.666667,
+      "default_charged_per_call_usd": 0.77
+    },
+    "ltx-25-a2v-fast": {
+      "per_call_usd": 0.13,
+      "charged_per_call_usd": 0.1502,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.1365,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.65,
+      "default_charged_per_call_usd": 0.7508
+    },
+    "ltx-25-a2v-pro": {
+      "per_call_usd": 0.17,
+      "charged_per_call_usd": 0.1964,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.1785,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.85,
+      "default_charged_per_call_usd": 0.9818
+    },
+    "ltx-25-i2v-fast": {
+      "per_call_usd": 0.45,
+      "charged_per_call_usd": 0.5198,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0945,
+      "unit": "second",
+      "min_quantity": 5,
+      "tier": "720p",
+      "default_quantity": 5,
+      "default_per_call_usd": 0.45,
+      "default_charged_per_call_usd": 0.5198
+    },
+    "ltx-25-i2v-pro": {
+      "per_call_usd": 0.6,
+      "charged_per_call_usd": 0.693,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.126,
+      "unit": "second",
+      "min_quantity": 5,
+      "tier": "720p",
+      "default_quantity": 5,
+      "default_per_call_usd": 0.6,
+      "default_charged_per_call_usd": 0.693
+    },
+    "ltx-25-t2v-fast": {
+      "per_call_usd": 0.45,
+      "charged_per_call_usd": 0.5198,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0945,
+      "unit": "second",
+      "min_quantity": 5,
+      "tier": "720p",
+      "default_quantity": 5,
+      "default_per_call_usd": 0.45,
+      "default_charged_per_call_usd": 0.5198
+    },
+    "ltx-25-t2v-pro": {
+      "per_call_usd": 0.6,
+      "charged_per_call_usd": 0.693,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.126,
+      "unit": "second",
+      "min_quantity": 5,
+      "tier": "720p",
+      "default_quantity": 5,
+      "default_per_call_usd": 0.6,
+      "default_charged_per_call_usd": 0.693
+    },
+    "ltx-extend": {
+      "per_call_usd": 0.1,
+      "charged_per_call_usd": 0.1155,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.105,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.5,
+      "default_charged_per_call_usd": 0.5775
+    },
+    "ltx-i2v": {
+      "per_call_usd": 0.48,
+      "charged_per_call_usd": 0.5544,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.084,
+      "unit": "second",
+      "min_quantity": 6,
+      "tier": "1080p",
+      "default_quantity": 6,
+      "default_per_call_usd": 0.48,
+      "default_charged_per_call_usd": 0.5544
+    },
+    "ltx-q-a2v": {
+      "per_call_usd": 0.053305,
+      "charged_per_call_usd": 0.0616,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.05597,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.266524,
+      "default_charged_per_call_usd": 0.3078
+    },
+    "ltx-q-a2v-lora": {
+      "per_call_usd": 0.053305,
+      "charged_per_call_usd": 0.0616,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.05597,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.266524,
+      "default_charged_per_call_usd": 0.3078
+    },
+    "ltx-q-extend": {
+      "per_call_usd": 0.108831,
+      "charged_per_call_usd": 0.1257,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.05597,
+      "unit": "second",
+      "min_quantity": 2.0416666666666665,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5.041666666666667,
+      "default_per_call_usd": 0.268745,
+      "default_charged_per_call_usd": 0.3104
+    },
+    "ltx-q-hdr": {
+      "per_call_usd": 0.059886,
+      "charged_per_call_usd": 0.0692,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.06288,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.299429,
+      "default_charged_per_call_usd": 0.3458
+    },
+    "ltx-q-hdr-lora": {
+      "per_call_usd": 0.059886,
+      "charged_per_call_usd": 0.0692,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.06288,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.299429,
+      "default_charged_per_call_usd": 0.3458
+    },
+    "ltx-q-i2v": {
+      "per_call_usd": 0.053305,
+      "charged_per_call_usd": 0.0616,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.05597,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.266524,
+      "default_charged_per_call_usd": 0.3078
+    },
+    "ltx-q-i2v-lora": {
+      "per_call_usd": 0.053305,
+      "charged_per_call_usd": 0.0616,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.05597,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.266524,
+      "default_charged_per_call_usd": 0.3078
+    },
+    "ltx-q-ingredient": {
+      "per_call_usd": 0.053305,
+      "charged_per_call_usd": 0.0616,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.05597,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.266524,
+      "default_charged_per_call_usd": 0.3078
+    },
+    "ltx-q-ref2v": {
+      "per_call_usd": 0.053305,
+      "charged_per_call_usd": 0.0616,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.05597,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.266524,
+      "default_charged_per_call_usd": 0.3078
+    },
+    "ltx-q-ref2v-lora": {
+      "per_call_usd": 0.053305,
+      "charged_per_call_usd": 0.0616,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.05597,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.266524,
+      "default_charged_per_call_usd": 0.3078
+    },
+    "ltx-q-t2v": {
+      "per_call_usd": 0.053305,
+      "charged_per_call_usd": 0.0616,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.05597,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.266524,
+      "default_charged_per_call_usd": 0.3078
+    },
+    "ltx-q-t2v-lora": {
+      "per_call_usd": 0.053305,
+      "charged_per_call_usd": 0.0616,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.05597,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.266524,
+      "default_charged_per_call_usd": 0.3078
+    },
+    "ltx-t2v": {
+      "per_call_usd": 0.48,
+      "charged_per_call_usd": 0.5544,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.084,
+      "unit": "second",
+      "min_quantity": 6,
+      "tier": "1080p",
+      "default_quantity": 6,
+      "default_per_call_usd": 0.48,
+      "default_charged_per_call_usd": 0.5544
+    },
+    "mai-image-2.5": {
+      "per_call_usd": 0.05,
+      "charged_per_call_usd": 0.0578,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0525,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.05,
+      "default_charged_per_call_usd": 0.0578
+    },
+    "marlin-video": {
+      "per_call_usd": 0.00003,
+      "charged_per_call_usd": 0.0001,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.01575,
+      "unit": "1000_tokens",
+      "min_quantity": 0.002,
+      "min_request": {
+        "prompt": "x",
+        "max_tokens": 1
+      },
+      "default_quantity": 3.048,
+      "default_per_call_usd": 0.04572,
+      "default_charged_per_call_usd": 0.0528
+    },
+    "meshy-v7-i3d": {
+      "per_call_usd": 0.8,
+      "charged_per_call_usd": 0.924,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.84,
+      "unit": "mesh",
+      "min_quantity": 1,
+      "min_request": {
+        "should_texture": false
+      },
+      "default_quantity": 1,
+      "default_per_call_usd": 1.2,
+      "default_charged_per_call_usd": 1.386
+    },
+    "meshy-v7-mv3d": {
+      "per_call_usd": 0.8,
+      "charged_per_call_usd": 0.924,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.84,
+      "unit": "mesh",
+      "min_quantity": 1,
+      "min_request": {
+        "should_texture": false
+      },
+      "default_quantity": 1,
+      "default_per_call_usd": 1.2,
+      "default_charged_per_call_usd": 1.386
+    },
+    "minimax-h3-i2v": {
+      "per_call_usd": 0.06,
+      "charged_per_call_usd": 0.0693,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.063,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "tier": "768p",
+      "default_quantity": 5,
+      "default_per_call_usd": 0.3,
+      "default_charged_per_call_usd": 0.3465
+    },
+    "minimax-h3-ref2v": {
+      "per_call_usd": 0.06,
+      "charged_per_call_usd": 0.0693,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.063,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "tier": "768p",
+      "default_quantity": 5,
+      "default_per_call_usd": 0.3,
+      "default_charged_per_call_usd": 0.3465
+    },
+    "minimax-h3-t2v": {
+      "per_call_usd": 0.06,
+      "charged_per_call_usd": 0.0693,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.063,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "tier": "768p",
+      "default_quantity": 5,
+      "default_per_call_usd": 0.3,
+      "default_charged_per_call_usd": 0.3465
+    },
+    "minimax-music-3": {
+      "per_call_usd": 0.12,
+      "charged_per_call_usd": 0.1386,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0021,
+      "unit": "audio_seconds",
+      "min_quantity": 60,
+      "default_quantity": 60,
+      "default_per_call_usd": 0.12,
+      "default_charged_per_call_usd": 0.1386
+    },
+    "mirelo-sfx": {
+      "per_call_usd": 0.02,
+      "charged_per_call_usd": 0.0231,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.021,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 10,
+      "default_per_call_usd": 0.2,
+      "default_charged_per_call_usd": 0.231
+    },
+    "mirelo-sfx-extend": {
+      "per_call_usd": 0.02,
+      "charged_per_call_usd": 0.0231,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.021,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 10,
+      "default_per_call_usd": 0.2,
+      "default_charged_per_call_usd": 0.231
+    },
+    "mirelo-sfx-inpaint": {
+      "per_call_usd": 0.01,
+      "charged_per_call_usd": 0.0116,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0105,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.05,
+      "default_charged_per_call_usd": 0.0578
+    },
+    "mirelo-sfx-v2v": {
+      "per_call_usd": 0.02,
+      "charged_per_call_usd": 0.0231,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.021,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 10,
+      "default_per_call_usd": 0.2,
+      "default_charged_per_call_usd": 0.231
+    },
+    "music": {
+      "per_call_usd": 0.03,
+      "charged_per_call_usd": 0.0347,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0315,
+      "unit": "track",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.03,
+      "default_charged_per_call_usd": 0.0347
+    },
+    "nano-banana": {
+      "per_call_usd": 0.08,
+      "charged_per_call_usd": 0.0924,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.084,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.08,
+      "default_charged_per_call_usd": 0.0924
+    },
+    "nemotron-asr": {
+      "per_call_usd": 0.000133,
+      "charged_per_call_usd": 0.0002,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.00014,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.000667,
+      "default_charged_per_call_usd": 0.0008
+    },
+    "nemotron-omni": {
+      "per_call_usd": 0.00002,
+      "charged_per_call_usd": 0.0001,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0105,
+      "unit": "1000_tokens",
+      "min_quantity": 0.002,
+      "min_request": {
+        "prompt": "x",
+        "max_tokens": 1
+      },
+      "default_quantity": 2.024,
+      "default_per_call_usd": 0.02024,
+      "default_charged_per_call_usd": 0.0234
+    },
+    "nemotron-omni-audio": {
+      "per_call_usd": 0.00002,
+      "charged_per_call_usd": 0.0001,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0105,
+      "unit": "1000_tokens",
+      "min_quantity": 0.002,
+      "min_request": {
+        "prompt": "x",
+        "max_tokens": 1
+      },
+      "default_quantity": 2.024,
+      "default_per_call_usd": 0.02024,
+      "default_charged_per_call_usd": 0.0234
+    },
+    "nemotron-omni-video": {
+      "per_call_usd": 0.000012,
+      "charged_per_call_usd": 0.0001,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0063,
+      "unit": "1000_tokens",
+      "min_quantity": 0.002,
+      "min_request": {
+        "prompt": "x",
+        "max_tokens": 1
+      },
+      "default_quantity": 2.024,
+      "default_per_call_usd": 0.012144,
+      "default_charged_per_call_usd": 0.014
+    },
+    "nemotron-omni-vision": {
+      "per_call_usd": 0.000012,
+      "charged_per_call_usd": 0.0001,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0063,
+      "unit": "1000_tokens",
+      "min_quantity": 0.002,
+      "min_request": {
+        "prompt": "x",
+        "max_tokens": 1
+      },
+      "default_quantity": 2.024,
+      "default_per_call_usd": 0.012144,
+      "default_charged_per_call_usd": 0.014
+    },
+    "pixelcut-loop": {
+      "per_call_usd": 0.08,
+      "charged_per_call_usd": 0.0924,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.084,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "tier": "480p",
+      "default_quantity": 5,
+      "default_per_call_usd": 0.4,
+      "default_charged_per_call_usd": 0.462
+    },
+    "pixelcut-product-photo": {
+      "per_call_usd": 0.024,
+      "charged_per_call_usd": 0.0277,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0252,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.024,
+      "default_charged_per_call_usd": 0.0277
+    },
+    "pixelcut-video-bg-remove": {
+      "per_call_usd": 0.022,
+      "charged_per_call_usd": 0.0254,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0231,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.11,
+      "default_charged_per_call_usd": 0.1271
+    },
+    "pixverse-i2v": {
+      "per_call_usd": 0.065,
+      "charged_per_call_usd": 0.0751,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.06825,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.325,
+      "default_charged_per_call_usd": 0.3754
+    },
+    "pixverse-ref2v": {
+      "per_call_usd": 0.065,
+      "charged_per_call_usd": 0.0751,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.06825,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.325,
+      "default_charged_per_call_usd": 0.3754
+    },
+    "pixverse-t2v": {
+      "per_call_usd": 0.065,
+      "charged_per_call_usd": 0.0751,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.06825,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.325,
+      "default_charged_per_call_usd": 0.3754
+    },
+    "pixverse-transition": {
+      "per_call_usd": 0.065,
+      "charged_per_call_usd": 0.0751,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.06825,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.325,
+      "default_charged_per_call_usd": 0.3754
+    },
+    "qwen-2512-lora": {
+      "per_call_usd": 0.00875,
+      "charged_per_call_usd": 0.0101,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.03675,
+      "unit": "megapixel",
+      "min_quantity": 0.25,
+      "min_request": {
+        "width": 512,
+        "height": 512
+      },
+      "default_quantity": 1,
+      "default_per_call_usd": 0.035,
+      "default_charged_per_call_usd": 0.0404
+    },
+    "qwen-image-3-edit": {
+      "per_call_usd": 0.081,
+      "charged_per_call_usd": 0.0936,
+      "margin_pct": 5,
+      "cost_basis": "provider_published (assumption)",
+      "display_price_usd": 0.08505,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.081,
+      "default_charged_per_call_usd": 0.0936
+    },
+    "qwen-image-3-t2i": {
+      "per_call_usd": 0.04,
+      "charged_per_call_usd": 0.0462,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.042,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.04,
+      "default_charged_per_call_usd": 0.0462
+    },
+    "ray-32-i2v": {
+      "per_call_usd": 0.3,
+      "charged_per_call_usd": 0.3465,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.063,
+      "unit": "second",
+      "min_quantity": 5,
+      "default_quantity": 5,
+      "default_per_call_usd": 0.3,
+      "default_charged_per_call_usd": 0.3465
+    },
+    "ray-32-reframe": {
+      "per_call_usd": 0.06,
+      "charged_per_call_usd": 0.0693,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.063,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "tier": "540p",
+      "default_quantity": 10,
+      "default_per_call_usd": 0.6,
+      "default_charged_per_call_usd": 0.693
+    },
+    "ray-32-t2v": {
+      "per_call_usd": 0.3,
+      "charged_per_call_usd": 0.3465,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.063,
+      "unit": "second",
+      "min_quantity": 5,
+      "default_quantity": 5,
+      "default_per_call_usd": 0.3,
+      "default_charged_per_call_usd": 0.3465
+    },
+    "recraft-v4": {
+      "per_call_usd": 0.25,
+      "charged_per_call_usd": 0.2888,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.2625,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.25,
+      "default_charged_per_call_usd": 0.2888
+    },
+    "recraft-v41-flash": {
+      "per_call_usd": 0.007,
+      "charged_per_call_usd": 0.0081,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.00735,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.007,
+      "default_charged_per_call_usd": 0.0081
+    },
+    "rodin-i3d": {
+      "per_call_usd": 0.4,
+      "charged_per_call_usd": 0.462,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.42,
+      "unit": "call",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.4,
+      "default_charged_per_call_usd": 0.462
+    },
+    "rodin-t3d": {
+      "per_call_usd": 0.4,
+      "charged_per_call_usd": 0.462,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.42,
+      "unit": "call",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.4,
+      "default_charged_per_call_usd": 0.462
+    },
+    "sam3": {
+      "per_call_usd": 0.005,
+      "charged_per_call_usd": 0.0058,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.00525,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.005,
+      "default_charged_per_call_usd": 0.0058
+    },
+    "seed-audio": {
+      "per_call_usd": 0.003124,
+      "charged_per_call_usd": 0.0036,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.00328,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.015619,
+      "default_charged_per_call_usd": 0.018
+    },
+    "seedance-25-i2v": {
+      "per_call_usd": 0.882019,
+      "charged_per_call_usd": 1.0187,
+      "margin_pct": 5,
+      "cost_basis": "provider_published (assumption)",
+      "display_price_usd": 0.23153,
+      "unit": "second",
+      "min_quantity": 4,
+      "min_request": {
+        "duration": 4
+      },
+      "tier": "480p",
+      "default_quantity": 5,
+      "default_per_call_usd": 1.102524,
+      "default_charged_per_call_usd": 1.2734
+    },
+    "seedance-25-ref2v": {
+      "per_call_usd": 0.882019,
+      "charged_per_call_usd": 1.0187,
+      "margin_pct": 5,
+      "cost_basis": "provider_published (assumption)",
+      "display_price_usd": 0.23153,
+      "unit": "second",
+      "min_quantity": 4,
+      "min_request": {
+        "duration": 4
+      },
+      "tier": "480p",
+      "default_quantity": 5,
+      "default_per_call_usd": 1.102524,
+      "default_charged_per_call_usd": 1.2734
+    },
+    "seedance-25-t2v": {
+      "per_call_usd": 0.882019,
+      "charged_per_call_usd": 1.0187,
+      "margin_pct": 5,
+      "cost_basis": "provider_published (assumption)",
+      "display_price_usd": 0.23153,
+      "unit": "second",
+      "min_quantity": 4,
+      "min_request": {
+        "duration": 4
+      },
+      "tier": "480p",
+      "default_quantity": 5,
+      "default_per_call_usd": 1.102524,
+      "default_charged_per_call_usd": 1.2734
+    },
+    "seedance-i2v": {
+      "per_call_usd": 1.2096,
+      "charged_per_call_usd": 1.3971,
+      "margin_pct": 5,
+      "cost_basis": "provider_published (assumption)",
+      "display_price_usd": 0.31752,
+      "unit": "second",
+      "min_quantity": 4,
+      "min_request": {
+        "duration": 4
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 1.512,
+      "default_charged_per_call_usd": 1.7464
+    },
+    "seedance-i2v-fast": {
+      "per_call_usd": 0.967619,
+      "charged_per_call_usd": 1.1176,
+      "margin_pct": 5,
+      "cost_basis": "provider_published (assumption)",
+      "display_price_usd": 0.254,
+      "unit": "second",
+      "min_quantity": 4,
+      "min_request": {
+        "duration": 4
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 1.209524,
+      "default_charged_per_call_usd": 1.397
+    },
+    "seedance-mini-i2v": {
+      "per_call_usd": 0.618819,
+      "charged_per_call_usd": 0.7147,
+      "margin_pct": 5,
+      "cost_basis": "provider_published (assumption)",
+      "display_price_usd": 0.16244,
+      "unit": "second",
+      "min_quantity": 4,
+      "min_request": {
+        "duration": 4
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.773524,
+      "default_charged_per_call_usd": 0.8934
+    },
+    "seedance-mini-ref2v": {
+      "per_call_usd": 0.6048,
+      "charged_per_call_usd": 0.6985,
+      "margin_pct": 5,
+      "cost_basis": "provider_published (assumption)",
+      "display_price_usd": 0.15876,
+      "unit": "second",
+      "min_quantity": 4,
+      "min_request": {
+        "duration": 4
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.756,
+      "default_charged_per_call_usd": 0.8732
+    },
+    "seedance-mini-t2v": {
+      "per_call_usd": 0.618819,
+      "charged_per_call_usd": 0.7147,
+      "margin_pct": 5,
+      "cost_basis": "provider_published (assumption)",
+      "display_price_usd": 0.16244,
+      "unit": "second",
+      "min_quantity": 4,
+      "min_request": {
+        "duration": 4
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.773524,
+      "default_charged_per_call_usd": 0.8934
+    },
+    "seedream-5-lite": {
+      "per_call_usd": 0.035,
+      "charged_per_call_usd": 0.0404,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.03675,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.035,
+      "default_charged_per_call_usd": 0.0404
+    },
+    "sensenova-u1-infographic": {
+      "per_call_usd": 0.05,
+      "charged_per_call_usd": 0.0578,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0525,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.05,
+      "default_charged_per_call_usd": 0.0578
+    },
+    "sfx": {
+      "per_call_usd": 0.001,
+      "charged_per_call_usd": 0.0012,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.00105,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 8,
+      "default_per_call_usd": 0.008,
+      "default_charged_per_call_usd": 0.0092
+    },
+    "sonilo-t2m": {
+      "per_call_usd": 0.002505,
+      "charged_per_call_usd": 0.0029,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.00263,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 90,
+      "default_per_call_usd": 0.225429,
+      "default_charged_per_call_usd": 0.2604
+    },
+    "sonilo-v2m": {
+      "per_call_usd": 0.009,
+      "charged_per_call_usd": 0.0104,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.00945,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.045,
+      "default_charged_per_call_usd": 0.052
+    },
+    "sync-lipsync-v3": {
+      "per_call_usd": 0.133305,
+      "charged_per_call_usd": 0.154,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.13997,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.666524,
+      "default_charged_per_call_usd": 0.7698
+    },
+    "talking-head": {
+      "per_call_usd": 0.16,
+      "charged_per_call_usd": 0.1848,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.168,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.8,
+      "default_charged_per_call_usd": 0.924
+    },
+    "topaz-upscale": {
+      "per_call_usd": 0.026667,
+      "charged_per_call_usd": 0.0308,
+      "margin_pct": 5,
+      "cost_basis": "provider_published (assumption)",
+      "display_price_usd": 0.028,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.026667,
+      "default_charged_per_call_usd": 0.0308
+    },
+    "tripo-i3d": {
+      "per_call_usd": 0.3,
+      "charged_per_call_usd": 0.3465,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.315,
+      "unit": "mesh",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.3,
+      "default_charged_per_call_usd": 0.3465
+    },
+    "tripo-mv3d": {
+      "per_call_usd": 0.3,
+      "charged_per_call_usd": 0.3465,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.315,
+      "unit": "mesh",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.3,
+      "default_charged_per_call_usd": 0.3465
+    },
+    "tripo-p1-i3d": {
+      "per_call_usd": 0.5,
+      "charged_per_call_usd": 0.5775,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.525,
+      "unit": "mesh",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.5,
+      "default_charged_per_call_usd": 0.5775
+    },
+    "tripo-p1-t3d": {
+      "per_call_usd": 0.2,
+      "charged_per_call_usd": 0.231,
+      "margin_pct": 5,
+      "cost_basis": "legacy_unverified",
+      "display_price_usd": 0.21,
+      "unit": "mesh",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.2,
+      "default_charged_per_call_usd": 0.231
+    },
+    "tripo-t3d": {
+      "per_call_usd": 0.2,
+      "charged_per_call_usd": 0.231,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.21,
+      "unit": "mesh",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.2,
+      "default_charged_per_call_usd": 0.231
+    },
+    "triposplat": {
+      "per_call_usd": 0.05,
+      "charged_per_call_usd": 0.0578,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0525,
+      "unit": "call",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.05,
+      "default_charged_per_call_usd": 0.0578
+    },
+    "uni-1-edit": {
+      "per_call_usd": 0.042,
+      "charged_per_call_usd": 0.0485,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0441,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.042,
+      "default_charged_per_call_usd": 0.0485
+    },
+    "uni-1-max": {
+      "per_call_usd": 0.102,
+      "charged_per_call_usd": 0.1178,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.1071,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.102,
+      "default_charged_per_call_usd": 0.1178
+    },
+    "uni-1-max-edit": {
+      "per_call_usd": 0.102,
+      "charged_per_call_usd": 0.1178,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.1071,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.102,
+      "default_charged_per_call_usd": 0.1178
+    },
+    "uni-1-t2i": {
+      "per_call_usd": 0.042,
+      "charged_per_call_usd": 0.0485,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0441,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.042,
+      "default_charged_per_call_usd": 0.0485
+    },
+    "veed-clean-audio": {
+      "per_call_usd": 0.012571,
+      "charged_per_call_usd": 0.0145,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.00022,
+      "unit": "second",
+      "min_quantity": 60,
+      "default_quantity": 60,
+      "default_per_call_usd": 0.012571,
+      "default_charged_per_call_usd": 0.0145,
+      "min_billed_units": 60
+    },
+    "veed-lipsync-v2": {
+      "per_call_usd": 0.07,
+      "charged_per_call_usd": 0.0809,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0735,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.35,
+      "default_charged_per_call_usd": 0.4043
+    },
+    "veo-i2v": {
+      "per_call_usd": 1.6,
+      "charged_per_call_usd": 1.848,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.42,
+      "unit": "second",
+      "min_quantity": 4,
+      "min_request": {
+        "duration": 4
+      },
+      "tier": "1080p",
+      "default_quantity": 8,
+      "default_per_call_usd": 3.2,
+      "default_charged_per_call_usd": 3.696
+    },
+    "veo-t2v": {
+      "per_call_usd": 0.6,
+      "charged_per_call_usd": 0.693,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.1575,
+      "unit": "second",
+      "min_quantity": 4,
+      "min_request": {
+        "duration": 4
+      },
+      "tier": "1080p",
+      "default_quantity": 8,
+      "default_per_call_usd": 1.2,
+      "default_charged_per_call_usd": 1.386
+    },
+    "veo-transition": {
+      "per_call_usd": 1.6,
+      "charged_per_call_usd": 1.848,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.42,
+      "unit": "second",
+      "min_quantity": 4,
+      "min_request": {
+        "duration": 4
+      },
+      "tier": "1080p",
+      "default_quantity": 8,
+      "default_per_call_usd": 3.2,
+      "default_charged_per_call_usd": 3.696
+    },
+    "void-inpaint": {
+      "per_call_usd": 0.05,
+      "charged_per_call_usd": 0.0578,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.0525,
+      "unit": "video",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.05,
+      "default_charged_per_call_usd": 0.0578
+    },
+    "wan-22-5b-t2v": {
+      "per_call_usd": 0.15,
+      "charged_per_call_usd": 0.1733,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.1575,
+      "unit": "call",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.15,
+      "default_charged_per_call_usd": 0.1733
+    },
+    "wan-22-i2v-lora": {
+      "per_call_usd": 0.1,
+      "charged_per_call_usd": 0.1155,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.105,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.5,
+      "default_charged_per_call_usd": 0.5775
+    },
+    "wan-22-t2v-lora": {
+      "per_call_usd": 0.10625,
+      "charged_per_call_usd": 0.1227,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.105,
+      "unit": "second",
+      "min_quantity": 1.0625,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5.0625,
+      "default_per_call_usd": 0.50625,
+      "default_charged_per_call_usd": 0.5847
+    },
+    "wan-vace-outpaint": {
+      "per_call_usd": 0.2025,
+      "charged_per_call_usd": 0.2339,
+      "margin_pct": 5,
+      "cost_basis": "provider_published",
+      "display_price_usd": 0.042,
+      "unit": "second",
+      "min_quantity": 5.0625,
+      "tier": "480p",
+      "default_quantity": 5.0625,
+      "default_per_call_usd": 0.2025,
+      "default_charged_per_call_usd": 0.2339
+    }
+  },
+  "unpriced": {
+    "flux-2-lora-training": "no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null",
+    "flux-portrait-lora-training": "no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null",
+    "qwen-2512-lora-training": "no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null",
+    "wan-22-i2v-lora-training": "no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null",
+    "wan-22-t2v-lora-training": "no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null",
+    "whisper-word": "no static-pricing.json row; creative v2 prices it by an ASR ceiling per audio second of the given input, which has no default (estimateCost returns null without audioSeconds)",
+    "wizper": "no static-pricing.json row; creative v2 prices it by an ASR ceiling per audio second of the given input, which has no default (estimateCost returns null without audioSeconds)"
+  }
+}
