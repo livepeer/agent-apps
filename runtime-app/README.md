@@ -9,9 +9,11 @@ supplies `FAL_KEY` from the `lp-app-fal` app secret with key `credential`.
 
 Open the repository's **Releases** page and select `main-<commit>` for the
 commit you want. Use `fal.toml` and `tools.toml` for the full catalogs.
-The release notes say whether each file supports off-chain payments only or
-both off-chain and on-chain payments. In Control Center, open **Administration
-→ App catalog**, paste each chosen TOML, validate it, and publish it.
+In Control Center, open **Administration → App catalog**, paste each chosen
+TOML, validate it, and publish it.
+
+Off-chain nodes ignore app prices for payment. On-chain nodes require a
+positive price for every app in the definition.
 
 The release notes list immutable `linux/amd64` image references for the shared
 runtime, standalone Fal runner, tool adapter, and FFmpeg worker. The images also
@@ -55,9 +57,7 @@ python3 runtime-app/generate.py --context "$work/context" \
 ```
 
 This writes the full `fal.toml` and `tools.toml` definitions for the Control Center
-app catalog. With the default FFmpeg catalog, `tools.toml` supports off-chain and
-on-chain payments. Every included capability needs a positive fixed price for
-on-chain payments.
+app catalog.
 
 ## Sessions and artifacts
 

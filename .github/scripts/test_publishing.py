@@ -87,15 +87,11 @@ class ReleaseTests(unittest.TestCase):
         self.images = {
             kind: f"ghcr.io/{REPOSITORY}-{kind}@sha256:" + "b" * 64 for kind in publish_release.IMAGES
         }
-        self.compatibility = {name: "Off-chain only" for name in publish_release.ASSETS}
         self.assets = []
         for name in publish_release.ASSETS:
             contents = name.encode()
             (self.directory / name).write_bytes(contents)
             self.assets.append({"name": name, "state": "uploaded", "digest": "sha256:" + hashlib.sha256(contents).hexdigest()})
-        (self.directory / "compatibility.tsv").write_text("".join(
-            f"{name}\t{mode}\n" for name, mode in self.compatibility.items()
-        ))
 
     def publish(self):
         return publish_release.publish(REPOSITORY, COMMIT, self.directory, self.images)
@@ -111,7 +107,12 @@ class ReleaseTests(unittest.TestCase):
             "--repo", REPOSITORY, json_output=False,
         ))
         self.assertEqual(gh.call_args.args, ("api", "--method", "PATCH", RELEASE_API, "--input", "-"))
-        self.assertEqual(gh.call_args.kwargs["payload"]["make_latest"], "legacy")
+        payload = gh.call_args.kwargs["payload"]
+        self.assertEqual(payload["make_latest"], "legacy")
+        downloads = f"https://github.com/{REPOSITORY}/releases/download/{TAG}"
+        self.assertTrue(payload["body"].endswith(
+            f"- [fal.toml]({downloads}/fal.toml)\n- [tools.toml]({downloads}/tools.toml)\n"
+        ))
 
     def test_failed_upload_keeps_the_release_in_draft(self):
         with patch.object(publish_release, "gh", side_effect=[
@@ -124,7 +125,7 @@ class ReleaseTests(unittest.TestCase):
         self.assertFalse(any("PATCH" in command.args for command in gh.call_args_list))
 
     def test_published_release_is_verified_without_writes(self):
-        notes = publish_release.notes_for(REPOSITORY, TAG, COMMIT, self.images, self.compatibility)
+        notes = publish_release.notes_for(REPOSITORY, TAG, COMMIT, self.images)
         with patch.object(publish_release, "gh", side_effect=[
             {"databaseId": 10, "isDraft": False}, {"object": {"type": "tag", "sha": "b" * 40}}, TAG_REF, self.assets,
             {"html_url": URL, "body": notes, "prerelease": False},

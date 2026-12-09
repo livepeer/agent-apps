@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	"os"
-	"path/filepath"
 
 	"github.com/livepeer/control-center/schema"
 )
@@ -34,13 +33,5 @@ func validate(path, image string) error {
 	if definition.Container.Image != image {
 		return fmt.Errorf("expected image %q, got %q", image, definition.Container.Image)
 	}
-	if err := schema.ValidatePolicy(definition, schema.Offchain); err != nil {
-		return err
-	}
-	compatibility := "Off-chain only"
-	if schema.ValidatePolicy(definition, schema.Onchain) == nil {
-		compatibility = "Off-chain and on-chain"
-	}
-	fmt.Printf("%s\t%s\n", filepath.Base(path), compatibility)
-	return nil
+	return schema.ValidatePolicy(definition, schema.Offchain)
 }
