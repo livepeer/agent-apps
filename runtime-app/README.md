@@ -8,9 +8,7 @@ supplies `FAL_KEY` from the `lp-app-fal` app secret with key `credential`.
 ## Use an image and definitions from GitHub
 
 Open the repository's **Releases** page and select `main-<commit>` for the
-commit you want. Use `fal.toml` and `tools.toml` for the full catalogs, or
-`fal-smoke.toml` and `tools-smoke.toml` for two capabilities per app. Each
-app's full and smoke definitions are alternate revisions of the same app.
+commit you want. Use `fal.toml` and `tools.toml` for the full catalogs.
 The release notes say whether each file supports off-chain payments only or
 both off-chain and on-chain payments. In Control Center, open **Administration
 → App catalog**, paste each chosen TOML, validate it, and publish it.
@@ -43,9 +41,9 @@ docker build --platform linux/amd64 -t "$image" "$work/context"
 docker push "$image"
 ```
 
-The build context contains the Fal model catalog and an off-chain FFmpeg capability
-example. To use operator-supplied tool capabilities and pricing, pass their JSON file
-to `prepare.py --tools PATH` before building. The catalog is embedded in the image.
+The build embeds the Fal model catalog and the bundled FFmpeg catalog with fixed
+USD prices per call. To use your own tool catalog and pricing, pass
+`--tools PATH` to `prepare.py` before building.
 
 Use the resulting immutable image reference in `images.json`. Replace the example
 digest below with the digest reported by the push.
@@ -53,12 +51,13 @@ digest below with the digest reported by the push.
 ```sh
 printf '{"apps":"registry.example/agent-apps@sha256:%064d"}\n' 0 > "$work/images.json"
 python3 runtime-app/generate.py --context "$work/context" \
-  --images "$work/images.json" --output "$work/definitions" --all
+  --images "$work/images.json" --output "$work/definitions"
 ```
 
-This writes `fal.toml` and `tools.toml` for the Control Center app catalog. Omit `--all`
-for a smoke subset. Onchain assignments require a positive fixed price for every
-included entry. The FFmpeg example is for off-chain use.
+This writes the full `fal.toml` and `tools.toml` definitions for the Control Center
+app catalog. With the default FFmpeg catalog, `tools.toml` supports off-chain and
+on-chain payments. Every included capability needs a positive fixed price for
+on-chain payments.
 
 ## Sessions and artifacts
 

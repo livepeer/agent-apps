@@ -8,7 +8,7 @@ from pathlib import Path
 import subprocess
 
 
-ASSETS = ("fal.toml", "tools.toml", "fal-smoke.toml", "tools-smoke.toml")
+ASSETS = ("fal.toml", "tools.toml")
 IMAGES = ("runtime", "fal", "tool-adapter", "ffmpeg")
 
 
@@ -33,7 +33,7 @@ def notes_for(repository, tag, commit, images, compatibility):
     lines.extend(f"| {kind} | `{images[kind]}` |" for kind in IMAGES)
     lines.extend([
         "", "## Control Center definitions", "",
-        "Choose either the full or smoke catalog for each app. Both variants use the runtime image above.", "",
+        "Both definitions use the runtime image above.", "",
         "| Download | Node payment compatibility |", "| --- | --- |",
     ])
     download = f"https://github.com/{repository}/releases/download/{tag}"
@@ -104,7 +104,7 @@ def publish(repository, commit, directory, images):
         gh("release", "upload", tag, *missing, "--repo", repository, json_output=False)
         assets = {asset["name"]: asset for asset in gh("api", f"{release_api}/assets")}
     if {name: asset["digest"] for name, asset in assets.items() if asset["state"] == "uploaded"} != checksums:
-        raise ValueError(f"release {tag} does not have all four verified TOMLs")
+        raise ValueError(f"release {tag} does not have all verified TOMLs")
 
     if draft:
         release_info = gh("api", "--method", "PATCH", release_api, "--input", "-", payload={

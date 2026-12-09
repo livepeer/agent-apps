@@ -11,7 +11,7 @@ import unittest
 
 
 class DefinitionTests(unittest.TestCase):
-    def test_full_catalog_needs_only_the_fal_secret(self):
+    def test_generated_definitions(self):
         context = Path(os.environ.get("RUNTIME_APP_TEST_CONTEXT", "/app"))
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -19,9 +19,9 @@ class DefinitionTests(unittest.TestCase):
             images.write_text(json.dumps({"apps": "registry.invalid/apps@sha256:" + "a" * 64}))
             subprocess.run([
                 sys.executable, str(Path(__file__).with_name("generate.py")),
-                "--context", str(context), "--images", str(images),
-                "--output", str(root), "--all",
+                "--context", str(context), "--images", str(images), "--output", str(root),
             ], check=True, capture_output=True)
+            self.assertEqual({path.name for path in root.glob("*.toml")}, {"fal.toml", "tools.toml"})
             fal = tomllib.loads((root / "fal.toml").read_text())
             tools = tomllib.loads((root / "tools.toml").read_text())
             models = json.loads((context / "models.json").read_text(), parse_float=Decimal)["models"]
