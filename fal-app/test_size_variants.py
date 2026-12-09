@@ -287,3 +287,10 @@ def test_dockerfile_copies_the_sizing_module():
 
 def test_the_runtime_context_carries_the_sizing_module():
     assert '"size_variants.py"' in (HERE.parent / "runtime-app" / "prepare.py").read_text()
+
+
+def test_fal_toml_stays_within_control_centers_app_limit():
+    """Control Center refuses a definition with more than 256 apps (control-center schema/v1.go). fal.toml lists every
+    model plus every variant, so only the busiest size-priced models carry variants until that limit is raised."""
+    apps = len(MODELS) + sum(len(e["size"]["variants"]) for e in SIZED.values())
+    assert apps <= 256, f"fal.toml would list {apps} apps; Control Center allows 256"
