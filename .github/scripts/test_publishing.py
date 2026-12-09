@@ -60,21 +60,25 @@ class RegistryTests(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, error):
                             ghcr_image.resolve(REPOSITORY, COMMIT, SOURCE, "user:token", allow_missing=True)
 
-    def test_standalone_package_needs_private_visibility(self):
-        api = "https://api.github.com"
-        package = REPOSITORY + "-fal"
-        for visibility in ("private", "public", "internal", None):
-            with self.subTest(visibility=visibility):
-                metadata = json.dumps({"visibility": visibility}).encode() if visibility else HTTPError(
-                    api, 404, "Not Found", {}, None,
+    def test_image_lookup_needs_only_registry_credentials(self):
+        env = {
+            "GH_TOKEN": "token",
+            "GITHUB_REPOSITORY": REPOSITORY,
+            "GITHUB_SHA": COMMIT,
+            "GITHUB_SERVER_URL": "https://github.com",
+            "GITHUB_ACTOR": "user",
+        }
+        for kind in publish_release.IMAGES:
+            with (
+                self.subTest(kind=kind),
+                patch.dict("os.environ", env, clear=True),
+                patch("sys.argv", ["ghcr_image.py", kind, "--allow-missing"]),
+                patch.object(ghcr_image, "resolve", return_value=None) as resolve,
+            ):
+                ghcr_image.main()
+                resolve.assert_called_once_with(
+                    f"{REPOSITORY}-{kind}", COMMIT, SOURCE, "user:token", allow_missing=True,
                 )
-                with patch.object(ghcr_image, "fetch", side_effect=[b'{"owner":{"type":"Organization"}}', metadata]) as fetch:
-                    if visibility in ("public", "internal"):
-                        with self.assertRaisesRegex(ValueError, f"has {visibility} visibility"):
-                            ghcr_image.require_private(package, REPOSITORY, api, "token")
-                    else:
-                        ghcr_image.require_private(package, REPOSITORY, api, "token")
-                    fetch.assert_called_with(f"{api}/orgs/example/packages/container/agent-apps-fal", "Bearer token")
 
 
 class ReleaseTests(unittest.TestCase):

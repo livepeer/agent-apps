@@ -22,10 +22,10 @@ appear under **Packages** with `sha-<full-commit>` tags.
 For the first publish, a package admin must make the `-runtime` package public
 in its settings so Control Center can pull it anonymously. New packages are
 private by default, and making one public is permanent. Rerun the failed release
-job after changing visibility. Keep the three standalone packages private and
-grant read access to users who need them. For existing packages, grant this
-repository Actions access before publishing. Retain release image digests for
-rollbacks.
+job after changing visibility. The three standalone packages can be private or
+public. Grant read access to users who need private packages. For existing
+packages, grant this repository Actions access before publishing. Retain release
+image digests for rollbacks.
 
 If GitHub denies release tag creation, push the exact tag at the commit SHA
 printed by the workflow using an authorized credential, then rerun the release job.

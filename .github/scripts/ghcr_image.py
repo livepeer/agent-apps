@@ -30,22 +30,6 @@ def digest(data):
     return "sha256:" + hashlib.sha256(data).hexdigest()
 
 
-def require_private(package, repository, api_url, token):
-    authorization = f"Bearer {token}"
-    repo = json.loads(fetch(f"{api_url}/repos/{repository}", authorization))
-    namespace = {"Organization": "orgs", "User": "users"}[repo["owner"]["type"]]
-    owner, name = package.split("/")
-    try:
-        metadata = json.loads(fetch(f"{api_url}/{namespace}/{owner}/packages/container/{name}", authorization))
-    except HTTPError as error:
-        if error.code == 404:
-            # New packages start private. The user endpoint only exposes public packages.
-            return
-        raise
-    if metadata["visibility"] != "private":
-        raise ValueError(f"standalone package has {metadata['visibility']} visibility; expected private")
-
-
 def resolve(package, commit, source, credentials, *, allow_missing):
     scope = "pull,push" if allow_missing else "pull"
     query = urlencode({"service": "ghcr.io", "scope": f"repository:{package}:{scope}"})
@@ -96,8 +80,6 @@ def main():
             parser.error("expected the full commit SHA")
         package = f"{repository.lower()}-{args.kind}"
         source = f"{os.environ['GITHUB_SERVER_URL']}/{repository}"
-        if args.kind != "runtime":
-            require_private(package, repository, os.environ["GITHUB_API_URL"], token)
         credentials = f"{os.environ['GITHUB_ACTOR']}:{token}"
         reference = resolve(package, commit, source, credentials, allow_missing=args.allow_missing)
     except (KeyError, ValueError, URLError) as error:
