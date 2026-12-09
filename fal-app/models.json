@@ -42,7 +42,7 @@
     },
     "chatterbox-tts": {
       "model_id": "fal-ai/chatterbox/text-to-speech",
-      "price": 2.5e-05,
+      "price": 0.00424,
       "capacity": 4
     },
     "cosmos-3-i2v": {
@@ -57,12 +57,12 @@
     },
     "eleven-v4-tts": {
       "model_id": "elevenlabs/tts/eleven-v4",
-      "price": 8e-05,
+      "price": 0.00424,
       "capacity": 4
     },
     "eleven-v4-turbo-tts": {
       "model_id": "elevenlabs/tts/eleven-v4-turbo",
-      "price": 4e-05,
+      "price": 0.00424,
       "capacity": 4
     },
     "fashn-tryon": {
@@ -192,12 +192,12 @@
     },
     "gemini-38-flash-lite-tts": {
       "model_id": "google/gemini-3.8-flash-lite-tts",
-      "price": 3e-05,
+      "price": 0.00424,
       "capacity": 4
     },
     "gemini-38-flash-tts": {
       "model_id": "google/gemini-3.8-flash-tts",
-      "price": 4.5e-05,
+      "price": 0.00424,
       "capacity": 4
     },
     "gemini-image": {
@@ -215,7 +215,7 @@
     },
     "gemini-tts": {
       "model_id": "fal-ai/gemini-3.1-flash-tts",
-      "price": 5e-05,
+      "price": 0.00424,
       "capacity": 4
     },
     "gpt-image": {
@@ -277,7 +277,7 @@
     },
     "grok-tts": {
       "model_id": "xai/tts/v1",
-      "price": 1.5e-05,
+      "price": 0.00424,
       "capacity": 4
     },
     "h3-max-3d2v": {
@@ -356,7 +356,7 @@
     },
     "inworld-tts": {
       "model_id": "fal-ai/inworld-tts",
-      "price": 1e-05,
+      "price": 0.00424,
       "capacity": 4
     },
     "ip-adapter-face": {
@@ -554,7 +554,7 @@
     "marlin-video": {
       "model_id": "fal-ai/marlin",
       "capacity": 12,
-      "price": 3e-05
+      "price": 0.00424
     },
     "meshy-v7-i3d": {
       "model_id": "meshy/v7/image-to-3d",
@@ -626,22 +626,22 @@
     },
     "nemotron-omni": {
       "model_id": "nvidia/nemotron-3-nano-omni",
-      "price": 2e-05,
+      "price": 0.00424,
       "capacity": 12
     },
     "nemotron-omni-audio": {
       "model_id": "nvidia/nemotron-3-nano-omni/audio",
-      "price": 2e-05,
+      "price": 0.00424,
       "capacity": 12
     },
     "nemotron-omni-video": {
       "model_id": "nvidia/nemotron-3-nano-omni/video",
-      "price": 1.2e-05,
+      "price": 0.00424,
       "capacity": 12
     },
     "nemotron-omni-vision": {
       "model_id": "nvidia/nemotron-3-nano-omni/vision",
-      "price": 1.2e-05,
+      "price": 0.00424,
       "capacity": 12
     },
     "pixelcut-loop": {
