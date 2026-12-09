@@ -25,7 +25,7 @@ def gh(*args, payload=None, missing=None, json_output=True):
     return json.loads(result.stdout) if json_output and result.stdout else None
 
 
-def notes_for(repository, tag, commit, images, compatibility):
+def notes_for(repository, tag, commit, images):
     lines = [
         f"Build of `{commit}` for `linux/amd64`.", "",
         "## Container images", "", "| Image | Pull reference |", "| --- | --- |",
@@ -34,10 +34,9 @@ def notes_for(repository, tag, commit, images, compatibility):
     lines.extend([
         "", "## Control Center definitions", "",
         "Both definitions use the runtime image above.", "",
-        "| Download | Node payment compatibility |", "| --- | --- |",
     ])
     download = f"https://github.com/{repository}/releases/download/{tag}"
-    lines.extend(f"| [{name}]({download}/{name}) | {compatibility[name]} |" for name in ASSETS)
+    lines.extend(f"- [{name}]({download}/{name})" for name in ASSETS)
     return "\n".join(lines) + "\n"
 
 
@@ -49,12 +48,7 @@ def publish(repository, commit, directory, images):
         name: "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
         for name, path in files.items()
     }
-    compatibility = dict(line.split("\t") for line in (directory / "compatibility.tsv").read_text().splitlines())
-    if compatibility.keys() != files.keys() or any(
-        value not in {"Off-chain only", "Off-chain and on-chain"} for value in compatibility.values()
-    ):
-        raise ValueError("missing or invalid TOML compatibility results")
-    notes = notes_for(repository, tag, commit, images, compatibility)
+    notes = notes_for(repository, tag, commit, images)
 
     release = gh("release", "view", tag, "--repo", repository, "--json", "databaseId,isDraft",
                  missing="release not found")
