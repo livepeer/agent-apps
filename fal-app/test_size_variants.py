@@ -283,6 +283,8 @@ def test_size_refusal_passes_a_base_capability_and_logs_its_size(caplog):
 
 def test_dockerfile_copies_the_sizing_module():
     assert "fal-app/size_variants.py" in (HERE / "Dockerfile").read_text()
+    # The build context is an allowlist: a file it does not name is not there to copy.
+    assert "!fal-app/size_variants.py" in (HERE.parent / ".dockerignore").read_text().splitlines()
 
 
 def test_the_runtime_context_carries_the_sizing_module():
