@@ -17,7 +17,7 @@ RUN pip install --no-cache-dir /src/live-runner \
 RUN python -c "import livepeer_live_runner.routes; from livepeer_gateway.live_runner import register_runner, LiveRunnerRegistration; assert callable(LiveRunnerRegistration.stop_session); from fal_client import submit_async"
 
 WORKDIR /app
-COPY fal-app/app.py fal-app/size_variants.py fal-app/variants.json ./
+COPY fal-app/app.py fal-app/size_variants.py ./
 # The bundled per-model catalog. Operators can supply another via LR_MODELS_FILE.
 COPY fal-app/models.json ./
 

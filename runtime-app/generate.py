@@ -23,16 +23,12 @@ def main():
     if not isinstance(image, str) or not re.fullmatch(r"[^@\s]+@sha256:[0-9a-f]{64}", image):
         parser.error("images.json must provide an image pinned by SHA-256 in 'apps'")
 
-    fal_rows = {
-        f"storyboard/fal-{name}": model.get("price", 0)
-        for name, model in sorted(models.items())
-    }
-    # fal-sized.toml: the same apps plus the size variants (LPA-819), each paid fal's cost of its largest request.
-    variants = json.loads((args.context / "variants.json").read_text(), parse_float=Decimal)["variants"]
-    sized_rows = dict(fal_rows)
-    for cap, row in sorted(variants.items()):
-        if cap in models:
-            sized_rows.update({f"storyboard/fal-{v['name']}": v["price"] for v in row["variants"]})
+    fal_rows = {}
+    for name, model in sorted(models.items()):
+        fal_rows[f"storyboard/fal-{name}"] = model.get("price", 0)
+        # Each size variant (LPA-819) is an app of its own, paid fal's cost of its largest request.
+        for variant in model.get("size", {}).get("variants", []):
+            fal_rows[f"storyboard/fal-{name}--{variant['label']}"] = variant["price"]
     tool_rows = {
         row["name"]: row.get("price_usd", 0)
         for row in tools
@@ -40,7 +36,6 @@ def main():
     }
     definitions = {
         "fal": definition("fal", fal_rows, image),
-        "fal-sized": definition("fal", sized_rows, image),
         "tools": definition("tools", tool_rows, image),
     }
     args.output.mkdir(parents=True, exist_ok=True)

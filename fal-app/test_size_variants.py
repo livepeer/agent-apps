@@ -1,12 +1,10 @@
-"""Size variants (LPA-819): sizing rules, variant prices and the runner's size check.
-
-The files size_variants.py, size_variants_spec.json, build_variants.py, catalogue-prices.json and sync_prices.py are
-copies of simple-infra agent-fleet/images/fal-app (the fleet's fal-app); keep them identical.
+"""Size variants (LPA-819): the size blocks in models.json, the sizing rules and the runner's size check.
 
 Run:  python -m pytest fal-app/test_size_variants.py -q
 """
 import json
 import pathlib
+import re
 import sys
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -14,80 +12,63 @@ from unittest.mock import AsyncMock
 import pytest
 import pytest_asyncio
 from aiohttp.test_utils import TestClient, TestServer
-
 from test_fal_app import fal_app
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import build_variants  # noqa: E402
-import size_variants as sv  # noqa: E402
+import size_variants as sv
 
-VARIANTS = json.loads((HERE / "variants.json").read_text())["variants"]
-CATALOGUE = json.loads((HERE / "catalogue-prices.json").read_text())["prices"]
 MODELS = json.loads((HERE / "models.json").read_text())["models"]
+SIZED = {cap: e for cap, e in MODELS.items() if "size" in e}
+
+# The signer refuses a fixed price above this (simple-infra agent-fleet/render/signer.py MAX_FIXED_PRICE).
+MAX_FIXED_PRICE_USD = 5.0
 
 
-# --- generated files -------------------------------------------------------------------------------------------
+# --- size blocks in models.json --------------------------------------------------------------------------------
 
 
-def test_variants_json_is_built_from_its_inputs():
-    """A hand edit, or a catalogue re-export that was not rebuilt, fails here."""
-    assert build_variants.main(["--check"]) == 0, "run fal-app/build_variants.py"
+def test_every_size_block_is_well_formed():
+    assert SIZED, "models.json declares no size variants"
+    for cap, e in SIZED.items():
+        size = e["size"]
+        assert size["rule"]["kind"] in sv.RULE_KINDS, cap
+        labels = [v["label"] for v in size["variants"]]
+        assert labels and len(set(labels)) == len(labels), cap
+        assert all(re.fullmatch(r"[a-z0-9]+", label) for label in labels), cap
+        maxes = [v["max"] for v in size["variants"]]
+        assert maxes == sorted(maxes) and len(set(maxes)) == len(maxes), cap
+        assert maxes[0] > size["base_max"], cap
 
 
-def test_every_variant_pays_at_least_fal_cost_of_any_request_it_accepts():
-    """The point of LPA-819: the fixed price covers fal's bill for the largest request the runner lets through,
-    and never exceeds what the signer will pay."""
-    for cap, row in VARIANTS.items():
-        entry = CATALOGUE[cap]
-        prices = [v["price"] for v in row["variants"]]
+def test_variant_prices_rise_with_size_start_above_the_base_and_stay_under_the_signer_cap():
+    for cap, e in SIZED.items():
+        prices = [v["price"] for v in e["size"]["variants"]]
         assert prices == sorted(prices), cap
-        assert prices[0] >= MODELS[cap]["price"], cap
-        for v in row["variants"]:
-            assert v["price"] >= sv.cost_of(entry, v["max"]) - 1e-9, v["name"]
-            assert v["price"] <= build_variants.MAX_FIXED_PRICE_USD, v["name"]
-            assert v["max"] > row["base_max"], v["name"]
-            assert "." not in v["name"] and v["name"].startswith(cap + sv.VARIANT_SEP)
+        assert prices[0] >= e["price"], cap
+        assert prices[-1] <= MAX_FIXED_PRICE_USD, cap
 
 
-def test_every_size_priced_capability_is_covered_or_has_a_reason():
-    """A capability whose default call costs more than its network price is size-priced. Each one either has
-    variants or is listed, with a reason, as not covered, so none is left out silently."""
-    spec = json.loads((HERE / "size_variants_spec.json").read_text())
-    covered, not_covered = set(spec["spec"]), spec["not_covered"]
-    assert not covered & set(not_covered)
-    size_priced = {
-        k
-        for k, e in CATALOGUE.items()
-        if e["default_per_call_usd"] > e["per_call_usd"] * 1.01
-    }
-    assert size_priced <= covered | set(not_covered), sorted(
-        size_priced - covered - set(not_covered)
-    )
-    assert all(reason.strip() for reason in not_covered.values())
+def test_variant_prices_follow_one_unit_cost_per_model():
+    """Each variant is fal's cost of its largest request: unit cost x max (+ a fixed per-request fee), rounded up
+    to a micro-dollar. A typo in one price breaks the line through the others."""
+    for cap, e in SIZED.items():
+        vs = e["size"]["variants"]
+        if len(vs) < 2:
+            continue
+        unit = (vs[-1]["price"] - vs[0]["price"]) / (vs[-1]["max"] - vs[0]["max"])
+        fee = vs[0]["price"] - unit * vs[0]["max"]
+        assert unit > 0 and fee > -1e-5, cap
+        for v in vs:
+            assert v["price"] == pytest.approx(unit * v["max"] + fee, abs=1e-5), (cap, v["label"])
 
 
-def test_a_variant_dearer_than_the_signer_cap_is_left_out():
-    spec = {
-        "spec": {
-            "veo-t2v": {
-                "rule": {"kind": "duration", "param": "duration", "default": "8s"},
-                "maxes": [6, 8, 100],
-            }
-        }
-    }
-    built = build_variants.build(spec, {"prices": CATALOGUE}, {"models": MODELS})
-    assert [v["max"] for v in built["variants"]["veo-t2v"]["variants"]] == [6, 8]
-
-
-def test_a_spec_for_an_unregistered_capability_is_refused():
-    with pytest.raises(ValueError, match="does not register"):
-        build_variants.build(
-            {"spec": {"nope": {"rule": {"kind": "duration"}, "maxes": [5]}}},
-            {"prices": CATALOGUE},
-            {"models": MODELS},
-        )
+def test_variant_app_names_are_unique_and_never_a_model_name():
+    names = [v["name"] for cap, e in SIZED.items() for v in sv.variants_of(cap, e)]
+    assert len(set(names)) == len(names)
+    assert not set(names) & set(MODELS)
+    assert all("." not in n for n in names)
 
 
 # --- sizing rules --------------------------------------------------------------------------------------------
@@ -134,17 +115,30 @@ def test_characters_count_text_or_dialogue_turns_in_thousands():
     assert sv.request_quantity(rule, {}) is None
 
 
-def test_tokens_count_prompt_conservatively_plus_max_tokens():
+def test_tokens_bound_the_prompt_by_utf8_bytes_plus_template_overhead_plus_max_tokens():
     rule = {"kind": "tokens", "default_max_tokens": 1024}
-    assert sv.request_quantity(rule, {"prompt": "x" * 300}) == pytest.approx(
-        (100 + 1024) / 1000
-    )
+    overhead = sv.TOKEN_TEMPLATE_OVERHEAD
+    assert sv.request_quantity(rule, {"prompt": "x" * 300}) == pytest.approx((overhead + 300 + 1024) / 1000)
     assert sv.request_quantity(
         rule, {"prompt": "x", "system_prompt": "yy", "max_tokens": 4000}
-    ) == pytest.approx(4.001)
-    assert (
-        sv.request_quantity({"kind": "tokens"}, {"prompt": "x"}) is None
-    )  # no output bound
+    ) == pytest.approx((overhead + 3 + 4000) / 1000)
+    assert sv.request_quantity({"kind": "tokens"}, {"prompt": "x"}) is None  # no output bound
+
+
+def test_tokens_count_token_dense_text_by_bytes_not_characters():
+    """CJK and emoji can take more than one token per character; one token per UTF-8 byte is an upper bound."""
+    rule = {"kind": "tokens", "default_max_tokens": 1024}
+    cjk = "\u6f22" * 300  # 3 bytes each
+    assert sv.request_quantity(rule, {"prompt": cjk}) == pytest.approx((sv.TOKEN_TEMPLATE_OVERHEAD + 900 + 1024) / 1000)
+    assert sv.request_quantity(rule, {"prompt": "\U0001f600" * 10}) == pytest.approx(
+        (sv.TOKEN_TEMPLATE_OVERHEAD + 40 + 1024) / 1000)
+
+
+def test_tokens_are_unknown_when_media_or_a_non_text_prompt_is_sent():
+    rule = {"kind": "tokens", "default_max_tokens": 1024}
+    assert sv.request_quantity(rule, {"prompt": "x", "image_url": "https://a/b.png"}) is None
+    assert sv.request_quantity(rule, {"prompt": "x", "audio_urls": ["https://a/b.wav"]}) is None
+    assert sv.request_quantity(rule, {"prompt": ["x"]}) is None
 
 
 def test_megapixels_round_each_image_up_and_multiply_by_count():
@@ -164,7 +158,7 @@ def test_megapixels_round_each_image_up_and_multiply_by_count():
 
 
 def test_a_dearer_tier_does_not_fit_a_variant():
-    row = VARIANTS["veo-t2v"]
+    row = SIZED["veo-t2v"]["size"]
     v = row["variants"][-1]
     assert sv.check(row, v, {"duration": "8s"})[0]
     assert sv.check(row, v, {"duration": "8s", "resolution": "720P"})[
@@ -174,60 +168,40 @@ def test_a_dearer_tier_does_not_fit_a_variant():
     assert not ok and "resolution" in reason
 
 
-# --- sdk-service pick ----------------------------------------------------------------------------------------
-
-
-def test_pick_takes_the_smallest_covering_variant():
-    row = VARIANTS["kling-o3-t2v"]
-    assert sv.pick(row, {"duration": "7"}) == ("kling-o3-t2v--8s", 7)
-    assert sv.pick(row, {"duration": "5"}) == ("kling-o3-t2v--5s", 5)
-    assert sv.pick(row, {"duration": "15"}) == ("kling-o3-t2v--15s", 15)
-
-
-def test_pick_keeps_the_base_when_the_base_price_already_covers_the_job():
-    row = VARIANTS["kling-o3-t2v"]
-    assert sv.pick(row, {"duration": "3"}) == (None, 3)
-
-
-def test_pick_skips_a_variant_no_host_offers_and_falls_back_to_the_base():
-    row = VARIANTS["kling-o3-t2v"]
-    assert sv.pick(row, {"duration": "7"}, offered={"kling-o3-t2v--10s"}) == (
-        "kling-o3-t2v--10s",
-        7,
-    )
-    assert sv.pick(row, {"duration": "7"}, offered=set()) == (None, 7)
-
-
-def test_pick_keeps_the_base_for_unknown_size_dearer_tier_or_above_every_variant():
-    assert sv.pick(VARIANTS["kling-o3-t2v"], {"duration": "long"}) == (None, None)
-    assert sv.pick(VARIANTS["veo-t2v"], {"duration": "8s", "resolution": "4k"}) == (
-        None,
-        None,
-    )
-    assert sv.pick(VARIANTS["kling-o3-t2v"], {"duration": "99"}) == (None, 99)
-
-
 # --- runner registration and size check ----------------------------------------------------------------------
-
-def test_variants_are_off_unless_the_flag_is_set(monkeypatch):
-    monkeypatch.delenv("FAL_SIZE_VARIANTS", raising=False)
-    assert not fal_app.size_variants_enabled()
-    monkeypatch.setenv("FAL_SIZE_VARIANTS", "1")
-    assert fal_app.size_variants_enabled()
-
 
 def test_with_variants_adds_one_entry_per_variant_at_its_price():
     out = fal_app.with_variants(MODELS)
-    v = VARIANTS["kling-o3-t2v"]["variants"][0]
+    v = sv.variants_of("kling-o3-t2v", MODELS["kling-o3-t2v"])[0]
     meta = out[v["name"]]
     assert meta["model_id"] == MODELS["kling-o3-t2v"]["model_id"]
     assert meta["price"] == v["price"] and meta["variant_of"] == "kling-o3-t2v"
     assert out["kling-o3-t2v"]["price"] == MODELS["kling-o3-t2v"]["price"]
-    assert len(out) == len(MODELS) + sum(len(r["variants"]) for r in VARIANTS.values())
+    assert len(out) == len(MODELS) + sum(len(e["size"]["variants"]) for e in SIZED.values())
 
 
-def test_with_variants_adds_none_when_the_table_is_unreadable(tmp_path):
-    assert fal_app.with_variants(MODELS, tmp_path / "missing.json") == MODELS
+def test_an_operator_catalog_with_a_bad_size_block_fails_the_boot(tmp_path):
+    for size in ({"rule": {"kind": "weight"}, "variants": []},
+                 {"rule": {"kind": "duration"}, "variants": [{"label": "5s", "max": 5}]},
+                 {"rule": {"kind": "duration"}, "variants": [{"label": "5.5s", "max": 5.5, "price": 1}]}):
+        path = tmp_path / "models.json"
+        path.write_text(json.dumps({"models": {"m": {"model_id": "fal-ai/m", "price": 0.1, "size": size}}}))
+        with pytest.raises(SystemExit):
+            fal_app._load_models(path, required=True)
+
+
+def test_the_size_is_checked_on_the_arguments_fal_will_receive():
+    """A catalog default or fixed argument applies before the check: omitting duration cannot pass as the rule's
+    default when the catalog would send a longer one."""
+    base = {"model_id": "fal-ai/m", "price": 0.1, "default_args": {"duration": "10"},
+            "size": {"rule": {"kind": "duration", "param": "duration", "default": "5"}, "base_max": 1,
+                     "variants": [{"label": "5s", "max": 5, "price": 0.5}, {"label": "10s", "max": 10, "price": 1}]}}
+    catalog = fal_app.with_variants({"m": base})
+    refusal = fal_app.size_refusal(catalog["m--5s"], {"model_id": "fal-ai/m", "prompt": "p"})
+    assert refusal and refusal["quantity"] == 10
+    assert fal_app.size_refusal(catalog["m--10s"], {"model_id": "fal-ai/m", "prompt": "p"}) is None
+    fixed = fal_app.with_variants({"m": {**base, "default_args": {}, "extra_args": {"duration": "10"}}})
+    assert fal_app.size_refusal(fixed["m--5s"], {"model_id": "fal-ai/m", "duration": "5"})["quantity"] == 10
 
 
 class Provider:
@@ -239,7 +213,7 @@ class Provider:
         raise RuntimeError("provider not reachable in this test")
 
 
-VARIANT = VARIANTS["kling-o3-t2v"]["variants"][1]  # 8 s
+VARIANT = sv.variants_of("kling-o3-t2v", MODELS["kling-o3-t2v"])[1]  # 8 s
 MODEL_ID = MODELS["kling-o3-t2v"]["model_id"]
 
 
@@ -295,7 +269,7 @@ async def test_the_runner_refuses_an_unknown_size(runner):
 
 @pytest.mark.asyncio
 async def test_the_runner_accepts_a_request_within_its_variant(runner):
-    provider, client, _ = runner
+    _, client, _ = runner
     resp = await client.post("/generate", json={"model_id": MODEL_ID, "prompt": "p", "duration": "8"})
     assert resp.status == 202
 
@@ -307,11 +281,9 @@ def test_size_refusal_passes_a_base_capability_and_logs_its_size(caplog):
     assert "quantity=12" in caplog.text
 
 
-def test_dockerfile_copies_the_sizing_module_and_table():
-    df = (HERE / "Dockerfile").read_text()
-    assert "fal-app/size_variants.py" in df and "fal-app/variants.json" in df
+def test_dockerfile_copies_the_sizing_module():
+    assert "fal-app/size_variants.py" in (HERE / "Dockerfile").read_text()
 
 
-def test_the_runtime_context_carries_the_sizing_module_and_table():
-    prepare = (HERE.parent / "runtime-app" / "prepare.py").read_text()
-    assert '"size_variants.py"' in prepare and '"variants.json"' in prepare
+def test_the_runtime_context_carries_the_sizing_module():
+    assert '"size_variants.py"' in (HERE.parent / "runtime-app" / "prepare.py").read_text()

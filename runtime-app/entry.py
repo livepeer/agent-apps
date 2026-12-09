@@ -19,8 +19,8 @@ def _fal_app(app, routes, options):
     import fal_app
 
     names = {route.name for route in routes}
-    # The size variants (LPA-819) are routes only when the operator published fal-sized.toml.
-    full = fal_app.with_variants(fal_app._load_models(HERE / "models.json"), HERE / "variants.json")
+    # fal.toml lists each model's size variants (LPA-819) as apps of their own.
+    full = fal_app.with_variants(fal_app._load_models(HERE / "models.json"))
     catalog = {name: meta for name, meta in full.items() if fal_app.APP_PREFIX + name in names}
     if len(catalog) != len(names):
         raise RuntimeError("Fal catalog does not match Runtime apps")

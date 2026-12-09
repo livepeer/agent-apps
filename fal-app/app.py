@@ -35,7 +35,6 @@ APP_ID = "storyboard/fal-app"
 # per-deployment override once the catalog is in use.
 APP_PREFIX = "storyboard/fal-"
 _MODELS_DEFAULT = pathlib.Path(__file__).with_name("models.json")
-_VARIANTS_DEFAULT = pathlib.Path(__file__).with_name("variants.json")
 
 
 def _load_models(path: str | pathlib.Path, *, required: bool = False) -> dict:
@@ -62,6 +61,8 @@ def _load_models(path: str | pathlib.Path, *, required: bool = False) -> dict:
                     raise ValueError(f"{name}: price must be a finite nonnegative number")
                 if type(capacity) is not int or capacity < 1:
                     raise ValueError(f"{name}: capacity must be a positive integer")
+                if "size" in row:
+                    _check_size(name, row)
         return valid
     except (OSError, ValueError) as exc:
         if required:
@@ -75,55 +76,57 @@ SOURCE_KEY = "image_url"
 
 log = logging.getLogger("fal-app")
 
-def size_variants_enabled() -> bool:
-    """FAL_SIZE_VARIANTS=1 registers the size variants in variants.json next to each base capability (LPA-819).
-    Off by default: variants change what the host is paid, so an operator turns them on."""
-    return os.getenv("FAL_SIZE_VARIANTS", "").strip().lower() in ("1", "true", "yes")
+def _check_size(name: str, row: dict) -> None:
+    """An operator catalog's `size` block must name a known rule and give each variant a label, a max and a price."""
+    size = row["size"]
+    if not isinstance(size, dict) or (size.get("rule") or {}).get("kind") not in size_variants.RULE_KINDS:
+        raise ValueError(f"{name}: size.rule.kind must be one of {sorted(size_variants.RULE_KINDS)}")
+    for v in size.get("variants") or []:
+        if not isinstance(v, dict) or any(type(v.get(k)) not in (int, float) or not 0 < v[k] < math.inf
+                                          for k in ("max", "price")):
+            raise ValueError(f"{name}: each size variant needs a positive max and price")
+        if not isinstance(v.get("label"), str) or not re.fullmatch(r"[a-z0-9]+", v["label"]):
+            raise ValueError(f"{name}: each size variant needs a label of lowercase letters and digits")
 
 
-def with_variants(catalog: dict, path: str | pathlib.Path = _VARIANTS_DEFAULT) -> dict:
-    """The catalog plus one entry per size variant of a capability it holds.
+def with_variants(catalog: dict) -> dict:
+    """The catalog plus one entry per size variant its models declare under `size` (LPA-819).
 
     A variant is the base model at a fixed price that covers requests up to its `max` size (fal's cost of that
-    largest request); its entry carries `variant_of` and `size` so the runner can refuse a bigger request. A base
-    capability with variants carries `size_rule`, only to log each job's size. An unreadable variants.json adds
-    no variant, loudly."""
-    try:
-        table = json.loads(pathlib.Path(path).read_text())["variants"]
-    except Exception as exc:  # noqa: BLE001 — the base catalog must still register
-        log.error("size variants requested but %s is unreadable (%s); registering no size variants", path, exc)
-        return catalog
+    largest request); its entry carries `variant_of` and `variant` so the runner can refuse a bigger request."""
     out = dict(catalog)
-    for cap, row in table.items():
-        base = catalog.get(cap)
-        if base is None:
-            continue
-        out[cap] = {**base, "size_rule": row}
-        for v in row["variants"]:
-            out[v["name"]] = {**base, "price": v["price"], "variant_of": cap, "size": {"row": row, "variant": v}}
+    for cap, base in catalog.items():
+        for v in size_variants.variants_of(cap, base):
+            if v["name"] in catalog:
+                raise ValueError(f"{v['name']}: a size variant has the name of a model")
+            out[v["name"]] = {**base, "price": v["price"], "variant_of": cap, "variant": v}
     return out
 
 
 def size_refusal(meta: dict, payload: dict) -> dict | None:
     """None when the request may run on this registration; else the 413 body. Also logs the request's size.
 
-    A variant was paid fal's cost of its largest request, so a bigger one (or one whose size or tier cannot be
-    checked) is refused before anything is sent to fal: nothing is billed."""
+    The size is read from the fal arguments the job will send (build_input: catalog defaults and fixed arguments
+    applied), so a default can never make a request bigger than the one checked. A variant was paid fal's cost of
+    its largest request, so a bigger one (or one whose size or tier cannot be checked) is refused before anything
+    is sent to fal: nothing is billed."""
     size = meta.get("size")
-    if size:
-        ok, quantity, reason = size_variants.check(size["row"], size["variant"], payload)
-        log.info("size variant=%s max=%g quantity=%s fits=%s", size["variant"]["name"], size["variant"]["max"],
+    if not size:
+        return None
+    args = build_input(payload, meta)
+    variant = meta.get("variant")
+    if variant:
+        ok, quantity, reason = size_variants.check(size, variant, args)
+        log.info("size variant=%s max=%g quantity=%s fits=%s", variant["name"], variant["max"],
                  "unknown" if quantity is None else f"{quantity:g}", ok)
         if ok:
             return None
         return {"error": f"request too large for this offering: {reason}", "model_id": meta.get("model_id"),
-                "code": "size_above_variant", "variant": size["variant"]["name"], "max": size["variant"]["max"],
+                "code": "size_above_variant", "variant": variant["name"], "max": variant["max"],
                 "quantity": quantity}
-    row = meta.get("size_rule")
-    if row:
-        quantity = size_variants.request_quantity(row.get("rule") or {}, payload)
-        log.info("size base=%s quantity=%s base_max=%g", meta.get("model_id"),
-                 "unknown" if quantity is None else f"{quantity:g}", row.get("base_max", 0))
+    quantity = size_variants.request_quantity(size.get("rule") or {}, args)
+    log.info("size base=%s quantity=%s base_max=%g", meta.get("model_id"),
+             "unknown" if quantity is None else f"{quantity:g}", size.get("base_max", 0))
     return None
 
 
@@ -1012,8 +1015,7 @@ def main() -> None:
         if args.models is None
         else _load_models(args.models, required=True)
     )
-    if catalog and size_variants_enabled():
-        catalog = with_variants(catalog)
+    catalog = with_variants(catalog)
     web.run_app(create_app(args, catalog, price_override()), host=args.host, port=8990)
 
 

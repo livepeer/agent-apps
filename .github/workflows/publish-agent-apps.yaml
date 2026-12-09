@@ -170,7 +170,6 @@ jobs:
           trap 'docker rm "$container" >/dev/null' EXIT
           docker cp "$container:/app/models.json" "$RUNNER_TEMP/catalogs/models.json"
           docker cp "$container:/app/tools.json" "$RUNNER_TEMP/catalogs/tools.json"
-          docker cp "$container:/app/variants.json" "$RUNNER_TEMP/catalogs/variants.json"
           bash .github/scripts/check-definitions.sh "$RUNNER_TEMP/catalogs" "$image" "$RUNNER_TEMP/definitions"
       - name: Publish GitHub Release
         env:

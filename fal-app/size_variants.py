@@ -3,21 +3,23 @@
 The network pays one fixed price per session, set before the request is seen. For an app
 priced per second, character, token or megapixel, one price cannot match fal's bill for
 every request. So such an app is also published as a few SIZE VARIANTS
-(``storyboard/fal-<cap>--<label>``). Each variant has a maximum size, and its fixed price
+(``storyboard/fal-<cap>--<label>``, e.g. ``--8s``, ``--5000c``, ``--4kt``, ``--2mp``). Each variant has a maximum size, and its fixed price
 is fal's cost of its LARGEST request. The runner refuses a request above its variant's
-maximum before calling fal, and sdk-service routes each job to the smallest variant that
-covers it. A host is then never paid less than fal bills for a job it accepts.
+maximum before calling fal. A host is then never paid less than fal bills for a job it accepts.
 
-PURE: no network, no gateway imports. The SAME file is shipped in fal-app and
-sdk-service, with the same generated variants.json (build_variants.py); test_size_variants.py
-asserts the two copies are identical.
+A model's variants live in its models.json entry, under ``size``:
 
-Rules (``size["rule"]``) work out a request's quantity in the app's catalogue unit:
+    "size": {"rule": {...}, "base_max": 2.0, "variants": [{"label": "5s", "max": 5, "price": 0.35}, ...]}
+
+PURE: no network, no gateway imports.
+
+Rules (``size["rule"]``) work out a request's quantity in the model's price unit, from the
+fal arguments the runner will send:
 
     duration    a seconds parameter (8, 8.0, "8", "8s"); "auto" means the largest allowed
     frames      a frame-count parameter / fps
     characters  the length of a text parameter, in thousands of characters
-    tokens      prompt (+ system prompt) length / CHARS_PER_TOKEN + max_tokens, in thousands
+    tokens      an upper bound on input tokens (UTF-8 bytes + template overhead) + max_tokens, in thousands
     megapixels  each image's megapixels (1024 x 1024 = 1), rounded UP to a whole megapixel as fal
                 bills them, times num_images
 
@@ -32,9 +34,10 @@ from typing import Any
 
 VARIANT_SEP = "--"
 
-# Conservative: fewer characters per token means more tokens counted, so a prompt never
-# counts below what the provider bills. Provider tokenizers average about 4 per token.
-CHARS_PER_TOKEN = 3.0
+# An UPPER bound on input tokens, not an average. Byte-level BPE and SentencePiece with byte
+# fallback emit at most one token per UTF-8 byte, so CJK or emoji text cannot count below its
+# bill. The overhead covers the chat template (BOS/EOS, role headers).
+TOKEN_TEMPLATE_OVERHEAD = 64
 
 # fal's preset image sizes (https://fal.ai/models/fal-ai/flux/dev/api, ImageSize enum).
 IMAGE_SIZE_PRESETS = {
@@ -57,8 +60,7 @@ def _number(value: Any) -> float | None:
         return float(value) if math.isfinite(value) else None
     if isinstance(value, str):
         text = value.strip().lower()
-        if text.endswith("s"):
-            text = text[:-1]
+        text = text.removesuffix("s")
         try:
             n = float(text)
         except ValueError:
@@ -110,17 +112,23 @@ def _characters(payload: dict, rule: dict) -> float | None:
 
 
 def _tokens(payload: dict, rule: dict) -> float | None:
-    chars = 0
+    # Media (images, audio, video) adds tokens the request cannot bound: unknown.
+    if any(v for k, v in payload.items() if k.endswith(("_url", "_urls"))):
+        return None
+    tokens = TOKEN_TEMPLATE_OVERHEAD
     for name in rule.get("text_params", ["prompt", "system_prompt"]):
         value = payload.get(name)
-        if isinstance(value, str):
-            chars += len(value)
+        if value is None:
+            continue
+        if not isinstance(value, str):
+            return None
+        tokens += len(value.encode("utf-8"))
     max_tokens = _number(payload.get("max_tokens"))
     if max_tokens is None:
         max_tokens = _number(rule.get("default_max_tokens"))
     if max_tokens is None or max_tokens <= 0:
         return None  # no output bound: the size is unknown
-    return (math.ceil(chars / CHARS_PER_TOKEN) + max_tokens) / 1000.0
+    return (tokens + max_tokens) / 1000.0
 
 
 def _image_megapixels(size: Any) -> float | None:
@@ -154,6 +162,7 @@ _RULES = {
     "tokens": _tokens,
     "megapixels": _megapixels,
 }
+RULE_KINDS = frozenset(_RULES)
 
 
 def tier_ok(rule: dict, payload: Any) -> bool:
@@ -187,31 +196,13 @@ def variant_name(cap: str, label: str) -> str:
     return f"{cap}{VARIANT_SEP}{label}"
 
 
-def label_for(rule_kind: str, maximum: float) -> str:
-    """A short, stable label: 8s, 5000c (characters), 4kt (thousand tokens), 2mp. Never a dot: it is part of an app id."""
-    if rule_kind in ("duration", "frames"):
-        return f"{maximum:g}s".replace(".", "p")
-    if rule_kind == "characters":
-        return f"{round(maximum * 1000)}c"
-    if rule_kind == "tokens":
-        return f"{maximum:g}kt".replace(".", "p")
-    return f"{maximum:g}mp".replace(".", "p")
-
-
-def unit_cost(entry: dict) -> float:
-    """Provider cost of one unit: the catalogue's display price without the Agent's margin, the cost basis
-    catalogue-prices.json records (unit cost x default_quantity = default_per_call_usd)."""
-    return entry["display_price_usd"] / (1 + entry["margin_pct"] / 100.0)
-
-
-def cost_of(entry: dict, quantity: float) -> float:
-    """fal's bill for a request of `quantity` units, rounded UP to a micro-dollar: per-unit cost x
-    max(quantity, minimum billed) + the per-request fee."""
-    billed = max(
-        quantity, entry.get("min_quantity") or 0.0, entry.get("min_billed_units") or 0.0
-    )
-    total = unit_cost(entry) * billed + (entry.get("per_request_usd") or 0.0)
-    return math.ceil(total * 1_000_000 - 1e-6) / 1_000_000
+def variants_of(cap: str, entry: dict) -> list[dict]:
+    """The variants a models.json entry declares, each with its app name (``<cap>--<label>``), smallest first."""
+    size = entry.get("size") or {}
+    return [
+        {"name": variant_name(cap, v["label"]), "max": float(v["max"]), "price": v["price"]}
+        for v in sorted(size.get("variants") or [], key=lambda v: float(v["max"]))
+    ]
 
 
 def check(row: dict, variant: dict, payload: Any) -> tuple[bool, float | None, str]:
@@ -233,24 +224,3 @@ def check(row: dict, variant: dict, payload: Any) -> tuple[bool, float | None, s
             f"the request is {quantity:g} units, above this variant's {variant['max']:g}",
         )
     return True, quantity, ""
-
-
-def pick(
-    row: dict, payload: Any, offered: set[str] | None = None
-) -> tuple[str | None, float | None]:
-    """sdk-service side: (variant name, quantity) for one job, or (None, quantity) for the base capability.
-
-    The base is used when the job fits the base's own price (quantity <= its minimum billed units), when its size or
-    tier is unknown or dearer than the variants, when it is above every variant, or when no host offers a covering
-    variant (`offered`: variant names some host advertises; None = don't filter). That is today's behaviour, so a
-    variant never makes a job fail."""
-    rule = row.get("rule") or {}
-    if not tier_ok(rule, payload):
-        return None, None
-    quantity = request_quantity(rule, payload)
-    if quantity is None or fits(quantity, row.get("base_max", 0.0)):
-        return None, quantity
-    for v in row.get("variants", []):
-        if fits(quantity, v["max"]) and (offered is None or v["name"] in offered):
-            return v["name"], quantity
-    return None, quantity
