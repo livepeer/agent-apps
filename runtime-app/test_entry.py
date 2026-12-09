@@ -250,6 +250,8 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
                 return await run_worker(command, payload, timeout, env)
             if req["params"]["mode"] == "error":
                 return 1, b"failure"
+            if req["params"]["mode"] == "oversized_stdout":
+                return 0, b" " * (1024 * 1024 + 1)
             if req["params"]["mode"] == "oversized":
                 with output.open("wb") as target:
                     target.truncate(128 * 1024 * 1024 + 1)
@@ -261,7 +263,8 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
             patch.object(supervise, "run", side_effect=worker),
             self.assertLogs("livepeer_tool_adapter.jobs", level="WARNING") as logs,
         ):
-            for mode in ("returned", "error", "oversized", "cancel"):
+            for mode, status in (("returned", 400), ("error", 500), ("oversized_stdout", 500),
+                                 ("oversized", 502), ("cancel", None)):
                 response = await self.call("POST", "/ffprobe-info", sid=mode, json={"mode": mode})
                 self.assertEqual(response.status, 202)
                 job = self.sessions.jobs[mode]
@@ -277,14 +280,18 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
                     await job.execution
                     for _ in range(2):
                         result = await self.call("GET", "/result", sid=mode)
-                        self.assertEqual(result.status, 400 if mode == "returned" else 502)
+                        self.assertEqual(result.status, status)
+                        if status == 500:
+                            self.assertEqual(result.content_type, "application/json")
+                            self.assertEqual(await result.read(), b'{"error": "tool job failed"}')
                 self.assertFalse(job.backend.artifacts.work_dir.exists())
 
         events = [json.loads(record.getMessage()) for record in logs.records]
         self.assertEqual(
             [(event["session_id"], event["error_category"], event["worker_exit_code"]) for event in events],
             [("returned", "tool_error", None), ("error", "worker_exit", 1),
-             ("oversized", "invalid_worker_output", None), ("invalid", "invalid_parameters", None)],
+             ("oversized_stdout", "invalid_worker_output", None), ("oversized", "invalid_worker_output", None),
+             ("invalid", "invalid_parameters", None)],
         )
 
     async def test_unknown_tool_app_fails_startup(self):

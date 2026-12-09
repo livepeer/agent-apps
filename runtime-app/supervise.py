@@ -15,7 +15,7 @@ async def execute_process(worker_path, timeout, cap, params, work_dir, auth, rec
     )
     record_failure("worker_exit" if code else "invalid_worker_output", code or None)
     if code or len(output) > 1048576:
-        return 502, {"error": "tool job failed"}
+        return 500, {"error": "tool job failed"}
     result = json.loads(output)
     if "error" in result:
         status = result.get("status", 400)
