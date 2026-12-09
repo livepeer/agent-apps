@@ -26,9 +26,7 @@ read-only and set `LR_MODELS_FILE` to its path inside the container. The path
 may also be passed with `--models`. Startup stops if an explicit catalog is
 missing, unreadable, or has invalid model entries.
 
-The [per-call USD snapshot](catalogue-prices.json) records the fixed prices in
-the bundled catalog as of its snapshot date. Set the prices and capacities
-for your deployment before registering the runner.
+Set the fixed USD prices per job and capacities in `models.json`.
 
 Run the tests from this directory. They use provider and registration doubles.
 
