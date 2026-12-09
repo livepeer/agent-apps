@@ -284,6 +284,7 @@ def test_prices_are_per_model_not_shared():
     cat = app._load_models(str(app._MODELS_DEFAULT))
     priced = {k: v["price"] for k, v in cat.items() if "price" in v}
     assert len(priced) > 100
+    assert all(price > 0 for price in priced.values())
     assert len(set(priced.values())) > 10, "a single shared price defeats the point"
 
 
