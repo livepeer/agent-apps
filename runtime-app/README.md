@@ -1,17 +1,16 @@
-# Managed runtime for Fal and FFmpeg
+# Managed runtime for Fal, FFmpeg, and Daydream Music
 
-`agent-fal` and `agent-tools` use one image. The definitions select `BACKEND_KIND=fal`
-or `tools` and declare the capabilities, routes, capacities, and prices. The
-app reconciler handles registration with Livepeer Node. The Fal definition
+`agent-fal`, `agent-tools`, and `agent-daydream` use one image. Their definitions
+declare capabilities, routes, capacities, and prices. The app reconciler handles
+registration with Livepeer Node. The Fal definition
 supplies `FAL_KEY` from the `lp-app-fal` app secret with key `credential`.
 
 ## Use an image and definitions from GitHub
 
 Open the repository's **Releases** page and select `main-<commit>` for the
-commit you want. Use `fal.toml` and `tools.toml` for the full catalogs.
-Each definition uses the top-level `openapi_url` to link to its app's
-`fal.openapi.json` or `tools.openapi.json` on the same release. These specs
-describe endpoints under the `app_url` returned when Node reserves a session.
+commit you want. Use `fal.toml`, `tools.toml`, and `daydream.toml` for the apps
+you want to run. Each definition links its OpenAPI spec on the same release.
+The specs describe endpoints under the `app_url` returned when Node reserves a session.
 In a Control Center build with [OpenAPI URL support](https://github.com/livepeer/control-center/pull/157),
 open **Administration → App catalog**, paste each chosen TOML, validate it, and
 publish it.
@@ -33,6 +32,25 @@ image digests for rollbacks.
 
 If GitHub denies release tag creation, push the exact tag at the commit SHA
 printed by the workflow using an authorized credential, then rerun the release job.
+
+## Activate Daydream Music
+
+Daydream Music runs only in the managed runtime. Publish `daydream.toml` in
+Control Center. On the target orchestrator's **Secrets** screen, save the
+Daydream Songs API key under `credential` in the `lp-app-daydream` group, then
+assign the app to a runtime enrolled with the Secrets service. The app exposes
+`storyboard/daydream-music` at $0.0525 per song and supports three concurrent
+sessions per instance.
+
+Reserve the offering, then POST a prompt to `/generate` under the returned
+`app_url`. Keep posting `/heartbeat` until you collect `/result`. Read progress
+from `/status` or `/events`. The result includes the primary MP3 and the available
+takes, WAVs, and stems. See the release's OpenAPI spec for optional parameters.
+
+The session lease defaults to 60 seconds (`LR_DAYDREAM_LEASE_S`). Song
+collection times out after 600 seconds (`DAYDREAM_TIMEOUT_S`) and waits up to
+30 seconds for stems after the mix is ready. When a lease expires, the app
+stops polling. Daydream may still complete and charge for a song it accepted.
 
 ## Build the image and generate definitions
 
@@ -60,9 +78,8 @@ python3 runtime-app/generate.py --context "$work/context" \
   --images "$work/images.json" --output "$work/definitions"
 ```
 
-This writes `fal.toml`, `tools.toml`, `fal.openapi.json`, and `tools.openapi.json`
-in the output directory. The TOML links resolve when the `main-<source commit>`
-release is published.
+This writes one TOML and one OpenAPI spec for each app in the output directory.
+The TOML links resolve when the `main-<source commit>` release is published.
 
 ## Sessions and artifacts
 

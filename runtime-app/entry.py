@@ -73,14 +73,24 @@ def create_app():
         "capacity": int(os.environ["LIVEPEER_RUNTIME_CAPACITY"]),
         "history_limit": int(os.environ.get("LR_APP_SESSION_HISTORY_LIMIT", DEFAULT_HISTORY_LIMIT)),
     }
+    kind = os.environ["BACKEND_KIND"]
+    daydream_key = os.environ.get("DAYDREAM_API_KEY", "").strip() if kind == "daydream" else None
 
     async def health(request):
+        if daydream_key == "":
+            return web.json_response({"status": "unconfigured"}, status=503)
         return web.json_response({"status": "ok"})
 
     app = web.Application()
     app.router.add_get("/health", health, allow_head=False)
-    if os.environ["BACKEND_KIND"] == "fal":
+    if kind == "fal":
         sessions = _fal_app(app, routes, options)
+    elif kind == "daydream":
+        from daydream import APP_NAME, add_daydream_app
+
+        if len(routes) != 1 or routes[0].name != APP_NAME:
+            raise RuntimeError("Daydream requires the storyboard/daydream-music Runtime app")
+        sessions = add_daydream_app(app, routes[0], options, daydream_key)
     else:
         sessions = _tool_app(app, routes, options)
     app[SESSIONS_KEY] = sessions

@@ -9,8 +9,8 @@ import subprocess
 import tomllib
 
 
-TOML_ASSETS = ("fal.toml", "tools.toml")
-OPENAPI_ASSETS = ("fal.openapi.json", "tools.openapi.json")
+TOML_ASSETS = ("fal.toml", "tools.toml", "daydream.toml")
+OPENAPI_ASSETS = ("fal.openapi.json", "tools.openapi.json", "daydream.openapi.json")
 ASSETS = TOML_ASSETS + OPENAPI_ASSETS
 IMAGES = ("runtime", "fal", "tool-adapter", "ffmpeg")
 
@@ -36,7 +36,7 @@ def notes_for(repository, tag, commit, images):
     lines.extend(f"| {kind} | `{images[kind]}` |" for kind in IMAGES)
     lines.extend([
         "", "## Control Center definitions", "",
-        "Both definitions use the runtime image above.", "",
+        "The definitions use the runtime image above.", "",
     ])
     download = f"https://github.com/{repository}/releases/download/{tag}"
     lines.extend(f"- [{name}]({download}/{name})" for name in TOML_ASSETS)

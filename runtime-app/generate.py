@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import re
 
-from openapi_spec import fal_spec, tools_spec
+from openapi_spec import daydream_spec, fal_spec, tools_spec
 
 
 def main():
@@ -53,6 +53,7 @@ def main():
     catalogs = {
         "fal": ({name: model.get("price", 0) for name, model in fal_models.items()}, fal_spec(fal_models)),
         "tools": (tool_rows, tools_spec(tool_rows, registry)),
+        "daydream": ({"storyboard/daydream-music": "0.0525"}, daydream_spec()),
     }
     files = {}
     for kind, (prices, spec) in catalogs.items():
@@ -68,6 +69,7 @@ def main():
 
 def definition(kind, rows, image, openapi_url):
     quote = json.dumps
+    capacity = 3 if kind == "daydream" else 2
     lines = [f'name = "agent-{kind}"', "schema_version = 1", f"openapi_url = {quote(openapi_url)}"]
     for index, (name, price) in enumerate(rows.items()):
         amount = Decimal(str(price))
@@ -77,21 +79,22 @@ def definition(kind, rows, image, openapi_url):
             "", "[[apps]]",
             f"name = {quote(name)}",
             f'path = "/apps/o{index}"',
-            "capacity = 2",
+            f"capacity = {capacity}",
             f'price = {{ amount = {quote(format(amount, "f"))}, currency = "usd", unit = "fixed" }}',
         ])
     lines.extend([
         "", "[container]", f"image = {quote(image)}", 'user = "10001:10001"',
         "", "[container.environment]", f"BACKEND_KIND = {quote(kind)}",
     ])
-    if kind == "fal":
+    secret_env = {"fal": "FAL_KEY", "daydream": "DAYDREAM_API_KEY"}.get(kind)
+    if secret_env:
         lines.extend([
             "", "[[container.secrets]]",
-            'name = "FAL_KEY"',
-            'secret = "lp-app-fal"',  # pragma: allowlist secret
+            f"name = {quote(secret_env)}",
+            f'secret = "lp-app-{kind}"',  # pragma: allowlist secret
             'key = "credential"',
         ])
-    cpu, memory, scratch = ("500m", "512MiB", "128MiB") if kind == "fal" else ("1000m", "1536MiB", "512MiB")
+    cpu, memory, scratch = ("1000m", "1536MiB", "512MiB") if kind == "tools" else ("500m", "512MiB", "128MiB")
     lines.extend([
         "", "[resources.limits]", f'cpu = "{cpu}"', f'memory = "{memory}"', 'ephemeral_storage = "128MiB"',
         "", "[http]", "port = 8080",
@@ -99,7 +102,7 @@ def definition(kind, rows, image, openapi_url):
         "", "[filesystem]", 'shm_size = "16MiB"',
         "", "[[filesystem.scratch]]", 'path = "/tmp"', f'size = "{scratch}"',
         "", "[network]", 'egress = "public-https"',
-        "", "[instances]", "replicas = 1", "capacity_per_instance = 2",
+        "", "[instances]", "replicas = 1", f"capacity_per_instance = {capacity}",
         "", "[runner]", 'mode = "persistent"',
     ])
     return "\n".join(lines) + "\n"

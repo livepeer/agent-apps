@@ -98,6 +98,22 @@ def session_spec(title, results, schemas):
     }
 
 
+def events_spec():
+    return {"get": {
+        "summary": "Stream job progress",
+        "responses": {
+            "200": {
+                "description": (
+                    "Server-sent events named progress, result-ready, error, released, and heartbeat. "
+                    "Each event carries the current job state except heartbeat, which carries an empty object."
+                ),
+                "content": {"text/event-stream": {"schema": STRING}},
+            },
+            **SESSION_ERRORS,
+        },
+    }}
+
+
 def fal_spec(models):
     error = schema_ref("FalError")
     result = object_schema({
@@ -146,19 +162,7 @@ def fal_spec(models):
     spec["paths"]["/generate"]["post"]["responses"]["413"] = {
         "description": "The request exceeds the reserved offering's size limit or its size could not be determined.",
     }
-    spec["paths"]["/events"] = {"get": {
-        "summary": "Stream job progress",
-        "responses": {
-            "200": {
-                "description": (
-                    "Server-sent events named progress, result-ready, error, released, and heartbeat. "
-                    "Each event carries the current job state except heartbeat, which carries an empty object."
-                ),
-                "content": {"text/event-stream": {"schema": STRING}},
-            },
-            **SESSION_ERRORS,
-        },
-    }}
+    spec["paths"]["/events"] = events_spec()
     offerings = {}
     for name, model in models.items():
         offering = {
@@ -169,6 +173,47 @@ def fal_spec(models):
             offering["size_limit"] = model["size_limit"]
         offerings[name] = offering
     spec["x-livepeer-offerings"] = offerings
+    return spec
+
+
+def daydream_spec():
+    take = object_schema({
+        "n": INTEGER,
+        "seed": INTEGER,
+        "duration": {"type": "number"},
+        "mp3_url": URI,
+        "wav_url": URI,
+        "stems_ready": {"type": "boolean"},
+        "stems": {"type": "object", "additionalProperties": URI},
+    })
+    song = object_schema({
+        "id": STRING,
+        "takes": {"type": "array", "minItems": 1, "items": take},
+        "warnings": {"type": "array", "items": STRING},
+    }, "takes")
+    result = object_schema({"url": URI, "metadata": object_schema({"daydream": song}, "daydream")},
+                           "url", "metadata")
+    spec = session_spec("Livepeer Daydream Music app", {
+        "200": json_response("Primary MP3 and take metadata", schema_ref("DaydreamResult")),
+        "502": json_response("Daydream generation or collection failed. Do not automatically resubmit.",
+                             object_schema({"error": STRING, "provider_status": INTEGER}, "error")),
+    }, {"DaydreamResult": result})
+    spec["paths"]["/generate"] = submission(
+        "Generate instrumental music",
+        "Reserve storyboard/daydream-music and send a prompt with optional song parameters.",
+        object_schema({
+            "prompt": {**STRING, "description": "Describe the track in 1 to 400 characters after trimming."},
+            "duration": {"type": "number", "minimum": 10, "maximum": 120, "description": "Seconds."},
+            "bpm": {**INTEGER, "minimum": 60, "maximum": 200},
+            "key": {**STRING, "description": "A major or minor key, such as F# minor."},
+            "loop": {"type": "boolean"},
+            "seed": {**INTEGER, "minimum": 0, "maximum": 2147483647},
+            "variations": {**INTEGER, "minimum": 1, "maximum": 2},
+        }, "prompt"),
+        {"description": "Invalid song parameters"},
+    )
+    spec["paths"]["/generate"]["post"]["responses"]["503"] = {"description": "Daydream is unconfigured"}
+    spec["paths"]["/events"] = events_spec()
     return spec
 
 
