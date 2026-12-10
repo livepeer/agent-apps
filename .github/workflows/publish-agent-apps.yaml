@@ -129,7 +129,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: livepeer/control-center
-          ref: 71553f687463a2bfa45f1529b896a78fd794430d
+          ref: d320f667109c7c7650c63d512f6ec6d0babb22eb # livepeer/control-center#162
           path: .control-center
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -170,6 +170,9 @@ jobs:
           trap 'docker rm "$container" >/dev/null' EXIT
           docker cp "$container:/app/models.json" "$RUNNER_TEMP/catalogs/models.json"
           docker cp "$container:/app/tools.json" "$RUNNER_TEMP/catalogs/tools.json"
+          docker cp "$container:/app/source-manifest.json" "$RUNNER_TEMP/catalogs/source-manifest.json"
+          docker cp "$container:/app/tool-registry.json" "$RUNNER_TEMP/catalogs/tool-registry.json"
+          jq -e --arg commit "$GITHUB_SHA" '.source_revision == $commit' "$RUNNER_TEMP/catalogs/source-manifest.json" >/dev/null
           bash .github/scripts/check-definitions.sh "$RUNNER_TEMP/catalogs" "$image" "$RUNNER_TEMP/definitions"
       - name: Publish GitHub Release
         env:

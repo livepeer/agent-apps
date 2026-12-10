@@ -89,7 +89,12 @@ class ReleaseTests(unittest.TestCase):
         }
         self.assets = []
         for name in publish_release.ASSETS:
-            contents = name.encode()
+            if name in publish_release.TOML_ASSETS:
+                kind = name.removesuffix(".toml")
+                link = f"{SOURCE}/releases/download/{TAG}/{kind}.openapi.json"
+                contents = f'openapi_url = "{link}"\n'.encode()
+            else:
+                contents = json.dumps({"openapi": "3.1.0", "info": {"title": name}}).encode()
             (self.directory / name).write_bytes(contents)
             self.assets.append({"name": name, "state": "uploaded", "digest": "sha256:" + hashlib.sha256(contents).hexdigest()})
 
@@ -103,16 +108,16 @@ class ReleaseTests(unittest.TestCase):
         ]) as gh:
             self.assertEqual(self.publish(), URL)
         self.assertEqual(gh.call_args_list[3], call(
-            "release", "upload", TAG, str(self.directory / "tools.toml"),
+            "release", "upload", TAG, str(self.directory / "tools.openapi.json"),
             "--repo", REPOSITORY, json_output=False,
         ))
         self.assertEqual(gh.call_args.args, ("api", "--method", "PATCH", RELEASE_API, "--input", "-"))
         payload = gh.call_args.kwargs["payload"]
         self.assertEqual(payload["make_latest"], "legacy")
         downloads = f"https://github.com/{REPOSITORY}/releases/download/{TAG}"
-        self.assertTrue(payload["body"].endswith(
-            f"- [fal.toml]({downloads}/fal.toml)\n- [tools.toml]({downloads}/tools.toml)\n"
-        ))
+        for name in publish_release.ASSETS:
+            self.assertIn(f"- [{name}]({downloads}/{name})\n", payload["body"])
+        self.assertNotIn("Node payment compatibility", payload["body"])
 
     def test_failed_upload_keeps_the_release_in_draft(self):
         with patch.object(publish_release, "gh", side_effect=[
@@ -140,10 +145,19 @@ class ReleaseTests(unittest.TestCase):
                 self.publish()
 
     def test_mismatched_published_asset_is_preserved(self):
-        self.assets[0]["digest"] = "sha256:" + "c" * 64
+        self.assets[-1]["digest"] = "sha256:" + "c" * 64
         with patch.object(publish_release, "gh", side_effect=[
             {"databaseId": 10, "isDraft": False}, TAG_REF, self.assets,
         ]) as gh:
-            with self.assertRaisesRegex(ValueError, "existing release asset fal.toml differs"):
+            with self.assertRaisesRegex(ValueError, r"existing release asset tools\.openapi\.json differs"):
                 self.publish()
         self.assertEqual(gh.call_count, 3)
+
+    def test_toml_must_link_to_its_release_asset(self):
+        (self.directory / "fal.toml").write_text(
+            f'openapi_url = "{SOURCE}/releases/download/{TAG}/tools.openapi.json"\n'
+        )
+        with patch.object(publish_release, "gh") as gh:
+            with self.assertRaisesRegex(ValueError, r"fal\.toml must link to the matching OpenAPI asset"):
+                self.publish()
+        gh.assert_not_called()

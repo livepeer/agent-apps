@@ -59,16 +59,19 @@ def _load_models(path: str | pathlib.Path, *, required: bool = False) -> dict:
                 capacity = row.get("capacity", 1)
                 if type(price) not in (int, float) or not 0 <= price < math.inf:
                     raise ValueError(f"{name}: price must be a finite nonnegative number")
-                if type(capacity) is not int or capacity < 1:
-                    raise ValueError(f"{name}: capacity must be a positive integer")
+                if type(capacity) is not int or capacity < 0:
+                    raise ValueError(f"{name}: capacity must be a nonnegative integer")
                 if "size" in row:
                     _check_size(name, row)
-        return valid
     except (OSError, ValueError) as exc:
         if required:
             raise SystemExit(f"Invalid model catalog at {path}: {exc}") from None
         log.warning("no model catalog at %s (%s); using the shared app", path, exc)
         return {}
+    active = {name: row for name, row in valid.items() if row.get("capacity") != 0}
+    if valid and not active:
+        raise SystemExit(f"Invalid model catalog at {path}: all models have zero capacity")
+    return active
 # fal i2v / edit models take the source image under this input key. A model whose
 # API wants a different name -- or a LIST -- overrides it per entry in
 # models.json with `source_key` / `source_is_list`; see build_input.

@@ -9,8 +9,12 @@ supplies `FAL_KEY` from the `lp-app-fal` app secret with key `credential`.
 
 Open the repository's **Releases** page and select `main-<commit>` for the
 commit you want. Use `fal.toml` and `tools.toml` for the full catalogs.
-In Control Center, open **Administration → App catalog**, paste each chosen
-TOML, validate it, and publish it.
+Each definition uses the top-level `openapi_url` to link to its app's
+`fal.openapi.json` or `tools.openapi.json` on the same release. These specs
+describe endpoints under the `app_url` returned when Node reserves a session.
+In a Control Center build with [OpenAPI URL support](https://github.com/livepeer/control-center/pull/157),
+open **Administration → App catalog**, paste each chosen TOML, validate it, and
+publish it.
 
 Off-chain nodes ignore app prices for payment. On-chain nodes require a
 positive price for every app in the definition.
@@ -56,8 +60,9 @@ python3 runtime-app/generate.py --context "$work/context" \
   --images "$work/images.json" --output "$work/definitions"
 ```
 
-This writes the full `fal.toml` and `tools.toml` definitions for the Control Center
-app catalog.
+This writes `fal.toml`, `tools.toml`, `fal.openapi.json`, and `tools.openapi.json`
+in the output directory. The TOML links resolve when the `main-<source commit>`
+release is published.
 
 ## Sessions and artifacts
 
@@ -84,7 +89,7 @@ that orphaned FFmpeg children are reaped.
 (
   checks=$(mktemp -d) || exit
   trap 'rm -rf "$checks"' EXIT
-  cp runtime-app/test_*.py runtime-app/generate.py "$checks" &&
+  cp runtime-app/test_*.py runtime-app/generate.py runtime-app/openapi_spec.py "$checks" &&
     chmod -R a+rX "$checks" &&
     docker run --rm --network=none --entrypoint python \
       -v "$checks:/checks:ro" \

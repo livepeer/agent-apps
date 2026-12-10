@@ -1,4 +1,5 @@
 {
+  "omitted_models_note": "Zero-capacity models are excluded from the bundled catalog, for example when they are missing a price.",
   "models": {
     "bernini-r-edit": {
       "model_id": "fal-ai/bernini-r/edit-video",
@@ -95,7 +96,7 @@
     },
     "flux-2-lora-training": {
       "model_id": "fal-ai/flux-2-trainer",
-      "capacity": 1
+      "capacity": 0
     },
     "flux-3-draft-enhance": {
       "model_id": "blackforestlabs/flux-3/draft-enhance",
@@ -200,7 +201,7 @@
     },
     "flux-portrait-lora-training": {
       "model_id": "fal-ai/flux-lora-portrait-trainer",
-      "capacity": 1
+      "capacity": 0
     },
     "flux-pro": {
       "model_id": "fal-ai/flux-pro/v1.1-ultra",
@@ -812,7 +813,7 @@
     },
     "qwen-2512-lora-training": {
       "model_id": "fal-ai/qwen-image-2512-trainer-v2",
-      "capacity": 1
+      "capacity": 0
     },
     "qwen-image-3-edit": {
       "model_id": "alibaba/qwen-image-3/edit",
@@ -1094,7 +1095,7 @@
     },
     "wan-22-i2v-lora-training": {
       "model_id": "fal-ai/wan-22-trainer/i2v-a14b",
-      "capacity": 1
+      "capacity": 0
     },
     "wan-22-t2v-lora": {
       "model_id": "fal-ai/wan/v2.2-a14b/text-to-video/lora",
@@ -1103,7 +1104,7 @@
     },
     "wan-22-t2v-lora-training": {
       "model_id": "fal-ai/wan-22-trainer/t2v-a14b",
-      "capacity": 1
+      "capacity": 0
     },
     "wan-vace-outpaint": {
       "model_id": "fal-ai/wan-vace-14b/outpainting",
@@ -1114,11 +1115,11 @@
     },
     "whisper-word": {
       "model_id": "fal-ai/whisper",
-      "capacity": 12
+      "capacity": 0
     },
     "wizper": {
       "model_id": "fal-ai/wizper",
-      "capacity": 12
+      "capacity": 0
     }
   }
 }
