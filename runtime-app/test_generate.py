@@ -28,7 +28,9 @@ class DefinitionTests(unittest.TestCase):
             capabilities = json.loads((context / "tools.json").read_text(), parse_float=Decimal)
             self.assertEqual(
                 {app["name"]: Decimal(app["price"]["amount"]) for app in fal["apps"]},
-                {f"storyboard/fal-{name}": row.get("price", 0) for name, row in models.items()},
+                {f"storyboard/fal-{name}": row.get("price", 0) for name, row in models.items()}
+                | {f"storyboard/fal-{name}--{v['label']}": v["price"]
+                   for name, row in models.items() for v in row.get("size", {}).get("variants", [])},
             )
             self.assertEqual(
                 {app["name"]: Decimal(app["price"]["amount"]) for app in tools["apps"]},

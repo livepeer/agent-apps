@@ -27,6 +27,7 @@ def main():
     files.update({
         "fal_app.py": repo / "fal-app/app.py",
         "models.json": repo / "fal-app/models.json",
+        "size_variants.py": repo / "fal-app/size_variants.py",
         "tools.json": args.tools,
     })
     for dest, package, source_dir in (
