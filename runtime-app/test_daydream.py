@@ -78,6 +78,7 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
             {"id": "song-1", "status": "queued", "position": 1},
             web.json_response({"error": "transient"}, status=503),
             web.Response(text="<html>Maintenance</html>", content_type="text/html"),
+            web.Response(text="{", content_type="application/json"),
             {"id": "song-1", "status": "rendering"},
             {"id": "song-1", "status": "done", "takes": [{**TAKES[0], "stems_ready": False}]},
             {"id": "song-1", "status": "done", "takes": TAKES, "access_token": "private-key"},
@@ -110,7 +111,7 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(
             self.calls,
             [("POST", "/v1/songs", "Bearer private-key", payload)]
-            + [("GET", "/v1/songs/song-1", "Bearer private-key", None)] * 5,
+            + [("GET", "/v1/songs/song-1", "Bearer private-key", None)] * 6,
         )
 
     async def test_invalid_requests_do_not_submit(self):

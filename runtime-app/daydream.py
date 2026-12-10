@@ -119,7 +119,7 @@ class Songs:
             await asyncio.sleep(POLL_S)
             try:
                 return await self.request("GET", f"/songs/{song_id}")
-            except (aiohttp.ClientError, TimeoutError):
+            except (aiohttp.ClientError, TimeoutError, ValueError):
                 continue
             except ProviderError as exc:
                 if exc.status not in {408, 429, 500, 502, 503, 504}:
