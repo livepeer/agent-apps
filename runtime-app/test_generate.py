@@ -62,7 +62,7 @@ class DefinitionTests(unittest.TestCase):
             {"name": "DAYDREAM_API_KEY", "secret": "lp-app-daydream", "key": "credential"},  # pragma: allowlist secret
         ])
         self.assertEqual(daydream["apps"], [{
-            "name": "storyboard/daydream-music", "path": "/apps/o0", "capacity": 3,
+            "name": "daydream/music", "path": "/apps/o0", "capacity": 3,
             "price": {"amount": "0.0525", "currency": "usd", "unit": "fixed"},
         }])
         self.assertEqual(daydream["instances"]["capacity_per_instance"], 3)
@@ -85,7 +85,19 @@ class DefinitionTests(unittest.TestCase):
         daydream_spec = json.loads((self.root / "daydream.openapi.json").read_text())
         self.assertEqual(set(daydream_spec["paths"]), {"/heartbeat", "/status", "/result", "/generate", "/events"})
         generate = daydream_spec["paths"]["/generate"]["post"]
-        self.assertEqual(generate["requestBody"]["content"]["application/json"]["schema"]["required"], ["prompt"])
+        song_input = generate["requestBody"]["content"]["application/json"]["schema"]
+        self.assertEqual([mode["required"] for mode in song_input["oneOf"]], [
+            ["prompt"], ["picture"], ["image_url"], ["cue"],
+        ])
+        self.assertEqual(song_input["dependentRequired"], {"video": ["cue"]})
+        for mode in song_input["oneOf"][1:3]:
+            self.assertEqual(mode["not"], {"required": ["cue"]})
+        self.assertEqual(song_input["oneOf"][-1]["anyOf"], [{"required": ["duration"]}, {"required": ["video"]}])
+        self.assertEqual(song_input["oneOf"][-1]["not"]["anyOf"], [{"required": ["picture"]}, {"required": ["image_url"]}])
+        daydream_schemas = daydream_spec["components"]["schemas"]
+        self.assertEqual(daydream_schemas["DaydreamCue"]["required"], ["caption"])
+        song = daydream_schemas["DaydreamResult"]["properties"]["metadata"]["properties"]["daydream"]["properties"]
+        self.assertTrue({"cue", "video", "sounds", "sounds_missing", "inputs"} <= song.keys())
         self.assertIn("503", generate["responses"])
         self.assertIn("502", daydream_spec["paths"]["/result"]["get"]["responses"])
         offerings = fal_spec["x-livepeer-offerings"]

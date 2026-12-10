@@ -89,7 +89,7 @@ def create_app():
         from daydream import APP_NAME, add_daydream_app
 
         if len(routes) != 1 or routes[0].name != APP_NAME:
-            raise RuntimeError("Daydream requires the storyboard/daydream-music Runtime app")
+            raise RuntimeError(f"Daydream requires the {APP_NAME} Runtime app")
         sessions = add_daydream_app(app, routes[0], options, daydream_key)
     else:
         sessions = _tool_app(app, routes, options)

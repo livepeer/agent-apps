@@ -53,7 +53,7 @@ def main():
     catalogs = {
         "fal": ({name: model.get("price", 0) for name, model in fal_models.items()}, fal_spec(fal_models)),
         "tools": (tool_rows, tools_spec(tool_rows, registry)),
-        "daydream": ({"storyboard/daydream-music": "0.0525"}, daydream_spec()),
+        "daydream": ({"daydream/music": "0.0525"}, daydream_spec()),
     }
     files = {}
     for kind, (prices, spec) in catalogs.items():
