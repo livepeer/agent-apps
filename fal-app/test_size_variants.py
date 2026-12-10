@@ -12,6 +12,7 @@ from unittest.mock import AsyncMock
 import pytest
 import pytest_asyncio
 from aiohttp.test_utils import TestClient, TestServer
+
 from test_fal_app import fal_app
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -52,16 +53,16 @@ def test_variant_prices_rise_with_size_start_above_the_base_and_stay_under_the_s
 
 def test_variant_prices_follow_one_unit_cost_per_model():
     """Each variant is fal's cost of its largest request: unit cost x max (+ a fixed per-request fee), rounded up
-    to a micro-dollar. A typo in one price breaks the line through the others."""
+    to a micro-dollar, and the base price is the same line at base_max. The line runs through the base and the
+    largest variant, so every other point, including a two-variant model's smaller one, is checked against it."""
     for cap, e in SIZED.items():
-        vs = e["size"]["variants"]
-        if len(vs) < 2:
-            continue
-        unit = (vs[-1]["price"] - vs[0]["price"]) / (vs[-1]["max"] - vs[0]["max"])
-        fee = vs[0]["price"] - unit * vs[0]["max"]
+        points = [(e["size"]["base_max"], e["price"])] + [(v["max"], v["price"]) for v in e["size"]["variants"]]
+        (x0, y0), (x1, y1) = points[0], points[-1]
+        unit = (y1 - y0) / (x1 - x0)
+        fee = y0 - unit * x0
         assert unit > 0 and fee > -1e-5, cap
-        for v in vs:
-            assert v["price"] == pytest.approx(unit * v["max"] + fee, abs=1e-5), (cap, v["label"])
+        for x, y in points[1:-1]:
+            assert y == pytest.approx(unit * x + fee, abs=2e-6), (cap, x)
 
 
 def test_variant_app_names_are_unique_and_never_a_model_name():
@@ -139,6 +140,42 @@ def test_tokens_are_unknown_when_media_or_a_non_text_prompt_is_sent():
     assert sv.request_quantity(rule, {"prompt": "x", "image_url": "https://a/b.png"}) is None
     assert sv.request_quantity(rule, {"prompt": "x", "audio_urls": ["https://a/b.wav"]}) is None
     assert sv.request_quantity(rule, {"prompt": ["x"]}) is None
+
+
+@pytest.mark.parametrize("huge", [10**400, "1" + "0" * 400, 1e308 * 10])
+def test_a_number_too_big_for_a_float_is_unknown_not_an_error(huge):
+    assert sv.request_quantity({"kind": "duration", "param": "duration", "default": 5}, {"duration": huge}) is None
+
+
+def test_megapixels_that_overflow_are_unknown_not_an_error():
+    rule = {"kind": "megapixels", "default_image_size": "landscape_4_3"}
+    assert sv.request_quantity(rule, {"image_size": {"width": 1e308, "height": 1e308}}) is None
+    quantity = sv.request_quantity(rule, {"image_size": "square_hd", "num_images": 1e308})
+    assert quantity is None or not sv.fits(quantity, 16)  # huge but finite: no variant covers it
+
+
+def test_explicit_width_and_height_win_over_the_default_image_size():
+    rule = {"kind": "megapixels", "default_image_size": "square_hd"}
+    assert sv.request_quantity(rule, {"width": 2048, "height": 1536}) == 3
+    assert sv.request_quantity(rule, {"width": 2048}) is None  # half a size: unknown, never the default
+    assert sv.request_quantity(rule, {}) == 1
+
+
+def test_an_unreadable_max_tokens_is_unknown_not_the_default():
+    rule = {"kind": "tokens", "default_max_tokens": 1024}
+    assert sv.request_quantity(rule, {"prompt": "x", "max_tokens": "long"}) is None
+    assert sv.request_quantity(rule, {"prompt": "x", "max_tokens": 10**400}) is None
+
+
+def test_a_base_app_never_fails_a_job_because_of_its_size_log(monkeypatch):
+    meta = fal_app.with_variants(MODELS)["kling-o3-t2v"]
+    assert fal_app.size_refusal(meta, {"model_id": meta["model_id"], "duration": 10**400}) is None
+
+    def boom(*_):
+        raise RuntimeError("sizing bug")
+
+    monkeypatch.setattr(sv, "request_quantity", boom)
+    assert fal_app.size_refusal(meta, {"model_id": meta["model_id"], "duration": "5"}) is None
 
 
 def test_megapixels_round_each_image_up_and_multiply_by_count():

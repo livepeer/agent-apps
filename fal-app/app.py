@@ -124,9 +124,12 @@ def size_refusal(meta: dict, payload: dict) -> dict | None:
         return {"error": f"request too large for this offering: {reason}", "model_id": meta.get("model_id"),
                 "code": "size_above_variant", "variant": variant["name"], "max": variant["max"],
                 "quantity": quantity}
-    quantity = size_variants.request_quantity(size.get("rule") or {}, args)
-    log.info("size base=%s quantity=%s base_max=%g", meta.get("model_id"),
-             "unknown" if quantity is None else f"{quantity:g}", size.get("base_max", 0))
+    try:  # the base app only logs its job's size: that must never fail a job main would have run
+        quantity = size_variants.request_quantity(size.get("rule") or {}, args)
+        log.info("size base=%s quantity=%s base_max=%g", meta.get("model_id"),
+                 "unknown" if quantity is None else f"{quantity:g}", size.get("base_max", 0))
+    except Exception:  # noqa: BLE001
+        log.exception("size base=%s could not be worked out", meta.get("model_id"))
     return None
 
 

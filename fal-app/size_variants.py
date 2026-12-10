@@ -57,7 +57,11 @@ def _number(value: Any) -> float | None:
     if isinstance(value, bool):
         return None
     if isinstance(value, (int, float)):
-        return float(value) if math.isfinite(value) else None
+        try:
+            n = float(value)  # a JSON integer too big for a float (e.g. 10**400) is unknown, not an error
+        except OverflowError:
+            return None
+        return n if math.isfinite(n) else None
     if isinstance(value, str):
         text = value.strip().lower()
         text = text.removesuffix("s")
@@ -123,8 +127,9 @@ def _tokens(payload: dict, rule: dict) -> float | None:
         if not isinstance(value, str):
             return None
         tokens += len(value.encode("utf-8"))
-    max_tokens = _number(payload.get("max_tokens"))
-    if max_tokens is None:
+    if payload.get("max_tokens") is not None:
+        max_tokens = _number(payload["max_tokens"])  # fal gets this value as sent: unreadable means unknown
+    else:
         max_tokens = _number(rule.get("default_max_tokens"))
     if max_tokens is None or max_tokens <= 0:
         return None  # no output bound: the size is unknown
@@ -141,18 +146,26 @@ def _image_megapixels(size: Any) -> float | None:
         dims = None
     if not dims:
         return None
-    return float(math.ceil(dims[0] * dims[1] / 1_048_576 - EPSILON))
+    megapixels = dims[0] * dims[1] / 1_048_576
+    if not math.isfinite(megapixels):
+        return None
+    return float(math.ceil(megapixels - EPSILON))
 
 
 def _megapixels(payload: dict, rule: dict) -> float | None:
-    size = payload.get("image_size", rule.get("default_image_size"))
-    if size is None and payload.get("width") is not None:
+    # What fal receives decides the size: image_size, else explicit width/height, and only then the default.
+    if payload.get("image_size") is not None:
+        size = payload["image_size"]
+    elif payload.get("width") is not None or payload.get("height") is not None:
         size = {"width": payload.get("width"), "height": payload.get("height")}
+    else:
+        size = rule.get("default_image_size")
     per_image = _image_megapixels(size)
     count = _number(payload.get("num_images", rule.get("default_num_images", 1)))
     if per_image is None or count is None or count < 1:
         return None
-    return per_image * math.ceil(count)
+    total = per_image * math.ceil(count)
+    return total if math.isfinite(total) else None
 
 
 _RULES = {
