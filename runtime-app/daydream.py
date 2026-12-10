@@ -382,18 +382,10 @@ def add_daydream_app(app, route, options, api_key):
 
     if api_key:
         app.cleanup_ctx.append(provider_context)
-    # A Node reservation may outlive the app lease and the bounded session history.
-    admitted = set()
-
-    def create_job(session_id, _name):
-        if session_id in admitted:
-            raise web.HTTPGone(text="application session ended")
-        admitted.add(session_id)
-        return Songs(http, api_url, timeout_s)
 
     sessions = Sessions(
         seconds("LR_DAYDREAM_LEASE_S", 60),
-        create_job,
+        lambda _sid, _name: Songs(http, api_url, timeout_s),
         initial_state="submitting",
         **options,
     )

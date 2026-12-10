@@ -272,7 +272,6 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(job.deadline, deadline)
         self.assertEqual((await self.call("POST", "heartbeat")).status, 200)
         self.assertGreater(job.deadline, deadline)
-        self.assertEqual((await self.call("GET", "status", sid="two")).status, 200)
 
         job.deadline = asyncio.get_running_loop().time() - 1
         self.assertEqual((await self.call("GET", "result")).status, 410)
@@ -281,12 +280,13 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self.call("POST", "heartbeat")).status, 410)
         await self.generate({"prompt": "x"}, 410)
         self.assertNotIn("one", self.sessions.jobs)
-        idle = self.sessions.jobs["two"]
-        idle.deadline = asyncio.get_running_loop().time() - 1
-        self.assertEqual((await self.call("GET", "status", sid="two")).status, 410)
-        self.assertEqual((await self.call("GET", "status", sid="three")).status, 200)
-        await self.generate({"prompt": "x"}, 410, sid="two")
         self.assertEqual([call[0] for call in self.calls], ["POST"])
+
+        self.assertEqual((await self.call("GET", "status", sid="two")).status, 200)
+        self.submitted.clear()
+        await self.generate({"prompt": "x"})
+        await asyncio.wait_for(self.submitted.wait(), 2)
+        self.assertEqual([call[0] for call in self.calls], ["POST", "POST"])
 
     async def test_missing_stems_preserve_the_mix(self):
         take = {**TAKES[0], "stems_ready": False}

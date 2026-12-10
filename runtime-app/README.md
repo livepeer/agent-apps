@@ -67,8 +67,9 @@ describes the optional parameters for each input.
 The session lease defaults to 60 seconds (`LR_DAYDREAM_LEASE_S`). Song
 collection times out after 600 seconds (`DAYDREAM_TIMEOUT_S`) and waits up to
 30 seconds for stems after the mix is ready. Lease expiry ends the session and
-stops polling. Further requests for that session return 410. Daydream may still
-complete and charge for a song it accepted.
+stops polling. Daydream may still complete and charge for a song it accepted.
+After an expired session ID leaves the runtime's history, a forwarded
+`/generate` retry can start another billable song.
 
 ## Build the image and generate definitions
 
@@ -109,6 +110,8 @@ Node's route and session ID headers to select the job.
 Clients submit and use `/heartbeat`, `/status`, and `/result`. Only the heartbeat
 renews the app lease. Clients should release the Node reservation when done.
 The app cleans up on lease expiry or shutdown, with best-effort provider cancellation.
+Requests for expired sessions return HTTP 410 while their IDs remain in the runtime's
+recent history, which holds up to 100,000 IDs per instance by default (`LR_APP_SESSION_HISTORY_LIMIT`).
 Node release does not trigger immediate app cleanup.
 
 The tools backend starts a worker process group per job. Results contain
