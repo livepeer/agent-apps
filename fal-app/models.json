@@ -11,11 +11,6 @@
       "price": 0.0075,
       "capacity": 12
     },
-    "bernini-r-ref-edit": {
-      "model_id": "fal-ai/bernini-r/reference-edit-video",
-      "price": 0.08,
-      "capacity": 4
-    },
     "bernini-r-ref2v": {
       "model_id": "fal-ai/bernini-r/reference-to-video",
       "price": 0.08,
