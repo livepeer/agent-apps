@@ -56,8 +56,6 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
             "LR_DAYDREAM_LEASE_S": "60",
             "LR_APP_SESSION_HISTORY_LIMIT": str(history),
         }))
-        for name in ("LIVEPEER_RUNTIME_APPS", "LIVEPEER_RUNTIME_CAPACITY", "LIVEPEER_RUNTIME_INSTANCE_ID"):
-            os.environ.pop(name, None)
         self.enterContext(patch.object(entry, "HERE", Path(os.environ.get("RUNTIME_APP_TEST_CONTEXT", "/app"))))
         self.enterContext(patch.multiple(daydream, POLL_S=poll_s, STEMS_S=stems_s))
         app = entry.create_app()

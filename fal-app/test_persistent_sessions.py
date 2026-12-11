@@ -74,8 +74,6 @@ async def setup(monkeypatch, tmp_path, session_mode):
         monkeypatch.setattr(fal_app, "LEASE_S", .2)
         monkeypatch.delenv("ORCH_SECRET", raising=False)
         monkeypatch.setenv("BACKEND_KIND", "fal")
-        for name in ("LIVEPEER_RUNTIME_APPS", "LIVEPEER_RUNTIME_CAPACITY", "LIVEPEER_RUNTIME_INSTANCE_ID"):
-            monkeypatch.delenv(name, raising=False)
         (tmp_path / "app-config.json").write_text(json.dumps({
             "fal": {"capacity": 2, "routes": [
                 {"name": fal_app.APP_PREFIX + name, "path": "/" + name} for name in catalog

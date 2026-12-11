@@ -72,9 +72,8 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
             "FAL_KEY": "test-key",
             "GOOGLE_CREDENTIALS_JSON": "test-credentials",
         }))
-        for name in ("ORCH_SECRET", "ORCH_URL", "LIVEPEER_RUNTIME_APPS", "LIVEPEER_RUNTIME_CAPACITY",
-                     "LIVEPEER_RUNTIME_INSTANCE_ID"):
-            os.environ.pop(name, None)
+        os.environ.pop("ORCH_SECRET", None)
+        os.environ.pop("ORCH_URL", None)
 
     async def start(self, kind="tools", **options):
         self.configure(kind, **options)
