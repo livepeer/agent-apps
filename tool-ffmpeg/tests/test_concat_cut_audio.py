@@ -268,6 +268,49 @@ def test_mixed_formats_take_the_reencode_fallback_with_matching_audio(tmp_path, 
 
 
 @needs_ffmpeg
+@pytest.mark.parametrize("room_for_stitch", [True, False])
+def test_reencode_fallback_uses_scaled_reserve_on_512mib_scratch(tmp_path, room_for_stitch):
+    scratch_total = 512 * 1024**2
+    scaled_reserve = scratch_total // 8
+    work = tmp_path / "work"
+    inputs_dir = work / "inputs"
+    inputs_dir.mkdir(parents=True)
+    c0 = _make_clip(inputs_dir / "c0.mp4")
+    c1 = inputs_dir / "c1.mp4"
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=160x90:rate=30:duration=2",
+         "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=44100:duration=1.97",
+         "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", "-c:a", "aac", str(c1)],
+        check=True, capture_output=True, timeout=120)
+
+    seen_norm = False
+
+    def disk_usage(path):
+        nonlocal seen_norm
+        normalized_bytes = sum(p.stat().st_size for p in (path / "norm").glob("*.mp4")) if (path / "norm").exists() else 0
+        if normalized_bytes:
+            seen_norm = True
+            free = scaled_reserve + normalized_bytes if room_for_stitch else scaled_reserve + normalized_bytes - 1
+            return SimpleNamespace(total=scratch_total, free=free)
+        return SimpleNamespace(total=scratch_total, free=scratch_total)
+
+    with patch("livepeer_tool_ffmpeg.tools.sdk.shutil.disk_usage", side_effect=disk_usage):
+        if not room_for_stitch:
+            with pytest.raises(ToolError, match="insufficient disk space") as exc:
+                _run(tmp_path, [c0, c1])
+            assert seen_norm
+            assert exc.value.status == 507
+            assert not (work / "norm").exists()
+            assert not inputs_dir.exists()
+            return
+        _, out = _run(tmp_path, [c0, c1])
+    assert seen_norm
+    assert not (out.parent / "norm").exists()
+    p = _probe(out)
+    assert float(p["v"]["duration"]) == pytest.approx(4.0, abs=0.1)
+
+
+@needs_ffmpeg
 def test_single_clip_cut_keeps_video_and_fades_only_the_start(tmp_path):
     clip = _make_clip(tmp_path / "c0.mp4")
     _, out = _run(tmp_path, [clip], audio_source_fade_in_ms=150)
