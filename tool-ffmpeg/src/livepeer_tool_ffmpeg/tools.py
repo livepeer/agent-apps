@@ -66,12 +66,32 @@ _AUDIO_EXTS = (".mp3", ".wav", ".m4a", ".aac", ".flac", ".ogg", ".opus")
 _CONCAT_TIMEOUT_S = 600.0  # was 300; the ceiling that long reels hit
 _CONCAT_MAX_INPUT_BYTES = 2 * 1024**3
 _CONCAT_MIN_FREE_BYTES = 1024**3  # Base headroom, plus room for stitched and muxed outputs.
+_CONCAT_MIN_FREE_DIVISOR = 8  # Cap reserve on bounded scratch mounts (e.g. 512 MiB /tmp -> 64 MiB).
 _TARGET_FPS = 24
 # Re-encode envelope for the normalize fallback. `ultrafast` (was
 # `veryfast`) roughly halves encode wall-clock on this CPU-bound host.
 _X264_NORMALIZE = [
     "-c:v", "libx264", "-crf", "20", "-preset", "ultrafast", "-pix_fmt", "yuv420p",
 ]
+
+
+def _concat_min_free_bytes(work_dir: Path) -> int:
+    """Return the free-space reserve for ``work_dir``.
+
+    Preserves ``_CONCAT_MIN_FREE_BYTES`` on large host disks while scaling down
+    proportionally on bounded scratch mounts (such as the managed 512 MiB
+    ``/tmp`` tmpfs) so small concat jobs are not unconditionally rejected with
+    HTTP 507.
+    """
+    if _CONCAT_MIN_FREE_BYTES <= 0:
+        return 0
+    probe = work_dir
+    while not probe.exists() and probe.parent != probe:
+        probe = probe.parent
+    total = getattr(sdk.shutil.disk_usage(probe), "total", None)
+    if total is None or total <= 0:
+        return _CONCAT_MIN_FREE_BYTES
+    return min(_CONCAT_MIN_FREE_BYTES, max(1, total // _CONCAT_MIN_FREE_DIVISOR))
 
 
 def _probe_stream(path: Path, *, grid: bool = False) -> dict:
@@ -450,7 +470,10 @@ def _concat_cut(inputs: list[Path], out: Path, work_dir: Path,
         # Normalizing re-times to _TARGET_FPS, so measure the normalized video.
         durations = [_normalized_video_seconds(p) for p in normalized]
         try:
-            sdk.require_free_space(work_dir, _CONCAT_MIN_FREE_BYTES + sum(p.stat().st_size for p in normalized))
+            sdk.require_free_space(
+                work_dir,
+                _concat_min_free_bytes(work_dir) + sum(p.stat().st_size for p in normalized),
+            )
             _demux_concat(normalized, video_out, copy=True, durations=durations, video_only=True)
         finally:
             shutil.rmtree(norm_dir, ignore_errors=True)
@@ -787,9 +810,10 @@ def ffmpeg_concat(
     out = work_dir / "out.mp4"
     rendering = False
     try:
+        min_free = _concat_min_free_bytes(work_dir)
         inputs = sdk.fetch_inputs(clips, work_dir, max_total_bytes=_CONCAT_MAX_INPUT_BYTES,
-                                  min_free_bytes=_CONCAT_MIN_FREE_BYTES)
-        sdk.require_free_space(work_dir, _CONCAT_MIN_FREE_BYTES + 2 * sum(p.stat().st_size for p in inputs))
+                                  min_free_bytes=min_free)
+        sdk.require_free_space(work_dir, min_free + 2 * sum(p.stat().st_size for p in inputs))
         rendering = True
         if transition == "cut":
             # Smart path: stream-copy when compatible, else normalize +
