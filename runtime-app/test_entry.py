@@ -49,7 +49,6 @@ class Provider:
 
 class EntrypointTests(unittest.IsolatedAsyncioTestCase):
     def configure(self, kind="tools", *, capacity=None, history=100000, apps=None):
-        self.apps = apps or (TOOL_APPS if kind == "tools" else FAL_APPS)
         context = Path(os.environ.get("RUNTIME_APP_TEST_CONTEXT", "/app"))
         self.assertTrue((context / "fal_app.py").is_file(), "run in the app image or set RUNTIME_APP_TEST_CONTEXT")
         self.enterContext(patch.object(sys, "path", [str(context), *sys.path]))
@@ -64,7 +63,8 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
         if apps is not None or capacity is not None:
             self.enterContext(patch.object(entry, "load_config", return_value=config))
         paths = {route["name"]: route["path"] for route in config["routes"]}
-        self.paths = {key: paths[name] for key, name in self.apps.items()}
+        selected_apps = apps or (TOOL_APPS if kind == "tools" else FAL_APPS)
+        self.paths = {key: paths[name] for key, name in selected_apps.items()}
         self.enterContext(patch.dict(os.environ, {
             "BACKEND_KIND": kind,
             "LR_APP_SESSION_HISTORY_LIMIT": str(history),
@@ -83,11 +83,10 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
         self.client = await self.enterAsyncContext(TestClient(TestServer(app)))
 
     async def call(self, method, suffix, *, sid="one", path=None, route=None, **kwargs):
-        path = path or next(iter(self.apps))
-        route = list(self.apps).index(path) if route is None else route
+        path = path or next(iter(self.paths))
         return await self.client.request(method, f"{self.paths[path]}{suffix}", headers={
             "Livepeer-Session-Id": sid,
-            "Livepeer-Runner-Route": f"proxy-route-{route}",
+            "Livepeer-Runner-Route": route or path,
             "Livepeer-Session-Control": "http://unreachable.invalid/stop",
         }, **kwargs)
 
@@ -114,13 +113,13 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.sessions.jobs)
 
         self.assertEqual((await self.call("POST", "/heartbeat", sid="old")).status, 200)
-        self.assertEqual((await self.call("POST", "/heartbeat", sid="old", path="trim", route=0)).status, 404)
-        self.assertEqual((await self.call("POST", "/heartbeat", sid="old", route=1)).status, 404)
+        self.assertEqual((await self.call("POST", "/heartbeat", sid="old", path="trim", route="probe")).status, 404)
+        self.assertEqual((await self.call("POST", "/heartbeat", sid="old", route="trim")).status, 404)
         self.assertEqual((await self.call("POST", "/heartbeat", sid="closed")).status, 200)
         old = self.sessions.jobs["old"]
         await self.expire("closed")
         self.assertEqual((await self.call("GET", "/result", sid="closed")).status, 410)
-        self.assertEqual((await self.call("GET", "/result", sid="closed", path="trim", route=0)).status, 404)
+        self.assertEqual((await self.call("GET", "/result", sid="closed", path="trim", route="probe")).status, 404)
         self.assertEqual((await self.call("POST", "/heartbeat", sid="new")).status, 200)
         self.assertEqual((await self.call("GET", "/status", sid="old")).status, 200)
         self.assertIs(self.sessions.jobs["old"], old)

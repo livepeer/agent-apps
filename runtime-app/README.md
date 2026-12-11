@@ -102,11 +102,10 @@ The TOML links resolve when the `main-<source commit>` release is published.
 
 ## Sessions and artifacts
 
-The image bundles the app routes and local execution capacity. Use the generated
-TOML from the same image build so Node registers the matching routes and capacity.
-Restrict ingress to Node and readiness probes. When Node forwards the first
-request for a reserved session, the image binds the session to the backend path
-and the route ID supplied by Node. Later requests must match that binding.
+The image owns the app routes and local capacity. Use the TOML generated from the
+same image build. Restrict pod ingress to Node and readiness probes. On the first
+request, the app binds the session to its backend path and Node's route ID.
+Later requests must match both.
 
 Clients submit and use `/heartbeat`, `/status`, and `/result`. Only the heartbeat
 renews the app lease. Clients should release the Node reservation when done.

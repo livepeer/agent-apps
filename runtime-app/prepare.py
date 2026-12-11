@@ -74,10 +74,6 @@ def main():
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, dest)
         manifest[name] = hashlib.sha256(dest.read_bytes()).hexdigest()
-    config = (json.dumps(app_config(args.output), indent=2) + "\n").encode()
-    (args.output / "app-config.json").write_bytes(config)
-    manifest["app-config.json"] = hashlib.sha256(config).hexdigest()
-
     sys.dont_write_bytecode = True
     sys.path[:0] = [str(args.output / package / "src") for package in ("tool-sdk", "tool-ffmpeg")]
     from livepeer_tool_ffmpeg import tool_app
@@ -92,9 +88,10 @@ def main():
         }
         for tool in tool_app.tools
     ]
-    data = (json.dumps(registry, indent=2, allow_nan=False) + "\n").encode()
-    (args.output / "tool-registry.json").write_bytes(data)
-    manifest["tool-registry.json"] = hashlib.sha256(data).hexdigest()
+    for name, value in (("app-config.json", app_config(args.output)), ("tool-registry.json", registry)):
+        data = (json.dumps(value, indent=2, allow_nan=False) + "\n").encode()
+        (args.output / name).write_bytes(data)
+        manifest[name] = hashlib.sha256(data).hexdigest()
     (args.output / "source-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     print(json.dumps({"output": str(args.output), "files": len(manifest) - 1}))
 
