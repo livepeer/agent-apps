@@ -48,7 +48,7 @@ class Provider:
 
 
 class EntrypointTests(unittest.IsolatedAsyncioTestCase):
-    def configure(self, kind="tools", *, capacity=2, history=100000, apps=None):
+    def configure(self, kind="tools", *, capacity=None, history=100000, apps=None):
         self.apps = apps or (TOOL_APPS if kind == "tools" else FAL_APPS)
         context = Path(os.environ.get("RUNTIME_APP_TEST_CONTEXT", "/app"))
         self.assertTrue((context / "fal_app.py").is_file(), "run in the app image or set RUNTIME_APP_TEST_CONTEXT")
@@ -56,19 +56,25 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
         self.enterContext(patch.object(entry, "HERE", context))
         directory = self.enterContext(tempfile.TemporaryDirectory())
         self.enterContext(patch.object(tempfile, "gettempdir", return_value=directory))
+        config = entry.load_config(kind)
+        if apps is not None:
+            config["routes"] = [{"name": name, "path": f"/{key}"} for key, name in apps.items()]
+        if capacity is not None:
+            config["capacity"] = capacity
+        if apps is not None or capacity is not None:
+            self.enterContext(patch.object(entry, "load_config", return_value=config))
+        paths = {route["name"]: route["path"] for route in config["routes"]}
+        self.paths = {key: paths[name] for key, name in self.apps.items()}
         self.enterContext(patch.dict(os.environ, {
             "BACKEND_KIND": kind,
-            "LIVEPEER_RUNTIME_INSTANCE_ID": "backend",
-            "LIVEPEER_RUNTIME_CAPACITY": str(capacity),
-            "LIVEPEER_RUNTIME_APPS": json.dumps([{"name": name, "path": "/" + path}
-                                                for path, name in self.apps.items()]),
             "LR_APP_SESSION_HISTORY_LIMIT": str(history),
             "LR_TOOL_LEASE_S": "60",
             "FAL_KEY": "test-key",
             "GOOGLE_CREDENTIALS_JSON": "test-credentials",
         }))
-        os.environ.pop("ORCH_SECRET", None)
-        os.environ.pop("ORCH_URL", None)
+        for name in ("ORCH_SECRET", "ORCH_URL", "LIVEPEER_RUNTIME_APPS", "LIVEPEER_RUNTIME_CAPACITY",
+                     "LIVEPEER_RUNTIME_INSTANCE_ID"):
+            os.environ.pop(name, None)
 
     async def start(self, kind="tools", **options):
         self.configure(kind, **options)
@@ -79,9 +85,9 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
     async def call(self, method, suffix, *, sid="one", path=None, route=None, **kwargs):
         path = path or next(iter(self.apps))
         route = list(self.apps).index(path) if route is None else route
-        return await self.client.request(method, f"/{path}{suffix}", headers={
+        return await self.client.request(method, f"{self.paths[path]}{suffix}", headers={
             "Livepeer-Session-Id": sid,
-            "Livepeer-Runner-Route": f"r-backend-{route}",
+            "Livepeer-Runner-Route": f"proxy-route-{route}",
             "Livepeer-Session-Control": "http://unreachable.invalid/stop",
         }, **kwargs)
 
@@ -99,17 +105,22 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
     async def test_managed_admission_and_history(self):
         await self.start(history=2)
         self.assertEqual((await self.client.get("/health")).status, 200)
-        for path in ("/heartbeat", "/probe/admin", "/probe/ffmpeg-trim", "/_livepeer/events", "/_livepeer/drained"):
+        for path in ("/heartbeat", f"{self.paths['probe']}/admin", f"{self.paths['probe']}/ffmpeg-trim",
+                     "/_livepeer/events", "/_livepeer/drained"):
             self.assertEqual((await self.client.post(path)).status, 404)
         self.assertEqual((await self.call("POST", "/heartbeat", sid="../bad")).status, 404)
-        self.assertEqual((await self.call("POST", "/heartbeat", path="trim", route=0)).status, 404)
+        self.assertEqual((await self.client.post(f"{self.paths['probe']}/heartbeat",
+                                                 headers={"Livepeer-Session-Id": "missing-route"})).status, 404)
         self.assertFalse(self.sessions.jobs)
 
         self.assertEqual((await self.call("POST", "/heartbeat", sid="old")).status, 200)
+        self.assertEqual((await self.call("POST", "/heartbeat", sid="old", path="trim", route=0)).status, 404)
+        self.assertEqual((await self.call("POST", "/heartbeat", sid="old", route=1)).status, 404)
         self.assertEqual((await self.call("POST", "/heartbeat", sid="closed")).status, 200)
         old = self.sessions.jobs["old"]
         await self.expire("closed")
         self.assertEqual((await self.call("GET", "/result", sid="closed")).status, 410)
+        self.assertEqual((await self.call("GET", "/result", sid="closed", path="trim", route=0)).status, 404)
         self.assertEqual((await self.call("POST", "/heartbeat", sid="new")).status, 200)
         self.assertEqual((await self.call("GET", "/status", sid="old")).status, 200)
         self.assertIs(self.sessions.jobs["old"], old)

@@ -9,6 +9,21 @@ import shutil
 import subprocess
 import sys
 
+from generate import DAYDREAM_PRICES, load_catalogs
+
+
+def app_config(context):
+    fal, tools = load_catalogs(context)
+    return {
+        kind: {
+            "capacity": capacity,
+            "routes": [{"name": name, "path": f"/apps/o{i}"} for i, name in enumerate(apps)],
+        }
+        for kind, apps, capacity in (
+            ("fal", fal, 2), ("tools", tools, 2), ("daydream", DAYDREAM_PRICES, 3),
+        )
+    }
+
 
 def main():
     runtime = Path(__file__).resolve().parent
@@ -59,6 +74,10 @@ def main():
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, dest)
         manifest[name] = hashlib.sha256(dest.read_bytes()).hexdigest()
+    config = (json.dumps(app_config(args.output), indent=2) + "\n").encode()
+    (args.output / "app-config.json").write_bytes(config)
+    manifest["app-config.json"] = hashlib.sha256(config).hexdigest()
+
     sys.dont_write_bytecode = True
     sys.path[:0] = [str(args.output / package / "src") for package in ("tool-sdk", "tool-ffmpeg")]
     from livepeer_tool_ffmpeg import tool_app

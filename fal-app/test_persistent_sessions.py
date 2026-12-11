@@ -74,13 +74,15 @@ async def setup(monkeypatch, tmp_path, session_mode):
         monkeypatch.setattr(fal_app, "LEASE_S", .2)
         monkeypatch.delenv("ORCH_SECRET", raising=False)
         monkeypatch.setenv("BACKEND_KIND", "fal")
-        monkeypatch.setenv("LIVEPEER_RUNTIME_INSTANCE_ID", "test")
-        monkeypatch.setenv("LIVEPEER_RUNTIME_CAPACITY", "2")
-        monkeypatch.setenv("LIVEPEER_RUNTIME_APPS", json.dumps([
-            {"name": fal_app.APP_PREFIX + name, "path": "/" + name} for name in catalog
-        ]))
+        for name in ("LIVEPEER_RUNTIME_APPS", "LIVEPEER_RUNTIME_CAPACITY", "LIVEPEER_RUNTIME_INSTANCE_ID"):
+            monkeypatch.delenv(name, raising=False)
+        (tmp_path / "app-config.json").write_text(json.dumps({
+            "fal": {"capacity": 2, "routes": [
+                {"name": fal_app.APP_PREFIX + name, "path": "/" + name} for name in catalog
+            ]},
+        }))
         (tmp_path / "models.json").write_text(json.dumps({"models": catalog}))
-        reg.runner_id = "r-test-0"
+        reg.runner_id = "node-route-model"
         app = entry.create_app()
     else:
         async def register_runner(*args, app, **kwargs):
@@ -187,7 +189,7 @@ async def test_session_and_route_isolation(setup, session_mode):
     assert (await client.get("/status", headers={"Livepeer-Runner-Route": "wrong"})).status == 404
     if session_mode == "managed":
         client.prefix = "/other"
-        response = await client.post("/generate", headers={"Livepeer-Runner-Route": "r-test-1"},
+        response = await client.post("/generate", headers={"Livepeer-Runner-Route": "node-route-other"},
                                      json={"model_id": "other"})
         assert response.status == 404
         client.prefix = "/model"

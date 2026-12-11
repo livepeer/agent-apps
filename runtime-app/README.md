@@ -102,10 +102,11 @@ The TOML links resolve when the `main-<source commit>` release is published.
 
 ## Sessions and artifacts
 
-The managed deployment supplies the app routes and execution capacity. The image
-initializes a local job when Node forwards the first request for a reserved
-session. Restrict ingress to Node and readiness probes. The managed image uses
-Node's route and session ID headers to select the job.
+The image bundles the app routes and local execution capacity. Use the generated
+TOML from the same image build so Node registers the matching routes and capacity.
+Restrict ingress to Node and readiness probes. When Node forwards the first
+request for a reserved session, the image binds the session to the backend path
+and the route ID supplied by Node. Later requests must match that binding.
 
 Clients submit and use `/heartbeat`, `/status`, and `/result`. Only the heartbeat
 renews the app lease. Clients should release the Node reservation when done.

@@ -168,10 +168,9 @@ jobs:
           fi
           container=$(docker create "$image")
           trap 'docker rm "$container" >/dev/null' EXIT
-          docker cp "$container:/app/models.json" "$RUNNER_TEMP/catalogs/models.json"
-          docker cp "$container:/app/tools.json" "$RUNNER_TEMP/catalogs/tools.json"
-          docker cp "$container:/app/source-manifest.json" "$RUNNER_TEMP/catalogs/source-manifest.json"
-          docker cp "$container:/app/tool-registry.json" "$RUNNER_TEMP/catalogs/tool-registry.json"
+          for file in app-config.json models.json tools.json source-manifest.json tool-registry.json; do
+            docker cp "$container:/app/$file" "$RUNNER_TEMP/catalogs/$file"
+          done
           jq -e --arg commit "$GITHUB_SHA" '.source_revision == $commit' "$RUNNER_TEMP/catalogs/source-manifest.json" >/dev/null
           bash .github/scripts/check-definitions.sh "$RUNNER_TEMP/catalogs" "$image" "$RUNNER_TEMP/definitions"
       - name: Publish GitHub Release
