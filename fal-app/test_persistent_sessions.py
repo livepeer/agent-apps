@@ -430,6 +430,24 @@ async def test_sse_metadata_binary_retrieval_and_disconnect(setup, monkeypatch):
     assert await result.read() == provider.result
 
 
+@pytest.mark.parametrize("session_mode", ["standalone", "managed"])
+@pytest.mark.asyncio
+async def test_legacy_model_id_uses_reserved_provider_and_keeps_retry_idempotent(setup):
+    sessions, provider, _, client = setup
+    sessions.jobs["s"].backend.meta["legacy_model_id"] = "legacy"
+    provider.accept.set()
+    provider.finish.set()
+
+    for model_id in ("legacy", "m"):
+        response = await client.post("/generate", json={"model_id": model_id, "prompt": "hello"})
+        assert response.status == 202
+
+    await sessions.jobs["s"].execution
+    assert provider.calls == 1
+    assert provider.model_id == "m"
+    assert (await client.get("/result")).status == 200
+
+
 @pytest.mark.asyncio
 async def test_invalid_and_wrong_model_never_submit(setup):
     sessions, provider, reg, client = setup

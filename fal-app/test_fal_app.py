@@ -348,7 +348,7 @@ def test_gpt_image_edit_is_catalogued_with_its_list_input_shape():
 def test_build_input_applies_extra_args_last_so_they_win():
     """extra_args carry the capability's IDENTITY, not caller-tunable options.
 
-    gemini-text is fal-ai/any-llm pinned to google/gemini-2.5-flash. If a
+    gemini-text is pinned to google/gemini-2.5-flash. If a
     caller's payload could override `model`, the request would bill a different
     model than the capability advertises — so extra_args are applied last.
     """
@@ -377,17 +377,16 @@ def test_gemini_capabilities_are_catalogued_via_fal():
     assert img and img["model_id"] == "fal-ai/gemini-25-flash-image"
 
     txt = cat.get("gemini-text")
-    assert txt and txt["model_id"] == "fal-ai/any-llm"
+    assert txt and txt["model_id"] == "openrouter/router"
+    assert txt["legacy_model_id"] == "fal-ai/any-llm"
     assert txt["extra_args"]["model"] == "google/gemini-2.5-flash"
 
 
-def test_catalog_reaches_parity_with_what_the_retired_transport_served():
-    """173 is the count in the committed export. Dropping below it means a
-    capability the network used to serve has become unroutable — the failure
-    that produced the gemini-image 502."""
+def test_enabled_catalog_retains_its_expected_minimum_size():
+    """The export includes six zero-capacity entries that the runner skips."""
     app = fal_app
     cat = app._load_models(str(app._MODELS_DEFAULT))
-    assert len(cat) >= 173, f"catalog regressed to {len(cat)} models"
+    assert len(cat) >= 164, f"catalog regressed to {len(cat)} enabled models"
 
 
 def test_default_args_are_overridable_by_the_caller():

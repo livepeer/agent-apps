@@ -54,7 +54,7 @@ if __name__=='__main__':
     assert 'session_tokens' not in json.dumps(listing)
     print(json.dumps({'check':'discovery','count':len(runners),'fal':sum(name.startswith('storyboard/fal-') for name in runners),'tools':sum(not name.startswith('storyboard/fal-') for name in runners)}),flush=True)
     # Cheap text call and a small real image call; no provider doubles.
-    text,elapsed=run(runners['storyboard/fal-gemini-text'],'/generate',{'model_id':'fal-ai/any-llm','prompt':'Reply with exactly runtime-poc-ok.','max_tokens':20,'temperature':0})
+    text,elapsed=run(runners['storyboard/fal-gemini-text'],'/generate',{'model_id':'openrouter/router','prompt':'Reply with exactly runtime-poc-ok.','max_tokens':20,'temperature':0})
     print(json.dumps({'check':'live-fal-text','elapsed_s':elapsed,'text':text.get('text'),'model_id':text.get('model_id')}),flush=True)
     image,elapsed=run(runners['storyboard/fal-flux-schnell'],'/generate',{'model_id':'fal-ai/flux/schnell','prompt':'A blue cube on a white background.','image_size':{'width':256,'height':256},'num_inference_steps':1,'num_images':1})
     status,data,content=request(image['url'])

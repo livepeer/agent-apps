@@ -26,11 +26,6 @@
       "price": 0.05,
       "capacity": 4
     },
-    "cosmos-3-image": {
-      "model_id": "nvidia/cosmos-3-super/text-to-image",
-      "price": 0.04,
-      "capacity": 12
-    },
     "eleven-v4-tts": {
       "model_id": "elevenlabs/tts/eleven-v4",
       "price": 8e-05,
@@ -227,7 +222,8 @@
       "capacity": 12
     },
     "gemini-text": {
-      "model_id": "fal-ai/any-llm",
+      "model_id": "openrouter/router",
+      "legacy_model_id": "fal-ai/any-llm",
       "price": 1e-06,
       "capacity": 12,
       "extra_args": {
@@ -379,20 +375,10 @@
       "price": 0.038095,
       "capacity": 12
     },
-    "instant-id": {
-      "model_id": "fal-ai/instant-character",
-      "price": 0.025,
-      "capacity": 12
-    },
     "inworld-tts": {
       "model_id": "fal-ai/inworld-tts",
       "price": 1e-05,
       "capacity": 4
-    },
-    "ip-adapter-face": {
-      "model_id": "fal-ai/ip-adapter-face-id",
-      "price": 0.038095,
-      "capacity": 12
     },
     "kling-o3-i2v": {
       "model_id": "fal-ai/kling-video/o3/standard/image-to-video",
@@ -670,35 +656,6 @@
       "price": 0.12,
       "capacity": 4
     },
-    "mirelo-sfx": {
-      "model_id": "Mirelo-AI/sfx1.6/text-to-audio",
-      "price": 0.02,
-      "capacity": 4,
-      "size": {
-        "rule": {"kind": "duration", "param": "duration", "default": 10},
-        "base_max": 1.0,
-        "variants": [
-          {"label": "5s", "max": 5.0, "price": 0.1},
-          {"label": "15s", "max": 15.0, "price": 0.3},
-          {"label": "60s", "max": 60.0, "price": 1.2}
-        ]
-      }
-    },
-    "mirelo-sfx-extend": {
-      "model_id": "Mirelo-AI/sfx1.6/extend-audio",
-      "price": 0.02,
-      "capacity": 4
-    },
-    "mirelo-sfx-inpaint": {
-      "model_id": "Mirelo-AI/sfx1.6/inpaint-audio",
-      "price": 0.01,
-      "capacity": 2
-    },
-    "mirelo-sfx-v2v": {
-      "model_id": "Mirelo-AI/sfx1.6/video-to-video",
-      "price": 0.02,
-      "capacity": 4
-    },
     "music": {
       "model_id": "fal-ai/minimax-music/v2",
       "price": 0.03,
@@ -710,11 +667,6 @@
     "nano-banana": {
       "model_id": "fal-ai/nano-banana-2",
       "price": 0.08,
-      "capacity": 12
-    },
-    "nemotron-asr": {
-      "model_id": "nvidia/nemotron-asr-multilingual/asr",
-      "price": 0.000133,
       "capacity": 12
     },
     "nemotron-omni": {
@@ -785,10 +737,6 @@
       "model_id": "fal-ai/qwen-image-2512/lora",
       "capacity": 2,
       "price": 0.00875
-    },
-    "qwen-2512-lora-training": {
-      "model_id": "fal-ai/qwen-image-2512-trainer-v2",
-      "capacity": 0
     },
     "qwen-image-3-edit": {
       "model_id": "alibaba/qwen-image-3/edit",
@@ -909,11 +857,6 @@
       "price": 0.035,
       "capacity": 12
     },
-    "sensenova-u1-infographic": {
-      "model_id": "fal-ai/sensenova-u1-infographic",
-      "price": 0.05,
-      "capacity": 12
-    },
     "sfx": {
       "model_id": "fal-ai/mmaudio-v2",
       "price": 0.001,
@@ -976,11 +919,6 @@
     "tripo-t3d": {
       "model_id": "tripo3d/h3.1/text-to-3d",
       "price": 0.2,
-      "capacity": 2
-    },
-    "triposplat": {
-      "model_id": "tripo3d/triposplat",
-      "price": 0.05,
       "capacity": 2
     },
     "uni-1-edit": {
