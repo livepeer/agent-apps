@@ -108,7 +108,7 @@ class ReleaseTests(unittest.TestCase):
         ]) as gh:
             self.assertEqual(self.publish(), URL)
         self.assertEqual(gh.call_args_list[3], call(
-            "release", "upload", TAG, str(self.directory / "tools.openapi.json"),
+            "release", "upload", TAG, str(self.directory / "daydream.openapi.json"),
             "--repo", REPOSITORY, json_output=False,
         ))
         self.assertEqual(gh.call_args.args, ("api", "--method", "PATCH", RELEASE_API, "--input", "-"))
@@ -149,15 +149,15 @@ class ReleaseTests(unittest.TestCase):
         with patch.object(publish_release, "gh", side_effect=[
             {"databaseId": 10, "isDraft": False}, TAG_REF, self.assets,
         ]) as gh:
-            with self.assertRaisesRegex(ValueError, r"existing release asset tools\.openapi\.json differs"):
+            with self.assertRaisesRegex(ValueError, r"existing release asset daydream\.openapi\.json differs"):
                 self.publish()
         self.assertEqual(gh.call_count, 3)
 
     def test_toml_must_link_to_its_release_asset(self):
-        (self.directory / "fal.toml").write_text(
+        (self.directory / "daydream.toml").write_text(
             f'openapi_url = "{SOURCE}/releases/download/{TAG}/tools.openapi.json"\n'
         )
         with patch.object(publish_release, "gh") as gh:
-            with self.assertRaisesRegex(ValueError, r"fal\.toml must link to the matching OpenAPI asset"):
+            with self.assertRaisesRegex(ValueError, r"daydream\.toml must link to the matching OpenAPI asset"):
                 self.publish()
         gh.assert_not_called()

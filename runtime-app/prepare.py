@@ -23,7 +23,7 @@ def main():
 
     files = {
         name: runtime / name
-        for name in ("entry.py", "worker.py", "supervise.py", "Dockerfile")
+        for name in ("entry.py", "daydream.py", "worker.py", "supervise.py", "Dockerfile")
     }
     files.update({
         "fal_app.py": repo / "fal-app/app.py",

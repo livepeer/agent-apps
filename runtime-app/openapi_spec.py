@@ -98,6 +98,22 @@ def session_spec(title, results, schemas):
     }
 
 
+def events_spec():
+    return {"get": {
+        "summary": "Stream job progress",
+        "responses": {
+            "200": {
+                "description": (
+                    "Server-sent events named progress, result-ready, error, released, and heartbeat. "
+                    "Each event carries the current job state except heartbeat, which carries an empty object."
+                ),
+                "content": {"text/event-stream": {"schema": STRING}},
+            },
+            **SESSION_ERRORS,
+        },
+    }}
+
+
 def fal_spec(models):
     error = schema_ref("FalError")
     result = object_schema({
@@ -146,19 +162,7 @@ def fal_spec(models):
     spec["paths"]["/generate"]["post"]["responses"]["413"] = {
         "description": "The request exceeds the reserved offering's size limit or its size could not be determined.",
     }
-    spec["paths"]["/events"] = {"get": {
-        "summary": "Stream job progress",
-        "responses": {
-            "200": {
-                "description": (
-                    "Server-sent events named progress, result-ready, error, released, and heartbeat. "
-                    "Each event carries the current job state except heartbeat, which carries an empty object."
-                ),
-                "content": {"text/event-stream": {"schema": STRING}},
-            },
-            **SESSION_ERRORS,
-        },
-    }}
+    spec["paths"]["/events"] = events_spec()
     offerings = {}
     for name, model in models.items():
         offering = {
@@ -169,6 +173,122 @@ def fal_spec(models):
             offering["size_limit"] = model["size_limit"]
         offerings[name] = offering
     spec["x-livepeer-offerings"] = offerings
+    return spec
+
+
+def daydream_cue_schema():
+    seconds = {"type": "number", "minimum": 0}
+    accent = object_schema({
+        "at": seconds,
+        "sound": {**STRING, "pattern": r"\S", "description": "Up to 80 characters after trimming."},
+        "end": {**seconds, "description": "For a ranged sound, 0.5 to 30 seconds after at."},
+        "level": {"enum": ["soft", "normal", "loud"], "default": "normal"},
+        "shape": {"enum": ["hit", "swell"], "default": "hit"},
+    }, "at", "sound")
+    section = object_schema({
+        "start": seconds,
+        "end": seconds,
+        "energy": {**INTEGER, "minimum": 1, "maximum": 5},
+        "parts": {
+            "type": "object",
+            "propertyNames": {"enum": ["drums", "bass", "guitar", "keys", "other"]},
+            "additionalProperties": {"enum": ["on", "quiet", "off"]},
+        },
+        "words": {**STRING, "maxLength": 160},
+    }, "start", "end")
+    hit = object_schema({"at": seconds, "strength": {"enum": ["soft", "hard"]}}, "at")
+    tempo = {**INTEGER, "minimum": 60, "maximum": 200}
+    return object_schema({
+        "caption": {**STRING, "pattern": r"\S", "description": "Describe the music in up to 300 characters after trimming."},
+        "accents": {"type": "array", "maxItems": 60, "items": accent,
+                    "description": "Place up to 12 distinct sounds at times in seconds."},
+        "sections": {"type": "array", "maxItems": 8, "items": section},
+        "hits": {"type": "array", "items": hit, "description": "At most two hard hits."},
+        "voice": {"type": "array", "items": {"type": "array", "items": seconds, "minItems": 2, "maxItems": 2}},
+        "bpm_low": tempo,
+        "bpm_high": {**tempo, "description": "8 to 20 BPM above bpm_low."},
+        "key": {"type": ["string", "null"]},
+        "ending": {"enum": ["button", "hold", "fade"], "default": "button"},
+    }, "caption")
+
+
+def daydream_spec():
+    take = object_schema({
+        "n": INTEGER,
+        "seed": INTEGER,
+        "duration": {"type": "number"},
+        "mp3_url": URI,
+        "wav_url": URI,
+        "video_url": {**URI, "type": ["string", "null"]},
+        "sounds_url": {**URI, "description": "Combined sound effects as FLAC, without the music."},
+        "stems_ready": {"type": "boolean"},
+        "stems": {"type": "object", "additionalProperties": URI},
+    })
+    cue_result = {"type": ["object", "null"], "description": "The cue sheet as rendered by Daydream."}
+    song = object_schema({
+        "id": STRING,
+        "takes": {"type": "array", "minItems": 1, "items": take},
+        "inputs": {"description": "Which inputs shaped the song, when reported by Daydream."},
+        "cue": cue_result,
+        "video": object_schema({"cue": cue_result}, "cue"),
+        "sounds": {"type": "array", "items": object_schema({
+            "sound": STRING, "seconds": {"type": "number"}, "wav_url": URI,
+        })},
+        "sounds_missing": {"type": "array", "items": STRING},
+        "warnings": {"type": "array", "items": STRING},
+    }, "takes")
+    result = object_schema({"url": URI, "metadata": object_schema({"daydream": song}, "daydream")},
+                           "url", "metadata")
+    spec = session_spec("Livepeer Daydream Music app", {
+        "200": json_response("Primary MP3 and take metadata", schema_ref("DaydreamResult")),
+        "502": json_response("Daydream generation or collection failed. Do not automatically resubmit.",
+                             object_schema({"error": STRING, "provider_status": INTEGER}, "error")),
+    }, {"DaydreamResult": result, "DaydreamCue": daydream_cue_schema()})
+    https = {**URI, "pattern": r"^[Hh][Tt][Tt][Pp][Ss]://"}
+    picture = {**https, "description": "HTTPS download URL for a JPEG, PNG, GIF, or WebP up to 5 MB."}
+    params = object_schema({
+        "prompt": {**STRING, "pattern": r"\S", "description": "Describe the track in 1 to 400 characters after trimming."},
+        "picture": {"oneOf": [picture, object_schema({"download_url": picture}, "download_url")]},
+        "image_url": {**picture, "description": "Shorthand for picture.download_url."},
+        "cue": schema_ref("DaydreamCue"),
+        "video": {
+            **object_schema({"url": https, "key": {**STRING, "pattern": r"\S"}}),
+            "description": "Optional video up to two minutes for the cue sheet. Use an HTTPS URL or a Daydream upload key.",
+            "additionalProperties": False,
+            "oneOf": [{"required": ["url"]}, {"required": ["key"]}],
+        },
+        "duration": {"type": "number", "minimum": 2, "maximum": 120, "description": "Seconds."},
+        "bpm": {**INTEGER, "minimum": 40, "maximum": 200},
+        "key": {**STRING, "description": "A major or minor key, such as F# minor."},
+        "loop": {"type": "boolean"},
+        "seed": {**INTEGER, "minimum": 0, "maximum": 2147483647},
+        "variations": {**INTEGER, "minimum": 1, "maximum": 2},
+    })
+    params["dependentRequired"] = {"video": ["cue"]}
+    params["oneOf"] = [
+        {
+            "required": ["prompt"],
+            "not": {"anyOf": [{"required": [name]} for name in ("picture", "image_url", "cue")]},
+            "properties": {"duration": {"minimum": 10}, "bpm": {"minimum": 60}},
+        },
+        {"required": ["picture"], "not": {"required": ["cue"]}},
+        {"required": ["image_url"], "not": {"required": ["cue"]}},
+        {
+            "required": ["cue"],
+            "anyOf": [{"required": ["duration"]}, {"required": ["video"]}],
+            "not": {"anyOf": [{"required": ["picture"]}, {"required": ["image_url"]}]},
+            "properties": {"bpm": {"minimum": 60}},
+        },
+    ]
+    spec["paths"]["/generate"] = submission(
+        "Generate instrumental music",
+        "Reserve daydream/music and send a text prompt, a picture with an optional prompt, "
+        "or a cue sheet with a duration or video.",
+        params,
+        {"description": "Invalid song parameters"},
+    )
+    spec["paths"]["/generate"]["post"]["responses"]["503"] = {"description": "Daydream is unconfigured"}
+    spec["paths"]["/events"] = events_spec()
     return spec
 
 

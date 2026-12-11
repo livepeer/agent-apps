@@ -27,11 +27,12 @@ class DefinitionTests(unittest.TestCase):
             "--output", str(self.root),
         ], check=True)
 
-    def test_full_catalog_needs_only_the_fal_secret(self):
+    def test_catalogs_prices_and_secrets(self):
         self.generate()
-        self.assertEqual({path.name for path in self.root.glob("*.toml")}, {"fal.toml", "tools.toml"})
+        self.assertEqual({path.name for path in self.root.glob("*.toml")}, {"fal.toml", "tools.toml", "daydream.toml"})
         fal = tomllib.loads((self.root / "fal.toml").read_text())
         tools = tomllib.loads((self.root / "tools.toml").read_text())
+        daydream = tomllib.loads((self.root / "daydream.toml").read_text())
         models = json.loads((self.context / "models.json").read_text(), parse_float=Decimal)["models"]
         capabilities = json.loads((self.context / "tools.json").read_text(), parse_float=Decimal)
         enabled = {name: row for name, row in models.items() if row.get("capacity") != 0}
@@ -46,7 +47,7 @@ class DefinitionTests(unittest.TestCase):
             {row["name"]: row.get("price_usd", 0)
              for row in capabilities if row.get("kind", "tool") == "tool"},
         )
-        for definition in (fal, tools):
+        for definition in (fal, tools, daydream):
             self.assertEqual(definition["runner"]["mode"], "persistent")
             self.assertEqual(definition["container"]["image"], self.image)
             self.assertEqual(len({app["path"] for app in definition["apps"]}), len(definition["apps"]))
@@ -55,6 +56,16 @@ class DefinitionTests(unittest.TestCase):
         ])
         self.assertNotIn("secrets", tools["container"])
         self.assertEqual(tools["container"]["environment"], {"BACKEND_KIND": "tools"})
+        self.assertEqual(daydream["name"], "agent-daydream")
+        self.assertEqual(daydream["container"]["environment"], {"BACKEND_KIND": "daydream"})
+        self.assertEqual(daydream["container"]["secrets"], [
+            {"name": "DAYDREAM_API_KEY", "secret": "lp-app-daydream", "key": "credential"},  # pragma: allowlist secret
+        ])
+        self.assertEqual(daydream["apps"], [{
+            "name": "daydream/music", "path": "/apps/o0", "capacity": 3,
+            "price": {"amount": "0.0525", "currency": "usd", "unit": "fixed"},
+        }])
+        self.assertEqual(daydream["instances"]["capacity_per_instance"], 3)
 
     def test_openapi_specs_match_generated_definitions(self):
         revision = json.loads((self.context / "source-manifest.json").read_text())["source_revision"]
@@ -63,7 +74,7 @@ class DefinitionTests(unittest.TestCase):
         self.generate()
         definitions = {
             kind: tomllib.loads((self.root / f"{kind}.toml").read_text())
-            for kind in ("fal", "tools")
+            for kind in ("fal", "tools", "daydream")
         }
         for kind, definition in definitions.items():
             self.assertEqual(definition["openapi_url"], f"{release}/{kind}.openapi.json")
@@ -71,6 +82,24 @@ class DefinitionTests(unittest.TestCase):
         tools = definitions["tools"]
         fal_spec = json.loads((self.root / "fal.openapi.json").read_text())
         tool_spec = json.loads((self.root / "tools.openapi.json").read_text())
+        daydream_spec = json.loads((self.root / "daydream.openapi.json").read_text())
+        self.assertEqual(set(daydream_spec["paths"]), {"/heartbeat", "/status", "/result", "/generate", "/events"})
+        generate = daydream_spec["paths"]["/generate"]["post"]
+        song_input = generate["requestBody"]["content"]["application/json"]["schema"]
+        self.assertEqual([mode["required"] for mode in song_input["oneOf"]], [
+            ["prompt"], ["picture"], ["image_url"], ["cue"],
+        ])
+        self.assertEqual(song_input["dependentRequired"], {"video": ["cue"]})
+        for mode in song_input["oneOf"][1:3]:
+            self.assertEqual(mode["not"], {"required": ["cue"]})
+        self.assertEqual(song_input["oneOf"][-1]["anyOf"], [{"required": ["duration"]}, {"required": ["video"]}])
+        self.assertEqual(song_input["oneOf"][-1]["not"]["anyOf"], [{"required": ["picture"]}, {"required": ["image_url"]}])
+        daydream_schemas = daydream_spec["components"]["schemas"]
+        self.assertEqual(daydream_schemas["DaydreamCue"]["required"], ["caption"])
+        song = daydream_schemas["DaydreamResult"]["properties"]["metadata"]["properties"]["daydream"]["properties"]
+        self.assertTrue({"cue", "video", "sounds", "sounds_missing", "inputs"} <= song.keys())
+        self.assertIn("503", generate["responses"])
+        self.assertIn("502", daydream_spec["paths"]["/result"]["get"]["responses"])
         offerings = fal_spec["x-livepeer-offerings"]
         offering_models = {name: row["model_id"] for name, row in offerings.items()}
         self.assertEqual(

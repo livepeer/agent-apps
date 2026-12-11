@@ -19,4 +19,4 @@ docker run --rm \
   '
 
 go -C "$PWD/.control-center" run -mod=readonly "$PWD/.github/scripts/validate-definitions.go" \
-  "$image" "$output/fal.toml" "$output/tools.toml"
+  "$image" "$output/fal.toml" "$output/tools.toml" "$output/daydream.toml"
