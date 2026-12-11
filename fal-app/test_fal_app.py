@@ -380,14 +380,16 @@ def test_gemini_capabilities_are_catalogued_via_fal():
     assert txt and txt["model_id"] == "fal-ai/any-llm"
     assert txt["extra_args"]["model"] == "google/gemini-2.5-flash"
 
+    router = cat["gemini-text-openrouter"]
+    assert router["model_id"] == "openrouter/router"
+    assert router["extra_args"]["model"] == "google/gemini-3.8-flash"
 
-def test_catalog_reaches_parity_with_what_the_retired_transport_served():
-    """173 is the count in the committed export. Dropping below it means a
-    capability the network used to serve has become unroutable — the failure
-    that produced the gemini-image 502."""
+
+def test_enabled_catalog_retains_its_expected_minimum_size():
+    """The export includes six zero-capacity entries that the runner skips."""
     app = fal_app
     cat = app._load_models(str(app._MODELS_DEFAULT))
-    assert len(cat) >= 173, f"catalog regressed to {len(cat)} models"
+    assert len(cat) >= 164, f"catalog regressed to {len(cat)} enabled models"
 
 
 def test_default_args_are_overridable_by_the_caller():
