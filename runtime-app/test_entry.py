@@ -95,7 +95,7 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.status, 410)
 
     async def generate(self, sid, path="text"):
-        model = "openrouter/router" if path == "text" else "fal-ai/flux/schnell"
+        model = "fal-ai/any-llm" if path == "text" else "fal-ai/flux/schnell"
         response = await self.call("POST", "/generate", sid=sid, path=path, json={"model_id": model, "prompt": sid})
         self.assertEqual(response.status, 202, await response.text())
         return self.sessions.jobs[sid]

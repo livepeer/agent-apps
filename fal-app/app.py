@@ -356,7 +356,7 @@ def build_input(payload: dict[str, Any], meta: dict[str, Any] | None = None) -> 
         key = meta.get("source_key") or SOURCE_KEY
         args[key] = [src] if meta.get("source_is_list") else src
     # Fixed arguments that are part of the capability's IDENTITY, not tunables.
-    # gemini-text is pinned to google/gemini-3.8-flash; letting a
+    # gemini-text is fal-ai/any-llm pinned to google/gemini-2.5-flash; letting a
     # caller's payload override `model` there would silently bill a different
     # model than the one the capability advertises, so these are applied last
     # and deliberately win.
@@ -896,10 +896,7 @@ def add_fal_routes(app, sessions, route=None):
     def validate(backend, payload):
         if not isinstance(payload, dict) or not isinstance(payload.get("model_id"), str) or not payload["model_id"].strip():
             raise web.HTTPBadRequest(text="model_id is required")
-        model_id = backend.meta.get("model_id")
-        if model_id and payload["model_id"] == backend.meta.get("legacy_model_id"):
-            payload["model_id"] = model_id
-        if model_id and payload["model_id"] != model_id:
+        if backend.meta.get("model_id") and payload["model_id"] != backend.meta["model_id"]:
             raise web.HTTPBadRequest(text="model_id does not match the reserved offering")
         if (refusal := size_refusal(backend.meta, payload)) is not None:
             raise SizeAboveVariant(text=json.dumps(refusal), content_type="application/json")
