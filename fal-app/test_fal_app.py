@@ -348,15 +348,15 @@ def test_gpt_image_edit_is_catalogued_with_its_list_input_shape():
 def test_build_input_applies_extra_args_last_so_they_win():
     """extra_args carry the capability's IDENTITY, not caller-tunable options.
 
-    gemini-text is pinned to google/gemini-2.5-flash. If a
+    gemini-text is pinned to google/gemini-3.8-flash. If a
     caller's payload could override `model`, the request would bill a different
     model than the capability advertises — so extra_args are applied last.
     """
     out = fal_app.build_input(
         {"prompt": "hi", "model": "someone-elses-model"},
-        {"extra_args": {"model": "google/gemini-2.5-flash"}},
+        {"extra_args": {"model": "google/gemini-3.8-flash"}},
     )
-    assert out["model"] == "google/gemini-2.5-flash"
+    assert out["model"] == "google/gemini-3.8-flash"
     assert out["prompt"] == "hi"
 
 
@@ -379,7 +379,7 @@ def test_gemini_capabilities_are_catalogued_via_fal():
     txt = cat.get("gemini-text")
     assert txt and txt["model_id"] == "openrouter/router"
     assert txt["legacy_model_id"] == "fal-ai/any-llm"
-    assert txt["extra_args"]["model"] == "google/gemini-2.5-flash"
+    assert txt["extra_args"]["model"] == "google/gemini-3.8-flash"
 
 
 def test_enabled_catalog_retains_its_expected_minimum_size():
