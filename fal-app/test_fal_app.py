@@ -346,17 +346,13 @@ def test_gpt_image_edit_is_catalogued_with_its_list_input_shape():
 
 
 def test_build_input_applies_extra_args_last_so_they_win():
-    """extra_args carry the capability's IDENTITY, not caller-tunable options.
-
-    gemini-text is fal-ai/any-llm pinned to google/gemini-2.5-flash. If a
-    caller's payload could override `model`, the request would bill a different
-    model than the capability advertises — so extra_args are applied last.
-    """
+    """The catalog's OpenRouter model pin takes precedence over the payload."""
+    catalog = fal_app._load_models(str(fal_app._MODELS_DEFAULT))
     out = fal_app.build_input(
         {"prompt": "hi", "model": "someone-elses-model"},
-        {"extra_args": {"model": "google/gemini-2.5-flash"}},
+        catalog["gemini-text-openrouter"],
     )
-    assert out["model"] == "google/gemini-2.5-flash"
+    assert out["model"] == "google/gemini-3.8-flash"
     assert out["prompt"] == "hi"
 
 
@@ -366,19 +362,14 @@ def test_build_input_without_extra_args_is_unchanged():
 
 
 def test_gemini_capabilities_are_catalogued_via_fal():
-    """gemini-image and gemini-text were the last two capabilities the retired transport served
-    that the LR catalog had no route for. Both are reachable through fal, so
-    they need no separate runner and no Google credential — which matters
-    because both project Gemini keys are quota-exhausted free-tier keys."""
+    """Gemini image and OpenRouter text have separate Fal routes."""
     app = fal_app
     cat = app._load_models(str(app._MODELS_DEFAULT))
 
     img = cat.get("gemini-image")
     assert img and img["model_id"] == "fal-ai/gemini-25-flash-image"
 
-    txt = cat.get("gemini-text")
-    assert txt and txt["model_id"] == "fal-ai/any-llm"
-    assert txt["extra_args"]["model"] == "google/gemini-2.5-flash"
+    assert "gemini-text" not in cat
 
     router = cat["gemini-text-openrouter"]
     assert router["model_id"] == "openrouter/router"

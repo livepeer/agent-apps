@@ -221,14 +221,6 @@
       "price": 0.0398,
       "capacity": 12
     },
-    "gemini-text": {
-      "model_id": "fal-ai/any-llm",
-      "price": 1e-06,
-      "capacity": 12,
-      "extra_args": {
-        "model": "google/gemini-2.5-flash"
-      }
-    },
     "gemini-text-openrouter": {
       "model_id": "openrouter/router",
       "price": 1e-06,

@@ -355,11 +355,8 @@ def build_input(payload: dict[str, Any], meta: dict[str, Any] | None = None) -> 
     if src:
         key = meta.get("source_key") or SOURCE_KEY
         args[key] = [src] if meta.get("source_is_list") else src
-    # Fixed arguments that are part of the capability's IDENTITY, not tunables.
-    # gemini-text is fal-ai/any-llm pinned to google/gemini-2.5-flash; letting a
-    # caller's payload override `model` there would silently bill a different
-    # model than the one the capability advertises, so these are applied last
-    # and deliberately win.
+    # Apply fixed catalog arguments last. This keeps the provider model pin
+    # consistent with the capability and its price.
     args.update(meta.get("extra_args") or {})
     return args
 
