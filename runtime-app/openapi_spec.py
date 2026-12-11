@@ -41,6 +41,16 @@ def submission(summary, description, schema, bad_request):
     }}
 
 
+def session_servers():
+    return [{
+        "url": "{app_url}",
+        "variables": {"app_url": {
+            "default": "https://node.example/apps/runner-id/session/session-id/app",
+            "description": "The app_url from the reservation response, without a trailing slash.",
+        }},
+    }]
+
+
 def session_spec(title, results, schemas):
     status_responses = {
         "200": json_response("Current job state", schema_ref("SessionStatus")),
@@ -57,13 +67,7 @@ def session_spec(title, results, schemas):
                 "artifacts have been collected. Release the reservation through Node when finished."
             ),
         },
-        "servers": [{
-            "url": "{app_url}",
-            "variables": {"app_url": {
-                "default": "https://node.example/apps/runner-id/session/session-id/app",
-                "description": "The app_url from the reservation response, without a trailing slash.",
-            }},
-        }],
+        "servers": session_servers(),
         "paths": {
             "/heartbeat": {"post": {
                 "summary": "Renew the session lease",
@@ -212,7 +216,50 @@ def daydream_cue_schema():
     }, "caption")
 
 
-def daydream_spec():
+def daydream_input_schema(*, livepeer=False):
+    https = {**URI, "pattern": r"^[Hh][Tt][Tt][Pp][Ss]://"}
+
+    def media(description):
+        return {"description": description, "oneOf": [https, {
+            **object_schema({"download_url": https}, "download_url"), "additionalProperties": False,
+        }]}
+
+    params = object_schema({
+        "prompt": {**STRING, "pattern": r"\S", "description": "Describe the track in 1 to 400 characters after trimming."},
+        "picture": media("HTTPS download URL for a JPEG, PNG, GIF, or WebP up to 5 MB."),
+        "reference": media("HTTPS download URL for reference audio in MP3, WAV, M4A, FLAC, or OGG up to 25 MB."),
+        "chords": {**STRING, "maxLength": 600},
+        "cue": schema_ref("DaydreamCue"),
+        "video": {
+            **object_schema({"url": https}, "url"),
+            "description": "Optional HTTPS guide video up to two minutes for the cue sheet.",
+            "additionalProperties": False,
+        },
+        "duration": {"type": "number", "minimum": 2, "maximum": 120, "description": "Seconds."},
+        "bpm": {**INTEGER, "minimum": 40, "maximum": 200},
+        "key": {**STRING, "description": "A major or minor key, such as F# minor."},
+        "loop": {"type": "boolean"},
+        "seed": {**INTEGER, "minimum": 0, "maximum": 2147483647},
+        "variations": {**INTEGER, "const": 1, "default": 1},
+    })
+    sources = ["picture", "cue"]
+    if livepeer:
+        sources.append("image_url")
+        params["properties"].update({
+            "image_url": media("Shorthand for picture.download_url."),
+            "instrumental": {"const": True},
+            "lyrics_prompt": {"type": ["string", "null"], "pattern": r"^(?:\s*\[?[Ii][Nn][Ss][Tt][Rr][Uu][Mm][Ee][Nn][Tt][Aa][Ll]\]?\s*)?$"},
+        })
+    params["additionalProperties"] = False
+    params["dependentRequired"] = {"video": ["cue"]}
+    params["dependentSchemas"] = {"cue": {"anyOf": [{"required": ["duration"]}, {"required": ["video"]}]}}
+    params["oneOf"] = [{"required": ["prompt"], "not": {"anyOf": [{"required": [name]} for name in sources]}}]
+    params["oneOf"].extend({"required": [source]} for source in sources)
+    return params
+
+
+def daydream_schemas():
+    waveform = {"type": "array", "items": {"type": "number"}}
     take = object_schema({
         "n": INTEGER,
         "seed": INTEGER,
@@ -223,71 +270,102 @@ def daydream_spec():
         "sounds_url": {**URI, "description": "Combined sound effects as FLAC, without the music."},
         "stems_ready": {"type": "boolean"},
         "stems": {"type": "object", "additionalProperties": URI},
+        "waveform": waveform,
+        "stem_waveforms": {"type": "object", "additionalProperties": waveform},
+        "sounds_waveform": waveform,
     })
     cue_result = {"type": ["object", "null"], "description": "The cue sheet as rendered by Daydream."}
-    song = object_schema({
-        "id": STRING,
-        "takes": {"type": "array", "minItems": 1, "items": take},
-        "inputs": {"description": "Which inputs shaped the song, when reported by Daydream."},
-        "cue": cue_result,
-        "video": object_schema({"cue": cue_result}, "cue"),
-        "sounds": {"type": "array", "items": object_schema({
-            "sound": STRING, "seconds": {"type": "number"}, "wav_url": URI,
+    previews = {
+        "parts": {"type": "array", "items": object_schema({
+            "n": INTEGER, "k": INTEGER, "count": INTEGER, "seconds": {"type": "number"},
+            "ready": {"type": "boolean"}, "mp3_url": URI,
         })},
-        "sounds_missing": {"type": "array", "items": STRING},
-        "warnings": {"type": "array", "items": STRING},
-    }, "takes")
-    result = object_schema({"url": URI, "metadata": object_schema({"daydream": song}, "daydream")},
-                           "url", "metadata")
-    spec = session_spec("Livepeer Daydream Music app", {
+        "playable": {"type": "array", "items": object_schema({
+            "n": INTEGER, "duration": {"type": "number"}, "waveform": waveform, "mp3_url": URI,
+        })},
+    }
+    return {
+        "DaydreamCue": daydream_cue_schema(),
+        "DaydreamInput": daydream_input_schema(),
+        "DaydreamError": object_schema({
+            "error": STRING, "message": STRING, "upstream_error": STRING, "upstream_status": INTEGER, "provider_status": INTEGER,
+        }, "error"),
+        "DaydreamSong": object_schema({
+            "id": STRING,
+            "status": {"enum": ["queued", "rendering", "done", "failed"]},
+            "position": {"type": ["integer", "null"]},
+            **previews,
+            "takes": {"type": "array", "items": take},
+            "inputs": {"description": "Which inputs shaped the song, when reported by Daydream."},
+            "cue": cue_result,
+            "video": {**object_schema({"cue": cue_result}), "type": ["object", "null"]},
+            "sounds": {"type": "array", "items": object_schema({
+                "sound": STRING, "seconds": {"type": "number"}, "wav_url": URI,
+            })},
+            "sounds_missing": {"type": "array", "items": STRING},
+            "warnings": {"type": "array", "items": STRING},
+        }, "id", "status"),
+    }
+
+
+def daydream_spec():
+    error = schema_ref("DaydreamError")
+    responses = {
+        **SESSION_ERRORS,
+        "503": json_response("Daydream is unavailable or returned an unusable response", error),
+        "default": json_response("Daydream error", error),
+    }
+    song = schema_ref("DaydreamSong")
+    return {
+        "openapi": "3.1.0",
+        "info": {"title": "Daydream Music API", "version": "1.0.0", "description": (
+            "Reserve daydream/music through Livepeer Node. Submit one version and use the returned song ID to poll "
+            "every two seconds. Successful polls renew the lease. Download media from Daydream and release the reservation."
+        )},
+        "servers": session_servers(),
+        "paths": {
+            "/v1/songs": {"post": {
+                "summary": "Make a song",
+                "description": "An identical submission replays its saved response. Do not automatically resubmit after a failure.",
+                "requestBody": {"required": True, "content": {"application/json": {"schema": schema_ref("DaydreamInput")}}},
+                "responses": {
+                    "202": json_response("Daydream song accepted", song),
+                    "400": json_response("Invalid song parameters", error),
+                    "409": {"description": "The session already has a submission with different parameters"},
+                    **responses,
+                },
+            }},
+            "/v1/songs/{id}": {"get": {
+                "summary": "Get the song created by this reservation",
+                "parameters": [{"name": "id", "in": "path", "required": True, "schema": STRING}],
+                "responses": {"200": json_response("Daydream song status and available media", song), **responses},
+            }},
+        },
+        "components": {"schemas": daydream_schemas()},
+    }
+
+
+def daydream_livepeer_spec():
+    schemas = daydream_schemas()
+    schemas["DaydreamResult"] = object_schema({
+        "url": URI, "metadata": object_schema({"daydream": schema_ref("DaydreamSong")}, "daydream"),
+    }, "url", "metadata")
+    error = schema_ref("DaydreamError")
+    spec = session_spec("Daydream Livepeer API", {
         "200": json_response("Primary MP3 and take metadata", schema_ref("DaydreamResult")),
-        "502": json_response("Daydream generation or collection failed. Do not automatically resubmit.",
-                             object_schema({"error": STRING, "provider_status": INTEGER}, "error")),
-    }, {"DaydreamResult": result, "DaydreamCue": daydream_cue_schema()})
-    https = {**URI, "pattern": r"^[Hh][Tt][Tt][Pp][Ss]://"}
-    picture = {**https, "description": "HTTPS download URL for a JPEG, PNG, GIF, or WebP up to 5 MB."}
-    params = object_schema({
-        "prompt": {**STRING, "pattern": r"\S", "description": "Describe the track in 1 to 400 characters after trimming."},
-        "picture": {"oneOf": [picture, object_schema({"download_url": picture}, "download_url")]},
-        "image_url": {**picture, "description": "Shorthand for picture.download_url."},
-        "cue": schema_ref("DaydreamCue"),
-        "video": {
-            **object_schema({"url": https, "key": {**STRING, "pattern": r"\S"}}),
-            "description": "Optional video up to two minutes for the cue sheet. Use an HTTPS URL or a Daydream upload key.",
-            "additionalProperties": False,
-            "oneOf": [{"required": ["url"]}, {"required": ["key"]}],
-        },
-        "duration": {"type": "number", "minimum": 2, "maximum": 120, "description": "Seconds."},
-        "bpm": {**INTEGER, "minimum": 40, "maximum": 200},
-        "key": {**STRING, "description": "A major or minor key, such as F# minor."},
-        "loop": {"type": "boolean"},
-        "seed": {**INTEGER, "minimum": 0, "maximum": 2147483647},
-        "variations": {**INTEGER, "minimum": 1, "maximum": 2},
+        "503": json_response("Daydream generation or collection failed. Do not automatically resubmit.", error),
+    }, schemas)
+    previews = schemas["DaydreamSong"]["properties"]
+    spec["components"]["schemas"]["SessionStatus"]["properties"]["progress"] = object_schema({
+        "song_id": STRING, **{name: previews[name] for name in ("status", "position", "parts", "playable", "takes")},
     })
-    params["dependentRequired"] = {"video": ["cue"]}
-    params["oneOf"] = [
-        {
-            "required": ["prompt"],
-            "not": {"anyOf": [{"required": [name]} for name in ("picture", "image_url", "cue")]},
-            "properties": {"duration": {"minimum": 10}, "bpm": {"minimum": 60}},
-        },
-        {"required": ["picture"], "not": {"required": ["cue"]}},
-        {"required": ["image_url"], "not": {"required": ["cue"]}},
-        {
-            "required": ["cue"],
-            "anyOf": [{"required": ["duration"]}, {"required": ["video"]}],
-            "not": {"anyOf": [{"required": ["picture"]}, {"required": ["image_url"]}]},
-            "properties": {"bpm": {"minimum": 60}},
-        },
-    ]
     spec["paths"]["/generate"] = submission(
         "Generate instrumental music",
-        "Reserve daydream/music and send a text prompt, a picture with an optional prompt, "
-        "or a cue sheet with a duration or video.",
-        params,
-        {"description": "Invalid song parameters"},
+        "Reserve daydream/livepeer and submit one Daydream version.",
+        daydream_input_schema(livepeer=True),
+        json_response("Invalid song parameters", error),
     )
-    spec["paths"]["/generate"]["post"]["responses"]["503"] = {"description": "Daydream is unconfigured"}
+    spec["paths"]["/generate"]["post"]["responses"]["503"] = json_response("Daydream is unconfigured", error)
     spec["paths"]["/events"] = events_spec()
     return spec
 

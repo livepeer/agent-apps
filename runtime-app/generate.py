@@ -7,9 +7,13 @@ import json
 from pathlib import Path
 import re
 
-from openapi_spec import daydream_spec, fal_spec, tools_spec
+from openapi_spec import daydream_livepeer_spec, daydream_spec, fal_spec, tools_spec
 
-DAYDREAM_PRICES = {"daydream/music": "0.0525"}
+DAYDREAM_PRICE = "0.1050"
+DAYDREAM_PRICES = {
+    "daydream": {"daydream/music": DAYDREAM_PRICE},
+    "daydream-livepeer": {"daydream/livepeer": DAYDREAM_PRICE},
+}
 
 
 def main():
@@ -37,7 +41,8 @@ def main():
     catalogs = {
         "fal": ({name: model.get("price", 0) for name, model in fal_models.items()}, fal_spec(fal_models)),
         "tools": (tool_rows, tools_spec(tool_rows, registry)),
-        "daydream": (DAYDREAM_PRICES, daydream_spec()),
+        "daydream": (DAYDREAM_PRICES["daydream"], daydream_spec()),
+        "daydream-livepeer": (DAYDREAM_PRICES["daydream-livepeer"], daydream_livepeer_spec()),
     }
     files = {}
     for kind, (prices, spec) in catalogs.items():
@@ -98,12 +103,13 @@ def definition(kind, rows, config, image, openapi_url):
         "", "[container]", f"image = {quote(image)}", 'user = "10001:10001"',
         "", "[container.environment]", f"BACKEND_KIND = {quote(kind)}",
     ])
-    secret_env = {"fal": "FAL_KEY", "daydream": "DAYDREAM_API_KEY"}.get(kind)
+    secret_kind = "daydream" if kind in DAYDREAM_PRICES else kind
+    secret_env = {"fal": "FAL_KEY", "daydream": "DAYDREAM_API_KEY"}.get(secret_kind)
     if secret_env:
         lines.extend([
             "", "[[container.secrets]]",
             f"name = {quote(secret_env)}",
-            f'secret = "lp-app-{kind}"',  # pragma: allowlist secret
+            f'secret = "lp-app-{secret_kind}"',  # pragma: allowlist secret
             'key = "credential"',
         ])
     cpu, memory, scratch = ("1000m", "1536MiB", "512MiB") if kind == "tools" else ("500m", "512MiB", "128MiB")

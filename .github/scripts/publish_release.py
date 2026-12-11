@@ -9,8 +9,8 @@ import subprocess
 import tomllib
 
 
-TOML_ASSETS = ("fal.toml", "tools.toml", "daydream.toml")
-OPENAPI_ASSETS = ("fal.openapi.json", "tools.openapi.json", "daydream.openapi.json")
+TOML_ASSETS = ("fal.toml", "tools.toml", "daydream.toml", "daydream-livepeer.toml")
+OPENAPI_ASSETS = tuple(name.removesuffix(".toml") + ".openapi.json" for name in TOML_ASSETS)
 ASSETS = TOML_ASSETS + OPENAPI_ASSETS
 IMAGES = ("runtime", "fal", "tool-adapter", "ffmpeg")
 
