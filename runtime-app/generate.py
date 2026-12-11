@@ -9,6 +9,8 @@ import re
 
 from openapi_spec import daydream_spec, fal_spec, tools_spec
 
+DAYDREAM_PRICES = {"daydream/music": "0.0525"}
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -19,8 +21,10 @@ def main():
     parser.add_argument("--all", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
 
-    models = json.loads((args.context / "models.json").read_text(), parse_float=Decimal)["models"]
-    tools = json.loads((args.context / "tools.json").read_text(), parse_float=Decimal)
+    fal_models, tool_rows = load_catalogs(args.context)
+    if not fal_models:
+        parser.error("models.json must contain at least one enabled Fal model")
+    config = json.loads((args.context / "app-config.json").read_text())
     registry = json.loads((args.context / "tool-registry.json").read_text())
     revision = json.loads((args.context / "source-manifest.json").read_text())["source_revision"]
     image = json.loads(args.images.read_text())["apps"]
@@ -29,6 +33,27 @@ def main():
     if not isinstance(revision, str) or not re.fullmatch(r"[0-9a-f]{40}", revision):
         parser.error("source-manifest.json must provide a full commit SHA in 'source_revision'")
 
+    release = f"https://github.com/livepeer/agent-apps/releases/download/main-{revision}"
+    catalogs = {
+        "fal": ({name: model.get("price", 0) for name, model in fal_models.items()}, fal_spec(fal_models)),
+        "tools": (tool_rows, tools_spec(tool_rows, registry)),
+        "daydream": (DAYDREAM_PRICES, daydream_spec()),
+    }
+    files = {}
+    for kind, (prices, spec) in catalogs.items():
+        spec_name = f"{kind}.openapi.json"
+        files[f"{kind}.toml"] = definition(kind, prices, config[kind], image, f"{release}/{spec_name}")
+        files[spec_name] = json.dumps(spec, indent=2, allow_nan=False) + "\n"
+    args.output.mkdir(parents=True, exist_ok=True)
+    for name, content in files.items():
+        output = args.output / name
+        output.write_text(content, encoding="utf-8")
+        print(f"{output}: {len(content.encode())} bytes")
+
+
+def load_catalogs(context):
+    models = json.loads((context / "models.json").read_text(), parse_float=Decimal)["models"]
+    tools = json.loads((context / "tools.json").read_text(), parse_float=Decimal)
     fal_models = {}
     for name, model in sorted(models.items()):
         if model.get("capacity") == 0:
@@ -42,43 +67,30 @@ def main():
                 "price": variant["price"],
                 "size_limit": {"kind": size["rule"]["kind"], "max": float(variant["max"])},
             }
-    if not fal_models:
-        parser.error("models.json must contain at least one enabled Fal model")
     tool_rows = {
         row["name"]: row.get("price_usd", 0)
         for row in tools
         if row.get("kind", "tool") == "tool"
     }
-    release = f"https://github.com/livepeer/agent-apps/releases/download/main-{revision}"
-    catalogs = {
-        "fal": ({name: model.get("price", 0) for name, model in fal_models.items()}, fal_spec(fal_models)),
-        "tools": (tool_rows, tools_spec(tool_rows, registry)),
-        "daydream": ({"daydream/music": "0.0525"}, daydream_spec()),
-    }
-    files = {}
-    for kind, (prices, spec) in catalogs.items():
-        spec_name = f"{kind}.openapi.json"
-        files[f"{kind}.toml"] = definition(kind, prices, image, f"{release}/{spec_name}")
-        files[spec_name] = json.dumps(spec, indent=2, allow_nan=False) + "\n"
-    args.output.mkdir(parents=True, exist_ok=True)
-    for name, content in files.items():
-        output = args.output / name
-        output.write_text(content, encoding="utf-8")
-        print(f"{output}: {len(content.encode())} bytes")
+    return fal_models, tool_rows
 
 
-def definition(kind, rows, image, openapi_url):
+def definition(kind, rows, config, image, openapi_url):
     quote = json.dumps
-    capacity = 3 if kind == "daydream" else 2
+    capacity = config["capacity"]
+    routes = config["routes"]
+    if {route["name"] for route in routes} != rows.keys():
+        raise ValueError(f"{kind} routes do not match the bundled catalog")
     lines = [f'name = "agent-{kind}"', "schema_version = 1", f"openapi_url = {quote(openapi_url)}"]
-    for index, (name, price) in enumerate(rows.items()):
-        amount = Decimal(str(price))
+    for route in routes:
+        name = route["name"]
+        amount = Decimal(str(rows[name]))
         if not amount.is_finite() or amount < 0:
             raise ValueError(f"{name}: expected a finite nonnegative USD price")
         lines.extend([
             "", "[[apps]]",
             f"name = {quote(name)}",
-            f'path = "/apps/o{index}"',
+            f'path = {quote(route["path"])}',
             f"capacity = {capacity}",
             f'price = {{ amount = {quote(format(amount, "f"))}, currency = "usd", unit = "fixed" }}',
         ])

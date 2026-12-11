@@ -2,8 +2,8 @@
 
 import asyncio
 from collections import deque
-import json
 import os
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 
@@ -50,21 +50,19 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
         host = await self.enterAsyncContext(TestServer(provider))
         self.enterContext(patch.dict(os.environ, {
             "BACKEND_KIND": "daydream",
-            "LIVEPEER_RUNTIME_CAPACITY": "3",
-            "LIVEPEER_RUNTIME_INSTANCE_ID": "backend",
-            "LIVEPEER_RUNTIME_APPS": json.dumps([{"name": "daydream/music", "path": "/apps/o0"}]),
             "DAYDREAM_API_URL": str(host.make_url("/v1")),
             "DAYDREAM_API_KEY": key,
             "DAYDREAM_TIMEOUT_S": "600",
             "LR_DAYDREAM_LEASE_S": "60",
             "LR_APP_SESSION_HISTORY_LIMIT": str(history),
         }))
+        self.enterContext(patch.object(entry, "HERE", Path(os.environ.get("RUNTIME_APP_TEST_CONTEXT", "/app"))))
         self.enterContext(patch.multiple(daydream, POLL_S=poll_s, STEMS_S=stems_s))
         app = entry.create_app()
         self.sessions = app[entry.SESSIONS_KEY]
         self.client = await self.enterAsyncContext(TestClient(TestServer(app)))
 
-    async def call(self, method, endpoint, *, sid="one", route="r-backend-0", **kwargs):
+    async def call(self, method, endpoint, *, sid="one", route="daydream-route", **kwargs):
         return await self.client.request(method, f"/apps/o0/{endpoint}", headers={
             "Livepeer-Session-Id": sid, "Livepeer-Runner-Route": route,
         }, **kwargs)
@@ -94,7 +92,7 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
             {"id": "song-1", "status": "done", "takes": TAKES, "access_token": "private-key"},
         ])
         self.assertEqual((await self.client.get("/health")).status, 200)
-        await self.generate({"prompt": "piano"}, 404, route="wrong")
+        await self.generate({"prompt": "piano"}, 404, route="")
         self.assertEqual((await self.client.post("/generate", json={"prompt": "piano"})).status, 404)
         self.assertFalse(self.sessions.jobs)
 

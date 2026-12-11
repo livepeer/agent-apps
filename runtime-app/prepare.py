@@ -9,6 +9,21 @@ import shutil
 import subprocess
 import sys
 
+from generate import DAYDREAM_PRICES, load_catalogs
+
+
+def app_config(context):
+    fal, tools = load_catalogs(context)
+    return {
+        kind: {
+            "capacity": capacity,
+            "routes": [{"name": name, "path": f"/apps/o{i}"} for i, name in enumerate(apps)],
+        }
+        for kind, apps, capacity in (
+            ("fal", fal, 2), ("tools", tools, 2), ("daydream", DAYDREAM_PRICES, 3),
+        )
+    }
+
 
 def main():
     runtime = Path(__file__).resolve().parent
@@ -73,9 +88,10 @@ def main():
         }
         for tool in tool_app.tools
     ]
-    data = (json.dumps(registry, indent=2, allow_nan=False) + "\n").encode()
-    (args.output / "tool-registry.json").write_bytes(data)
-    manifest["tool-registry.json"] = hashlib.sha256(data).hexdigest()
+    for name, value in (("app-config.json", app_config(args.output)), ("tool-registry.json", registry)):
+        data = (json.dumps(value, indent=2, allow_nan=False) + "\n").encode()
+        (args.output / name).write_bytes(data)
+        manifest[name] = hashlib.sha256(data).hexdigest()
     (args.output / "source-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     print(json.dumps({"output": str(args.output), "files": len(manifest) - 1}))
 

@@ -47,10 +47,17 @@ class DefinitionTests(unittest.TestCase):
             {row["name"]: row.get("price_usd", 0)
              for row in capabilities if row.get("kind", "tool") == "tool"},
         )
-        for definition in (fal, tools, daydream):
+        config = json.loads((self.context / "app-config.json").read_text())
+        for kind, definition in (("fal", fal), ("tools", tools), ("daydream", daydream)):
             self.assertEqual(definition["runner"]["mode"], "persistent")
             self.assertEqual(definition["container"]["image"], self.image)
             self.assertEqual(len({app["path"] for app in definition["apps"]}), len(definition["apps"]))
+            self.assertEqual(
+                [{"name": app["name"], "path": app["path"]} for app in definition["apps"]],
+                config[kind]["routes"],
+            )
+            self.assertEqual(definition["instances"]["capacity_per_instance"], config[kind]["capacity"])
+            self.assertEqual({app["capacity"] for app in definition["apps"]}, {config[kind]["capacity"]})
         self.assertEqual(fal["container"]["secrets"], [
             {"name": "FAL_KEY", "secret": "lp-app-fal", "key": "credential"},  # pragma: allowlist secret
         ])

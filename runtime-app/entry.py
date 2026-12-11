@@ -1,4 +1,4 @@
-"""Serve Control Center's assigned app paths using the in-process Live Runner adapter."""
+"""Serve the routes bundled with the managed agent apps."""
 
 import json
 import os
@@ -65,15 +65,18 @@ def _tool_app(app, routes, options):
     return sessions
 
 
+def load_config(kind):
+    return json.loads((HERE / "app-config.json").read_text())[kind]
+
+
 def create_app():
-    specs = json.loads(os.environ["LIVEPEER_RUNTIME_APPS"])
-    instance = os.environ["LIVEPEER_RUNTIME_INSTANCE_ID"]
-    routes = [ManagedRoute(spec["name"], spec["path"], f"r-{instance}-{n}") for n, spec in enumerate(specs)]
+    kind = os.environ["BACKEND_KIND"]
+    config = load_config(kind)
+    routes = [ManagedRoute(**route) for route in config["routes"]]
     options = {
-        "capacity": int(os.environ["LIVEPEER_RUNTIME_CAPACITY"]),
+        "capacity": config["capacity"],
         "history_limit": int(os.environ.get("LR_APP_SESSION_HISTORY_LIMIT", DEFAULT_HISTORY_LIMIT)),
     }
-    kind = os.environ["BACKEND_KIND"]
     daydream_key = os.environ.get("DAYDREAM_API_KEY", "").strip() if kind == "daydream" else None
 
     async def health(request):

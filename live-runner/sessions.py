@@ -43,7 +43,6 @@ class BackendJob(Protocol):
 class ManagedRoute:
     name: str
     path: str
-    route_id: str
 
 
 class Job:
@@ -236,13 +235,17 @@ class Sessions:
                 raise web.HTTPBadRequest(text=f"{SESSION_HEADER} is required")
             await self._wait_for_reserve(sid)
         else:
-            if route_id != route.route_id or not SAFE_ID.fullmatch(sid):
+            if not SAFE_ID.fullmatch(route_id or "") or not SAFE_ID.fullmatch(sid):
                 raise web.HTTPNotFound()
             if sid not in self.jobs and not self._closing:
+                identity = route.name, route_id
                 if sid in self._seen:
+                    if self._seen[sid] != identity:
+                        raise web.HTTPNotFound()
                     raise web.HTTPGone(text="application session ended")
-                self.reserve(sid, route.name, lambda: route.route_id)
-                self._seen[sid] = None
+                # Node authorizes the request and supplies the reservation's opaque route ID.
+                self.reserve(sid, route.name, lambda: route_id)
+                self._seen[sid] = identity
                 if len(self._seen) > self.history_limit:
                     self._seen.popitem(last=False)
 
