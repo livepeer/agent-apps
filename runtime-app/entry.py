@@ -77,7 +77,9 @@ def create_app():
         "capacity": config["capacity"],
         "history_limit": int(os.environ.get("LR_APP_SESSION_HISTORY_LIMIT", DEFAULT_HISTORY_LIMIT)),
     }
-    daydream_key = os.environ.get("DAYDREAM_API_KEY", "").strip() if kind == "daydream" else None
+    daydream_key = os.environ.get("DAYDREAM_API_KEY", "").strip() if kind in ("daydream", "daydream-livepeer") else None
+    if daydream_key and not all("!" <= char <= "~" for char in daydream_key):
+        daydream_key = ""
 
     async def health(request):
         if daydream_key == "":
@@ -88,11 +90,12 @@ def create_app():
     app.router.add_get("/health", health, allow_head=False)
     if kind == "fal":
         sessions = _fal_app(app, routes, options)
-    elif kind == "daydream":
-        from daydream import APP_NAME, add_daydream_app
+    elif daydream_key is not None:
+        from daydream import LIVEPEER_APP, MUSIC_APP, add_daydream_app
 
-        if len(routes) != 1 or routes[0].name != APP_NAME:
-            raise RuntimeError(f"Daydream requires the {APP_NAME} Runtime app")
+        name = MUSIC_APP if kind == "daydream" else LIVEPEER_APP
+        if len(routes) != 1 or routes[0].name != name:
+            raise RuntimeError(f"Daydream requires the {name} Runtime app")
         sessions = add_daydream_app(app, routes[0], options, daydream_key)
     else:
         sessions = _tool_app(app, routes, options)

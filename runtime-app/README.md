@@ -1,6 +1,6 @@
 # Managed runtime for Fal, FFmpeg, and Daydream Music
 
-`agent-fal`, `agent-tools`, and `agent-daydream` use one image. Their definitions
+The Fal, FFmpeg, and Daydream apps use one image. Their definitions
 declare capabilities, routes, capacities, and prices. The app reconciler handles
 registration with Livepeer Node. The Fal definition
 supplies `FAL_KEY` from the `lp-app-fal` app secret with key `credential`.
@@ -8,8 +8,8 @@ supplies `FAL_KEY` from the `lp-app-fal` app secret with key `credential`.
 ## Use an image and definitions from GitHub
 
 Open the repository's **Releases** page and select `main-<commit>` for the
-commit you want. Use `fal.toml`, `tools.toml`, and `daydream.toml` for the apps
-you want to run. Each definition links its OpenAPI spec on the same release.
+commit you want. Choose `fal.toml`, `tools.toml`, `daydream.toml`, or
+`daydream-livepeer.toml`. Each definition links its own OpenAPI spec on the same release.
 The specs describe endpoints under the `app_url` returned when Node reserves a session.
 In a Control Center build with [OpenAPI URL support](https://github.com/livepeer/control-center/pull/157),
 open **Administration → App catalog**, paste each chosen TOML, validate it, and
@@ -35,41 +35,40 @@ printed by the workflow using an authorized credential, then rerun the release j
 
 ## Activate Daydream Music
 
-Daydream Music runs only in the managed runtime. Publish `daydream.toml` in
-Control Center. On the target orchestrator's **Secrets** screen, save the
-Daydream Songs API key under `credential` in the `lp-app-daydream` group, then
-assign the app to a runtime enrolled with the Secrets service. The app exposes
-`daydream/music` at $0.0525 per reservation and supports three concurrent
-sessions per instance. Daydream charges 5 credits per version, or 10 per version
-for a cue with sounds. [Daydream credit costs](https://gen.daydream.live/docs#cue-limits)
+On the target orchestrator's **Secrets** screen, save the Daydream Songs API key
+under `credential` in the `lp-app-daydream` group. Publish either or both
+definitions in Control Center and assign them to a runtime enrolled with the
+Secrets service. Each offering costs $0.1050 per reservation for one version
+and starts with one concurrent session per instance. The definitions share
+the same Daydream account, which allows three songs queued or rendering.
+[Daydream credit costs and limits](https://gen.daydream.live/docs#cue-limits)
 
-Reserve the offering, then POST one of these inputs to `/generate` under the
-returned `app_url`.
+| Offering | Definition | Session workflow |
+| --- | --- | --- |
+| `daydream/music` | `daydream.toml` | POST `/v1/songs`, then poll `/v1/songs/{id}` every two seconds. Successful polls renew the lease. |
+| `daydream/livepeer` | `daydream-livepeer.toml` | POST `/generate` and send `/heartbeat` until you collect `/result`. Read previews and progress from `/status` or `/events`. |
 
-- **Text** — Send `prompt` to describe the music.
-- **Picture** — Send `picture` as an HTTPS image URL or an object with
-  `download_url`. `image_url` also accepts the URL directly. A prompt is
-  optional. Daydream accepts JPEG, PNG, GIF, and WebP up to 5 MB.
-- **Cue sheet** — Send `cue.caption` with a `duration` from 2 to 120 seconds
-  or a guide video using an HTTPS `video.url` or Daydream upload `video.key`.
-  The video supplies the duration. You can send both video and duration to
-  Daydream. Add an optional `prompt` and use `cue.accents` to place sounds,
-  such as `{"at": 3.5, "sound": "glass chimes"}`.
+Both offerings support prompts, pictures, reference audio, chord charts, and
+cue sheets. Supply pictures and reference audio by HTTPS URL or as an object
+with `download_url`. The Livepeer flow also accepts `image_url` as shorthand
+for a picture. A cue sheet needs `cue.caption` and a `duration` from 2 to 120
+seconds or an HTTPS guide video in `video.url`. Use `cue.accents` for up to 60
+placements of 12 distinct sounds, such as `{"at": 3.5, "sound": "glass chimes"}`.
 
-Keep posting `/heartbeat` until you collect `/result`. Read progress from
-`/status` or `/events`. Results contain the primary MP3 and available takes,
-WAVs, and stems. Cue-sheet results also list the rendered cue, any individual
-sound links, and missing sounds under `metadata.daydream`. For video cues,
-the sheet is under `metadata.daydream.video.cue` and a scored video link
-appears as `video_url` on the take when available. The release's OpenAPI spec
-describes the optional parameters for each input.
+Both offerings provide the same available MP3, WAV, stems, individual sound,
+and scored video links. The Livepeer flow returns the primary MP3 as `url` and
+puts takes and cue data under `metadata.daydream`; `/status` exposes available
+takes while collection waits for stems.
 
-The session lease defaults to 60 seconds (`LR_DAYDREAM_LEASE_S`). Song
-collection times out after 600 seconds (`DAYDREAM_TIMEOUT_S`) and waits up to
-30 seconds for stems after the mix is ready. Lease expiry ends the session and
-stops polling. Daydream may still complete and charge for a song it accepted.
-After an expired session ID leaves the runtime's history, a forwarded
-`/generate` retry can start another billable song.
+The lease defaults to 60 seconds (`LR_DAYDREAM_LEASE_S`). The Livepeer flow
+waits up to 600 seconds (`DAYDREAM_TIMEOUT_S`) for results and stems. Release
+the Node reservation when finished. Daydream can complete and charge for a song
+after the reservation ends. Replaying a submission within an active reservation
+does not send another POST to Daydream; a new reservation or a retry after the
+expired session leaves runtime history can create another billable song. After a
+timeout or unusable upstream response, the app returns JSON with HTTP 503. Do
+not automatically resubmit after a failure. Terminal native POST replays do not
+include `Retry-After`.
 
 ## Build the image and generate definitions
 
@@ -107,8 +106,9 @@ same image build. Restrict pod ingress to Node and readiness probes. On the firs
 request, the app binds the session to its backend path and Node's route ID.
 Later requests must match both.
 
-Clients submit and use `/heartbeat`, `/status`, and `/result`. Only the heartbeat
-renews the app lease. Clients should release the Node reservation when done.
+Fal, FFmpeg, and `daydream/livepeer` clients renew the app lease with `/heartbeat`.
+Successful song polls renew the `daydream/music` lease. Clients should release
+the Node reservation when done.
 The app cleans up on lease expiry or shutdown, with best-effort provider cancellation.
 Requests for expired sessions return HTTP 410 while their IDs remain in the runtime's
 recent history, which holds up to 100,000 IDs per instance by default (`LR_APP_SESSION_HISTORY_LIMIT`).
@@ -146,6 +146,15 @@ For the smoke client at `runtime-app/client.py`, set `NODE_URL` to the Node URL
 and `SOURCE_URL` to a test video URL. Verify one reservation per job, result and
 artifact collection, and reservation release. Confirm the standalone adapter
 cleans up on release and the managed adapter cleans up when its app lease expires.
+
+Before staging, exercise both Daydream workflows through a local Node with an
+upstream double. In staging, reserve `daydream/music` and `daydream/livepeer`
+through a real Node and submit the same cue sheet with a timed sound and an
+HTTPS guide video to each.
+Verify the previews and media links through each offering's normal workflow,
+then release each reservation. Use a Daydream upstream double to check that
+timeouts and upstream 502 and 504 responses reach clients as JSON 503 through
+the deployed Cloudflare tunnel.
 
 Canary the standalone and managed deployments independently. Before replacing
 containers, drain active sessions and record the previous image digests and
