@@ -37,6 +37,10 @@ async def run(args):
                     return
                 if response.status != 202:
                     raise RuntimeError(f"Song result returned HTTP {response.status}: {(await response.text())[:500]}")
+                progress = (await response.json()).get("progress", {})
+                if progress.get("status") == "done":
+                    print(progress["takes"][0]["mp3_url"])
+                    return
             await asyncio.sleep(2)
 
 

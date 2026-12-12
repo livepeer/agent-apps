@@ -9,8 +9,10 @@
 
 import argparse
 import asyncio
+from datetime import UTC, datetime
 
 import aiohttp
+from aiohttp.helpers import parse_http_date
 from livepeer_gateway import reserve_session
 
 
@@ -30,9 +32,18 @@ async def run(args):
                 raise RuntimeError(f"Song submission returned HTTP {response.status}: {(await response.text())[:500]}")
             song_id = (await response.json())["id"]
 
+        delay = 2
         while True:
-            await asyncio.sleep(2)
+            await asyncio.sleep(delay)
+            delay = 2
             async with http.get(f"{songs_url}/{song_id}") as response:
+                if response.status in (408, 429, 500, 503):
+                    retry_after = response.headers.get("Retry-After", "")
+                    if retry_after.isdecimal():
+                        delay = max(delay, float(retry_after))
+                    elif retry_at := parse_http_date(retry_after):
+                        delay = max(delay, (retry_at - datetime.now(UTC)).total_seconds())
+                    continue
                 response.raise_for_status()
                 song = await response.json()
             if song["status"] == "failed":
