@@ -138,7 +138,7 @@ def test_to_json_schema_follows_the_go_type_rules():
     })
     p = out["properties"]
     assert out["type"] == "object" and out["required"] == ["prompt"] and out["x_endpoint"] == "fal-ai/x"
-    assert p["prompt"] == {"type": "string"}
+    assert p["prompt"] == {}  # no type evidence: no type (Go would say "string")
     assert p["image_urls"] == {"type": "array", "items": {"type": "string"}}
     assert p["mode"] == {"type": "string", "enum": ["a", "b"]}
     assert p["steps"] == {"type": "number", "default": 4, "minimum": 1, "maximum": 50}
@@ -148,3 +148,16 @@ def test_to_json_schema_follows_the_go_type_rules():
     assert p["size"] == {"default": {"width": 1}}  # Go sets no type for an object default
     assert p["text"] == {"type": "string", "maxLength": 10}
     assert "required" not in bs.to_json_schema({"required": [], "fields": {}})
+
+
+def test_an_untyped_source_field_gets_no_string_type():
+    """LPA-850 review: an untyped seed must accept a number (bernini-r-edit with seed: 42)."""
+    untyped = [(cap, name) for cap, schema in FAL_INPUT["caps"].items()
+               for name, f in (schema.get("fields") or {}).items()
+               if not f.get("type") and not f.get("enum") and f.get("default") is None and not name.endswith("_urls")]
+    assert len(untyped) > 75
+    for cap, name in untyped:
+        assert "type" not in SCHEMAS[cap]["input_schema"]["properties"][name], (cap, name)
+    seeded = [cap for cap, row in SCHEMAS.items() if "seed" in (row.get("input_schema") or {}).get("properties", {})]
+    for cap in ["bernini-r-edit", *seeded[:5]]:
+        assert SCHEMAS[cap]["input_schema"]["properties"]["seed"].get("type") != "string", cap

@@ -14,7 +14,8 @@ Inputs (none is fetched):
 
 schemas.json is {"caps": {<capability>: {"input_schema": <JSON Schema>, "size": <offered sizes>}}}:
   input_schema  the same conversion as the Agent's Go `FalSchema.ToJSONSchema` (livepeer/agent contracts/embed.go),
-                except that a priced tier parameter's enum lists ONLY the tiers the rate table rates. Absent when no
+                except that a field with no type evidence gets no "type" (Go says "string"), and a priced tier
+                parameter's enum lists ONLY the tiers the rate table rates. Absent when no
                 schema is known for the capability (gemini-image, gemini-text, wizper today).
   size          for a size-priced fal model (not an exception): {"tier_param": the priced tier parameter or null,
                 "offered_tiers": the rated tiers in fal's order, or null, "defaults": fal's defaults the runner
@@ -55,7 +56,9 @@ def _json_type(value) -> str | None:
 
 
 def to_json_schema(schema: dict) -> dict:
-    """Python port of livepeer/agent contracts/embed.go `FalSchema.ToJSONSchema` (agent 2aa9383)."""
+    """Python port of livepeer/agent contracts/embed.go `FalSchema.ToJSONSchema` (agent 2aa9383), with one change:
+    a field with no explicit type, no enum, no scalar default and no `_urls` name gets no "type" (Go says
+    "string"), so an untyped seed or guidance_scale accepts a number."""
     props = {}
     for name, f in (schema.get("fields") or {}).items():
         f = f or {}
@@ -72,8 +75,8 @@ def to_json_schema(schema: dict) -> dict:
                 p["type"] = t
         elif name.endswith("_urls"):
             p["type"] = "array"
-        else:
-            p["type"] = "string"
+        # No evidence of a type: leave it out. (Go falls back to "string" here, which makes a consumer that
+        # enforces types refuse valid numbers such as seed: 42; LPA-850 review.)
         if enum:
             p["enum"] = enum
         if default is not None:

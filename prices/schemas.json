@@ -24,9 +24,7 @@
       "default": 848,
       "type": "number"
      },
-     "negative_prompt": {
-      "type": "string"
-     },
+     "negative_prompt": {},
      "num_frames": {
       "default": 81,
       "type": "number"
@@ -35,15 +33,9 @@
       "default": 30,
       "type": "number"
      },
-     "prompt": {
-      "type": "string"
-     },
-     "seed": {
-      "type": "string"
-     },
-     "video_url": {
-      "type": "string"
-     }
+     "prompt": {},
+     "seed": {},
+     "video_url": {}
     },
     "required": [
      "prompt",
@@ -68,26 +60,18 @@
       "default": false,
       "type": "boolean"
      },
-     "image_url": {
-      "type": "string"
-     },
+     "image_url": {},
      "max_image_size": {
       "default": 848,
       "type": "number"
      },
-     "negative_prompt": {
-      "type": "string"
-     },
+     "negative_prompt": {},
      "num_inference_steps": {
       "default": 30,
       "type": "number"
      },
-     "prompt": {
-      "type": "string"
-     },
-     "seed": {
-      "type": "string"
-     }
+     "prompt": {},
+     "seed": {}
     },
     "required": [
      "image_url",
@@ -128,9 +112,7 @@
       "default": 848,
       "type": "number"
      },
-     "negative_prompt": {
-      "type": "string"
-     },
+     "negative_prompt": {},
      "num_frames": {
       "default": 81,
       "type": "number"
@@ -139,21 +121,15 @@
       "default": 30,
       "type": "number"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "reference_image_urls": {
       "items": {
        "type": "string"
       },
       "type": "array"
      },
-     "seed": {
-      "type": "string"
-     },
-     "video_url": {
-      "type": "string"
-     }
+     "seed": {},
+     "video_url": {}
     },
     "required": [
      "prompt",
@@ -204,9 +180,7 @@
       "default": 848,
       "type": "number"
      },
-     "negative_prompt": {
-      "type": "string"
-     },
+     "negative_prompt": {},
      "num_frames": {
       "default": 81,
       "type": "number"
@@ -215,18 +189,14 @@
       "default": 30,
       "type": "number"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "reference_image_urls": {
       "items": {
        "type": "string"
       },
       "type": "array"
      },
-     "seed": {
-      "type": "string"
-     }
+     "seed": {}
     },
     "required": [
      "prompt",
@@ -276,9 +246,7 @@
       "default": 848,
       "type": "number"
      },
-     "negative_prompt": {
-      "type": "string"
-     },
+     "negative_prompt": {},
      "num_frames": {
       "default": 81,
       "type": "number"
@@ -287,12 +255,8 @@
       "default": 30,
       "type": "number"
      },
-     "prompt": {
-      "type": "string"
-     },
-     "seed": {
-      "type": "string"
-     }
+     "prompt": {},
+     "seed": {}
     },
     "required": [
      "prompt"
@@ -312,9 +276,7 @@
   "bg-remove": {
    "input_schema": {
     "properties": {
-     "image_url": {
-      "type": "string"
-     },
+     "image_url": {},
      "model": {
       "default": "General Use (Light)",
       "enum": [
@@ -410,9 +372,7 @@
       "default": true,
       "type": "boolean"
      },
-     "video_url": {
-      "type": "string"
-     }
+     "video_url": {}
     },
     "required": [
      "video_url"
@@ -446,9 +406,7 @@
       ],
       "type": "string"
      },
-     "background_image_url": {
-      "type": "string"
-     },
+     "background_image_url": {},
      "background_type": {
       "default": "color",
       "enum": [
@@ -490,16 +448,12 @@
       "default": 0.25,
       "type": "number"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "temperature": {
       "default": 0.7,
       "type": "number"
      },
-     "text": {
-      "type": "string"
-     }
+     "text": {}
     },
     "required": [
      "text"
@@ -564,9 +518,7 @@
       ],
       "type": "string"
      },
-     "image_url": {
-      "type": "string"
-     },
+     "image_url": {},
      "negative_prompt": {
       "default": "The video captures a series of frames showing macroblocking artifacts, chromatic aberration, high-frequency noise, and rolling shutter distortion. It includes static with no motion, motion blur, over-saturation, shaky footage, low resolution, grainy texture, pixelated images, poorly lit areas, underexposed and overexposed scenes, poor color balance, washed out colors, choppy sequences, jerky movements, low frame rate, bit-depth compression artifacts, color banding, unnatural transitions, outdated special effects, fake elements, unconvincing visuals, poorly edited content, jump cuts, hard cut, visual noise, and flickering. It features moir\u00e9 patterns, edge halos, and temporal aliasing. Furthermore, the content defies common sense, generating illogical scenarios, nonsensical entities, absurd character behaviors, and conceptual paradoxes that violate basic human reasoning and everyday reality. The video looks like a surreal or glitchy hallucination. Overall, the video is of poor quality.",
       "maxLength": 2048,
@@ -581,12 +533,9 @@
       "type": "number"
      },
      "prompt": {
-      "maxLength": 4096,
-      "type": "string"
+      "maxLength": 4096
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
@@ -673,12 +622,9 @@
       "type": "string"
      },
      "prompt": {
-      "maxLength": 4096,
-      "type": "string"
+      "maxLength": 4096
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
@@ -715,9 +661,7 @@
       "default": true,
       "type": "boolean"
      },
-     "language_code": {
-      "type": "string"
-     },
+     "language_code": {},
      "output_format": {
       "default": "mp3_44100_128",
       "enum": [
@@ -743,9 +687,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "similarity_boost": {
       "default": 0.75,
       "type": "number"
@@ -755,8 +697,7 @@
       "type": "number"
      },
      "text": {
-      "maxLength": 5000,
-      "type": "string"
+      "maxLength": 5000
      },
      "timestamps": {
       "default": false,
@@ -796,9 +737,7 @@
       "default": true,
       "type": "boolean"
      },
-     "language_code": {
-      "type": "string"
-     },
+     "language_code": {},
      "output_format": {
       "default": "mp3_44100_128",
       "enum": [
@@ -824,9 +763,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "similarity_boost": {
       "default": 0.75,
       "type": "number"
@@ -836,8 +773,7 @@
       "type": "number"
      },
      "text": {
-      "maxLength": 5000,
-      "type": "string"
+      "maxLength": 5000
      },
      "timestamps": {
       "default": false,
@@ -878,9 +814,7 @@
       "default": true,
       "type": "boolean"
      },
-     "garment_image": {
-      "type": "string"
-     },
+     "garment_image": {},
      "garment_photo_type": {
       "default": "auto",
       "enum": [
@@ -899,9 +833,7 @@
       ],
       "type": "string"
      },
-     "model_image": {
-      "type": "string"
-     },
+     "model_image": {},
      "moderation_level": {
       "default": "permissive",
       "enum": [
@@ -923,9 +855,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "segmentation_free": {
       "default": true,
       "type": "boolean"
@@ -1621,12 +1551,8 @@
       ],
       "type": "string"
      },
-     "prompt": {
-      "type": "string"
-     },
-     "seed": {
-      "type": "string"
-     },
+     "prompt": {},
+     "seed": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
@@ -1651,16 +1577,12 @@
   "flux-2-lora-training": {
    "input_schema": {
     "properties": {
-     "default_caption": {
-      "type": "string"
-     },
+     "default_caption": {},
      "enable_safety_checker": {
       "default": true,
       "type": "boolean"
      },
-     "image_data_url": {
-      "type": "string"
-     },
+     "image_data_url": {},
      "learning_rate": {
       "default": 5e-05,
       "type": "number"
@@ -1688,9 +1610,7 @@
   "flux-3-draft-enhance": {
    "input_schema": {
     "properties": {
-     "draft_cache_url": {
-      "type": "string"
-     },
+     "draft_cache_url": {},
      "safety_tolerance": {
       "default": 2,
       "type": "number"
@@ -1747,16 +1667,12 @@
       "default": true,
       "type": "boolean"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "safety_tolerance": {
       "default": 2,
       "type": "number"
      },
-     "video_url": {
-      "type": "string"
-     }
+     "video_url": {}
     },
     "required": [
      "prompt",
@@ -1818,12 +1734,8 @@
       "default": true,
       "type": "boolean"
      },
-     "image_url": {
-      "type": "string"
-     },
-     "prompt": {
-      "type": "string"
-     },
+     "image_url": {},
+     "prompt": {},
      "safety_tolerance": {
       "default": 2,
       "type": "number"
@@ -1894,9 +1806,7 @@
       },
       "type": "array"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "safety_tolerance": {
       "default": 2,
       "type": "number"
@@ -1962,9 +1872,7 @@
       "default": true,
       "type": "boolean"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "safety_tolerance": {
       "default": 2,
       "type": "number"
@@ -2024,23 +1932,17 @@
       ],
       "type": "number"
      },
-     "end_image_url": {
-      "type": "string"
-     },
+     "end_image_url": {},
      "generate_audio": {
       "default": true,
       "type": "boolean"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "safety_tolerance": {
       "default": 2,
       "type": "number"
      },
-     "start_image_url": {
-      "type": "string"
-     }
+     "start_image_url": {}
     },
     "required": [
      "end_image_url",
@@ -2103,9 +2005,7 @@
       "default": true,
       "type": "boolean"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "resolution": {
       "default": "720p",
       "enum": [
@@ -2118,9 +2018,7 @@
       "default": 2,
       "type": "number"
      },
-     "video_url": {
-      "type": "string"
-     }
+     "video_url": {}
     },
     "required": [
      "prompt",
@@ -2186,12 +2084,8 @@
       "default": true,
       "type": "boolean"
      },
-     "image_url": {
-      "type": "string"
-     },
-     "prompt": {
-      "type": "string"
-     },
+     "image_url": {},
+     "prompt": {},
      "resolution": {
       "default": "720p",
       "enum": [
@@ -2267,9 +2161,7 @@
       ],
       "type": "string"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "resolution": {
       "default": "1k",
       "enum": [
@@ -2346,9 +2238,7 @@
       ],
       "type": "string"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "resolution": {
       "default": "1k",
       "enum": [
@@ -2437,9 +2327,7 @@
       },
       "type": "array"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "resolution": {
       "default": "720p",
       "enum": [
@@ -2517,9 +2405,7 @@
       "default": true,
       "type": "boolean"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "resolution": {
       "default": "720p",
       "enum": [
@@ -2591,16 +2477,12 @@
       ],
       "type": "number"
      },
-     "end_image_url": {
-      "type": "string"
-     },
+     "end_image_url": {},
      "generate_audio": {
       "default": true,
       "type": "boolean"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "resolution": {
       "default": "720p",
       "enum": [
@@ -2613,9 +2495,7 @@
       "default": 2,
       "type": "number"
      },
-     "start_image_url": {
-      "type": "string"
-     }
+     "start_image_url": {}
     },
     "required": [
      "end_image_url",
@@ -2686,12 +2566,8 @@
       ],
       "type": "string"
      },
-     "prompt": {
-      "type": "string"
-     },
-     "seed": {
-      "type": "string"
-     },
+     "prompt": {},
+     "seed": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
@@ -2724,12 +2600,8 @@
       "default": true,
       "type": "boolean"
      },
-     "image_url": {
-      "type": "string"
-     },
-     "mask_url": {
-      "type": "string"
-     },
+     "image_url": {},
+     "mask_url": {},
      "output_format": {
       "default": "jpeg",
       "enum": [
@@ -2764,12 +2636,8 @@
       "default": false,
       "type": "boolean"
      },
-     "image_url": {
-      "type": "string"
-     },
-     "mask_url": {
-      "type": "string"
-     },
+     "image_url": {},
+     "mask_url": {},
      "num_images": {
       "default": 1,
       "type": "number"
@@ -2782,9 +2650,7 @@
       ],
       "type": "string"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "safety_tolerance": {
       "default": "2",
       "enum": [
@@ -2797,9 +2663,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
@@ -2857,9 +2721,7 @@
       ],
       "type": "string"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "safety_tolerance": {
       "default": "2",
       "enum": [
@@ -2871,9 +2733,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
@@ -2901,16 +2761,12 @@
       "default": true,
       "type": "boolean"
      },
-     "data_archive_format": {
-      "type": "string"
-     },
+     "data_archive_format": {},
      "enable_safety_checker": {
       "default": true,
       "type": "boolean"
      },
-     "images_data_url": {
-      "type": "string"
-     },
+     "images_data_url": {},
      "is_input_format_already_preprocessed": {
       "default": false,
       "type": "boolean"
@@ -2919,12 +2775,8 @@
       "default": false,
       "type": "boolean"
      },
-     "steps": {
-      "type": "string"
-     },
-     "trigger_word": {
-      "type": "string"
-     }
+     "steps": {},
+     "trigger_word": {}
     },
     "required": [
      "images_data_url"
@@ -2946,12 +2798,8 @@
       "default": false,
       "type": "boolean"
      },
-     "data_archive_format": {
-      "type": "string"
-     },
-     "images_data_url": {
-      "type": "string"
-     },
+     "data_archive_format": {},
+     "images_data_url": {},
      "learning_rate": {
       "default": 9e-05,
       "type": "number"
@@ -2972,9 +2820,7 @@
       "default": true,
       "type": "boolean"
      },
-     "trigger_phrase": {
-      "type": "string"
-     }
+     "trigger_phrase": {}
     },
     "required": [
      "images_data_url"
@@ -3009,9 +2855,7 @@
       "default": 0.1,
       "type": "number"
      },
-     "image_url": {
-      "type": "string"
-     },
+     "image_url": {},
      "num_images": {
       "default": 1,
       "type": "number"
@@ -3024,9 +2868,7 @@
       ],
       "type": "string"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "raw": {
       "default": false,
       "type": "boolean"
@@ -3043,9 +2885,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
@@ -3114,12 +2954,8 @@
       ],
       "type": "string"
      },
-     "prompt": {
-      "type": "string"
-     },
-     "seed": {
-      "type": "string"
-     },
+     "prompt": {},
+     "seed": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
@@ -3148,12 +2984,8 @@
       "default": true,
       "type": "boolean"
      },
-     "garment_image_url": {
-      "type": "string"
-     },
-     "human_image_url": {
-      "type": "string"
-     },
+     "garment_image_url": {},
+     "human_image_url": {},
      "output_format": {
       "default": "jpeg",
       "enum": [
@@ -3162,12 +2994,8 @@
       ],
       "type": "string"
      },
-     "prompt": {
-      "type": "string"
-     },
-     "seed": {
-      "type": "string"
-     },
+     "prompt": {},
+     "seed": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
@@ -3195,18 +3023,14 @@
       "default": true,
       "type": "boolean"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "speakers": {
       "items": {
        "type": "object"
       },
       "type": "array"
      },
-     "style_instructions": {
-      "type": "string"
-     },
+     "style_instructions": {},
      "turns": {
       "items": {
        "type": "object"
@@ -3267,18 +3091,14 @@
       "default": true,
       "type": "boolean"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "speakers": {
       "items": {
        "type": "object"
       },
       "type": "array"
      },
-     "style_instructions": {
-      "type": "string"
-     },
+     "style_instructions": {},
      "turns": {
       "items": {
        "type": "object"
@@ -3443,8 +3263,7 @@
       "type": "string"
      },
      "prompt": {
-      "maxLength": 50000,
-      "type": "string"
+      "maxLength": 50000
      },
      "speakers": {
       "items": {
@@ -3453,8 +3272,7 @@
       "type": "array"
      },
      "style_instructions": {
-      "maxLength": 4000,
-      "type": "string"
+      "maxLength": 4000
      },
      "temperature": {
       "default": 1,
@@ -3543,9 +3361,7 @@
       "default": 1,
       "type": "number"
      },
-     "output_compression": {
-      "type": "string"
-     },
+     "output_compression": {},
      "output_format": {
       "default": "png",
       "enum": [
@@ -3556,8 +3372,7 @@
       "type": "string"
      },
      "prompt": {
-      "maxLength": 32000,
-      "type": "string"
+      "maxLength": 32000
      },
      "quality": {
       "default": "high",
@@ -3624,16 +3439,12 @@
       },
       "type": "array"
      },
-     "mask_url": {
-      "type": "string"
-     },
+     "mask_url": {},
      "num_images": {
       "default": 1,
       "type": "number"
      },
-     "output_compression": {
-      "type": "string"
-     },
+     "output_compression": {},
      "output_format": {
       "default": "png",
       "enum": [
@@ -3644,8 +3455,7 @@
       "type": "string"
      },
      "prompt": {
-      "maxLength": 32000,
-      "type": "string"
+      "maxLength": 32000
      },
      "quality": {
       "default": "high",
@@ -3721,8 +3531,7 @@
       "type": "string"
      },
      "prompt": {
-      "maxLength": 8000,
-      "type": "string"
+      "maxLength": 8000
      },
      "quality": {
       "default": "medium",
@@ -3814,8 +3623,7 @@
       "type": "string"
      },
      "prompt": {
-      "maxLength": 8000,
-      "type": "string"
+      "maxLength": 8000
      },
      "quality": {
       "default": "medium",
@@ -3905,8 +3713,7 @@
       "type": "string"
      },
      "prompt": {
-      "maxLength": 8000,
-      "type": "string"
+      "maxLength": 8000
      },
      "resolution": {
       "default": "1k",
@@ -3947,12 +3754,9 @@
       "default": true,
       "type": "boolean"
      },
-     "image_url": {
-      "type": "string"
-     },
+     "image_url": {},
      "prompt": {
-      "maxLength": 4096,
-      "type": "string"
+      "maxLength": 4096
      },
      "resolution": {
       "default": "720p",
@@ -4010,8 +3814,7 @@
       "type": "boolean"
      },
      "prompt": {
-      "maxLength": 4096,
-      "type": "string"
+      "maxLength": 4096
      },
      "resolution": {
       "default": "720p",
@@ -4083,8 +3886,7 @@
       "type": "string"
      },
      "prompt": {
-      "maxLength": 8000,
-      "type": "string"
+      "maxLength": 8000
      },
      "resolution": {
       "default": "1k",
@@ -4125,12 +3927,9 @@
       "default": true,
       "type": "boolean"
      },
-     "image_url": {
-      "type": "string"
-     },
+     "image_url": {},
      "prompt": {
-      "maxLength": 4096,
-      "type": "string"
+      "maxLength": 4096
      },
      "resolution": {
       "default": "720p",
@@ -4186,8 +3985,7 @@
       "type": "boolean"
      },
      "prompt": {
-      "maxLength": 4096,
-      "type": "string"
+      "maxLength": 4096
      },
      "reference_image_urls": {
       "items": {
@@ -4245,8 +4043,7 @@
       "type": "boolean"
      },
      "prompt": {
-      "maxLength": 4096,
-      "type": "string"
+      "maxLength": 4096
      },
      "resolution": {
       "default": "720p",
@@ -4310,12 +4107,9 @@
       ],
       "type": "string"
      },
-     "output_format": {
-      "type": "string"
-     },
+     "output_format": {},
      "text": {
-      "maxLength": 15000,
-      "type": "string"
+      "maxLength": 15000
      },
      "voice": {
       "default": "eve",
@@ -4377,8 +4171,7 @@
       "type": "number"
      },
      "prompt": {
-      "maxLength": 2000,
-      "type": "string"
+      "maxLength": 2000
      },
      "reference_image_urls": {
       "items": {
@@ -4395,9 +4188,7 @@
       ],
       "type": "string"
      },
-     "video_url": {
-      "type": "string"
-     }
+     "video_url": {}
     },
     "required": [
      "video_url"
@@ -4455,8 +4246,7 @@
       "type": "string"
      },
      "prompt": {
-      "maxLength": 50000,
-      "type": "string"
+      "maxLength": 50000
      },
      "reference_audio_urls": {
       "items": {
@@ -4474,12 +4264,8 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     },
-     "video_url": {
-      "type": "string"
-     }
+     "seed": {},
+     "video_url": {}
     },
     "required": [
      "prompt",
@@ -4519,8 +4305,7 @@
       "type": "boolean"
      },
      "prompt": {
-      "maxLength": 50000,
-      "type": "string"
+      "maxLength": 50000
      },
      "reference_image_urls": {
       "items": {
@@ -4542,18 +4327,10 @@
       ],
       "type": "string"
      },
-     "resume_time": {
-      "type": "string"
-     },
-     "seed": {
-      "type": "string"
-     },
-     "start_time": {
-      "type": "string"
-     },
-     "video_url": {
-      "type": "string"
-     }
+     "resume_time": {},
+     "seed": {},
+     "start_time": {},
+     "video_url": {}
     },
     "required": [
      "resume_time",
@@ -4588,8 +4365,7 @@
       "type": "boolean"
      },
      "prompt": {
-      "maxLength": 2000,
-      "type": "string"
+      "maxLength": 2000
      },
      "reference_image_urls": {
       "items": {
@@ -4605,12 +4381,8 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     },
-     "video_url": {
-      "type": "string"
-     }
+     "seed": {},
+     "video_url": {}
     },
     "required": [
      "reference_image_urls",
@@ -4635,12 +4407,9 @@
    "input_schema": {
     "properties": {
      "title": {
-      "maxLength": 255,
-      "type": "string"
+      "maxLength": 255
      },
-     "video_url": {
-      "type": "string"
-     }
+     "video_url": {}
     },
     "required": [
      "video_url"
@@ -4658,9 +4427,7 @@
   "heygen-translate-precision": {
    "input_schema": {
     "properties": {
-     "brand_glossary_id": {
-      "type": "string"
-     },
+     "brand_glossary_id": {},
      "enable_caption": {
       "default": false,
       "type": "boolean"
@@ -4852,9 +4619,7 @@
       ],
       "type": "string"
      },
-     "speaker_num": {
-      "type": "string"
-     },
+     "speaker_num": {},
      "srt_role": {
       "enum": [
        "input",
@@ -4862,16 +4627,12 @@
       ],
       "type": "string"
      },
-     "srt_url": {
-      "type": "string"
-     },
+     "srt_url": {},
      "translate_audio_only": {
       "default": false,
       "type": "boolean"
      },
-     "video_url": {
-      "type": "string"
-     }
+     "video_url": {}
     },
     "required": [
      "output_language",
@@ -4890,9 +4651,7 @@
   "heygen-translate-speed": {
    "input_schema": {
     "properties": {
-     "brand_glossary_id": {
-      "type": "string"
-     },
+     "brand_glossary_id": {},
      "enable_caption": {
       "default": false,
       "type": "boolean"
@@ -5084,9 +4843,7 @@
       ],
       "type": "string"
      },
-     "speaker_num": {
-      "type": "string"
-     },
+     "speaker_num": {},
      "srt_role": {
       "enum": [
        "input",
@@ -5094,16 +4851,12 @@
       ],
       "type": "string"
      },
-     "srt_url": {
-      "type": "string"
-     },
+     "srt_url": {},
      "translate_audio_only": {
       "default": false,
       "type": "boolean"
      },
-     "video_url": {
-      "type": "string"
-     }
+     "video_url": {}
     },
     "required": [
      "output_language",
@@ -5134,16 +4887,12 @@
       ],
       "type": "string"
      },
-     "audio_url": {
-      "type": "string"
-     },
+     "audio_url": {},
      "avatar": {
       "default": "Abigail Sofa Front",
       "type": "string"
      },
-     "background": {
-      "type": "string"
-     },
+     "background": {},
      "caption": {
       "default": false,
       "type": "boolean"
@@ -5168,9 +4917,7 @@
       ],
       "type": "string"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "remove_background": {
       "default": false,
       "type": "boolean"
@@ -5292,9 +5039,7 @@
       ],
       "type": "string"
      },
-     "watermark": {
-      "type": "string"
-     }
+     "watermark": {}
     },
     "type": "object",
     "x_endpoint": "fal-ai/heygen/avatar5/digital-twin"
@@ -5313,9 +5058,7 @@
       "default": true,
       "type": "boolean"
      },
-     "image_url": {
-      "type": "string"
-     },
+     "image_url": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
@@ -5384,9 +5127,7 @@
       ],
       "type": "string"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "rendering_speed": {
       "default": "BALANCED",
       "enum": [
@@ -5396,9 +5137,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
@@ -5448,8 +5187,7 @@
       "type": "number"
      },
      "prompt": {
-      "maxLength": 10000,
-      "type": "string"
+      "maxLength": 10000
      },
      "quality": {
       "default": "medium",
@@ -5460,9 +5198,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
@@ -5499,9 +5235,7 @@
       ],
       "type": "string"
      },
-     "context_window_box": {
-      "type": "string"
-     },
+     "context_window_box": {},
      "edit_precision": {
       "default": "regular",
       "enum": [
@@ -5527,19 +5261,14 @@
       ],
       "type": "string"
      },
-     "image_url": {
-      "type": "string"
-     },
-     "mask_url": {
-      "type": "string"
-     },
+     "image_url": {},
+     "mask_url": {},
      "num_images": {
       "default": 1,
       "type": "number"
      },
      "prompt": {
-      "maxLength": 10000,
-      "type": "string"
+      "maxLength": 10000
      },
      "quality": {
       "default": "medium",
@@ -5557,9 +5286,7 @@
       },
       "type": "array"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
@@ -5622,9 +5349,7 @@
       ],
       "type": "string"
      },
-     "image_url": {
-      "type": "string"
-     },
+     "image_url": {},
      "negative_prompt": {
       "default": "",
       "type": "string"
@@ -5633,9 +5358,7 @@
       "default": 40,
       "type": "number"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "scheduler": {
       "default": "Euler",
       "enum": [
@@ -5644,9 +5367,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     }
+     "seed": {}
     },
     "required": [
      "image_url",
@@ -5685,9 +5406,7 @@
       ],
       "type": "string"
      },
-     "image_url": {
-      "type": "string"
-     },
+     "image_url": {},
      "negative_prompt": {
       "default": "",
       "type": "string"
@@ -5708,16 +5427,12 @@
       ],
       "type": "string"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "scale": {
       "default": 1,
       "type": "number"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
@@ -5760,8 +5475,7 @@
       "type": "number"
      },
      "text": {
-      "maxLength": 2000,
-      "type": "string"
+      "maxLength": 2000
      },
      "voice": {
       "default": "Craig (en)",
@@ -5911,12 +5625,8 @@
       "default": 640,
       "type": "number"
      },
-     "face_image_url": {
-      "type": "string"
-     },
-     "face_images_data_url": {
-      "type": "string"
-     },
+     "face_image_url": {},
+     "face_images_data_url": {},
      "guidance_scale": {
       "default": 7.5,
       "type": "number"
@@ -5949,12 +5659,8 @@
       "default": 4,
       "type": "number"
      },
-     "prompt": {
-      "type": "string"
-     },
-     "seed": {
-      "type": "string"
-     },
+     "prompt": {},
+     "seed": {},
      "width": {
       "default": 512,
       "type": "number"
@@ -6001,16 +5707,12 @@
       "default": true,
       "type": "boolean"
      },
-     "end_image_url": {
-      "type": "string"
-     },
+     "end_image_url": {},
      "generate_audio": {
       "default": false,
       "type": "boolean"
      },
-     "image_url": {
-      "type": "string"
-     },
+     "image_url": {},
      "multi_prompt": {
       "items": {
        "type": "object"
@@ -6018,8 +5720,7 @@
       "type": "array"
      },
      "prompt": {
-      "maxLength": 2500,
-      "type": "string"
+      "maxLength": 2500
      },
      "shot_type": {
       "default": "customize",
@@ -6086,9 +5787,7 @@
       "default": true,
       "type": "boolean"
      },
-     "end_image_url": {
-      "type": "string"
-     },
+     "end_image_url": {},
      "generate_audio": {
       "default": false,
       "type": "boolean"
@@ -6106,8 +5805,7 @@
       "type": "array"
      },
      "prompt": {
-      "maxLength": 2500,
-      "type": "string"
+      "maxLength": 2500
      },
      "shot_type": {
       "default": "customize",
@@ -6117,9 +5815,7 @@
       ],
       "type": "string"
      },
-     "start_image_url": {
-      "type": "string"
-     }
+     "start_image_url": {}
     },
     "type": "object",
     "x_endpoint": "fal-ai/kling-video/o3/standard/reference-to-video"
@@ -6179,8 +5875,7 @@
       "type": "array"
      },
      "prompt": {
-      "maxLength": 2500,
-      "type": "string"
+      "maxLength": 2500
      },
      "shot_type": {
       "default": "customize",
@@ -6229,9 +5924,7 @@
       "default": true,
       "type": "boolean"
      },
-     "image_url": {
-      "type": "string"
-     },
+     "image_url": {},
      "multi_prompt": {
       "items": {
        "type": "object"
@@ -6239,8 +5932,7 @@
       "type": "array"
      },
      "prompt": {
-      "maxLength": 3072,
-      "type": "string"
+      "maxLength": 3072
      }
     },
     "required": [
@@ -6284,9 +5976,7 @@
       "default": true,
       "type": "boolean"
      },
-     "image_url": {
-      "type": "string"
-     },
+     "image_url": {},
      "multi_prompt": {
       "items": {
        "type": "object"
@@ -6294,8 +5984,7 @@
       "type": "array"
      },
      "prompt": {
-      "maxLength": 3072,
-      "type": "string"
+      "maxLength": 3072
      }
     },
     "required": [
@@ -6355,8 +6044,7 @@
       "type": "array"
      },
      "prompt": {
-      "maxLength": 3072,
-      "type": "string"
+      "maxLength": 3072
      }
     },
     "type": "object",
@@ -6413,8 +6101,7 @@
       "type": "array"
      },
      "prompt": {
-      "maxLength": 3072,
-      "type": "string"
+      "maxLength": 3072
      }
     },
     "type": "object",
@@ -6454,9 +6141,7 @@
       "default": 3.5,
       "type": "number"
      },
-     "image_url": {
-      "type": "string"
-     },
+     "image_url": {},
      "num_images": {
       "default": 1,
       "type": "number"
@@ -6469,9 +6154,7 @@
       ],
       "type": "string"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "safety_tolerance": {
       "default": "2",
       "enum": [
@@ -6484,9 +6167,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
@@ -6554,12 +6235,9 @@
       "type": "array"
      },
      "prompt": {
-      "maxLength": 5000,
-      "type": "string"
+      "maxLength": 5000
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "styles": {
       "default": [],
       "items": {
@@ -6627,12 +6305,9 @@
       "type": "array"
      },
      "prompt": {
-      "maxLength": 5000,
-      "type": "string"
+      "maxLength": 5000
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "styles": {
       "default": [],
       "items": {
@@ -6705,12 +6380,9 @@
       "type": "string"
      },
      "prompt": {
-      "maxLength": 5000,
-      "type": "string"
+      "maxLength": 5000
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
@@ -6753,9 +6425,7 @@
       "default": true,
       "type": "boolean"
      },
-     "images_data_url": {
-      "type": "string"
-     },
+     "images_data_url": {},
      "learning_rate": {
       "default": 0.0005,
       "type": "number"
@@ -6834,12 +6504,9 @@
       "type": "string"
      },
      "prompt": {
-      "maxLength": 5000,
-      "type": "string"
+      "maxLength": 5000
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
@@ -6907,12 +6574,9 @@
       "type": "array"
      },
      "prompt": {
-      "maxLength": 5000,
-      "type": "string"
+      "maxLength": 5000
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "styles": {
       "default": [],
       "items": {
@@ -6937,16 +6601,12 @@
   "lipsync": {
    "input_schema": {
     "properties": {
-     "audio_url": {
-      "type": "string"
-     },
+     "audio_url": {},
      "enable_safety_checker": {
       "default": true,
       "type": "boolean"
      },
-     "options": {
-      "type": "string"
-     },
+     "options": {},
      "sync_mode": {
       "default": "cut_off",
       "enum": [
@@ -6958,9 +6618,7 @@
       ],
       "type": "string"
      },
-     "video_url": {
-      "type": "string"
-     }
+     "video_url": {}
     },
     "required": [
      "audio_url",
@@ -6988,18 +6646,11 @@
       ],
       "type": "string"
      },
-     "audio_url": {
-      "type": "string"
-     },
-     "guidance_scale": {
-      "type": "string"
-     },
-     "image_url": {
-      "type": "string"
-     },
+     "audio_url": {},
+     "guidance_scale": {},
+     "image_url": {},
      "prompt": {
-      "maxLength": 5000,
-      "type": "string"
+      "maxLength": 5000
      }
     },
     "required": [
@@ -7027,18 +6678,11 @@
       ],
       "type": "string"
      },
-     "audio_url": {
-      "type": "string"
-     },
-     "guidance_scale": {
-      "type": "string"
-     },
-     "image_url": {
-      "type": "string"
-     },
+     "audio_url": {},
+     "guidance_scale": {},
+     "image_url": {},
      "prompt": {
-      "maxLength": 5000,
-      "type": "string"
+      "maxLength": 5000
      }
     },
     "required": [
@@ -7094,9 +6738,7 @@
       ],
       "type": "number"
      },
-     "end_image_url": {
-      "type": "string"
-     },
+     "end_image_url": {},
      "fps": {
       "default": 25,
       "enum": [
@@ -7111,12 +6753,9 @@
       "default": true,
       "type": "boolean"
      },
-     "image_url": {
-      "type": "string"
-     },
+     "image_url": {},
      "prompt": {
-      "maxLength": 5000,
-      "type": "string"
+      "maxLength": 5000
      },
      "resolution": {
       "default": "1080p",
@@ -7186,9 +6825,7 @@
       ],
       "type": "number"
      },
-     "end_image_url": {
-      "type": "string"
-     },
+     "end_image_url": {},
      "fps": {
       "default": 25,
       "enum": [
@@ -7202,12 +6839,9 @@
       "default": true,
       "type": "boolean"
      },
-     "image_url": {
-      "type": "string"
-     },
+     "image_url": {},
      "prompt": {
-      "maxLength": 5000,
-      "type": "string"
+      "maxLength": 5000
      },
      "resolution": {
       "default": "1080p",
@@ -7292,8 +6926,7 @@
       "type": "boolean"
      },
      "prompt": {
-      "maxLength": 5000,
-      "type": "string"
+      "maxLength": 5000
      },
      "resolution": {
       "default": "1080p",
@@ -7375,8 +7008,7 @@
       "type": "boolean"
      },
      "prompt": {
-      "maxLength": 5000,
-      "type": "string"
+      "maxLength": 5000
      },
      "resolution": {
       "default": "1080p",
@@ -7409,9 +7041,7 @@
   "ltx-extend": {
    "input_schema": {
     "properties": {
-     "context": {
-      "type": "string"
-     },
+     "context": {},
      "duration": {
       "default": 5,
       "type": "number"
@@ -7429,12 +7059,9 @@
       "type": "string"
      },
      "prompt": {
-      "maxLength": 5000,
-      "type": "string"
+      "maxLength": 5000
      },
-     "video_url": {
-      "type": "string"
-     }
+     "video_url": {}
     },
     "required": [
      "video_url"
@@ -7476,9 +7103,7 @@
       "default": true,
       "type": "boolean"
      },
-     "end_image_url": {
-      "type": "string"
-     },
+     "end_image_url": {},
      "fps": {
       "default": 25,
       "enum": [
@@ -7493,12 +7118,9 @@
       "default": true,
       "type": "boolean"
      },
-     "image_url": {
-      "type": "string"
-     },
+     "image_url": {},
      "prompt": {
-      "maxLength": 5000,
-      "type": "string"
+      "maxLength": 5000
      },
      "resolution": {
       "default": "1080p",
@@ -7534,9 +7156,7 @@
   "ltx-q-a2v": {
    "input_schema": {
     "properties": {
-     "audio_url": {
-      "type": "string"
-     },
+     "audio_url": {},
      "enable_prompt_expansion": {
       "default": true,
       "type": "boolean"
@@ -7561,9 +7181,7 @@
       "default": 0.7,
       "type": "number"
      },
-     "image_url": {
-      "type": "string"
-     },
+     "image_url": {},
      "match_audio_length": {
       "default": true,
       "type": "boolean"
@@ -7580,9 +7198,7 @@
       "default": 15,
       "type": "number"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "resolution": {
       "default": "auto",
       "enum": [
@@ -7596,9 +7212,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
@@ -7642,9 +7256,7 @@
   "ltx-q-a2v-lora": {
    "input_schema": {
     "properties": {
-     "audio_url": {
-      "type": "string"
-     },
+     "audio_url": {},
      "enable_prompt_expansion": {
       "default": true,
       "type": "boolean"
@@ -7669,9 +7281,7 @@
       "default": 0.7,
       "type": "number"
      },
-     "image_url": {
-      "type": "string"
-     },
+     "image_url": {},
      "loras": {
       "items": {
        "type": "object"
@@ -7694,9 +7304,7 @@
       "default": 15,
       "type": "number"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "resolution": {
       "default": "auto",
       "enum": [
@@ -7710,9 +7318,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
@@ -7769,9 +7375,7 @@
       "default": 1,
       "type": "number"
      },
-     "end_image_url": {
-      "type": "string"
-     },
+     "end_image_url": {},
      "extend_direction": {
       "default": "forward",
       "enum": [
@@ -7812,9 +7416,7 @@
       "default": 15,
       "type": "number"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "resolution": {
       "default": "auto",
       "enum": [
@@ -7828,9 +7430,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
@@ -7849,9 +7449,7 @@
       "default": 1,
       "type": "number"
      },
-     "video_url": {
-      "type": "string"
-     },
+     "video_url": {},
      "video_write_mode": {
       "default": "balanced",
       "enum": [
@@ -7913,9 +7511,7 @@
       "default": 15,
       "type": "number"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "resolution": {
       "default": "auto",
       "enum": [
@@ -7929,9 +7525,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
@@ -7946,9 +7540,7 @@
       ],
       "type": "string"
      },
-     "video_url": {
-      "type": "string"
-     },
+     "video_url": {},
      "video_write_mode": {
       "default": "balanced",
       "enum": [
@@ -8016,9 +7608,7 @@
       "default": 15,
       "type": "number"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "resolution": {
       "default": "auto",
       "enum": [
@@ -8032,9 +7622,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
@@ -8049,9 +7637,7 @@
       ],
       "type": "string"
      },
-     "video_url": {
-      "type": "string"
-     },
+     "video_url": {},
      "video_write_mode": {
       "default": "balanced",
       "enum": [
@@ -8106,9 +7692,7 @@
       "default": 0.7,
       "type": "number"
      },
-     "image_url": {
-      "type": "string"
-     },
+     "image_url": {},
      "negative_prompt": {
       "default": "color distortion, overexposure, static, blurry details, subtitles, style, artwork, painting, frame, still, dim overall tone, worst quality, low quality, JPEG compression artifacts, ugly, mutilated, extra fingers, poorly drawn hands, poorly drawn face, deformed, disfigured, malformed limbs, fused fingers, motionless frame, cluttered background, three legs, crowded background, walking backwards",
       "type": "string"
@@ -8121,9 +7705,7 @@
       "default": 15,
       "type": "number"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "resolution": {
       "default": "auto",
       "enum": [
@@ -8137,9 +7719,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
@@ -8207,9 +7787,7 @@
       "default": 0.7,
       "type": "number"
      },
-     "image_url": {
-      "type": "string"
-     },
+     "image_url": {},
      "loras": {
       "items": {
        "type": "object"
@@ -8228,9 +7806,7 @@
       "default": 15,
       "type": "number"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "resolution": {
       "default": "auto",
       "enum": [
@@ -8244,9 +7820,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
@@ -8311,9 +7885,7 @@
       "default": 1,
       "type": "number"
      },
-     "image_url": {
-      "type": "string"
-     },
+     "image_url": {},
      "ingredient_strength": {
       "default": 1,
       "type": "number"
@@ -8326,9 +7898,7 @@
       "default": 121,
       "type": "number"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "reference_strength": {
       "default": 1,
       "type": "number"
@@ -8349,9 +7919,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
@@ -8395,9 +7963,7 @@
   "ltx-q-ref2v": {
    "input_schema": {
     "properties": {
-     "control_video_url": {
-      "type": "string"
-     },
+     "control_video_url": {},
      "enable_prompt_expansion": {
       "default": true,
       "type": "boolean"
@@ -8406,9 +7972,7 @@
       "default": true,
       "type": "boolean"
      },
-     "end_image_url": {
-      "type": "string"
-     },
+     "end_image_url": {},
      "frames_per_second": {
       "default": 24,
       "type": "number"
@@ -8421,12 +7985,8 @@
       "default": 1,
       "type": "number"
      },
-     "image_url": {
-      "type": "string"
-     },
-     "mid_image_url": {
-      "type": "string"
-     },
+     "image_url": {},
+     "mid_image_url": {},
      "negative_prompt": {
       "default": "color distortion, overexposure, static, blurry details, subtitles, style, artwork, painting, frame, still, dim overall tone, worst quality, low quality, JPEG compression artifacts, ugly, mutilated, extra fingers, poorly drawn hands, poorly drawn face, deformed, disfigured, malformed limbs, fused fingers, motionless frame, cluttered background, three legs, crowded background, walking backwards",
       "type": "string"
@@ -8443,9 +8003,7 @@
       "default": false,
       "type": "boolean"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "resolution": {
       "default": "auto",
       "enum": [
@@ -8459,9 +8017,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "skip_control_preprocess": {
       "default": false,
       "type": "boolean"
@@ -8488,9 +8044,7 @@
       "default": 0.6,
       "type": "number"
      },
-     "video_url": {
-      "type": "string"
-     },
+     "video_url": {},
      "video_write_mode": {
       "default": "balanced",
       "enum": [
@@ -8520,9 +8074,7 @@
   "ltx-q-ref2v-lora": {
    "input_schema": {
     "properties": {
-     "control_video_url": {
-      "type": "string"
-     },
+     "control_video_url": {},
      "enable_prompt_expansion": {
       "default": true,
       "type": "boolean"
@@ -8531,9 +8083,7 @@
       "default": true,
       "type": "boolean"
      },
-     "end_image_url": {
-      "type": "string"
-     },
+     "end_image_url": {},
      "frames_per_second": {
       "default": 24,
       "type": "number"
@@ -8546,18 +8096,14 @@
       "default": 1,
       "type": "number"
      },
-     "image_url": {
-      "type": "string"
-     },
+     "image_url": {},
      "loras": {
       "items": {
        "type": "object"
       },
       "type": "array"
      },
-     "mid_image_url": {
-      "type": "string"
-     },
+     "mid_image_url": {},
      "negative_prompt": {
       "default": "color distortion, overexposure, static, blurry details, subtitles, style, artwork, painting, frame, still, dim overall tone, worst quality, low quality, JPEG compression artifacts, ugly, mutilated, extra fingers, poorly drawn hands, poorly drawn face, deformed, disfigured, malformed limbs, fused fingers, motionless frame, cluttered background, three legs, crowded background, walking backwards",
       "type": "string"
@@ -8574,9 +8120,7 @@
       "default": false,
       "type": "boolean"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "resolution": {
       "default": "auto",
       "enum": [
@@ -8590,9 +8134,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "skip_control_preprocess": {
       "default": false,
       "type": "boolean"
@@ -8619,9 +8161,7 @@
       "default": 0.6,
       "type": "number"
      },
-     "video_url": {
-      "type": "string"
-     },
+     "video_url": {},
      "video_write_mode": {
       "default": "balanced",
       "enum": [
@@ -8684,9 +8224,7 @@
       "default": 15,
       "type": "number"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "resolution": {
       "default": "landscape_16_9",
       "enum": [
@@ -8699,9 +8237,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
@@ -8782,9 +8318,7 @@
       "default": 15,
       "type": "number"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "resolution": {
       "default": "landscape_16_9",
       "enum": [
@@ -8797,9 +8331,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
@@ -8879,8 +8411,7 @@
       "type": "boolean"
      },
      "prompt": {
-      "maxLength": 5000,
-      "type": "string"
+      "maxLength": 5000
      },
      "resolution": {
       "default": "1080p",
@@ -8943,8 +8474,7 @@
       "type": "string"
      },
      "prompt": {
-      "maxLength": 5000,
-      "type": "string"
+      "maxLength": 5000
      },
      "sync_mode": {
       "default": false,
@@ -8978,8 +8508,7 @@
       "type": "number"
      },
      "prompt": {
-      "maxLength": 2000,
-      "type": "string"
+      "maxLength": 2000
      },
      "temperature": {
       "default": 1,
@@ -8989,9 +8518,7 @@
       "default": 1,
       "type": "number"
      },
-     "video_url": {
-      "type": "string"
-     }
+     "video_url": {}
     },
     "required": [
      "prompt",
@@ -9031,9 +8558,7 @@
       ],
       "type": "string"
      },
-     "image_url": {
-      "type": "string"
-     },
+     "image_url": {},
      "include_fingers": {
       "default": false,
       "type": "boolean"
@@ -9097,9 +8622,7 @@
       "default": 30000,
       "type": "number"
      },
-     "texture_image_url": {
-      "type": "string"
-     },
+     "texture_image_url": {},
      "texture_model": {
       "enum": [
        "meshy-7",
@@ -9109,8 +8632,7 @@
       "type": "string"
      },
      "texture_prompt": {
-      "maxLength": 800,
-      "type": "string"
+      "maxLength": 800
      },
      "topology": {
       "default": "triangle",
@@ -9235,9 +8757,7 @@
       "default": 30000,
       "type": "number"
      },
-     "texture_image_url": {
-      "type": "string"
-     },
+     "texture_image_url": {},
      "texture_image_urls": {
       "items": {
        "type": "string"
@@ -9252,8 +8772,7 @@
       "type": "string"
      },
      "texture_prompt": {
-      "maxLength": 800,
-      "type": "string"
+      "maxLength": 800
      },
      "topology": {
       "default": "triangle",
@@ -9292,15 +8811,10 @@
       "default": true,
       "type": "boolean"
      },
-     "end_image_url": {
-      "type": "string"
-     },
-     "image_url": {
-      "type": "string"
-     },
+     "end_image_url": {},
+     "image_url": {},
      "prompt": {
-      "maxLength": 50000,
-      "type": "string"
+      "maxLength": 50000
      },
      "prompt_expansion_mode": {
       "default": "balanced",
@@ -9314,16 +8828,12 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
      },
-     "target_audio_url": {
-      "type": "string"
-     }
+     "target_audio_url": {}
     },
     "required": [
      "prompt"
@@ -9369,8 +8879,7 @@
       "type": "boolean"
      },
      "prompt": {
-      "maxLength": 50000,
-      "type": "string"
+      "maxLength": 50000
      },
      "prompt_expansion_mode": {
       "default": "balanced",
@@ -9402,16 +8911,12 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
      },
-     "target_audio_url": {
-      "type": "string"
-     }
+     "target_audio_url": {}
     },
     "required": [
      "prompt"
@@ -9456,8 +8961,7 @@
       "type": "boolean"
      },
      "prompt": {
-      "maxLength": 50000,
-      "type": "string"
+      "maxLength": 50000
      },
      "prompt_expansion_mode": {
       "default": "balanced",
@@ -9471,16 +8975,12 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
      },
-     "target_audio_url": {
-      "type": "string"
-     }
+     "target_audio_url": {}
     },
     "required": [
      "prompt"
@@ -9516,19 +9016,13 @@
       "default": 1.7,
       "type": "number"
      },
-     "lyrics": {
-      "type": "string"
-     },
+     "lyrics": {},
      "num_inference_steps": {
       "default": 30,
       "type": "number"
      },
-     "prompt": {
-      "type": "string"
-     },
-     "seed": {
-      "type": "string"
-     }
+     "prompt": {},
+     "seed": {}
     },
     "required": [
      "lyrics",
@@ -9565,12 +9059,8 @@
       "default": 2,
       "type": "number"
      },
-     "seed": {
-      "type": "string"
-     },
-     "text_prompt": {
-      "type": "string"
-     },
+     "seed": {},
+     "text_prompt": {},
      "upload_audio_format": {
       "default": "wav",
       "enum": [
@@ -9609,9 +9099,7 @@
       "default": 10,
       "type": "number"
      },
-     "audio_url": {
-      "type": "string"
-     },
+     "audio_url": {},
      "double_output": {
       "default": false,
       "type": "boolean"
@@ -9620,12 +9108,8 @@
       "default": 2,
       "type": "number"
      },
-     "seed": {
-      "type": "string"
-     },
-     "text_prompt": {
-      "type": "string"
-     },
+     "seed": {},
+     "text_prompt": {},
      "upload_audio_format": {
       "default": "wav",
       "enum": [
@@ -9656,22 +9140,14 @@
   "mirelo-sfx-inpaint": {
    "input_schema": {
     "properties": {
-     "audio_url": {
-      "type": "string"
-     },
+     "audio_url": {},
      "num_samples": {
       "default": 2,
       "type": "number"
      },
-     "seed": {
-      "type": "string"
-     },
-     "segment": {
-      "type": "string"
-     },
-     "text_prompt": {
-      "type": "string"
-     },
+     "seed": {},
+     "segment": {},
+     "text_prompt": {},
      "upload_audio_format": {
       "default": "wav",
       "enum": [
@@ -9710,15 +9186,9 @@
       "default": 2,
       "type": "number"
      },
-     "seed": {
-      "type": "string"
-     },
-     "text_prompt": {
-      "type": "string"
-     },
-     "video_url": {
-      "type": "string"
-     }
+     "seed": {},
+     "text_prompt": {},
+     "video_url": {}
     },
     "required": [
      "video_url"
@@ -9739,20 +9209,16 @@
   "music": {
    "input_schema": {
     "properties": {
-     "audio_setting": {
-      "type": "string"
-     },
+     "audio_setting": {},
      "enable_safety_checker": {
       "default": true,
       "type": "boolean"
      },
      "lyrics_prompt": {
-      "maxLength": 3000,
-      "type": "string"
+      "maxLength": 3000
      },
      "prompt": {
-      "maxLength": 2000,
-      "type": "string"
+      "maxLength": 2000
      }
     },
     "required": [
@@ -9813,16 +9279,12 @@
       },
       "type": "array"
      },
-     "include_thoughts": {
-      "type": "string"
-     },
+     "include_thoughts": {},
      "limit_generations": {
       "default": true,
       "type": "boolean"
      },
-     "max_output_tokens": {
-      "type": "string"
-     },
+     "max_output_tokens": {},
      "num_images": {
       "default": 1,
       "type": "number"
@@ -9837,8 +9299,7 @@
       "type": "string"
      },
      "prompt": {
-      "maxLength": 50000,
-      "type": "string"
+      "maxLength": 50000
      },
      "resolution": {
       "default": "1K",
@@ -9866,9 +9327,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
@@ -9878,9 +9337,7 @@
       "maxLength": 50000,
       "type": "string"
      },
-     "temperature": {
-      "type": "string"
-     },
+     "temperature": {},
      "thinking_level": {
       "enum": [
        "minimal",
@@ -9888,9 +9345,7 @@
       ],
       "type": "string"
      },
-     "top_p": {
-      "type": "string"
-     }
+     "top_p": {}
     },
     "required": [
      "prompt"
@@ -9920,9 +9375,7 @@
       ],
       "type": "string"
      },
-     "audio_url": {
-      "type": "string"
-     },
+     "audio_url": {},
      "language": {
       "default": "auto",
       "enum": [
@@ -9995,9 +9448,7 @@
       "default": 1024,
       "type": "number"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "reasoning_mode": {
       "default": "no_think",
       "enum": [
@@ -10006,9 +9457,7 @@
       ],
       "type": "string"
      },
-     "system_prompt": {
-      "type": "string"
-     },
+     "system_prompt": {},
      "temperature": {
       "default": 0.7,
       "type": "number"
@@ -10036,9 +9485,7 @@
   "nemotron-omni-audio": {
    "input_schema": {
     "properties": {
-     "audio_url": {
-      "type": "string"
-     },
+     "audio_url": {},
      "enable_safety_checker": {
       "default": true,
       "type": "boolean"
@@ -10047,9 +9494,7 @@
       "default": 1024,
       "type": "number"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "reasoning_mode": {
       "default": "no_think",
       "enum": [
@@ -10058,9 +9503,7 @@
       ],
       "type": "string"
      },
-     "system_prompt": {
-      "type": "string"
-     },
+     "system_prompt": {},
      "temperature": {
       "default": 0.7,
       "type": "number"
@@ -10089,9 +9532,7 @@
       "default": 1024,
       "type": "number"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "reasoning_mode": {
       "default": "no_think",
       "enum": [
@@ -10100,9 +9541,7 @@
       ],
       "type": "string"
      },
-     "system_prompt": {
-      "type": "string"
-     },
+     "system_prompt": {},
      "temperature": {
       "default": 0.7,
       "type": "number"
@@ -10111,9 +9550,7 @@
       "default": 0.95,
       "type": "number"
      },
-     "video_url": {
-      "type": "string"
-     }
+     "video_url": {}
     },
     "required": [
      "prompt",
@@ -10130,16 +9567,12 @@
       "default": true,
       "type": "boolean"
      },
-     "image_url": {
-      "type": "string"
-     },
+     "image_url": {},
      "max_tokens": {
       "default": 1024,
       "type": "number"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "reasoning_mode": {
       "default": "no_think",
       "enum": [
@@ -10148,9 +9581,7 @@
       ],
       "type": "string"
      },
-     "system_prompt": {
-      "type": "string"
-     },
+     "system_prompt": {},
      "temperature": {
       "default": 0.7,
       "type": "number"
@@ -10175,9 +9606,7 @@
       "default": 5,
       "type": "number"
      },
-     "image_url": {
-      "type": "string"
-     },
+     "image_url": {},
      "include_audio": {
       "default": false,
       "type": "boolean"
@@ -10228,9 +9657,7 @@
   "pixelcut-product-photo": {
    "input_schema": {
     "properties": {
-     "background": {
-      "type": "string"
-     },
+     "background": {},
      "image_size": {
       "default": "square_hd",
       "enum": [
@@ -10243,12 +9670,8 @@
       ],
       "type": "string"
      },
-     "image_url": {
-      "type": "string"
-     },
-     "margin": {
-      "type": "string"
-     },
+     "image_url": {},
+     "margin": {},
      "output_format": {
       "enum": [
        "png",
@@ -10256,16 +9679,12 @@
       ],
       "type": "string"
      },
-     "shadow": {
-      "type": "string"
-     },
+     "shadow": {},
      "sync_mode": {
       "default": true,
       "type": "boolean"
      },
-     "watermark": {
-      "type": "string"
-     }
+     "watermark": {}
     },
     "required": [
      "image_url"
@@ -10296,9 +9715,7 @@
       ],
       "type": "string"
      },
-     "background_color": {
-      "type": "string"
-     },
+     "background_color": {},
      "output_format": {
       "enum": [
        "webm_vp9",
@@ -10313,9 +9730,7 @@
       ],
       "type": "string"
      },
-     "video_url": {
-      "type": "string"
-     }
+     "video_url": {}
     },
     "required": [
      "video_url"
@@ -10345,12 +9760,8 @@
       "default": false,
       "type": "boolean"
      },
-     "image_url": {
-      "type": "string"
-     },
-     "prompt": {
-      "type": "string"
-     },
+     "image_url": {},
+     "prompt": {},
      "resolution": {
       "default": "720p",
       "enum": [
@@ -10361,9 +9772,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     }
+     "seed": {}
     },
     "required": [
      "image_url",
@@ -10416,9 +9825,7 @@
       },
       "type": "array"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "resolution": {
       "default": "720p",
       "enum": [
@@ -10429,9 +9836,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     }
+     "seed": {}
     },
     "required": [
      "image_references",
@@ -10478,9 +9883,7 @@
       "default": false,
       "type": "boolean"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "resolution": {
       "default": "720p",
       "enum": [
@@ -10491,9 +9894,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     }
+     "seed": {}
     },
     "required": [
      "prompt"
@@ -10535,19 +9936,13 @@
       "default": true,
       "type": "boolean"
      },
-     "end_image_url": {
-      "type": "string"
-     },
-     "first_image_url": {
-      "type": "string"
-     },
+     "end_image_url": {},
+     "first_image_url": {},
      "generate_audio_switch": {
       "default": false,
       "type": "boolean"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "resolution": {
       "default": "720p",
       "enum": [
@@ -10558,9 +9953,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     }
+     "seed": {}
     },
     "required": [
      "end_image_url",
@@ -10639,12 +10032,8 @@
       ],
       "type": "string"
      },
-     "prompt": {
-      "type": "string"
-     },
-     "seed": {
-      "type": "string"
-     },
+     "prompt": {},
+     "seed": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
@@ -10669,12 +10058,8 @@
   "qwen-2512-lora-training": {
    "input_schema": {
     "properties": {
-     "default_caption": {
-      "type": "string"
-     },
-     "image_data_url": {
-      "type": "string"
-     },
+     "default_caption": {},
+     "image_data_url": {},
      "learning_rate": {
       "default": 0.0005,
       "type": "number"
@@ -10738,12 +10123,9 @@
       "type": "string"
      },
      "prompt": {
-      "maxLength": 5000,
-      "type": "string"
+      "maxLength": 5000
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
@@ -10814,12 +10196,9 @@
       "type": "string"
      },
      "prompt": {
-      "maxLength": 5000,
-      "type": "string"
+      "maxLength": 5000
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
@@ -10875,9 +10254,7 @@
       "default": true,
       "type": "boolean"
      },
-     "end_image_url": {
-      "type": "string"
-     },
+     "end_image_url": {},
      "exr_export": {
       "default": false,
       "type": "boolean"
@@ -10886,9 +10263,7 @@
       "default": false,
       "type": "boolean"
      },
-     "image_url": {
-      "type": "string"
-     },
+     "image_url": {},
      "keyframe_indexes": {
       "items": {
        "type": "integer"
@@ -10906,8 +10281,7 @@
       "type": "boolean"
      },
      "prompt": {
-      "maxLength": 6000,
-      "type": "string"
+      "maxLength": 6000
      },
      "resolution": {
       "default": "540p",
@@ -10960,8 +10334,7 @@
       "type": "boolean"
      },
      "prompt": {
-      "maxLength": 6000,
-      "type": "string"
+      "maxLength": 6000
      },
      "resolution": {
       "default": "540p",
@@ -10972,12 +10345,8 @@
       ],
       "type": "string"
      },
-     "source_position": {
-      "type": "string"
-     },
-     "video_url": {
-      "type": "string"
-     }
+     "source_position": {},
+     "video_url": {}
     },
     "required": [
      "aspect_ratio",
@@ -11040,8 +10409,7 @@
       "type": "boolean"
      },
      "prompt": {
-      "maxLength": 6000,
-      "type": "string"
+      "maxLength": 6000
      },
      "resolution": {
       "default": "540p",
@@ -11071,9 +10439,7 @@
   "recraft-v4": {
    "input_schema": {
     "properties": {
-     "background_color": {
-      "type": "string"
-     },
+     "background_color": {},
      "colors": {
       "default": [],
       "items": {
@@ -11098,8 +10464,7 @@
       "type": "string"
      },
      "prompt": {
-      "maxLength": 10000,
-      "type": "string"
+      "maxLength": 10000
      }
     },
     "required": [
@@ -11118,9 +10483,7 @@
   "recraft-v41-flash": {
    "input_schema": {
     "properties": {
-     "background_color": {
-      "type": "string"
-     },
+     "background_color": {},
      "colors": {
       "default": [],
       "items": {
@@ -11145,8 +10508,7 @@
       "type": "string"
      },
      "prompt": {
-      "maxLength": 10000,
-      "type": "string"
+      "maxLength": 10000
      }
     },
     "required": [
@@ -11169,12 +10531,8 @@
       "default": false,
       "type": "boolean"
      },
-     "addons": {
-      "type": "string"
-     },
-     "bbox_condition": {
-      "type": "string"
-     },
+     "addons": {},
+     "bbox_condition": {},
      "enable_creative_mode": {
       "default": false,
       "type": "boolean"
@@ -11247,9 +10605,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "texture_delight": {
       "default": false,
       "type": "boolean"
@@ -11298,12 +10654,8 @@
       "default": false,
       "type": "boolean"
      },
-     "addons": {
-      "type": "string"
-     },
-     "bbox_condition": {
-      "type": "string"
-     },
+     "addons": {},
+     "bbox_condition": {},
      "enable_creative_mode": {
       "default": false,
       "type": "boolean"
@@ -11342,8 +10694,7 @@
       "type": "string"
      },
      "prompt": {
-      "maxLength": 1024,
-      "type": "string"
+      "maxLength": 1024
      },
      "quality_mesh_option": {
       "default": "Auto",
@@ -11365,9 +10716,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "texture_delight": {
       "default": false,
       "type": "boolean"
@@ -11422,9 +10771,7 @@
       },
       "type": "array"
      },
-     "image_url": {
-      "type": "string"
-     },
+     "image_url": {},
      "include_boxes": {
       "default": false,
       "type": "boolean"
@@ -11465,9 +10812,7 @@
       "default": false,
       "type": "boolean"
      },
-     "text_prompt": {
-      "type": "string"
-     }
+     "text_prompt": {}
     },
     "required": [
      "image_url"
@@ -11495,9 +10840,7 @@
       "default": true,
       "type": "boolean"
      },
-     "image_url": {
-      "type": "string"
-     },
+     "image_url": {},
      "multilingual": {
       "default": false,
       "type": "boolean"
@@ -11517,8 +10860,7 @@
       "type": "number"
      },
      "prompt": {
-      "maxLength": 2048,
-      "type": "string"
+      "maxLength": 2048
      },
      "sample_rate": {
       "default": 24000,
@@ -11536,9 +10878,7 @@
       "default": 1,
       "type": "number"
      },
-     "voice": {
-      "type": "string"
-     },
+     "voice": {},
      "volume": {
       "default": 1,
       "type": "number"
@@ -11613,22 +10953,14 @@
       ],
       "type": "string"
      },
-     "end_image_url": {
-      "type": "string"
-     },
-     "end_user_id": {
-      "type": "string"
-     },
+     "end_image_url": {},
+     "end_user_id": {},
      "generate_audio": {
       "default": true,
       "type": "boolean"
      },
-     "image_url": {
-      "type": "string"
-     },
-     "prompt": {
-      "type": "string"
-     },
+     "image_url": {},
+     "prompt": {},
      "resolution": {
       "default": "720p",
       "enum": [
@@ -11734,9 +11066,7 @@
       ],
       "type": "string"
      },
-     "end_user_id": {
-      "type": "string"
-     },
+     "end_user_id": {},
      "generate_audio": {
       "default": true,
       "type": "boolean"
@@ -11747,9 +11077,7 @@
       },
       "type": "array"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "resolution": {
       "default": "720p",
       "enum": [
@@ -11758,9 +11086,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "task": {
       "default": "reference",
       "enum": [
@@ -11865,16 +11191,12 @@
       ],
       "type": "string"
      },
-     "end_user_id": {
-      "type": "string"
-     },
+     "end_user_id": {},
      "generate_audio": {
       "default": true,
       "type": "boolean"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "resolution": {
       "default": "720p",
       "enum": [
@@ -11955,22 +11277,14 @@
       ],
       "type": "string"
      },
-     "end_image_url": {
-      "type": "string"
-     },
-     "end_user_id": {
-      "type": "string"
-     },
+     "end_image_url": {},
+     "end_user_id": {},
      "generate_audio": {
       "default": true,
       "type": "boolean"
      },
-     "image_url": {
-      "type": "string"
-     },
-     "prompt": {
-      "type": "string"
-     },
+     "image_url": {},
+     "prompt": {},
      "resolution": {
       "default": "720p",
       "enum": [
@@ -12050,22 +11364,14 @@
       ],
       "type": "string"
      },
-     "end_image_url": {
-      "type": "string"
-     },
-     "end_user_id": {
-      "type": "string"
-     },
+     "end_image_url": {},
+     "end_user_id": {},
      "generate_audio": {
       "default": true,
       "type": "boolean"
      },
-     "image_url": {
-      "type": "string"
-     },
-     "prompt": {
-      "type": "string"
-     },
+     "image_url": {},
+     "prompt": {},
      "resolution": {
       "default": "720p",
       "enum": [
@@ -12135,22 +11441,14 @@
       ],
       "type": "string"
      },
-     "end_image_url": {
-      "type": "string"
-     },
-     "end_user_id": {
-      "type": "string"
-     },
+     "end_image_url": {},
+     "end_user_id": {},
      "generate_audio": {
       "default": true,
       "type": "boolean"
      },
-     "image_url": {
-      "type": "string"
-     },
-     "prompt": {
-      "type": "string"
-     },
+     "image_url": {},
+     "prompt": {},
      "resolution": {
       "default": "720p",
       "enum": [
@@ -12226,9 +11524,7 @@
       ],
       "type": "string"
      },
-     "end_user_id": {
-      "type": "string"
-     },
+     "end_user_id": {},
      "generate_audio": {
       "default": true,
       "type": "boolean"
@@ -12239,9 +11535,7 @@
       },
       "type": "array"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "resolution": {
       "default": "720p",
       "enum": [
@@ -12316,16 +11610,12 @@
       ],
       "type": "string"
      },
-     "end_user_id": {
-      "type": "string"
-     },
+     "end_user_id": {},
      "generate_audio": {
       "default": true,
       "type": "boolean"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "resolution": {
       "default": "720p",
       "enum": [
@@ -12388,9 +11678,7 @@
       ],
       "type": "string"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "return_byteplus_urls": {
       "default": false,
       "type": "boolean"
@@ -12464,12 +11752,8 @@
       ],
       "type": "string"
      },
-     "prompt": {
-      "type": "string"
-     },
-     "seed": {
-      "type": "string"
-     },
+     "prompt": {},
+     "seed": {},
      "sync_mode": {
       "default": false,
       "type": "boolean"
@@ -12519,15 +11803,9 @@
       "default": 25,
       "type": "number"
      },
-     "prompt": {
-      "type": "string"
-     },
-     "seed": {
-      "type": "string"
-     },
-     "video_url": {
-      "type": "string"
-     }
+     "prompt": {},
+     "seed": {},
+     "video_url": {}
     },
     "required": [
      "prompt",
@@ -12556,9 +11834,7 @@
       "default": 1,
       "type": "number"
      },
-     "prompt": {
-      "type": "string"
-     }
+     "prompt": {}
     },
     "required": [
      "prompt"
@@ -12579,26 +11855,18 @@
   "sonilo-v2m": {
    "input_schema": {
     "properties": {
-     "duration": {
-      "type": "string"
-     },
+     "duration": {},
      "num_samples": {
       "default": 1,
       "type": "number"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "prompt_influence": {
       "default": 0.5,
       "type": "number"
      },
-     "start_offset": {
-      "type": "string"
-     },
-     "video_url": {
-      "type": "string"
-     }
+     "start_offset": {},
+     "video_url": {}
     },
     "required": [
      "video_url"
@@ -12618,16 +11886,12 @@
   "sync-lipsync-v3": {
    "input_schema": {
     "properties": {
-     "audio_url": {
-      "type": "string"
-     },
+     "audio_url": {},
      "enable_safety_checker": {
       "default": true,
       "type": "boolean"
      },
-     "image_url": {
-      "type": "string"
-     }
+     "image_url": {}
     },
     "required": [
      "audio_url",
@@ -12646,18 +11910,10 @@
   "talking-head": {
    "input_schema": {
     "properties": {
-     "audio_url": {
-      "type": "string"
-     },
-     "image_url": {
-      "type": "string"
-     },
-     "mask_url": {
-      "type": "string"
-     },
-     "prompt": {
-      "type": "string"
-     },
+     "audio_url": {},
+     "image_url": {},
+     "mask_url": {},
+     "prompt": {},
      "resolution": {
       "default": "1080p",
       "enum": [
@@ -12696,9 +11952,7 @@
       ],
       "type": "string"
      },
-     "image_url": {
-      "type": "string"
-     },
+     "image_url": {},
      "overlapping_tiles": {
       "default": false,
       "type": "boolean"
@@ -12734,9 +11988,7 @@
       "default": true,
       "type": "boolean"
      },
-     "face_limit": {
-      "type": "string"
-     },
+     "face_limit": {},
      "geometry_quality": {
       "default": "standard",
       "enum": [
@@ -12745,12 +11997,8 @@
       ],
       "type": "string"
      },
-     "image_url": {
-      "type": "string"
-     },
-     "model_seed": {
-      "type": "string"
-     },
+     "image_url": {},
+     "model_seed": {},
      "orientation": {
       "default": "default",
       "enum": [
@@ -12787,9 +12035,7 @@
       ],
       "type": "string"
      },
-     "texture_seed": {
-      "type": "string"
-     }
+     "texture_seed": {}
     },
     "required": [
      "image_url"
@@ -12815,9 +12061,7 @@
       "default": true,
       "type": "boolean"
      },
-     "face_limit": {
-      "type": "string"
-     },
+     "face_limit": {},
      "geometry_quality": {
       "default": "standard",
       "enum": [
@@ -12832,9 +12076,7 @@
       },
       "type": "array"
      },
-     "model_seed": {
-      "type": "string"
-     },
+     "model_seed": {},
      "orientation": {
       "default": "default",
       "enum": [
@@ -12871,9 +12113,7 @@
       ],
       "type": "string"
      },
-     "texture_seed": {
-      "type": "string"
-     }
+     "texture_seed": {}
     },
     "required": [
      "image_urls"
@@ -12895,15 +12135,9 @@
       "default": true,
       "type": "boolean"
      },
-     "face_limit": {
-      "type": "string"
-     },
-     "image_url": {
-      "type": "string"
-     },
-     "model_seed": {
-      "type": "string"
-     },
+     "face_limit": {},
+     "image_url": {},
+     "model_seed": {},
      "texture": {
       "default": true,
       "type": "boolean"
@@ -12929,15 +12163,10 @@
       "default": true,
       "type": "boolean"
      },
-     "face_limit": {
-      "type": "string"
-     },
-     "model_seed": {
-      "type": "string"
-     },
+     "face_limit": {},
+     "model_seed": {},
      "prompt": {
-      "maxLength": 1024,
-      "type": "string"
+      "maxLength": 1024
      },
      "texture": {
       "default": true,
@@ -12968,9 +12197,7 @@
       "default": true,
       "type": "boolean"
      },
-     "face_limit": {
-      "type": "string"
-     },
+     "face_limit": {},
      "geometry_quality": {
       "default": "standard",
       "enum": [
@@ -12979,23 +12206,17 @@
       ],
       "type": "string"
      },
-     "image_seed": {
-      "type": "string"
-     },
-     "model_seed": {
-      "type": "string"
-     },
+     "image_seed": {},
+     "model_seed": {},
      "negative_prompt": {
-      "maxLength": 1024,
-      "type": "string"
+      "maxLength": 1024
      },
      "pbr": {
       "default": true,
       "type": "boolean"
      },
      "prompt": {
-      "maxLength": 1024,
-      "type": "string"
+      "maxLength": 1024
      },
      "quad": {
       "default": false,
@@ -13013,9 +12234,7 @@
       ],
       "type": "string"
      },
-     "texture_seed": {
-      "type": "string"
-     }
+     "texture_seed": {}
     },
     "required": [
      "prompt"
@@ -13041,9 +12260,7 @@
       "default": 3,
       "type": "number"
      },
-     "image_url": {
-      "type": "string"
-     },
+     "image_url": {},
      "num_gaussians": {
       "default": 262144,
       "type": "number"
@@ -13060,9 +12277,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     }
+     "seed": {}
     },
     "required": [
      "image_url"
@@ -13084,9 +12299,7 @@
       "default": true,
       "type": "boolean"
      },
-     "image_url": {
-      "type": "string"
-     },
+     "image_url": {},
      "output_format": {
       "enum": [
        "png",
@@ -13095,8 +12308,7 @@
       "type": "string"
      },
      "prompt": {
-      "maxLength": 6000,
-      "type": "string"
+      "maxLength": 6000
      },
      "reference_image_urls": {
       "items": {
@@ -13160,8 +12372,7 @@
       "type": "string"
      },
      "prompt": {
-      "maxLength": 6000,
-      "type": "string"
+      "maxLength": 6000
      },
      "reference_image_urls": {
       "items": {
@@ -13198,9 +12409,7 @@
       "default": true,
       "type": "boolean"
      },
-     "image_url": {
-      "type": "string"
-     },
+     "image_url": {},
      "output_format": {
       "enum": [
        "png",
@@ -13209,8 +12418,7 @@
       "type": "string"
      },
      "prompt": {
-      "maxLength": 6000,
-      "type": "string"
+      "maxLength": 6000
      },
      "reference_image_urls": {
       "items": {
@@ -13274,8 +12482,7 @@
       "type": "string"
      },
      "prompt": {
-      "maxLength": 6000,
-      "type": "string"
+      "maxLength": 6000
      },
      "reference_image_urls": {
       "items": {
@@ -13308,9 +12515,7 @@
   "veed-clean-audio": {
    "input_schema": {
     "properties": {
-     "audio_url": {
-      "type": "string"
-     },
+     "audio_url": {},
      "output_format": {
       "default": "flac",
       "enum": [
@@ -13345,12 +12550,10 @@
    "input_schema": {
     "properties": {
      "audio_url": {
-      "maxLength": 2083,
-      "type": "string"
+      "maxLength": 2083
      },
      "video_url": {
-      "maxLength": 2083,
-      "type": "string"
+      "maxLength": 2083
      }
     },
     "required": [
@@ -13396,15 +12599,10 @@
       "default": true,
       "type": "boolean"
      },
-     "image_url": {
-      "type": "string"
-     },
-     "negative_prompt": {
-      "type": "string"
-     },
+     "image_url": {},
+     "negative_prompt": {},
      "prompt": {
-      "maxLength": 20000,
-      "type": "string"
+      "maxLength": 20000
      },
      "resolution": {
       "default": "720p",
@@ -13427,9 +12625,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     }
+     "seed": {}
     },
     "required": [
      "image_url",
@@ -13480,12 +12676,9 @@
       "default": true,
       "type": "boolean"
      },
-     "negative_prompt": {
-      "type": "string"
-     },
+     "negative_prompt": {},
      "prompt": {
-      "maxLength": 20000,
-      "type": "string"
+      "maxLength": 20000
      },
      "resolution": {
       "default": "720p",
@@ -13508,9 +12701,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     }
+     "seed": {}
     },
     "required": [
      "prompt"
@@ -13557,22 +12748,15 @@
       ],
       "type": "string"
      },
-     "first_frame_url": {
-      "type": "string"
-     },
+     "first_frame_url": {},
      "generate_audio": {
       "default": true,
       "type": "boolean"
      },
-     "last_frame_url": {
-      "type": "string"
-     },
-     "negative_prompt": {
-      "type": "string"
-     },
+     "last_frame_url": {},
+     "negative_prompt": {},
      "prompt": {
-      "maxLength": 20000,
-      "type": "string"
+      "maxLength": 20000
      },
      "resolution": {
       "default": "720p",
@@ -13595,9 +12779,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     }
+     "seed": {}
     },
     "required": [
      "first_frame_url",
@@ -13636,9 +12818,7 @@
       "default": 1,
       "type": "number"
      },
-     "mask_prompt": {
-      "type": "string"
-     },
+     "mask_prompt": {},
      "negative_prompt": {
       "default": "The video is not of a high quality, it has a low resolution. Watermark present in each frame. The background is solid. Strange body and strange trajectory. Distortion.",
       "type": "string"
@@ -13651,23 +12831,17 @@
       "default": 30,
       "type": "number"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "quad_mask_video_url": {
       "default": "",
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "strength": {
       "default": 1,
       "type": "number"
      },
-     "video_url": {
-      "type": "string"
-     }
+     "video_url": {}
     },
     "required": [
      "prompt",
@@ -13744,9 +12918,7 @@
       "default": 0,
       "type": "number"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "resolution": {
       "default": "720p",
       "enum": [
@@ -13755,9 +12927,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "shift": {
       "default": 5,
       "type": "number"
@@ -13832,9 +13002,7 @@
       "default": false,
       "type": "boolean"
      },
-     "end_image_url": {
-      "type": "string"
-     },
+     "end_image_url": {},
      "frames_per_second": {
       "default": 16,
       "type": "number"
@@ -13847,9 +13015,7 @@
       "default": 4,
       "type": "number"
      },
-     "image_url": {
-      "type": "string"
-     },
+     "image_url": {},
      "interpolator_model": {
       "default": "film",
       "enum": [
@@ -13882,9 +13048,7 @@
       "default": 1,
       "type": "number"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "resolution": {
       "default": "720p",
       "enum": [
@@ -13898,9 +13062,7 @@
       "default": false,
       "type": "boolean"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "shift": {
       "default": 5,
       "type": "number"
@@ -13956,9 +13118,7 @@
       "default": 400,
       "type": "number"
      },
-     "training_data_url": {
-      "type": "string"
-     },
+     "training_data_url": {},
      "trigger_phrase": {
       "default": "",
       "type": "string"
@@ -14051,9 +13211,7 @@
       "default": 1,
       "type": "number"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "resolution": {
       "default": "720p",
       "enum": [
@@ -14067,9 +13225,7 @@
       "default": false,
       "type": "boolean"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "shift": {
       "default": 5,
       "type": "number"
@@ -14124,9 +13280,7 @@
       "default": 400,
       "type": "number"
      },
-     "training_data_url": {
-      "type": "string"
-     },
+     "training_data_url": {},
      "trigger_phrase": {
       "default": "",
       "type": "string"
@@ -14197,9 +13351,7 @@
       "default": false,
       "type": "boolean"
      },
-     "first_frame_url": {
-      "type": "string"
-     },
+     "first_frame_url": {},
      "frames_per_second": {
       "default": 16,
       "type": "number"
@@ -14216,9 +13368,7 @@
       ],
       "type": "string"
      },
-     "last_frame_url": {
-      "type": "string"
-     },
+     "last_frame_url": {},
      "match_input_frames_per_second": {
       "default": false,
       "type": "boolean"
@@ -14243,9 +13393,7 @@
       "default": 0,
       "type": "number"
      },
-     "prompt": {
-      "type": "string"
-     },
+     "prompt": {},
      "ref_image_urls": {
       "items": {
        "type": "string"
@@ -14277,9 +13425,7 @@
       ],
       "type": "string"
      },
-     "seed": {
-      "type": "string"
-     },
+     "seed": {},
      "shift": {
       "default": 5,
       "type": "number"
@@ -14311,9 +13457,7 @@
       ],
       "type": "string"
      },
-     "video_url": {
-      "type": "string"
-     },
+     "video_url": {},
      "video_write_mode": {
       "default": "balanced",
       "enum": [
@@ -14335,9 +13479,7 @@
   "whisper-word": {
    "input_schema": {
     "properties": {
-     "audio_url": {
-      "type": "string"
-     },
+     "audio_url": {},
      "batch_size": {
       "default": 64,
       "type": "number"
@@ -14459,9 +13601,7 @@
       ],
       "type": "string"
      },
-     "num_speakers": {
-      "type": "string"
-     },
+     "num_speakers": {},
      "prompt": {
       "default": "",
       "type": "string"
