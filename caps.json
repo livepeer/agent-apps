@@ -317,7 +317,7 @@
     "bernini-r-edit": {
       "output_kind": "video",
       "modality": "edit",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/bernini-r/edit-video",
         "capacity": 4
@@ -333,12 +333,13 @@
         },
         "default_quantity": 5,
         "default_per_call_usd": 0.4
-      }
+      },
+      "replacement": "h3-max-recast"
     },
     "bernini-r-edit-image": {
       "output_kind": "image",
       "modality": "t2i",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/bernini-r/edit-image",
         "capacity": 12
@@ -355,12 +356,13 @@
         },
         "default_quantity": 1,
         "default_per_call_usd": 0.03
-      }
+      },
+      "replacement": "flux-3-image-edit"
     },
     "bernini-r-ref-edit": {
       "output_kind": "video",
       "modality": "edit",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/bernini-r/reference-edit-video",
         "capacity": 4
@@ -376,12 +378,13 @@
         },
         "default_quantity": 5,
         "default_per_call_usd": 0.4
-      }
+      },
+      "replacement": "h3-max-recast"
     },
     "bernini-r-ref2v": {
       "output_kind": "video",
       "modality": "ref2v",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/bernini-r/reference-to-video",
         "capacity": 4
@@ -397,12 +400,13 @@
         },
         "default_quantity": 5,
         "default_per_call_usd": 0.4
-      }
+      },
+      "replacement": "seedance-25-ref2v"
     },
     "bernini-r-t2v": {
       "output_kind": "video",
       "modality": "t2v",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/bernini-r/text-to-video",
         "capacity": 4
@@ -418,7 +422,8 @@
         },
         "default_quantity": 5.0625,
         "default_per_call_usd": 0.405
-      }
+      },
+      "replacement": "happywan-t2v"
     },
     "bg-remove": {
       "output_kind": "image",
@@ -527,7 +532,7 @@
     "cosmos-3-image": {
       "output_kind": "image",
       "modality": "t2i",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "nvidia/cosmos-3-super/text-to-image",
         "capacity": 12
@@ -540,7 +545,8 @@
         "min_quantity": 1,
         "default_quantity": 1,
         "default_per_call_usd": 0.04
-      }
+      },
+      "replacement": "flux-3-image-t2i"
     },
     "eleven-v4-tts": {
       "output_kind": "audio",
@@ -1017,7 +1023,7 @@
     "flux-lora-training": {
       "output_kind": "file",
       "modality": "train",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/flux-lora-fast-training",
         "capacity": 2
@@ -1030,17 +1036,19 @@
         "min_quantity": 1,
         "default_quantity": 1,
         "default_per_call_usd": 2
-      }
+      },
+      "replacement": "flux-2-lora-training"
     },
     "flux-portrait-lora-training": {
       "output_kind": "file",
       "modality": "train",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/flux-lora-portrait-trainer",
         "capacity": 1
       },
-      "unpriced": "no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null"
+      "unpriced": "no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null",
+      "replacement": "flux-2-lora-training"
     },
     "flux-pro": {
       "output_kind": "image",
@@ -1303,7 +1311,7 @@
     "grok-imagine-edit": {
       "output_kind": "image",
       "modality": "edit",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "xai/grok-imagine-image/quality/edit",
         "capacity": 12
@@ -1316,7 +1324,8 @@
         "min_quantity": 1,
         "default_quantity": 1,
         "default_per_call_usd": 0.05
-      }
+      },
+      "replacement": "grok-image-2-edit"
     },
     "grok-imagine-lite-i2v": {
       "output_kind": "video",
@@ -1385,7 +1394,7 @@
     "grok-imagine-quality": {
       "output_kind": "image",
       "modality": "t2i",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "xai/grok-imagine-image/quality/text-to-image",
         "capacity": 12
@@ -1398,7 +1407,8 @@
         "min_quantity": 1,
         "default_quantity": 1,
         "default_per_call_usd": 0.05
-      }
+      },
+      "replacement": "grok-image-2"
     },
     "grok-imagine-video": {
       "output_kind": "video",
@@ -1736,7 +1746,7 @@
     "ideogram-v4": {
       "output_kind": "image",
       "modality": "t2i",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "ideogram/v4",
         "capacity": 12
@@ -1753,7 +1763,8 @@
         },
         "default_quantity": 1,
         "default_per_call_usd": 0.015
-      }
+      },
+      "replacement": "ideogram-v45"
     },
     "ideogram-v45": {
       "output_kind": "image",
@@ -1841,7 +1852,7 @@
     "instant-id": {
       "output_kind": "image",
       "modality": "t2i",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/instant-character",
         "capacity": 12
@@ -1858,7 +1869,8 @@
         },
         "default_quantity": 1,
         "default_per_call_usd": 0.1
-      }
+      },
+      "replacement": "flux-3-image-edit"
     },
     "inworld-tts": {
       "output_kind": "audio",
@@ -1884,7 +1896,7 @@
     "ip-adapter-face": {
       "output_kind": "image",
       "modality": "t2i",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/ip-adapter-face-id",
         "capacity": 12
@@ -1897,7 +1909,8 @@
         "min_quantity": 1,
         "default_quantity": 1,
         "default_per_call_usd": 0.038095
-      }
+      },
+      "replacement": "flux-3-image-edit"
     },
     "kling-o3-i2v": {
       "output_kind": "video",
@@ -2204,7 +2217,7 @@
     "ltx-25-a2v-fast": {
       "output_kind": "video",
       "modality": "t2v",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/ltx-2.5/audio-to-video/fast",
         "capacity": 4
@@ -2220,12 +2233,13 @@
         },
         "default_quantity": 5,
         "default_per_call_usd": 0.65
-      }
+      },
+      "replacement": "ltx-q-a2v"
     },
     "ltx-25-a2v-pro": {
       "output_kind": "video",
       "modality": "t2v",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/ltx-2.5/audio-to-video/pro",
         "capacity": 4
@@ -2241,12 +2255,13 @@
         },
         "default_quantity": 5,
         "default_per_call_usd": 0.85
-      }
+      },
+      "replacement": "ltx-q-a2v"
     },
     "ltx-25-i2v-fast": {
       "output_kind": "video",
       "modality": "t2v",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/ltx-2.5/image-to-video/fast",
         "capacity": 4
@@ -2271,12 +2286,13 @@
         },
         "default_tier": "720p"
       },
-      "resolution_pins": "720p"
+      "resolution_pins": "720p",
+      "replacement": "ltx-q-i2v"
     },
     "ltx-25-i2v-pro": {
       "output_kind": "video",
       "modality": "t2v",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/ltx-2.5/image-to-video/pro",
         "capacity": 4
@@ -2299,12 +2315,13 @@
         },
         "default_tier": "720p"
       },
-      "resolution_pins": "720p"
+      "resolution_pins": "720p",
+      "replacement": "ltx-q-i2v"
     },
     "ltx-25-t2v-fast": {
       "output_kind": "video",
       "modality": "t2v",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/ltx-2.5/text-to-video/fast",
         "capacity": 4
@@ -2329,12 +2346,13 @@
         },
         "default_tier": "720p"
       },
-      "resolution_pins": "720p"
+      "resolution_pins": "720p",
+      "replacement": "ltx-q-t2v"
     },
     "ltx-25-t2v-pro": {
       "output_kind": "video",
       "modality": "t2v",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/ltx-2.5/text-to-video/pro",
         "capacity": 4
@@ -2357,12 +2375,13 @@
         },
         "default_tier": "720p"
       },
-      "resolution_pins": "720p"
+      "resolution_pins": "720p",
+      "replacement": "ltx-q-t2v"
     },
     "ltx-extend": {
       "output_kind": "video",
       "modality": "extend",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/ltx-2.3/extend-video",
         "capacity": 4,
@@ -2379,12 +2398,13 @@
         },
         "default_quantity": 5,
         "default_per_call_usd": 0.5
-      }
+      },
+      "replacement": "ltx-q-extend"
     },
     "ltx-i2v": {
       "output_kind": "video",
       "modality": "i2v",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/ltx-2.3/image-to-video",
         "capacity": 4
@@ -2407,7 +2427,8 @@
           "2160p": 0.32
         },
         "default_tier": "1080p"
-      }
+      },
+      "replacement": "ltx-q-i2v"
     },
     "ltx-q-a2v": {
       "output_kind": "video",
@@ -2677,7 +2698,7 @@
     "ltx-t2v": {
       "output_kind": "video",
       "modality": "t2v",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/ltx-2.3/text-to-video",
         "capacity": 4
@@ -2700,12 +2721,13 @@
           "2160p": 0.32
         },
         "default_tier": "1080p"
-      }
+      },
+      "replacement": "ltx-q-t2v"
     },
     "mai-image-2.5": {
       "output_kind": "image",
       "modality": "t2i",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "microsoft/mai-image-2.5",
         "capacity": 12
@@ -2718,7 +2740,8 @@
         "min_quantity": 1,
         "default_quantity": 1,
         "default_per_call_usd": 0.05
-      }
+      },
+      "replacement": "flux-3-image-t2i"
     },
     "marlin-video": {
       "output_kind": "text",
@@ -3065,7 +3088,7 @@
     "nemotron-asr": {
       "output_kind": "text",
       "modality": "asr",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "nvidia/nemotron-asr-multilingual/asr",
         "capacity": 12
@@ -3081,7 +3104,8 @@
         },
         "default_quantity": 5,
         "default_per_call_usd": 0.000667
-      }
+      },
+      "replacement": "wizper"
     },
     "nemotron-omni": {
       "output_kind": "text",
@@ -3351,12 +3375,13 @@
     "qwen-2512-lora-training": {
       "output_kind": "file",
       "modality": "train",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/qwen-image-2512-trainer-v2",
         "capacity": 1
       },
-      "unpriced": "no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null"
+      "unpriced": "no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null",
+      "replacement": "flux-2-lora-training"
     },
     "qwen-image-3-edit": {
       "output_kind": "image",
@@ -3684,7 +3709,7 @@
     "seedance-i2v": {
       "output_kind": "video",
       "modality": "i2v",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "bytedance/seedance-2.0/image-to-video",
         "capacity": 4
@@ -3700,12 +3725,13 @@
         },
         "default_quantity": 5,
         "default_per_call_usd": 1.512
-      }
+      },
+      "replacement": "seedance-25-i2v"
     },
     "seedance-i2v-fast": {
       "output_kind": "video",
       "modality": "t2v",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "bytedance/seedance-2.0/fast/image-to-video",
         "capacity": 4
@@ -3721,7 +3747,8 @@
         },
         "default_quantity": 5,
         "default_per_call_usd": 1.209524
-      }
+      },
+      "replacement": "seedance-25-i2v"
     },
     "seedance-mini-i2v": {
       "output_kind": "video",
@@ -3807,7 +3834,7 @@
     "sensenova-u1-infographic": {
       "output_kind": "image",
       "modality": "t2i",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/sensenova-u1-infographic",
         "capacity": 12
@@ -3820,7 +3847,8 @@
         "min_quantity": 1,
         "default_quantity": 1,
         "default_per_call_usd": 0.05
-      }
+      },
+      "replacement": "ideogram-v45"
     },
     "sfx": {
       "output_kind": "audio",
@@ -4038,7 +4066,7 @@
     "triposplat": {
       "output_kind": "3d",
       "modality": "i3d",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "tripo3d/triposplat",
         "capacity": 2
@@ -4051,7 +4079,8 @@
         "min_quantity": 1,
         "default_quantity": 1,
         "default_per_call_usd": 0.05
-      }
+      },
+      "replacement": "tripo-i3d"
     },
     "uni-1-edit": {
       "output_kind": "image",
@@ -4281,7 +4310,7 @@
     "wan-22-5b-t2v": {
       "output_kind": "video",
       "modality": "t2v",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/wan/v2.2-5b/text-to-video",
         "capacity": 4
@@ -4294,7 +4323,8 @@
         "min_quantity": 1,
         "default_quantity": 1,
         "default_per_call_usd": 0.15
-      }
+      },
+      "replacement": "happywan-t2v"
     },
     "wan-22-i2v-lora": {
       "output_kind": "video",
@@ -4320,12 +4350,13 @@
     "wan-22-i2v-lora-training": {
       "output_kind": "file",
       "modality": "train",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/wan-22-trainer/i2v-a14b",
         "capacity": 1
       },
-      "unpriced": "no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null"
+      "unpriced": "no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null",
+      "replacement": "flux-2-lora-training"
     },
     "wan-22-t2v-lora": {
       "output_kind": "video",
@@ -4351,12 +4382,13 @@
     "wan-22-t2v-lora-training": {
       "output_kind": "file",
       "modality": "train",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/wan-22-trainer/t2v-a14b",
         "capacity": 1
       },
-      "unpriced": "no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null"
+      "unpriced": "no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null",
+      "replacement": "flux-2-lora-training"
     },
     "wan-vace-outpaint": {
       "output_kind": "video",

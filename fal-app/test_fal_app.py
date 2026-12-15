@@ -389,10 +389,15 @@ def test_gemini_capabilities_are_catalogued_via_fal():
 def test_catalog_reaches_parity_with_what_the_retired_transport_served():
     """173 is the count in the committed export. Dropping below it means a
     capability the network used to serve has become unroutable — the failure
-    that produced the gemini-image 502."""
+    that produced the gemini-image 502. A cap retired on purpose (caps.json
+    status "retired", naming its replacement; LPA-855) is not served and
+    does not count as a regression."""
     app = fal_app
     cat = app._load_models(str(app._MODELS_DEFAULT))
-    assert len(cat) >= 173, f"catalog regressed to {len(cat)} models"
+    caps = json.loads((Path(__file__).resolve().parent.parent / "caps.json").read_text())["caps"]
+    retired = {name for name, row in caps.items() if row["status"] == "retired"}
+    assert not retired & set(cat), "a retired cap is still served"
+    assert len(cat) + len(retired) >= 173, f"catalog regressed to {len(cat)} models (+{len(retired)} retired)"
 
 
 def test_default_args_are_overridable_by_the_caller():

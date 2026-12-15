@@ -23,6 +23,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 PRICES = HERE.parent / "prices"
 MODELS = json.loads((HERE / "models.json").read_text())["models"]
 SIZED = {cap: e for cap, e in MODELS.items() if "size" in e}
+# What a host registers: a retired cap is written at capacity 0 and skipped by _load_models (LPA-855).
+ACTIVE = {cap: e for cap, e in MODELS.items() if e.get("capacity") != 0}
 
 
 # --- registration and the size check ---------------------------------------------------------------------------
@@ -375,10 +377,10 @@ def test_main_registers_variants_only_with_the_flag(monkeypatch):
     monkeypatch.setattr(fal_app.web, "run_app", lambda *a, **k: None)
     monkeypatch.delenv("FAL_SIZE_VARIANTS", raising=False)
     fal_app.main()
-    assert seen.pop("n") == len(fal_app.managed_variants(MODELS))
+    assert seen.pop("n") == len(fal_app.managed_variants(ACTIVE))
     monkeypatch.setenv("FAL_SIZE_VARIANTS", "all")
     fal_app.main()
-    assert seen.pop("n") == len(fal_app.with_variants(MODELS))
+    assert seen.pop("n") == len(fal_app.with_variants(ACTIVE))
 
 
 # --- the image and the app limits -------------------------------------------------------------------------------
@@ -410,5 +412,6 @@ def test_a_fal_host_registers_at_most_250_apps():
     assert br.MAX_APPS_PER_HOST == 250 and br.MAX_APPS_PER_HOST <= NODE_MAX_RUNNERS - 6
     everything = fal_app.with_variants(fal_app._load_models(str(HERE / "models.json")), True)
     assert len(everything) <= br.MAX_APPS_PER_HOST
-    assert len(everything) == len(MODELS) + sum(
-        len(e["size"].get("variants") or []) for e in SIZED.values() if not e["size"].get("exception"))
+    assert len(everything) == len(ACTIVE) + sum(
+        len(e["size"].get("variants") or []) for cap, e in SIZED.items()
+        if cap in ACTIVE and not e["size"].get("exception"))

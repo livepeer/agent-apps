@@ -46,6 +46,7 @@
    },
    "modality": "edit",
    "output_kind": "video",
+   "replacement": "h3-max-recast",
    "size": {
     "defaults": {
      "num_frames": 81
@@ -54,7 +55,7 @@
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "second"
   },
   "bernini-r-edit-image": {
@@ -86,6 +87,7 @@
    },
    "modality": "t2i",
    "output_kind": "image",
+   "replacement": "flux-3-image-edit",
    "size": {
     "defaults": {
      "max_image_size": 848
@@ -94,7 +96,7 @@
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "megapixel"
   },
   "bernini-r-ref-edit": {
@@ -149,6 +151,7 @@
    },
    "modality": "edit",
    "output_kind": "video",
+   "replacement": "h3-max-recast",
    "size": {
     "defaults": {
      "num_frames": 81
@@ -157,7 +160,7 @@
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "second"
   },
   "bernini-r-ref2v": {
@@ -219,6 +222,7 @@
    },
    "modality": "ref2v",
    "output_kind": "video",
+   "replacement": "seedance-25-ref2v",
    "size": {
     "defaults": {
      "num_frames": 81
@@ -227,7 +231,7 @@
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "second"
   },
   "bernini-r-t2v": {
@@ -282,6 +286,7 @@
    },
    "modality": "t2v",
    "output_kind": "video",
+   "replacement": "happywan-t2v",
    "size": {
     "defaults": {
      "num_frames": 81
@@ -290,7 +295,7 @@
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "second"
   },
   "bg-remove": {
@@ -678,6 +683,7 @@
    },
    "modality": "t2i",
    "output_kind": "image",
+   "replacement": "flux-3-image-t2i",
    "size": {
     "defaults": {
      "num_images": 1
@@ -686,7 +692,7 @@
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "image"
   },
   "eleven-v4-tts": {
@@ -3041,13 +3047,14 @@
    },
    "modality": "train",
    "output_kind": "file",
+   "replacement": "flux-2-lora-training",
    "size": {
     "defaults": {},
     "max": 1,
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "call"
   },
   "flux-portrait-lora-training": {
@@ -3089,7 +3096,8 @@
    },
    "modality": "train",
    "output_kind": "file",
-   "status": "active"
+   "replacement": "flux-2-lora-training",
+   "status": "retired"
   },
   "flux-pro": {
    "input_schema": {
@@ -4080,6 +4088,7 @@
    },
    "modality": "edit",
    "output_kind": "image",
+   "replacement": "grok-image-2-edit",
    "size": {
     "defaults": {
      "num_images": 1
@@ -4088,7 +4097,7 @@
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "image"
   },
   "grok-imagine-lite-i2v": {
@@ -4265,6 +4274,7 @@
    },
    "modality": "t2i",
    "output_kind": "image",
+   "replacement": "grok-image-2",
    "size": {
     "defaults": {
      "num_images": 1
@@ -4273,7 +4283,7 @@
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "image"
   },
   "grok-imagine-video": {
@@ -5726,6 +5736,7 @@
    },
    "modality": "t2i",
    "output_kind": "image",
+   "replacement": "ideogram-v45",
    "size": {
     "defaults": {
      "image_size": "square_hd",
@@ -5735,7 +5746,7 @@
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "megapixel"
   },
   "ideogram-v45": {
@@ -6039,6 +6050,7 @@
    },
    "modality": "t2i",
    "output_kind": "image",
+   "replacement": "flux-3-image-edit",
    "size": {
     "defaults": {
      "image_size": "square_hd",
@@ -6048,7 +6060,7 @@
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "megapixel"
   },
   "inworld-tts": {
@@ -6274,6 +6286,7 @@
    },
    "modality": "t2i",
    "output_kind": "image",
+   "replacement": "flux-3-image-edit",
    "size": {
     "defaults": {
      "num_samples": 4
@@ -6282,7 +6295,7 @@
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "image"
   },
   "kling-45-i2v": {
@@ -7485,13 +7498,14 @@
    },
    "modality": "t2v",
    "output_kind": "video",
+   "replacement": "ltx-q-a2v",
    "size": {
     "defaults": {},
     "max": 30,
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "second"
   },
   "ltx-25-a2v-pro": {
@@ -7521,13 +7535,14 @@
    },
    "modality": "t2v",
    "output_kind": "video",
+   "replacement": "ltx-q-a2v",
    "size": {
     "defaults": {},
     "max": 30,
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "second"
   },
   "ltx-25-i2v-fast": {
@@ -7608,6 +7623,7 @@
    },
    "modality": "t2v",
    "output_kind": "video",
+   "replacement": "ltx-q-i2v",
    "size": {
     "defaults": {
      "duration": "auto",
@@ -7622,7 +7638,7 @@
     ],
     "tier_param": "resolution"
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "second"
   },
   "ltx-25-i2v-pro": {
@@ -7695,6 +7711,7 @@
    },
    "modality": "t2v",
    "output_kind": "video",
+   "replacement": "ltx-q-i2v",
    "size": {
     "defaults": {
      "duration": "auto",
@@ -7707,7 +7724,7 @@
     ],
     "tier_param": "resolution"
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "second"
   },
   "ltx-25-t2v-fast": {
@@ -7784,6 +7801,7 @@
    },
    "modality": "t2v",
    "output_kind": "video",
+   "replacement": "ltx-q-t2v",
    "size": {
     "defaults": {
      "duration": "auto",
@@ -7798,7 +7816,7 @@
     ],
     "tier_param": "resolution"
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "second"
   },
   "ltx-25-t2v-pro": {
@@ -7867,6 +7885,7 @@
    },
    "modality": "t2v",
    "output_kind": "video",
+   "replacement": "ltx-q-t2v",
    "size": {
     "defaults": {
      "duration": "auto",
@@ -7879,7 +7898,7 @@
     ],
     "tier_param": "resolution"
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "second"
   },
   "ltx-extend": {
@@ -7915,6 +7934,7 @@
    },
    "modality": "extend",
    "output_kind": "video",
+   "replacement": "ltx-q-extend",
    "size": {
     "defaults": {
      "duration": 5
@@ -7923,7 +7943,7 @@
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "second"
   },
   "ltx-i2v": {
@@ -7989,6 +8009,7 @@
    },
    "modality": "i2v",
    "output_kind": "video",
+   "replacement": "ltx-q-i2v",
    "size": {
     "defaults": {
      "duration": 6,
@@ -8002,7 +8023,7 @@
     ],
     "tier_param": "resolution"
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "second"
   },
   "ltx-q-a2v": {
@@ -9336,6 +9357,7 @@
    },
    "modality": "t2v",
    "output_kind": "video",
+   "replacement": "ltx-q-t2v",
    "size": {
     "defaults": {
      "duration": 6,
@@ -9349,7 +9371,7 @@
     ],
     "tier_param": "resolution"
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "second"
   },
   "mai-image-2.5": {
@@ -9398,6 +9420,7 @@
    },
    "modality": "t2i",
    "output_kind": "image",
+   "replacement": "flux-3-image-t2i",
    "size": {
     "defaults": {
      "num_images": 1
@@ -9406,7 +9429,7 @@
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "image"
   },
   "marlin-video": {
@@ -10402,13 +10425,14 @@
    },
    "modality": "asr",
    "output_kind": "text",
+   "replacement": "wizper",
    "size": {
     "defaults": {},
     "max": 3600,
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "second"
   },
   "nemotron-omni": {
@@ -11125,7 +11149,8 @@
    },
    "modality": "train",
    "output_kind": "file",
-   "status": "active"
+   "replacement": "flux-2-lora-training",
+   "status": "retired"
   },
   "qwen-image-3-edit": {
    "input_schema": {
@@ -12465,6 +12490,7 @@
    },
    "modality": "i2v",
    "output_kind": "video",
+   "replacement": "seedance-25-i2v",
    "size": {
     "defaults": {
      "duration": "auto"
@@ -12473,7 +12499,7 @@
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "second"
   },
   "seedance-i2v-fast": {
@@ -12554,6 +12580,7 @@
    },
    "modality": "t2v",
    "output_kind": "video",
+   "replacement": "seedance-25-i2v",
    "size": {
     "defaults": {
      "duration": "auto"
@@ -12562,7 +12589,7 @@
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "second"
   },
   "seedance-mini-i2v": {
@@ -12962,13 +12989,14 @@
    },
    "modality": "t2i",
    "output_kind": "image",
+   "replacement": "ideogram-v45",
    "size": {
     "defaults": {},
     "max": 1,
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "image"
   },
   "sfx": {
@@ -13524,13 +13552,14 @@
    },
    "modality": "i3d",
    "output_kind": "3d",
+   "replacement": "tripo-i3d",
    "size": {
     "defaults": {},
     "max": 1,
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "call"
   },
   "uni-1-edit": {
@@ -14245,13 +14274,14 @@
    },
    "modality": "t2v",
    "output_kind": "video",
+   "replacement": "happywan-t2v",
    "size": {
     "defaults": {},
     "max": 1,
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "call"
   },
   "wan-22-i2v-lora": {
@@ -14425,7 +14455,8 @@
    },
    "modality": "train",
    "output_kind": "file",
-   "status": "active"
+   "replacement": "flux-2-lora-training",
+   "status": "retired"
   },
   "wan-22-t2v-lora": {
    "input_schema": {
@@ -14594,7 +14625,8 @@
    },
    "modality": "train",
    "output_kind": "file",
-   "status": "active"
+   "replacement": "flux-2-lora-training",
+   "status": "retired"
   },
   "wan-vace-outpaint": {
    "input_schema": {
