@@ -20,7 +20,8 @@ def app_config(context):
             "routes": [{"name": name, "path": f"/apps/o{i}"} for i, name in enumerate(apps)],
         }
         for kind, apps, capacity in (
-            ("fal", fal, 2), ("tools", tools, 2), ("daydream", DAYDREAM_PRICES, 3),
+            ("fal", fal, 2), ("tools", tools, 2),
+            *((kind, prices, 1) for kind, prices in DAYDREAM_PRICES.items()),
         )
     }
 

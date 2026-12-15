@@ -108,7 +108,7 @@ class ReleaseTests(unittest.TestCase):
         ]) as gh:
             self.assertEqual(self.publish(), URL)
         self.assertEqual(gh.call_args_list[3], call(
-            "release", "upload", TAG, str(self.directory / "daydream.openapi.json"),
+            "release", "upload", TAG, str(self.directory / "daydream-livepeer.openapi.json"),
             "--repo", REPOSITORY, json_output=False,
         ))
         self.assertEqual(gh.call_args.args, ("api", "--method", "PATCH", RELEASE_API, "--input", "-"))
@@ -149,7 +149,7 @@ class ReleaseTests(unittest.TestCase):
         with patch.object(publish_release, "gh", side_effect=[
             {"databaseId": 10, "isDraft": False}, TAG_REF, self.assets,
         ]) as gh:
-            with self.assertRaisesRegex(ValueError, r"existing release asset daydream\.openapi\.json differs"):
+            with self.assertRaisesRegex(ValueError, r"existing release asset daydream-livepeer\.openapi\.json differs"):
                 self.publish()
         self.assertEqual(gh.call_count, 3)
 

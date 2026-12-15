@@ -17,3 +17,4 @@ selection, image references, package access, and custom builds.
 
 - [FFmpeg trim example](examples/ffmpeg/README.md) saves a clip from a video URL as an MP4.
 - [Fal image generation example](examples/fal/README.md) generates an image from a prompt and prints JSON containing its URL.
+- [Daydream examples](examples/daydream/README.md) generate a song through either Daydream offering and print its MP3 URL.

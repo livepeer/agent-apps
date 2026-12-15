@@ -21,13 +21,15 @@ TAKES = [
         "stems_ready": True,
         "stems": {"drums": "https://example.invalid/drums.wav"},
         "waveform": [0.1],
+        "stem_waveforms": {"drums": [0.1]},
+        "sounds_waveform": [0.1],
     },
-    {"n": 2, "mp3_url": "https://example.invalid/two.mp3"},
 ]
 
 
 class DaydreamTests(unittest.IsolatedAsyncioTestCase):
-    async def start(self, responses, *, key="private-key", poll_s=0.002, stems_s=30, history=100000):
+    async def start(self, responses, *, kind="daydream-livepeer", key="private-key", poll_s=0.002,
+                    collection_timeout=600, history=100000, request_timeout=30):
         replies = deque(responses)
         self.calls = []
         self.submitted = asyncio.Event()
@@ -40,6 +42,8 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
             if request.method == "POST":
                 self.submitted.set()
             response = replies.popleft() if len(replies) > 1 else replies[0]
+            if callable(response):
+                return await response(request)
             if isinstance(response, web.Response):
                 return response
             return web.json_response(response, status=202 if request.method == "POST" else 200)
@@ -49,22 +53,22 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
         provider.router.add_get("/v1/songs/{id}", reply)
         host = await self.enterAsyncContext(TestServer(provider))
         self.enterContext(patch.dict(os.environ, {
-            "BACKEND_KIND": "daydream",
+            "BACKEND_KIND": kind,
             "DAYDREAM_API_URL": str(host.make_url("/v1")),
             "DAYDREAM_API_KEY": key,
-            "DAYDREAM_TIMEOUT_S": "600",
+            "DAYDREAM_TIMEOUT_S": str(collection_timeout),
             "LR_DAYDREAM_LEASE_S": "60",
             "LR_APP_SESSION_HISTORY_LIMIT": str(history),
         }))
         self.enterContext(patch.object(entry, "HERE", Path(os.environ.get("RUNTIME_APP_TEST_CONTEXT", "/app"))))
-        self.enterContext(patch.multiple(daydream, POLL_S=poll_s, STEMS_S=stems_s))
+        self.enterContext(patch.multiple(daydream, POLL_S=poll_s, REQUEST_TIMEOUT_S=request_timeout))
         app = entry.create_app()
         self.sessions = app[entry.SESSIONS_KEY]
         self.client = await self.enterAsyncContext(TestClient(TestServer(app)))
 
-    async def call(self, method, endpoint, *, sid="one", route="daydream-route", **kwargs):
+    async def call(self, method, endpoint, *, sid="one", route="daydream-route", headers=None, **kwargs):
         return await self.client.request(method, f"/apps/o0/{endpoint}", headers={
-            "Livepeer-Session-Id": sid, "Livepeer-Runner-Route": route,
+            "Livepeer-Session-Id": sid, "Livepeer-Runner-Route": route, **(headers or {}),
         }, **kwargs)
 
     async def generate(self, payload, status=202, **kwargs):
@@ -85,7 +89,7 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
             [],
             {"id": "song-1", "status": "rendering"},
             {"id": "song-1", "status": "done", "takes": []},
-            {"id": "song-1", "status": "done", "takes": [None, TAKES[1]]},
+            {"id": "song-1", "status": "done", "takes": [None, TAKES[0]]},
             {"id": "song-1", "status": "done", "takes": [{"mp3_url": " "}]},
             {"id": "song-1", "status": "done", "takes": [{"mp3_url": "https://cdn%zz.example.invalid/mix.mp3"}]},
             {"id": "song-1", "status": "done", "takes": [{**TAKES[0], "stems_ready": False}]},
@@ -96,11 +100,11 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self.client.post("/generate", json={"prompt": "piano"})).status, 404)
         self.assertFalse(self.sessions.jobs)
 
-        payload = {"prompt": "piano", "duration": 10.0, "key": "F# minor", "variations": 2}
+        payload = {"prompt": "piano", "duration": 10.0, "key": "F# minor"}
         first, replay = await asyncio.gather(
             self.call("POST", "generate", json={
                 **payload, "prompt": " piano ", "duration": 10, "key": " f#  MINOR ",
-                "lyrics_prompt": "[Instrumental]",
+                "lyrics_prompt": "[Instrumental]", "variations": 1,
             }),
             self.call("POST", "generate", json=payload),
         )
@@ -110,15 +114,13 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.status, 200)
         body = await response.json()
         self.assertEqual(body["url"], TAKES[0]["mp3_url"])
-        self.assertEqual(body["metadata"]["daydream"]["takes"], [
-            {name: value for name, value in TAKES[0].items() if name != "waveform"}, TAKES[1],
-        ])
+        self.assertEqual(body["metadata"]["daydream"]["takes"], TAKES)
         self.assertNotIn("private-key", str(body))
         events = await self.call("GET", "events")
         self.assertIn("event: result-ready", await events.text())
         self.assertEqual(
             self.calls,
-            [("POST", "/v1/songs", "Bearer private-key", payload)]
+            [("POST", "/v1/songs", "Bearer private-key", {**payload, "variations": 1})]
             + [("GET", "/v1/songs/song-1", "Bearer private-key", None)] * 12,
         )
 
@@ -127,15 +129,15 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
         picture = {"download_url": "https://example.invalid/cover.png"}
         cue = {"caption": "warm strings"}
         for payload in (
-            [], {}, {"prompt": " "}, {"prompt": "x" * 401}, {"prompt": "x", "duration": 9},
+            [], {}, {"prompt": " "}, {"prompt": "x" * 401}, {"prompt": "x", "duration": 1},
             {"prompt": "x", "duration": 10 ** 400}, {"prompt": "x", "bpm": True},
-            {"prompt": "x", "variations": 3}, {"prompt": "x", "seed": -1},
+            {"prompt": "x", "variations": 2}, {"prompt": "x", "seed": -1},
             {"prompt": "x", "loop": "true"}, {"prompt": "x", "key": "E# major"},
             {"prompt": "x", "lyrics": "vocals"}, {"prompt": "x", "instrumental": False},
             {"prompt": "x", "reference_audio_url": "https://example.invalid/reference.mp3"},
             {"picture": "http://example.invalid/cover.png"}, {"picture": {}},
             {"picture": "https://user@example.invalid/cover.png"}, {"picture": picture, "image_url": picture["download_url"]},
-            {"picture": "https://example.invalid:bad/cover.png"}, {"image_url": picture},
+            {"picture": "https://example.invalid:bad/cover.png"}, {"image_url": 42},
             {"picture": "https://cdn%zz.example.invalid/cover.png"},
             {"picture": picture, "cue": cue, "duration": 20}, {"cue": cue},
             {"cue": {}, "duration": 20}, {"cue": cue, "duration": 1},
@@ -181,6 +183,7 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
         await self.start([{"id": "song-1", "status": "done", "takes": TAKES, "inputs": inputs}])
         for fields in (
             {"picture": {"download_url": image}}, {"picture": image}, {"image_url": image},
+            {"image_url": {"download_url": image}},
         ):
             await self.generate({**fields, "duration": 2, "bpm": 40})
         await self.generate({"image_url": "https://example.invalid/other.png"}, 409)
@@ -188,12 +191,12 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.status, 200)
         self.assertEqual((await response.json())["metadata"]["daydream"]["inputs"], inputs)
         self.assertEqual(self.calls, [("POST", "/v1/songs", "Bearer private-key", {
-            "picture": {"download_url": image}, "duration": 2.0, "bpm": 40,
+            "picture": {"download_url": image}, "duration": 2.0, "bpm": 40, "variations": 1,
         })])
 
         await self.generate({"picture": image, "prompt": " warm strings "}, sid="guided")
         await asyncio.wait_for(self.sessions.jobs["guided"].execution, 2)
-        self.assertEqual(self.calls[-1][3], {"picture": {"download_url": image}, "prompt": "warm strings"})
+        self.assertEqual(self.calls[-1][3], {"picture": {"download_url": image}, "prompt": "warm strings", "variations": 1})
 
     async def test_cue_sheet_returns_the_mix_and_separate_sounds(self):
         cue = {
@@ -220,7 +223,6 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
         for attachment in (
             {"duration": 40},
             {"video": {"url": video_url}},
-            {"video": {"key": "gen/uploads/clip.mp4"}},
         ):
             with self.subTest(attachment=attachment):
                 take = {**TAKES[0], "sounds_url": "https://example.invalid/sounds.flac"}
@@ -233,9 +235,9 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
                     {"id": "song-1", "status": "done", "takes": [take], **response_cue,
                      "sounds": [{**sound, "access_token": "private-key"}], "sounds_missing": ["wind"]},
                 ])
-                await self.generate({**attachment, "cue": equivalent_cue, "variations": 2.0})
-                await self.generate({**attachment, "cue": cue, "variations": 2})
-                changed = {**attachment, "cue": {**cue, "ending": "fade"}, "variations": 2}
+                await self.generate({**attachment, "cue": equivalent_cue, "variations": 1.0})
+                await self.generate({**attachment, "cue": cue})
+                changed = {**attachment, "cue": {**cue, "ending": "fade"}}
                 await self.generate(changed, 409)
                 response = await self.result()
                 self.assertEqual(response.status, 200)
@@ -251,13 +253,12 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(metadata["sounds_missing"], ["wind"])
                 self.assertEqual(metadata["sounds"], [sound])
                 self.assertEqual(self.calls, [
-                    ("POST", "/v1/songs", "Bearer private-key", {**attachment, "cue": cue, "variations": 2}),
+                    ("POST", "/v1/songs", "Bearer private-key", {**attachment, "cue": cue, "variations": 1}),
                     ("GET", "/v1/songs/song-1", "Bearer private-key", None),
                 ])
                 sent = self.calls[0][3]
                 self.assertIs(type(sent["cue"]["sections"][0]["energy"]), int)
                 self.assertIs(type(sent["cue"]["bpm_low"]), int)
-                self.assertIs(type(sent["variations"]), int)
 
     async def test_heartbeat_and_expiry(self):
         await self.start([{"id": "song-1", "status": "queued"}], poll_s=3600, history=1)
@@ -288,36 +289,201 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_missing_stems_preserve_the_mix(self):
         take = {**TAKES[0], "stems_ready": False}
-        await self.start([{"id": "song-1", "status": "done", "takes": [take]}], stems_s=0.02)
+        await self.start([{"id": "song-1", "status": "done", "takes": [take]}], collection_timeout=0.05)
         await self.generate({"prompt": "x"})
         response = await self.result()
         self.assertEqual(response.status, 200)
         body = await response.json()
         self.assertEqual(body["url"], take["mp3_url"])
         self.assertTrue(body["metadata"]["daydream"]["warnings"])
+        progress = (await (await self.call("GET", "status")).json())["progress"]
+        self.assertEqual(progress["takes"], [take])
         self.assertEqual(sum(call[0] == "POST" for call in self.calls), 1)
 
     async def test_terminal_errors_never_retry_a_submission(self):
-        for status in (307, 403, 429, 503):
-            with self.subTest(status=status):
-                await self.start([web.json_response(
-                    {"error": "private-key"}, status=status, headers={"Location": "/v1/songs"},
-                )])
+        cases = [
+            web.json_response({"error": "private-key"}, status=307, headers={"Location": "/v1/songs"}),
+            web.json_response({"error": "private-key"}, status=403),
+            web.json_response({"detail": "forbidden"}, status=403),
+            web.Response(text="limited", status=429),
+            web.json_response({"error": "daydream_upstream_failure", "upstream_status": 429}, status=503),
+        ]
+        for upstream in cases:
+            status = upstream.status
+            with self.subTest(status=status, body=upstream.body):
+                await self.start([upstream])
                 for _ in range(2):
                     await self.generate({"prompt": "x"})
                 response = await self.result()
-                self.assertEqual(response.status, 502)
+                self.assertEqual(response.status, 503)
                 body = await response.json()
-                self.assertEqual(body["provider_status"], status)
+                if status == 307:
+                    self.assertEqual(body["upstream_status"], status)
+                    self.assertEqual(body["upstream_error"], "daydream_upstream_failure")
+                else:
+                    self.assertEqual(body["provider_status"], status)
                 self.assertIn("daydream_generation_failed", body["error"])
                 self.assertEqual("daydream_submission_refused" in body["error"], status in (403, 429))
+                if status in (403, 429):
+                    self.assertNotIn("may have been accepted", body.get("message", ""))
                 self.assertNotIn("private-key", str(body))
                 self.assertEqual([call[0] for call in self.calls], ["POST"])
 
-    async def test_missing_api_key(self):
-        await self.start([], key=" ")
-        health = await self.client.get("/health")
-        self.assertEqual(health.status, 503)
-        self.assertEqual(await health.json(), {"status": "unconfigured"})
-        await self.generate({"prompt": "x"}, 503)
-        self.assertFalse(self.calls)
+    async def test_missing_or_malformed_api_key(self):
+        for kind, endpoint in (("daydream", "v1/songs"), ("daydream-livepeer", "generate")):
+            for key in (" ", "Bearer key", "key\nkey", "key\x7f", "kéy"):
+                with self.subTest(kind=kind, key=key):
+                    await self.start([], kind=kind, key=key)
+                    health = await self.client.get("/health")
+                    self.assertEqual(health.status, 503)
+                    self.assertEqual(await health.json(), {"status": "unconfigured"})
+                    response = await self.call("POST", endpoint, json={"prompt": "x"})
+                    self.assertEqual(response.status, 503)
+                    self.assertEqual((await response.json())["error"], "daydream_unconfigured")
+                    self.assertFalse(self.calls)
+
+    async def test_both_offerings_accept_the_same_inputs_and_expose_the_same_media(self):
+        preview = [{"mp3_url": "https://example.invalid/part.mp3", "waveform": [0.1]}]
+        queued = {"id": "song-1", "status": "queued"}
+        rendering = {**queued, "status": "rendering", "parts": preview, "playable": preview}
+        cue = {"caption": "warm strings", "accents": [{"at": 0, "sound": f"sound {i % 12}"} for i in range(60)]}
+        video = {"url": "https://example.invalid/clip.mp4"}
+        result = {**queued, "status": "done", "takes": [{
+            **TAKES[0], "video_url": "https://example.invalid/scored.mp4", "sounds_url": "https://example.invalid/sounds.flac",
+        }], "video": {"cue": cue}, "sounds": [{"sound": "wind", "seconds": 1, "wav_url": "https://example.invalid/wind.wav"}]}
+        reference = "https://example.invalid/reference.mp3"
+        payload = {"cue": cue, "video": video, "reference": reference, "chords": "| Am | F | C | G |"}
+        for kind, endpoint in (("daydream", "v1/songs"), ("daydream-livepeer", "generate")):
+            with self.subTest(kind=kind):
+                finish = asyncio.Event()
+
+                async def finish_song(_request):
+                    await finish.wait()
+                    return web.json_response({**result, "sounds": [{**result["sounds"][0], "access_token": "scoped"}]})
+
+                await self.start([queued, rendering, finish_song], kind=kind)
+                for unsupported in ({"variations": 2}, {"like": "song-2"}, {"plan_id": "plan-1"},
+                                    {"score": {"sound": "both"}}, {"video": {"key": "upload"}}):
+                    self.assertEqual((await self.call("POST", endpoint, json={**payload, **unsupported})).status, 400)
+                self.assertFalse(self.calls)
+                submitted = await self.call("POST", endpoint, json=payload)
+                self.assertEqual(submitted.status, 202)
+                if kind == "daydream":
+                    self.assertEqual(await submitted.json(), queued)
+                    progress = await (await self.call("GET", "v1/songs/song-1")).json()
+                    finish.set()
+                    song = await (await self.call("GET", "v1/songs/song-1")).json()
+                else:
+                    try:
+                        async with asyncio.timeout(2):
+                            while True:
+                                progress = (await (await self.call("GET", "status")).json()).get("progress", {})
+                                if progress.get("status") == "rendering":
+                                    break
+                                await asyncio.sleep(0.002)
+                    finally:
+                        finish.set()
+                    song = (await (await self.result()).json())["metadata"]["daydream"]
+                self.assertEqual(progress["parts"], preview)
+                self.assertEqual(progress["playable"], preview)
+                self.assertEqual(song, result)
+                self.assertEqual(self.calls[0], ("POST", "/v1/songs", "Bearer private-key", {
+                    **payload, "reference": {"download_url": reference}, "variations": 1,
+                }))
+
+    async def test_native_replay_ownership_and_lease(self):
+        queued = {"id": "song-1", "status": "queued"}
+        await self.start([
+            queued, {**queued, "id": "wrong-song"}, {**queued, "status": "done", "takes": []},
+            {**queued, "playable": [{"waveform": [float("nan")]}]}, queued,
+        ], kind="daydream")
+        song_uri = "v1/songs/song-1"
+        self.assertEqual((await self.call("POST", "generate", json={"prompt": "x"})).status, 404)
+        self.assertEqual((await self.call("GET", song_uri)).status, 404)
+        self.assertFalse(self.sessions.jobs)
+        first, second = await asyncio.gather(
+            self.call("POST", "v1/songs", json={"prompt": "x"}, headers={"Authorization": "caller-key"}),
+            self.call("POST", "v1/songs", json={"prompt": "x", "variations": 1}),
+        )
+        self.assertEqual((first.status, second.status), (202, 202))
+        self.assertEqual(await first.json(), queued)
+        self.assertEqual(await second.json(), queued)
+        self.assertEqual((await self.call("POST", "v1/songs", json={"prompt": "y"})).status, 409)
+        self.assertEqual((await self.call("GET", song_uri, sid="other")).status, 404)
+        self.assertEqual((await self.call("GET", "v1/songs/other")).status, 404)
+        self.assertEqual(self.calls, [("POST", "/v1/songs", "Bearer private-key", {"prompt": "x", "variations": 1})])
+
+        job = self.sessions.jobs["one"]
+        deadline = job.deadline
+        for _ in range(3):
+            self.assertEqual((await self.call("GET", song_uri)).status, 503)
+            self.assertEqual(job.deadline, deadline)
+        self.assertEqual((await self.call("GET", song_uri)).status, 200)
+        self.assertGreater(job.deadline, deadline)
+        job.deadline = asyncio.get_running_loop().time() - 1
+        self.assertEqual((await self.call("GET", song_uri)).status, 410)
+        self.assertEqual((await self.call("POST", "v1/songs", json={"prompt": "x"})).status, 410)
+
+    async def test_ambiguous_submission_failures_replay_as_json_503(self):
+        done = asyncio.Event()
+
+        async def timed_out(_request):
+            await done.wait()
+            return web.json_response({"id": "late", "status": "queued"}, status=202)
+
+        async def disconnected(request):
+            request.transport.close()
+            return web.Response()
+
+        cases = (
+            (502, "daydream_upstream_failure"), (504, "daydream_upstream_timeout"),
+            (202, "daydream_upstream_failure"), (timed_out, "daydream_upstream_timeout"),
+            (disconnected, "daydream_upstream_failure"),
+        )
+        try:
+            for kind, endpoint in (("daydream", "v1/songs"), ("daydream-livepeer", "generate")):
+                for upstream, error in cases:
+                    with self.subTest(kind=kind, upstream=upstream):
+                        reply = upstream if callable(upstream) else web.Response(
+                            text="upstream error", status=upstream, headers={"Retry-After": "5"},
+                        )
+                        await self.start([reply], kind=kind, request_timeout=0.05)
+                        payload = {"prompt": "x"}
+                        for _ in range(2):
+                            response = await self.call("POST", endpoint, json=payload)
+                            if kind == "daydream-livepeer":
+                                self.assertEqual(response.status, 202)
+                                response = await self.result()
+                            self.assertEqual(response.status, 503)
+                            self.assertNotIn("Retry-After", response.headers)
+                            body = await response.json()
+                            if kind == "daydream-livepeer":
+                                self.assertIn("daydream_generation_failed", body["error"])
+                                self.assertEqual(body["upstream_error"], error)
+                            else:
+                                self.assertEqual(body["error"], error)
+                        self.assertEqual(len(self.calls), 1)
+        finally:
+            done.set()
+
+    async def test_permanent_invalid_poll_does_not_retry(self):
+        for upstream in (web.Response(status=404, text="missing"),
+                         web.json_response({"error": "not found", "upstream_status": 503}, status=404)):
+            with self.subTest(body=upstream.body):
+                await self.start([{"id": "song-1", "status": "queued"}, upstream])
+                await self.generate({"prompt": "x"})
+                result = await self.result()
+                self.assertEqual(result.status, 503)
+                body = await result.json()
+                self.assertEqual(body.get("upstream_status", body.get("provider_status")), 404)
+                self.assertEqual([call[0] for call in self.calls], ["POST", "GET"])
+
+    async def test_terminal_native_refusal_replay_has_no_retry_after(self):
+        await self.start([web.json_response({"error": "private-key"}, status=429, headers={"Retry-After": "5"})],
+                         kind="daydream")
+        for _ in range(2):
+            response = await self.call("POST", "v1/songs", json={"prompt": "x"})
+            self.assertEqual(response.status, 429)
+            self.assertNotIn("Retry-After", response.headers)
+            self.assertEqual(await response.json(), {"error": "[redacted]"})
+        self.assertEqual(len(self.calls), 1)

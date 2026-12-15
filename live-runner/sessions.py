@@ -29,6 +29,7 @@ class Result:
     body: Any
     content_type: str = "application/json"
     artifacts: Artifacts | None = None
+    headers: dict[str, str] | None = None
 
 
 class BackendJob(Protocol):
@@ -227,7 +228,7 @@ class Sessions:
                      "session=%s reserve_wait_ms=%d reserve event arrived after the first app request",
                      sid, wait_ms)
 
-    async def lookup(self, request, route: ManagedRoute | None = None):
+    async def lookup(self, request, route: ManagedRoute | None = None, *, admit=True):
         sid = request.headers.get(SESSION_HEADER, "")
         route_id = request.headers.get(ROUTE_HEADER)
         if route is None:
@@ -243,6 +244,8 @@ class Sessions:
                     if self._seen[sid] != identity:
                         raise web.HTTPNotFound()
                     raise web.HTTPGone(text="application session ended")
+                if not admit:
+                    raise web.HTTPNotFound(text="session not found")
                 # Node authorizes the request and supplies the reservation's opaque route ID.
                 self.reserve(sid, route.name, lambda: route_id)
                 self._seen[sid] = identity
@@ -283,6 +286,7 @@ class Sessions:
     async def _execute(self, job, payload):
         rejection = payload if isinstance(payload, Result) else None
         slots = self._slots if rejection is None else None
+        succeeded = False
         if slots is not None:
             await slots.acquire()
         try:
@@ -296,10 +300,11 @@ class Sessions:
             if job.state == "released":
                 return
             job.result = result
-            job.state = "completed" if result.status == 200 else "failed"
+            succeeded = 200 <= result.status < 300
+            job.state = "completed" if succeeded else "failed"
             job.notify()
         finally:
-            if job.result is None or job.result.status != 200:
+            if not succeeded:
                 await self._cancel(job, slots)
             elif slots is not None:
                 slots.release()
