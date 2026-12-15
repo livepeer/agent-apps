@@ -1984,14 +1984,38 @@
       "tier": "480p",
       "default_quantity": 5.0625,
       "default_per_call_usd": 0.2025
+    },
+    "qwen-2512-lora-training": {
+      "per_call_usd": 1.9,
+      "cost_basis": "provider_published (assumption)",
+      "unit_usd": 1.9,
+      "unit": "call",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 1.9
+    },
+    "wan-22-i2v-lora-training": {
+      "per_call_usd": 2.0,
+      "cost_basis": "provider_published (assumption)",
+      "unit_usd": 2.0,
+      "unit": "call",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 2.0
+    },
+    "wan-22-t2v-lora-training": {
+      "per_call_usd": 1.6,
+      "cost_basis": "provider_published (assumption)",
+      "unit_usd": 1.6,
+      "unit": "call",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 1.6
     }
   },
   "unpriced": {
-    "flux-2-lora-training": "no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null",
-    "flux-portrait-lora-training": "no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null",
-    "qwen-2512-lora-training": "no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null",
-    "wan-22-i2v-lora-training": "no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null",
-    "wan-22-t2v-lora-training": "no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null",
+    "flux-2-lora-training": "fal's cost of one run ($6.40) is above MAX_APP_USD $4.25, the payment ceiling of one call (LPA-850 decision D2 (a)); not offered until the owner raises the ceiling or splits the run",
+    "flux-portrait-lora-training": "fal's cost of one run ($6.00) is above MAX_APP_USD $4.25, the payment ceiling of one call (LPA-850 decision D2 (a)); not offered until the owner raises the ceiling or splits the run",
     "whisper-word": "no static-pricing.json row; creative v2 prices it by an ASR ceiling per audio second of the given input, which has no default (estimateCost returns null without audioSeconds)",
     "wizper": "no static-pricing.json row; creative v2 prices it by an ASR ceiling per audio second of the given input, which has no default (estimateCost returns null without audioSeconds)"
   }

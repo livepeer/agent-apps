@@ -311,7 +311,7 @@
       "model_id": "fal-ai/flux-2-trainer",
       "capacity": 1,
       "size": {
-        "exception": "no catalogue price: no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null"
+        "exception": "no catalogue price: fal's cost of one run ($6.40) is above MAX_APP_USD $4.25, the payment ceiling of one call (LPA-850 decision D2 (a)); not offered until the owner raises the ceiling or splits the run"
       }
     },
     "flux-3-draft-enhance": {
@@ -727,7 +727,7 @@
       "model_id": "fal-ai/flux-lora-portrait-trainer",
       "capacity": 1,
       "size": {
-        "exception": "no catalogue price: no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null"
+        "exception": "no catalogue price: fal's cost of one run ($6.00) is above MAX_APP_USD $4.25, the payment ceiling of one call (LPA-850 decision D2 (a)); not offered until the owner raises the ceiling or splits the run"
       }
     },
     "flux-pro": {
@@ -3184,8 +3184,18 @@
     "qwen-2512-lora-training": {
       "model_id": "fal-ai/qwen-image-2512-trainer-v2",
       "capacity": 1,
+      "price": 1.9,
       "size": {
-        "exception": "no catalogue price: no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null"
+        "rule": {
+          "kind": "fixed"
+        },
+        "cost": {
+          "unit_usd": 1.9
+        },
+        "defaults": {},
+        "max": 1,
+        "base_max": 1.0,
+        "variants": []
       }
     },
     "qwen-image-3-edit": {
@@ -4289,8 +4299,18 @@
     "wan-22-i2v-lora-training": {
       "model_id": "fal-ai/wan-22-trainer/i2v-a14b",
       "capacity": 1,
+      "price": 2.0,
       "size": {
-        "exception": "no catalogue price: no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null"
+        "rule": {
+          "kind": "fixed"
+        },
+        "cost": {
+          "unit_usd": 2.0
+        },
+        "defaults": {},
+        "max": 1,
+        "base_max": 1.0,
+        "variants": []
       }
     },
     "wan-22-t2v-lora": {
@@ -4318,8 +4338,18 @@
     "wan-22-t2v-lora-training": {
       "model_id": "fal-ai/wan-22-trainer/t2v-a14b",
       "capacity": 1,
+      "price": 1.6,
       "size": {
-        "exception": "no catalogue price: no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null"
+        "rule": {
+          "kind": "fixed"
+        },
+        "cost": {
+          "unit_usd": 1.6
+        },
+        "defaults": {},
+        "max": 1,
+        "base_max": 1.0,
+        "variants": []
       }
     },
     "wan-vace-outpaint": {

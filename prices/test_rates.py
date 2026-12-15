@@ -89,8 +89,7 @@ def test_the_exception_models_are_the_ones_with_no_provable_cost():
     assert set(RATES["exceptions"]) == {
         "bria-video-bg-remove-rt", "flux-2-lora-training", "flux-3-draft-enhance", "flux-portrait-lora-training",
         "gemini-image", "gemini-text", "marlin-video", "nemotron-omni-audio", "nemotron-omni-video",
-        "nemotron-omni-vision", "qwen-2512-lora-training", "seed-audio", "wan-22-i2v-lora-training",
-        "wan-22-t2v-lora-training", "wan-vace-outpaint", "whisper-word", "wizper",
+        "nemotron-omni-vision", "seed-audio", "wan-vace-outpaint", "whisper-word", "wizper",
     }
 
 

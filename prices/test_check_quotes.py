@@ -223,8 +223,17 @@ def test_a_capability_with_no_listed_price_is_refused_not_quoted_at_zero():
     assert cq.local_quote({"capability": "wizper", "params": {}}, TABLES)["reason"] == "unpriced"
 
 
+def test_three_lora_trainers_are_offered_at_their_listed_price():
+    listed = {"qwen-2512-lora-training": 1.9, "wan-22-i2v-lora-training": 2.0, "wan-22-t2v-lora-training": 1.6}
+    for cap, price in listed.items():
+        got = cq.local_quote({"capability": cap, "params": {}}, TABLES)
+        assert got["offered"] and got["cost_usd"] == got["charge_usd"] == got["charge_expected_usd"] == price, cap
+        assert got["app"] == got["app_max"] == f"storyboard/fal-{cap}"
+        assert any(i["capability"] == cap and i.get("expect") is None for i in SAMPLE["items"]), cap
+
+
 def test_an_expect_refused_item_passes_only_when_the_sdk_refuses():
-    item = {"capability": "flux-2-lora-training", "params": {}, "expect": "refused"}
+    item = {"capability": "wizper", "params": {}, "expect": "refused"}
     local = cq.local_quote(item, TABLES)
     assert cq.compare(item, local, None, strict_listed=False) == ([], [])
     refused = {"capability": item["capability"], "offered": False, "reason": "unpriced"}
@@ -235,7 +244,7 @@ def test_an_expect_refused_item_passes_only_when_the_sdk_refuses():
 
 def test_the_sample_marks_every_unpriced_cap_refused():
     unpriced = {c for c, p in TABLES["listed"].items() if not p > 0}
-    assert unpriced >= {"flux-2-lora-training", "wan-22-t2v-lora-training"}
+    assert unpriced >= {"flux-2-lora-training", "flux-portrait-lora-training", "wizper", "whisper-word"}
     marked = {i["capability"] for i in SAMPLE["items"] if i.get("expect") == "refused"}
     assert marked == unpriced
 
