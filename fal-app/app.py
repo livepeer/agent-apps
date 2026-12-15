@@ -196,10 +196,93 @@ class SizeAboveVariant(web.HTTPClientError):
 
 
 def size_checked(meta: dict) -> bool:
-    """Whether a job on this registration is size-checked: always when FAL_SIZE_VARIANTS is on (the fleet; exactly
-    simple-infra's phase-2 runner), and for any entry with_variants marked `sized` (a Control Center runtime host,
-    whose fal.toml always lists the variants, so its variant apps must refuse what their price does not cover)."""
+    """Whether a job on this registration gets the phase-2 size check (size_refusal): when FAL_SIZE_VARIANTS is on
+    (the fleet; exactly simple-infra's phase-2 runner), or for an entry with_variants marked `sized`. A Control
+    Center runtime host builds its catalog with managed_variants instead, which marks nothing `sized`: with the flag
+    unset it behaves as on agent-apps main (managed_size_refusal)."""
     return size_variants_enabled() or bool(meta.get("sized"))
+
+
+def managed_variants(catalog: dict) -> dict:
+    """The catalog a Control Center runtime host serves (fal.toml lists every variant as an app): the base entries
+    unchanged, so a base app is not size-checked and gets no fal default injected (as on agent-apps main), plus one
+    entry per size variant, marked `managed_variant`, which managed_size_refusal checks with main's semantics.
+    Owner decision 2026-12-15 (LPA-850): PR 1 does not change what LCC operators pay."""
+    out = dict(catalog)
+    for cap, base in catalog.items():
+        if not isinstance(base, dict) or not isinstance(base.get("size"), dict) or base["size"].get("exception"):
+            continue
+        try:
+            variants = size_variants.variants_of(cap, base)
+        except (KeyError, TypeError, ValueError) as exc:
+            log.error("size variants for %s skipped: malformed size block (%s)", cap, exc)
+            continue
+        for v in variants:
+            if v["name"] in catalog:
+                log.error("size variant %s skipped: a model has that name", v["name"])
+                continue
+            out[v["name"]] = {**base, "price": v["price"], "variant_of": cap, "variant": v, "managed_variant": True}
+    return out
+
+
+def _covered_quantity(size: dict, args: dict, price: float) -> float | None:
+    """The largest quantity of this request (its other arguments as sent) whose fal cost `price` covers: the
+    variant's `max` in main's terms. None when no quantity is covered or the cost cannot be worked out."""
+    def cost(q):
+        c, _, reason = size_variants.request_cost(size, args, quantity=q, limits=False)
+        return None if reason is not None else c
+
+    low_cost = cost(0.0)
+    if low_cost is None or not size_variants.covers(price, low_cost):
+        return None
+    low, high = 0.0, max(float(size.get("max") or 0.0), 1.0)
+    while (c := cost(high)) is not None and size_variants.covers(price, c) and high < 1e9:
+        low, high = high, high * 2
+    for _ in range(80):
+        mid = (low + high) / 2
+        c = cost(mid)
+        if c is not None and size_variants.covers(price, c):
+            low = mid
+        else:
+            high = mid
+    return round(low, 6)
+
+
+def managed_size_refusal(meta: dict, payload: dict) -> dict | None:
+    """A Control Center variant with FAL_SIZE_VARIANTS unset: main's check (agent-apps 6e8f523 size_refusal). None
+    when the request fits; else main's 413 body. Unknown size, an unrated tier, or a size above the variant's max is
+    refused, on the top variant and on an input-length variant too (no exceptions, as on main).
+
+    A variant main also served (it has `phase1_max`) runs main's own check, size_phase1 (main's size_variants.py,
+    byte for byte), on main's rule. A variant new in phase 2 has no quantity max: its max is the largest quantity
+    its price covers at the request's other arguments, and the request must cost no more than its price."""
+    size, variant = meta.get("size") or {}, meta["variant"]
+    args = build_input(payload, meta)
+    rule = size.get("phase1_rule")
+    if "phase1_max" in variant and isinstance(rule, dict):
+        import size_phase1
+
+        limit = float(variant["phase1_max"])
+        ok, quantity, reason = size_phase1.check({"rule": rule}, {**variant, "max": limit}, args)
+    else:
+        price = float(meta.get("price") or 0.0)
+        cost, quantity, why = size_variants.request_cost(size, args)
+        limit = _covered_quantity(size, args, price)
+        ok = why is None and size_variants.covers(price, cost)
+        if why == size_variants.UNPRICED:
+            tier = (size.get("cost") or {}).get("tier") or {}
+            quantity, reason = None, f"{tier.get('param')} must be one of {sorted(tier.get('rates') or {})} on this variant"
+        elif why == size_variants.UNKNOWN or (why is not None and quantity is None):
+            quantity, reason = None, "the request size cannot be worked out"
+        elif not ok:
+            reason = f"the request is {quantity:g} units, above this variant's {_fmt(limit)}"
+        else:
+            reason = ""
+    log.info("size variant=%s max=%s quantity=%s fits=%s", variant["name"], _fmt(limit), _fmt(quantity), ok)
+    if ok:
+        return None
+    return {"error": f"request too large for this offering: {reason}", "model_id": meta.get("model_id"),
+            "code": "size_above_variant", "variant": variant["name"], "max": limit, "quantity": quantity}
 
 
 # The provider queue can hold a request for many minutes before it starts
@@ -994,7 +1077,13 @@ def add_fal_routes(app, sessions, route=None):
             raise web.HTTPBadRequest(text="model_id is required")
         if backend.meta.get("model_id") and payload["model_id"] != backend.meta["model_id"]:
             raise web.HTTPBadRequest(text="model_id does not match the reserved offering")
-        if size_checked(backend.meta) and (refusal := size_refusal(backend.meta, payload)) is not None:
+        if size_checked(backend.meta):
+            refusal = size_refusal(backend.meta, payload)
+        elif backend.meta.get("managed_variant"):
+            refusal = managed_size_refusal(backend.meta, payload)
+        else:
+            refusal = None
+        if refusal is not None:
             raise SizeAboveVariant(text=json.dumps(refusal), content_type="application/json")
 
     async def generate(request):

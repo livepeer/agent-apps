@@ -57,8 +57,12 @@ def main():
 
 
 def load_catalogs(context):
-    models = json.loads((context / "models.json").read_text(), parse_float=Decimal)["models"]
-    tools = json.loads((context / "tools.json").read_text(), parse_float=Decimal)
+    return load_catalog_files(context / "models.json", context / "tools.json")
+
+
+def load_catalog_files(models_path, tools_path):
+    models = json.loads(Path(models_path).read_text(), parse_float=Decimal)["models"]
+    tools = json.loads(Path(tools_path).read_text(), parse_float=Decimal)
     fal_models = {}
     for name, model in sorted(models.items()):
         # A definition needs a price for every app: a zero-capacity model, or one the catalogue does not price

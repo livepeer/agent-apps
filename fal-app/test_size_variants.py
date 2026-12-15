@@ -351,12 +351,13 @@ async def test_with_the_flag_off_a_base_app_runs_what_main_ran(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_a_control_center_variant_is_checked_without_the_flag(monkeypatch):
-    """A Control Center runtime host lists every variant in fal.toml (runtime-app/entry.py applies with_variants),
-    so its variant apps refuse what their price does not cover even though FAL_SIZE_VARIANTS is not set."""
+    """A Control Center runtime host lists every variant in fal.toml (runtime-app/entry.py applies
+    managed_variants), so its variant apps refuse a request above their max (main's check) even though
+    FAL_SIZE_VARIANTS is not set."""
     monkeypatch.delenv("FAL_SIZE_VARIANTS", raising=False)
     provider = Provider()
     monkeypatch.setattr(fal_app.fal_client, "submit_async", provider.submit, raising=False)
-    catalog = fal_app.with_variants({"kling-o3-i2v": MODELS["kling-o3-i2v"]})
+    catalog = fal_app.managed_variants({"kling-o3-i2v": MODELS["kling-o3-i2v"]})
     client, _ = await _client(catalog, VARIANT)
     try:
         resp = await client.post("/generate", json={"model_id": MODEL_ID, "prompt": "p", "duration": "10"})

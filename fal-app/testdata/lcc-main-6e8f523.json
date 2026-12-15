@@ -1,0 +1,455 @@
+{
+ "_what": "LCC size results of agent-apps origin/main 6e8f523 (fal-app size_refusal and build_input on main's catalog), generated once from that commit; the LCC parity test compares this PR's managed host with them.",
+ "cases": [
+  {
+   "app": "flux-dev",
+   "fal_args": {
+    "prompt": "p"
+   },
+   "payload": {
+    "model_id": "fal-ai/flux/dev",
+    "prompt": "p"
+   },
+   "refusal": null
+  },
+  {
+   "app": "flux-dev",
+   "fal_args": {
+    "image_size": "square_hd",
+    "num_images": 4,
+    "prompt": "p"
+   },
+   "payload": {
+    "image_size": "square_hd",
+    "model_id": "fal-ai/flux/dev",
+    "num_images": 4,
+    "prompt": "p"
+   },
+   "refusal": null
+  },
+  {
+   "app": "kling-o3-i2v",
+   "fal_args": {
+    "duration": "15",
+    "image_url": "https://x/a.png",
+    "prompt": "p"
+   },
+   "payload": {
+    "duration": "15",
+    "image_url": "https://x/a.png",
+    "model_id": "fal-ai/kling-video/o3/standard/image-to-video",
+    "prompt": "p"
+   },
+   "refusal": null
+  },
+  {
+   "app": "sonilo-t2m",
+   "fal_args": {
+    "duration": 900,
+    "prompt": "p"
+   },
+   "payload": {
+    "duration": 900,
+    "model_id": "sonilo/v1.1/text-to-music",
+    "prompt": "p"
+   },
+   "refusal": null
+  },
+  {
+   "app": "lipsync",
+   "fal_args": {
+    "audio_url": "https://x/a.mp3",
+    "video_url": "https://x/a.mp4"
+   },
+   "payload": {
+    "audio_url": "https://x/a.mp3",
+    "model_id": "fal-ai/sync-lipsync/v3",
+    "video_url": "https://x/a.mp4"
+   },
+   "refusal": null
+  },
+  {
+   "app": "seedance-25-t2v",
+   "fal_args": {
+    "prompt": "p",
+    "resolution": "1080p"
+   },
+   "payload": {
+    "model_id": "bytedance/seedance-2.5/text-to-video",
+    "prompt": "p",
+    "resolution": "1080p"
+   },
+   "refusal": null
+  },
+  {
+   "app": "chatterbox-tts",
+   "fal_args": {
+    "text": "hello"
+   },
+   "payload": {
+    "model_id": "fal-ai/chatterbox/text-to-speech",
+    "text": "hello"
+   },
+   "refusal": null
+  },
+  {
+   "app": "kling-o3-i2v--8s",
+   "fal_args": {
+    "duration": "8",
+    "image_url": "https://x/a.png",
+    "prompt": "p"
+   },
+   "payload": {
+    "duration": "8",
+    "image_url": "https://x/a.png",
+    "model_id": "fal-ai/kling-video/o3/standard/image-to-video",
+    "prompt": "p"
+   },
+   "refusal": null
+  },
+  {
+   "app": "kling-o3-i2v--8s",
+   "fal_args": {
+    "duration": "10",
+    "image_url": "https://x/a.png",
+    "prompt": "p"
+   },
+   "payload": {
+    "duration": "10",
+    "image_url": "https://x/a.png",
+    "model_id": "fal-ai/kling-video/o3/standard/image-to-video",
+    "prompt": "p"
+   },
+   "refusal": {
+    "code": "size_above_variant",
+    "error": "request too large for this offering: the request is 10 units, above this variant's 8",
+    "max": 8.0,
+    "model_id": "fal-ai/kling-video/o3/standard/image-to-video",
+    "quantity": 10.0,
+    "variant": "kling-o3-i2v--8s"
+   }
+  },
+  {
+   "app": "kling-o3-i2v--8s",
+   "fal_args": {
+    "duration": "long",
+    "image_url": "https://x/a.png",
+    "prompt": "p"
+   },
+   "payload": {
+    "duration": "long",
+    "image_url": "https://x/a.png",
+    "model_id": "fal-ai/kling-video/o3/standard/image-to-video",
+    "prompt": "p"
+   },
+   "refusal": {
+    "code": "size_above_variant",
+    "error": "request too large for this offering: the request size cannot be worked out",
+    "max": 8.0,
+    "model_id": "fal-ai/kling-video/o3/standard/image-to-video",
+    "quantity": null,
+    "variant": "kling-o3-i2v--8s"
+   }
+  },
+  {
+   "app": "kling-o3-i2v--8s",
+   "fal_args": {
+    "image_url": "https://x/a.png",
+    "prompt": "p"
+   },
+   "payload": {
+    "image_url": "https://x/a.png",
+    "model_id": "fal-ai/kling-video/o3/standard/image-to-video",
+    "prompt": "p"
+   },
+   "refusal": null
+  },
+  {
+   "app": "kling-o3-i2v--5s",
+   "fal_args": {
+    "duration": "6",
+    "image_url": "https://x/a.png",
+    "prompt": "p"
+   },
+   "payload": {
+    "duration": "6",
+    "image_url": "https://x/a.png",
+    "model_id": "fal-ai/kling-video/o3/standard/image-to-video",
+    "prompt": "p"
+   },
+   "refusal": {
+    "code": "size_above_variant",
+    "error": "request too large for this offering: the request is 6 units, above this variant's 5",
+    "max": 5.0,
+    "model_id": "fal-ai/kling-video/o3/standard/image-to-video",
+    "quantity": 6.0,
+    "variant": "kling-o3-i2v--5s"
+   }
+  },
+  {
+   "app": "kling-o3-i2v--15s",
+   "fal_args": {
+    "duration": "20",
+    "image_url": "https://x/a.png",
+    "prompt": "p"
+   },
+   "payload": {
+    "duration": "20",
+    "image_url": "https://x/a.png",
+    "model_id": "fal-ai/kling-video/o3/standard/image-to-video",
+    "prompt": "p"
+   },
+   "refusal": {
+    "code": "size_above_variant",
+    "error": "request too large for this offering: the request is 20 units, above this variant's 15",
+    "max": 15.0,
+    "model_id": "fal-ai/kling-video/o3/standard/image-to-video",
+    "quantity": 20.0,
+    "variant": "kling-o3-i2v--15s"
+   }
+  },
+  {
+   "app": "kling-o3-i2v--15s",
+   "fal_args": {
+    "duration": "15",
+    "image_url": "https://x/a.png",
+    "prompt": "p"
+   },
+   "payload": {
+    "duration": "15",
+    "image_url": "https://x/a.png",
+    "model_id": "fal-ai/kling-video/o3/standard/image-to-video",
+    "prompt": "p"
+   },
+   "refusal": null
+  },
+  {
+   "app": "sonilo-t2m--600s",
+   "fal_args": {
+    "duration": 900,
+    "prompt": "p"
+   },
+   "payload": {
+    "duration": 900,
+    "model_id": "sonilo/v1.1/text-to-music",
+    "prompt": "p"
+   },
+   "refusal": {
+    "code": "size_above_variant",
+    "error": "request too large for this offering: the request is 900 units, above this variant's 600",
+    "max": 600.0,
+    "model_id": "sonilo/v1.1/text-to-music",
+    "quantity": 900.0,
+    "variant": "sonilo-t2m--600s"
+   }
+  },
+  {
+   "app": "sonilo-t2m--600s",
+   "fal_args": {
+    "duration": "abc",
+    "prompt": "p"
+   },
+   "payload": {
+    "duration": "abc",
+    "model_id": "sonilo/v1.1/text-to-music",
+    "prompt": "p"
+   },
+   "refusal": {
+    "code": "size_above_variant",
+    "error": "request too large for this offering: the request size cannot be worked out",
+    "max": 600.0,
+    "model_id": "sonilo/v1.1/text-to-music",
+    "quantity": null,
+    "variant": "sonilo-t2m--600s"
+   }
+  },
+  {
+   "app": "sonilo-t2m--60s",
+   "fal_args": {
+    "duration": 61,
+    "prompt": "p"
+   },
+   "payload": {
+    "duration": 61,
+    "model_id": "sonilo/v1.1/text-to-music",
+    "prompt": "p"
+   },
+   "refusal": {
+    "code": "size_above_variant",
+    "error": "request too large for this offering: the request is 61 units, above this variant's 60",
+    "max": 60.0,
+    "model_id": "sonilo/v1.1/text-to-music",
+    "quantity": 61.0,
+    "variant": "sonilo-t2m--60s"
+   }
+  },
+  {
+   "app": "mirelo-sfx--60s",
+   "fal_args": {
+    "duration": 61,
+    "video_url": "https://x/a.mp4"
+   },
+   "payload": {
+    "duration": 61,
+    "model_id": "Mirelo-AI/sfx1.6/text-to-audio",
+    "video_url": "https://x/a.mp4"
+   },
+   "refusal": {
+    "code": "size_above_variant",
+    "error": "request too large for this offering: the request is 61 units, above this variant's 60",
+    "max": 60.0,
+    "model_id": "Mirelo-AI/sfx1.6/text-to-audio",
+    "quantity": 61.0,
+    "variant": "mirelo-sfx--60s"
+   }
+  },
+  {
+   "app": "pixverse-transition--15s",
+   "fal_args": {
+    "duration": 16,
+    "first_image_url": "https://x/a.png",
+    "prompt": "p"
+   },
+   "payload": {
+    "duration": 16,
+    "first_image_url": "https://x/a.png",
+    "model_id": "fal-ai/pixverse/c1/transition",
+    "prompt": "p"
+   },
+   "refusal": {
+    "code": "size_above_variant",
+    "error": "request too large for this offering: the request is 16 units, above this variant's 15",
+    "max": 15.0,
+    "model_id": "fal-ai/pixverse/c1/transition",
+    "quantity": 16.0,
+    "variant": "pixverse-transition--15s"
+   }
+  },
+  {
+   "app": "veo-t2v--6s",
+   "fal_args": {
+    "duration": "8s",
+    "prompt": "p"
+   },
+   "payload": {
+    "duration": "8s",
+    "model_id": "fal-ai/veo3.1/fast",
+    "prompt": "p"
+   },
+   "refusal": {
+    "code": "size_above_variant",
+    "error": "request too large for this offering: the request is 8 units, above this variant's 6",
+    "max": 6.0,
+    "model_id": "fal-ai/veo3.1/fast",
+    "quantity": 8.0,
+    "variant": "veo-t2v--6s"
+   }
+  },
+  {
+   "app": "veo-t2v--6s",
+   "fal_args": {
+    "duration": "6s",
+    "prompt": "p"
+   },
+   "payload": {
+    "duration": "6s",
+    "model_id": "fal-ai/veo3.1/fast",
+    "prompt": "p"
+   },
+   "refusal": null
+  },
+  {
+   "app": "seedance-25-i2v--5s",
+   "fal_args": {
+    "duration": "5",
+    "image_url": "https://x/a.png",
+    "prompt": "p"
+   },
+   "payload": {
+    "duration": "5",
+    "image_url": "https://x/a.png",
+    "model_id": "bytedance/seedance-2.5/image-to-video",
+    "prompt": "p"
+   },
+   "refusal": null
+  },
+  {
+   "app": "seedance-25-i2v--5s",
+   "fal_args": {
+    "duration": "6",
+    "image_url": "https://x/a.png",
+    "prompt": "p"
+   },
+   "payload": {
+    "duration": "6",
+    "image_url": "https://x/a.png",
+    "model_id": "bytedance/seedance-2.5/image-to-video",
+    "prompt": "p"
+   },
+   "refusal": {
+    "code": "size_above_variant",
+    "error": "request too large for this offering: the request is 6 units, above this variant's 5",
+    "max": 5.0,
+    "model_id": "bytedance/seedance-2.5/image-to-video",
+    "quantity": 6.0,
+    "variant": "seedance-25-i2v--5s"
+   }
+  },
+  {
+   "app": "seedance-mini-ref2v--15s",
+   "fal_args": {
+    "duration": "auto",
+    "prompt": "p"
+   },
+   "payload": {
+    "duration": "auto",
+    "model_id": "bytedance/seedance-2.0/mini/reference-to-video",
+    "prompt": "p"
+   },
+   "refusal": null
+  },
+  {
+   "app": "kling-o3-t2v--15s",
+   "fal_args": {
+    "duration": "16",
+    "prompt": "p"
+   },
+   "payload": {
+    "duration": "16",
+    "model_id": "fal-ai/kling-video/o3/standard/text-to-video",
+    "prompt": "p"
+   },
+   "refusal": {
+    "code": "size_above_variant",
+    "error": "request too large for this offering: the request is 16 units, above this variant's 15",
+    "max": 15.0,
+    "model_id": "fal-ai/kling-video/o3/standard/text-to-video",
+    "quantity": 16.0,
+    "variant": "kling-o3-t2v--15s"
+   }
+  },
+  {
+   "app": "kling-v3-turbo-i2v--5s",
+   "fal_args": {
+    "duration": "10",
+    "image_url": "https://x/a.png",
+    "prompt": "p"
+   },
+   "payload": {
+    "duration": "10",
+    "image_url": "https://x/a.png",
+    "model_id": "fal-ai/kling-video/v3/turbo/standard/image-to-video",
+    "prompt": "p"
+   },
+   "refusal": {
+    "code": "size_above_variant",
+    "error": "request too large for this offering: the request is 10 units, above this variant's 5",
+    "max": 5.0,
+    "model_id": "fal-ai/kling-video/v3/turbo/standard/image-to-video",
+    "quantity": 10.0,
+    "variant": "kling-v3-turbo-i2v--5s"
+   }
+  }
+ ],
+ "source": "6e8f523"
+}
