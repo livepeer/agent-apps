@@ -7,6 +7,7 @@ on:
       - "live-runner/**"
       - "runtime-app/**"
       - "fal-app/**"
+      - "caps.json"
       - "prices/**"
       - "tool-app/**"
       - "tool-ffmpeg/**"
@@ -77,17 +78,19 @@ jobs:
           python-version: "3.12"
       - name: Rebuild every generated price file and fail on any difference
         run: |
+          python3 prices/caps.py  # LPA-855: caps.json is the one edited file; the inputs below are written from it
           python3 prices/build_rates.py
           python3 prices/sync_prices.py
           python3 prices/build_schemas.py
           python3 prices/build_manifest.py
           python3 prices/check_quotes.py --generate-sample
           python3 runtime-app/route-table/route_table.py
-          git status --porcelain -- prices fal-app/models.json runtime-app/route-table
-          git diff --exit-code -- prices fal-app/models.json runtime-app/route-table
-          test -z "$(git status --porcelain -- prices fal-app/models.json runtime-app/route-table)"
+          git status --porcelain -- caps.json prices fal-app/models.json runtime-app/route-table
+          git diff --exit-code -- caps.json prices fal-app/models.json runtime-app/route-table
+          test -z "$(git status --porcelain -- caps.json prices fal-app/models.json runtime-app/route-table)"
       - name: Offered equals rated, the trimmed fal schema is the projection of the full one, the sample and routes are fresh
         run: |
+          python3 prices/caps.py --check
           python3 prices/build_rates.py --check
           python3 prices/sync_prices.py --check
           python3 prices/build_schemas.py --check

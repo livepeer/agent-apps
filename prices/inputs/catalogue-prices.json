@@ -170,7 +170,7 @@
       "default_charged_per_call_usd": 0.0462
     },
     "eleven-v4-tts": {
-      "per_call_usd": 0.00008,
+      "per_call_usd": 8e-05,
       "charged_per_call_usd": 0.0001,
       "margin_pct": 5,
       "cost_basis": "provider_published",
@@ -185,7 +185,7 @@
       "default_charged_per_call_usd": 0.0185
     },
     "eleven-v4-turbo-tts": {
-      "per_call_usd": 0.00004,
+      "per_call_usd": 4e-05,
       "charged_per_call_usd": 0.0001,
       "margin_pct": 5,
       "cost_basis": "provider_published",
@@ -501,7 +501,7 @@
       "default_charged_per_call_usd": 0.0433
     },
     "gemini-38-flash-lite-tts": {
-      "per_call_usd": 0.00003,
+      "per_call_usd": 3e-05,
       "charged_per_call_usd": 0.0001,
       "margin_pct": 5,
       "cost_basis": "provider_published",
@@ -516,7 +516,7 @@
       "default_charged_per_call_usd": 0.0069
     },
     "gemini-38-flash-tts": {
-      "per_call_usd": 0.000045,
+      "per_call_usd": 4.5e-05,
       "charged_per_call_usd": 0.0001,
       "margin_pct": 5,
       "cost_basis": "provider_published",
@@ -543,11 +543,11 @@
       "default_charged_per_call_usd": 0.046
     },
     "gemini-text": {
-      "per_call_usd": 0.000001,
+      "per_call_usd": 1e-06,
       "charged_per_call_usd": 0.0001,
       "margin_pct": null,
       "cost_basis": "none",
-      "display_price_usd": 0.0000788,
+      "display_price_usd": 7.88e-05,
       "unit": "1000_tokens",
       "min_quantity": 0.002,
       "min_request": {
@@ -555,11 +555,11 @@
         "max_tokens": 1
       },
       "default_quantity": 1,
-      "default_per_call_usd": 0.000079,
+      "default_per_call_usd": 7.9e-05,
       "default_charged_per_call_usd": 0.0001
     },
     "gemini-tts": {
-      "per_call_usd": 0.00005,
+      "per_call_usd": 5e-05,
       "charged_per_call_usd": 0.0001,
       "margin_pct": 5,
       "cost_basis": "provider_published",
@@ -725,7 +725,7 @@
       "default_charged_per_call_usd": 0.9702
     },
     "grok-tts": {
-      "per_call_usd": 0.000015,
+      "per_call_usd": 1.5e-05,
       "charged_per_call_usd": 0.0001,
       "margin_pct": 5,
       "cost_basis": "provider_published",
@@ -945,7 +945,7 @@
       "default_charged_per_call_usd": 0.1155
     },
     "inworld-tts": {
-      "per_call_usd": 0.00001,
+      "per_call_usd": 1e-05,
       "charged_per_call_usd": 0.0001,
       "margin_pct": 5,
       "cost_basis": "provider_published",
@@ -1499,7 +1499,7 @@
       "default_charged_per_call_usd": 0.0578
     },
     "marlin-video": {
-      "per_call_usd": 0.00003,
+      "per_call_usd": 3e-05,
       "charged_per_call_usd": 0.0001,
       "margin_pct": 5,
       "cost_basis": "provider_published",
@@ -1704,7 +1704,7 @@
       "default_charged_per_call_usd": 0.0008
     },
     "nemotron-omni": {
-      "per_call_usd": 0.00002,
+      "per_call_usd": 2e-05,
       "charged_per_call_usd": 0.0001,
       "margin_pct": 5,
       "cost_basis": "provider_published",
@@ -1720,7 +1720,7 @@
       "default_charged_per_call_usd": 0.0234
     },
     "nemotron-omni-audio": {
-      "per_call_usd": 0.00002,
+      "per_call_usd": 2e-05,
       "charged_per_call_usd": 0.0001,
       "margin_pct": 5,
       "cost_basis": "provider_published",
@@ -1736,7 +1736,7 @@
       "default_charged_per_call_usd": 0.0234
     },
     "nemotron-omni-video": {
-      "per_call_usd": 0.000012,
+      "per_call_usd": 1.2e-05,
       "charged_per_call_usd": 0.0001,
       "margin_pct": 5,
       "cost_basis": "provider_published",
@@ -1752,7 +1752,7 @@
       "default_charged_per_call_usd": 0.014
     },
     "nemotron-omni-vision": {
-      "per_call_usd": 0.000012,
+      "per_call_usd": 1.2e-05,
       "charged_per_call_usd": 0.0001,
       "margin_pct": 5,
       "cost_basis": "provider_published",

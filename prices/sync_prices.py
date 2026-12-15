@@ -11,7 +11,8 @@ defaults to inject, the largest quantity allowed, and its price ladder (variants
 `exceptions` gets `size: {"exception": <reason>}`: its jobs keep today's base app and price, logged as unpriced.
 
 inputs/catalogue-prices.json was exported from the retired livepeer-agent repo (its `_source` records the commit).
-It is now a maintained input here (LPA-850): a price is changed in it by PR and rebuilt, never edited in models.json.
+It is now written from caps.json by prices/caps.py (LPA-855): a price is changed in caps.json by PR and rebuilt,
+never edited here or in models.json.
 models.json advertises one fixed USD price per call (unit `fixed`), so `price` is the provider cost (the Agent's cost
 basis, without its markup) of one call at its default request; the user is charged that cost plus the Agent's markup.
 A capability the catalogue does not price keeps whatever models.json has.
