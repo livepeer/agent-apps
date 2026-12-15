@@ -56,7 +56,7 @@ def test_prune_refuses_a_document_without_an_input_schema():
 
 
 def _args(**kw):
-    base = dict(cap="x-i2v", endpoint="fal-ai/x", kind="video", modality="i2v", capacity=2, unit="second",
+    base = dict(cap="x-i2v", endpoint="fal-ai/x", output_kind="video", modality="i2v", capacity=2, unit="second",
                 unit_usd=0.1, min_quantity=1, default_quantity=5, unpriced=None)
     return argparse.Namespace(**{**base, **kw})
 

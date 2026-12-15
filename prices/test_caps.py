@@ -31,7 +31,7 @@ def test_a_cap_cannot_be_both_priced_and_unpriced():
 
 def test_a_new_cap_reaches_the_app_list():
     doc = json.loads(caps.CAPS.read_text())
-    doc["caps"]["new-cap"] = {"kind": "image", "modality": "t2i", "status": "active",
+    doc["caps"]["new-cap"] = {"output_kind": "image", "modality": "t2i", "status": "active",
                               "fal": {"model_id": "fal-ai/new", "capacity": 1}}
     models = json.loads(caps.split(doc)[caps.MODELS])["models"]
     assert models["new-cap"] == {"model_id": "fal-ai/new", "capacity": 1}
@@ -61,7 +61,7 @@ def test_a_retired_cap_gets_no_runner_and_names_an_active_replacement():
         ({"status": "retired", "replacement": "no-such-cap"}, "replacement must name an active cap"),
         ({"replacement": "flux-schnell"}, "only a retired cap has a replacement"),
         ({"status": "gone"}, "status must be one of"),
-        ({"kind": "picture"}, "kind must be one of"),
+        ({"output_kind": "picture"}, "output_kind must be one of"),
         ({"modality": ""}, "modality must be a nonempty string"),
     ],
 )

@@ -315,7 +315,7 @@
   },
   "caps": {
     "bernini-r-edit": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "edit",
       "status": "active",
       "fal": {
@@ -336,7 +336,7 @@
       }
     },
     "bernini-r-edit-image": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "t2i",
       "status": "active",
       "fal": {
@@ -358,7 +358,7 @@
       }
     },
     "bernini-r-ref-edit": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "edit",
       "status": "active",
       "fal": {
@@ -379,7 +379,7 @@
       }
     },
     "bernini-r-ref2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "ref2v",
       "status": "active",
       "fal": {
@@ -400,7 +400,7 @@
       }
     },
     "bernini-r-t2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "t2v",
       "status": "active",
       "fal": {
@@ -421,7 +421,7 @@
       }
     },
     "bg-remove": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "t2i",
       "status": "active",
       "fal": {
@@ -439,7 +439,7 @@
       }
     },
     "bria-video-bg-remove": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "bg-remove",
       "status": "active",
       "fal": {
@@ -460,7 +460,7 @@
       }
     },
     "bria-video-bg-remove-rt": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "t2v",
       "status": "active",
       "fal": {
@@ -481,7 +481,7 @@
       }
     },
     "chatterbox-tts": {
-      "kind": "audio",
+      "output_kind": "audio",
       "modality": "tts",
       "status": "active",
       "fal": {
@@ -504,7 +504,7 @@
       "min_billed_units": 1
     },
     "cosmos-3-i2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "i2v",
       "status": "active",
       "fal": {
@@ -525,7 +525,7 @@
       }
     },
     "cosmos-3-image": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "t2i",
       "status": "active",
       "fal": {
@@ -543,7 +543,7 @@
       }
     },
     "eleven-v4-tts": {
-      "kind": "audio",
+      "output_kind": "audio",
       "modality": "tts",
       "status": "active",
       "fal": {
@@ -564,7 +564,7 @@
       }
     },
     "eleven-v4-turbo-tts": {
-      "kind": "audio",
+      "output_kind": "audio",
       "modality": "tts",
       "status": "active",
       "fal": {
@@ -585,7 +585,7 @@
       }
     },
     "fashn-tryon": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "t2i",
       "status": "active",
       "fal": {
@@ -603,7 +603,7 @@
       }
     },
     "flux-2-lora": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "lora",
       "status": "active",
       "fal": {
@@ -625,7 +625,7 @@
       }
     },
     "flux-2-lora-training": {
-      "kind": "file",
+      "output_kind": "file",
       "modality": "train",
       "status": "active",
       "fal": {
@@ -635,7 +635,7 @@
       "unpriced": "no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null"
     },
     "flux-3-draft-enhance": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "edit",
       "status": "active",
       "fal": {
@@ -656,7 +656,7 @@
       }
     },
     "flux-3-draft-extend": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "extend",
       "status": "active",
       "fal": {
@@ -674,7 +674,7 @@
       }
     },
     "flux-3-draft-i2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "i2v",
       "status": "active",
       "fal": {
@@ -692,7 +692,7 @@
       }
     },
     "flux-3-draft-keyframes": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "transition",
       "status": "active",
       "fal": {
@@ -710,7 +710,7 @@
       }
     },
     "flux-3-draft-t2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "t2v",
       "status": "active",
       "fal": {
@@ -728,7 +728,7 @@
       }
     },
     "flux-3-draft-transition": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "transition",
       "status": "active",
       "fal": {
@@ -746,7 +746,7 @@
       }
     },
     "flux-3-extend": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "extend",
       "status": "active",
       "fal": {
@@ -771,7 +771,7 @@
       "resolution_pins": "720p"
     },
     "flux-3-i2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "i2v",
       "status": "active",
       "fal": {
@@ -796,7 +796,7 @@
       "resolution_pins": "720p"
     },
     "flux-3-image-edit": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "edit",
       "status": "active",
       "fal": {
@@ -827,7 +827,7 @@
       "resolution_pins": "1k"
     },
     "flux-3-image-t2i": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "t2i",
       "status": "active",
       "fal": {
@@ -856,7 +856,7 @@
       "resolution_pins": "1k"
     },
     "flux-3-keyframes": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "transition",
       "status": "active",
       "fal": {
@@ -881,7 +881,7 @@
       "resolution_pins": "720p"
     },
     "flux-3-t2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "t2v",
       "status": "active",
       "fal": {
@@ -906,7 +906,7 @@
       "resolution_pins": "720p"
     },
     "flux-3-transition": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "transition",
       "status": "active",
       "fal": {
@@ -931,7 +931,7 @@
       "resolution_pins": "720p"
     },
     "flux-dev": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "t2i",
       "status": "active",
       "fal": {
@@ -953,7 +953,7 @@
       }
     },
     "flux-erase": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "erase",
       "status": "active",
       "fal": {
@@ -971,7 +971,7 @@
       }
     },
     "flux-fill": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "fill",
       "status": "active",
       "fal": {
@@ -993,7 +993,7 @@
       }
     },
     "flux-flex": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "t2i",
       "status": "active",
       "fal": {
@@ -1015,7 +1015,7 @@
       }
     },
     "flux-lora-training": {
-      "kind": "file",
+      "output_kind": "file",
       "modality": "train",
       "status": "active",
       "fal": {
@@ -1033,7 +1033,7 @@
       }
     },
     "flux-portrait-lora-training": {
-      "kind": "file",
+      "output_kind": "file",
       "modality": "train",
       "status": "active",
       "fal": {
@@ -1043,7 +1043,7 @@
       "unpriced": "no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null"
     },
     "flux-pro": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "t2i",
       "status": "active",
       "fal": {
@@ -1061,7 +1061,7 @@
       }
     },
     "flux-schnell": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "t2i",
       "status": "active",
       "fal": {
@@ -1083,7 +1083,7 @@
       }
     },
     "flux-vto": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "vto",
       "status": "active",
       "fal": {
@@ -1101,7 +1101,7 @@
       }
     },
     "gemini-38-flash-lite-tts": {
-      "kind": "audio",
+      "output_kind": "audio",
       "modality": "tts",
       "status": "active",
       "fal": {
@@ -1122,7 +1122,7 @@
       }
     },
     "gemini-38-flash-tts": {
-      "kind": "audio",
+      "output_kind": "audio",
       "modality": "tts",
       "status": "active",
       "fal": {
@@ -1143,7 +1143,7 @@
       }
     },
     "gemini-image": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "t2i",
       "status": "active",
       "fal": {
@@ -1161,7 +1161,7 @@
       }
     },
     "gemini-text": {
-      "kind": "text",
+      "output_kind": "text",
       "modality": "text",
       "status": "active",
       "fal": {
@@ -1186,7 +1186,7 @@
       }
     },
     "gemini-tts": {
-      "kind": "audio",
+      "output_kind": "audio",
       "modality": "tts",
       "status": "active",
       "fal": {
@@ -1207,7 +1207,7 @@
       }
     },
     "gpt-image": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "t2i",
       "status": "active",
       "fal": {
@@ -1225,7 +1225,7 @@
       }
     },
     "gpt-image-edit": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "edit",
       "status": "active",
       "fal": {
@@ -1245,7 +1245,7 @@
       }
     },
     "grok-image-2": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "t2i",
       "status": "active",
       "fal": {
@@ -1273,7 +1273,7 @@
       "resolution_pins": "1k"
     },
     "grok-image-2-edit": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "edit",
       "status": "active",
       "fal": {
@@ -1301,7 +1301,7 @@
       "resolution_pins": "1k"
     },
     "grok-imagine-edit": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "edit",
       "status": "active",
       "fal": {
@@ -1319,7 +1319,7 @@
       }
     },
     "grok-imagine-lite-i2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "i2v",
       "status": "active",
       "fal": {
@@ -1351,7 +1351,7 @@
       "resolution_pins": "480p"
     },
     "grok-imagine-lite-t2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "t2v",
       "status": "active",
       "fal": {
@@ -1383,7 +1383,7 @@
       "resolution_pins": "480p"
     },
     "grok-imagine-quality": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "t2i",
       "status": "active",
       "fal": {
@@ -1401,7 +1401,7 @@
       }
     },
     "grok-imagine-video": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "i2v",
       "status": "active",
       "fal": {
@@ -1429,7 +1429,7 @@
       "resolution_pins": "720p"
     },
     "grok-imagine-video-ref2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "ref2v",
       "status": "active",
       "fal": {
@@ -1451,7 +1451,7 @@
       "resolution_pins": "720p"
     },
     "grok-imagine-video-t2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "t2v",
       "status": "active",
       "fal": {
@@ -1479,7 +1479,7 @@
       "resolution_pins": "720p"
     },
     "grok-tts": {
-      "kind": "audio",
+      "output_kind": "audio",
       "modality": "tts",
       "status": "active",
       "fal": {
@@ -1500,7 +1500,7 @@
       }
     },
     "h3-max-3d2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "edit",
       "status": "active",
       "fal": {
@@ -1535,7 +1535,7 @@
       "resolution_pins": "480P"
     },
     "h3-max-extend": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "extend",
       "status": "active",
       "fal": {
@@ -1569,7 +1569,7 @@
       "resolution_pins": "480P"
     },
     "h3-max-insert": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "edit",
       "status": "active",
       "fal": {
@@ -1601,7 +1601,7 @@
       "resolution_pins": "480p"
     },
     "h3-max-recast": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "edit",
       "status": "active",
       "fal": {
@@ -1633,7 +1633,7 @@
       "resolution_pins": "768P"
     },
     "heygen-filler-removal": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "edit",
       "status": "active",
       "fal": {
@@ -1653,7 +1653,7 @@
       "min_billed_units": 60
     },
     "heygen-translate-precision": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "translate",
       "status": "active",
       "fal": {
@@ -1674,7 +1674,7 @@
       }
     },
     "heygen-translate-speed": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "translate",
       "status": "active",
       "fal": {
@@ -1695,7 +1695,7 @@
       }
     },
     "heygen-twin": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "t2v",
       "status": "active",
       "fal": {
@@ -1716,7 +1716,7 @@
       }
     },
     "ideogram-bg-remove": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "bg-remove",
       "status": "active",
       "fal": {
@@ -1734,7 +1734,7 @@
       }
     },
     "ideogram-v4": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "t2i",
       "status": "active",
       "fal": {
@@ -1756,7 +1756,7 @@
       }
     },
     "ideogram-v45": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "t2i",
       "status": "active",
       "fal": {
@@ -1788,7 +1788,7 @@
       }
     },
     "ideogram-v45-edit": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "edit",
       "status": "active",
       "fal": {
@@ -1821,7 +1821,7 @@
       }
     },
     "illusion-diffusion": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "t2i",
       "status": "active",
       "fal": {
@@ -1839,7 +1839,7 @@
       }
     },
     "instant-id": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "t2i",
       "status": "active",
       "fal": {
@@ -1861,7 +1861,7 @@
       }
     },
     "inworld-tts": {
-      "kind": "audio",
+      "output_kind": "audio",
       "modality": "tts",
       "status": "active",
       "fal": {
@@ -1882,7 +1882,7 @@
       }
     },
     "ip-adapter-face": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "t2i",
       "status": "active",
       "fal": {
@@ -1900,7 +1900,7 @@
       }
     },
     "kling-o3-i2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "i2v",
       "status": "active",
       "fal": {
@@ -1921,7 +1921,7 @@
       }
     },
     "kling-o3-ref2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "ref2v",
       "status": "active",
       "fal": {
@@ -1942,7 +1942,7 @@
       }
     },
     "kling-o3-t2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "t2v",
       "status": "active",
       "fal": {
@@ -1963,7 +1963,7 @@
       }
     },
     "kling-v3-turbo-i2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "i2v",
       "status": "active",
       "fal": {
@@ -1984,7 +1984,7 @@
       }
     },
     "kling-v3-turbo-pro-i2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "i2v",
       "status": "active",
       "fal": {
@@ -2005,7 +2005,7 @@
       }
     },
     "kling-v3-turbo-pro-t2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "t2v",
       "status": "active",
       "fal": {
@@ -2026,7 +2026,7 @@
       }
     },
     "kling-v3-turbo-t2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "t2v",
       "status": "active",
       "fal": {
@@ -2047,7 +2047,7 @@
       }
     },
     "kontext-edit": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "edit",
       "status": "active",
       "fal": {
@@ -2065,7 +2065,7 @@
       }
     },
     "krea-2": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "t2i",
       "status": "active",
       "fal": {
@@ -2083,7 +2083,7 @@
       }
     },
     "krea-2-large": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "t2i",
       "status": "active",
       "fal": {
@@ -2101,7 +2101,7 @@
       }
     },
     "krea-2-lora": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "lora",
       "status": "active",
       "fal": {
@@ -2123,7 +2123,7 @@
       }
     },
     "krea-2-lora-training": {
-      "kind": "file",
+      "output_kind": "file",
       "modality": "train",
       "status": "active",
       "fal": {
@@ -2141,7 +2141,7 @@
       }
     },
     "krea-2-os": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "t2i",
       "status": "active",
       "fal": {
@@ -2163,7 +2163,7 @@
       }
     },
     "krea-2-turbo": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "t2i",
       "status": "active",
       "fal": {
@@ -2181,7 +2181,7 @@
       }
     },
     "lipsync": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "t2v",
       "status": "active",
       "fal": {
@@ -2202,7 +2202,7 @@
       }
     },
     "ltx-25-a2v-fast": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "t2v",
       "status": "active",
       "fal": {
@@ -2223,7 +2223,7 @@
       }
     },
     "ltx-25-a2v-pro": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "t2v",
       "status": "active",
       "fal": {
@@ -2244,7 +2244,7 @@
       }
     },
     "ltx-25-i2v-fast": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "t2v",
       "status": "active",
       "fal": {
@@ -2274,7 +2274,7 @@
       "resolution_pins": "720p"
     },
     "ltx-25-i2v-pro": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "t2v",
       "status": "active",
       "fal": {
@@ -2302,7 +2302,7 @@
       "resolution_pins": "720p"
     },
     "ltx-25-t2v-fast": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "t2v",
       "status": "active",
       "fal": {
@@ -2332,7 +2332,7 @@
       "resolution_pins": "720p"
     },
     "ltx-25-t2v-pro": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "t2v",
       "status": "active",
       "fal": {
@@ -2360,7 +2360,7 @@
       "resolution_pins": "720p"
     },
     "ltx-extend": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "extend",
       "status": "active",
       "fal": {
@@ -2382,7 +2382,7 @@
       }
     },
     "ltx-i2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "i2v",
       "status": "active",
       "fal": {
@@ -2410,7 +2410,7 @@
       }
     },
     "ltx-q-a2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "a2v",
       "status": "active",
       "fal": {
@@ -2432,7 +2432,7 @@
       "resolution_pins": "720p"
     },
     "ltx-q-a2v-lora": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "lora",
       "status": "active",
       "fal": {
@@ -2454,7 +2454,7 @@
       "resolution_pins": "720p"
     },
     "ltx-q-extend": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "extend",
       "status": "active",
       "fal": {
@@ -2477,7 +2477,7 @@
       "resolution_pins": "720p"
     },
     "ltx-q-hdr": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "hdr",
       "status": "active",
       "fal": {
@@ -2499,7 +2499,7 @@
       "resolution_pins": "720p"
     },
     "ltx-q-hdr-lora": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "lora",
       "status": "active",
       "fal": {
@@ -2521,7 +2521,7 @@
       "resolution_pins": "720p"
     },
     "ltx-q-i2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "i2v",
       "status": "active",
       "fal": {
@@ -2543,7 +2543,7 @@
       "resolution_pins": "720p"
     },
     "ltx-q-i2v-lora": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "lora",
       "status": "active",
       "fal": {
@@ -2565,7 +2565,7 @@
       "resolution_pins": "720p"
     },
     "ltx-q-ingredient": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "ingredient",
       "status": "active",
       "fal": {
@@ -2587,7 +2587,7 @@
       "resolution_pins": "720p"
     },
     "ltx-q-ref2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "ref2v",
       "status": "active",
       "fal": {
@@ -2609,7 +2609,7 @@
       "resolution_pins": "720p"
     },
     "ltx-q-ref2v-lora": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "lora",
       "status": "active",
       "fal": {
@@ -2631,7 +2631,7 @@
       "resolution_pins": "720p"
     },
     "ltx-q-t2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "t2v",
       "status": "active",
       "fal": {
@@ -2653,7 +2653,7 @@
       "resolution_pins": "720p"
     },
     "ltx-q-t2v-lora": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "lora",
       "status": "active",
       "fal": {
@@ -2675,7 +2675,7 @@
       "resolution_pins": "720p"
     },
     "ltx-t2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "t2v",
       "status": "active",
       "fal": {
@@ -2703,7 +2703,7 @@
       }
     },
     "mai-image-2.5": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "t2i",
       "status": "active",
       "fal": {
@@ -2721,7 +2721,7 @@
       }
     },
     "marlin-video": {
-      "kind": "text",
+      "output_kind": "text",
       "modality": "text",
       "status": "active",
       "fal": {
@@ -2743,7 +2743,7 @@
       }
     },
     "meshy-v7-i3d": {
-      "kind": "3d",
+      "output_kind": "3d",
       "modality": "i3d",
       "status": "active",
       "fal": {
@@ -2786,7 +2786,7 @@
       ]
     },
     "meshy-v7-mv3d": {
-      "kind": "3d",
+      "output_kind": "3d",
       "modality": "i3d",
       "status": "active",
       "fal": {
@@ -2824,7 +2824,7 @@
       ]
     },
     "minimax-h3-i2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "i2v",
       "status": "active",
       "fal": {
@@ -2855,7 +2855,7 @@
       "resolution_pins": "768P"
     },
     "minimax-h3-ref2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "ref2v",
       "status": "active",
       "fal": {
@@ -2891,7 +2891,7 @@
       "resolution_pins": "768P"
     },
     "minimax-h3-t2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "t2v",
       "status": "active",
       "fal": {
@@ -2922,7 +2922,7 @@
       "resolution_pins": "768P"
     },
     "minimax-music-3": {
-      "kind": "audio",
+      "output_kind": "audio",
       "modality": "audio",
       "status": "active",
       "fal": {
@@ -2940,7 +2940,7 @@
       }
     },
     "mirelo-sfx": {
-      "kind": "audio",
+      "output_kind": "audio",
       "modality": "audio",
       "status": "active",
       "fal": {
@@ -2961,7 +2961,7 @@
       }
     },
     "mirelo-sfx-extend": {
-      "kind": "audio",
+      "output_kind": "audio",
       "modality": "extend",
       "status": "active",
       "fal": {
@@ -2982,7 +2982,7 @@
       }
     },
     "mirelo-sfx-inpaint": {
-      "kind": "audio",
+      "output_kind": "audio",
       "modality": "inpaint",
       "status": "active",
       "fal": {
@@ -3003,7 +3003,7 @@
       }
     },
     "mirelo-sfx-v2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "t2v",
       "status": "active",
       "fal": {
@@ -3024,7 +3024,7 @@
       }
     },
     "music": {
-      "kind": "audio",
+      "output_kind": "audio",
       "modality": "audio",
       "status": "active",
       "fal": {
@@ -3045,7 +3045,7 @@
       }
     },
     "nano-banana": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "t2i",
       "status": "active",
       "fal": {
@@ -3063,7 +3063,7 @@
       }
     },
     "nemotron-asr": {
-      "kind": "text",
+      "output_kind": "text",
       "modality": "asr",
       "status": "active",
       "fal": {
@@ -3084,7 +3084,7 @@
       }
     },
     "nemotron-omni": {
-      "kind": "text",
+      "output_kind": "text",
       "modality": "text",
       "status": "active",
       "fal": {
@@ -3106,7 +3106,7 @@
       }
     },
     "nemotron-omni-audio": {
-      "kind": "text",
+      "output_kind": "text",
       "modality": "a2t",
       "status": "active",
       "fal": {
@@ -3128,7 +3128,7 @@
       }
     },
     "nemotron-omni-video": {
-      "kind": "text",
+      "output_kind": "text",
       "modality": "v2t",
       "status": "active",
       "fal": {
@@ -3150,7 +3150,7 @@
       }
     },
     "nemotron-omni-vision": {
-      "kind": "text",
+      "output_kind": "text",
       "modality": "vision",
       "status": "active",
       "fal": {
@@ -3172,7 +3172,7 @@
       }
     },
     "pixelcut-loop": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "i2v",
       "status": "active",
       "fal": {
@@ -3204,7 +3204,7 @@
       "resolution_pins": "480p"
     },
     "pixelcut-product-photo": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "edit",
       "status": "active",
       "fal": {
@@ -3222,7 +3222,7 @@
       }
     },
     "pixelcut-video-bg-remove": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "bg-remove",
       "status": "active",
       "fal": {
@@ -3243,7 +3243,7 @@
       }
     },
     "pixverse-i2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "i2v",
       "status": "active",
       "fal": {
@@ -3264,7 +3264,7 @@
       }
     },
     "pixverse-ref2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "ref2v",
       "status": "active",
       "fal": {
@@ -3285,7 +3285,7 @@
       }
     },
     "pixverse-t2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "t2v",
       "status": "active",
       "fal": {
@@ -3306,7 +3306,7 @@
       }
     },
     "pixverse-transition": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "transition",
       "status": "active",
       "fal": {
@@ -3327,7 +3327,7 @@
       }
     },
     "qwen-2512-lora": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "lora",
       "status": "active",
       "fal": {
@@ -3349,7 +3349,7 @@
       }
     },
     "qwen-2512-lora-training": {
-      "kind": "file",
+      "output_kind": "file",
       "modality": "train",
       "status": "active",
       "fal": {
@@ -3359,7 +3359,7 @@
       "unpriced": "no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null"
     },
     "qwen-image-3-edit": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "edit",
       "status": "active",
       "fal": {
@@ -3384,7 +3384,7 @@
       }
     },
     "qwen-image-3-t2i": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "t2i",
       "status": "active",
       "fal": {
@@ -3409,7 +3409,7 @@
       }
     },
     "ray-32-i2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "i2v",
       "status": "active",
       "fal": {
@@ -3427,7 +3427,7 @@
       }
     },
     "ray-32-reframe": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "reframe",
       "status": "active",
       "fal": {
@@ -3460,7 +3460,7 @@
       "resolution_pins": "540p"
     },
     "ray-32-t2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "t2v",
       "status": "active",
       "fal": {
@@ -3478,7 +3478,7 @@
       }
     },
     "recraft-v4": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "t2i",
       "status": "active",
       "fal": {
@@ -3496,7 +3496,7 @@
       }
     },
     "recraft-v41-flash": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "t2i",
       "status": "active",
       "fal": {
@@ -3514,7 +3514,7 @@
       }
     },
     "rodin-i3d": {
-      "kind": "3d",
+      "output_kind": "3d",
       "modality": "i3d",
       "status": "active",
       "fal": {
@@ -3532,7 +3532,7 @@
       }
     },
     "rodin-t3d": {
-      "kind": "3d",
+      "output_kind": "3d",
       "modality": "t3d",
       "status": "active",
       "fal": {
@@ -3550,7 +3550,7 @@
       }
     },
     "sam3": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "t2i",
       "status": "active",
       "fal": {
@@ -3568,7 +3568,7 @@
       }
     },
     "seed-audio": {
-      "kind": "audio",
+      "output_kind": "audio",
       "modality": "audio",
       "status": "active",
       "fal": {
@@ -3589,7 +3589,7 @@
       }
     },
     "seedance-25-i2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "i2v",
       "status": "active",
       "fal": {
@@ -3620,7 +3620,7 @@
       "resolution_pins": "480p"
     },
     "seedance-25-ref2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "ref2v",
       "status": "active",
       "fal": {
@@ -3651,7 +3651,7 @@
       "resolution_pins": "480p"
     },
     "seedance-25-t2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "t2v",
       "status": "active",
       "fal": {
@@ -3682,7 +3682,7 @@
       "resolution_pins": "480p"
     },
     "seedance-i2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "i2v",
       "status": "active",
       "fal": {
@@ -3703,7 +3703,7 @@
       }
     },
     "seedance-i2v-fast": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "t2v",
       "status": "active",
       "fal": {
@@ -3724,7 +3724,7 @@
       }
     },
     "seedance-mini-i2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "i2v",
       "status": "active",
       "fal": {
@@ -3745,7 +3745,7 @@
       }
     },
     "seedance-mini-ref2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "ref2v",
       "status": "active",
       "fal": {
@@ -3766,7 +3766,7 @@
       }
     },
     "seedance-mini-t2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "t2v",
       "status": "active",
       "fal": {
@@ -3787,7 +3787,7 @@
       }
     },
     "seedream-5-lite": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "t2i",
       "status": "active",
       "fal": {
@@ -3805,7 +3805,7 @@
       }
     },
     "sensenova-u1-infographic": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "t2i",
       "status": "active",
       "fal": {
@@ -3823,7 +3823,7 @@
       }
     },
     "sfx": {
-      "kind": "audio",
+      "output_kind": "audio",
       "modality": "audio",
       "status": "active",
       "fal": {
@@ -3844,7 +3844,7 @@
       }
     },
     "sonilo-t2m": {
-      "kind": "audio",
+      "output_kind": "audio",
       "modality": "t2m",
       "status": "active",
       "fal": {
@@ -3865,7 +3865,7 @@
       }
     },
     "sonilo-v2m": {
-      "kind": "audio",
+      "output_kind": "audio",
       "modality": "v2m",
       "status": "active",
       "fal": {
@@ -3886,7 +3886,7 @@
       }
     },
     "sync-lipsync-v3": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "t2v",
       "status": "active",
       "fal": {
@@ -3907,7 +3907,7 @@
       }
     },
     "talking-head": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "t2v",
       "status": "active",
       "fal": {
@@ -3928,7 +3928,7 @@
       }
     },
     "topaz-upscale": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "upscale",
       "status": "active",
       "fal": {
@@ -3946,7 +3946,7 @@
       }
     },
     "tripo-i3d": {
-      "kind": "3d",
+      "output_kind": "3d",
       "modality": "i3d",
       "status": "active",
       "fal": {
@@ -3964,7 +3964,7 @@
       }
     },
     "tripo-mv3d": {
-      "kind": "3d",
+      "output_kind": "3d",
       "modality": "i3d",
       "status": "active",
       "fal": {
@@ -3982,7 +3982,7 @@
       }
     },
     "tripo-p1-i3d": {
-      "kind": "3d",
+      "output_kind": "3d",
       "modality": "i3d",
       "status": "active",
       "fal": {
@@ -4000,7 +4000,7 @@
       }
     },
     "tripo-p1-t3d": {
-      "kind": "3d",
+      "output_kind": "3d",
       "modality": "t3d",
       "status": "active",
       "fal": {
@@ -4018,7 +4018,7 @@
       }
     },
     "tripo-t3d": {
-      "kind": "3d",
+      "output_kind": "3d",
       "modality": "t3d",
       "status": "active",
       "fal": {
@@ -4036,7 +4036,7 @@
       }
     },
     "triposplat": {
-      "kind": "3d",
+      "output_kind": "3d",
       "modality": "i3d",
       "status": "active",
       "fal": {
@@ -4054,7 +4054,7 @@
       }
     },
     "uni-1-edit": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "edit",
       "status": "active",
       "fal": {
@@ -4072,7 +4072,7 @@
       }
     },
     "uni-1-max": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "t2i",
       "status": "active",
       "fal": {
@@ -4090,7 +4090,7 @@
       }
     },
     "uni-1-max-edit": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "edit",
       "status": "active",
       "fal": {
@@ -4108,7 +4108,7 @@
       }
     },
     "uni-1-t2i": {
-      "kind": "image",
+      "output_kind": "image",
       "modality": "t2i",
       "status": "active",
       "fal": {
@@ -4126,7 +4126,7 @@
       }
     },
     "veed-clean-audio": {
-      "kind": "audio",
+      "output_kind": "audio",
       "modality": "edit",
       "status": "active",
       "fal": {
@@ -4147,7 +4147,7 @@
       "min_billed_units": 60
     },
     "veed-lipsync-v2": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "t2v",
       "status": "active",
       "fal": {
@@ -4168,7 +4168,7 @@
       }
     },
     "veo-i2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "i2v",
       "status": "active",
       "fal": {
@@ -4199,7 +4199,7 @@
       }
     },
     "veo-t2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "t2v",
       "status": "active",
       "fal": {
@@ -4230,7 +4230,7 @@
       }
     },
     "veo-transition": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "transition",
       "status": "active",
       "fal": {
@@ -4261,7 +4261,7 @@
       }
     },
     "void-inpaint": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "inpaint",
       "status": "active",
       "fal": {
@@ -4279,7 +4279,7 @@
       }
     },
     "wan-22-5b-t2v": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "t2v",
       "status": "active",
       "fal": {
@@ -4297,7 +4297,7 @@
       }
     },
     "wan-22-i2v-lora": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "lora",
       "status": "active",
       "fal": {
@@ -4318,7 +4318,7 @@
       }
     },
     "wan-22-i2v-lora-training": {
-      "kind": "file",
+      "output_kind": "file",
       "modality": "train",
       "status": "active",
       "fal": {
@@ -4328,7 +4328,7 @@
       "unpriced": "no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null"
     },
     "wan-22-t2v-lora": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "lora",
       "status": "active",
       "fal": {
@@ -4349,7 +4349,7 @@
       }
     },
     "wan-22-t2v-lora-training": {
-      "kind": "file",
+      "output_kind": "file",
       "modality": "train",
       "status": "active",
       "fal": {
@@ -4359,7 +4359,7 @@
       "unpriced": "no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null"
     },
     "wan-vace-outpaint": {
-      "kind": "video",
+      "output_kind": "video",
       "modality": "outpaint",
       "status": "active",
       "fal": {
@@ -4390,7 +4390,7 @@
       "resolution_pins": "480p"
     },
     "whisper-word": {
-      "kind": "text",
+      "output_kind": "text",
       "modality": "text",
       "status": "active",
       "fal": {
@@ -4400,7 +4400,7 @@
       "unpriced": "no static-pricing.json row; creative v2 prices it by an ASR ceiling per audio second of the given input, which has no default (estimateCost returns null without audioSeconds)"
     },
     "wizper": {
-      "kind": "text",
+      "output_kind": "text",
       "modality": "asr",
       "status": "active",
       "fal": {

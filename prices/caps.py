@@ -4,7 +4,7 @@
     python prices/caps.py            # write the inputs below from caps.json
     python prices/caps.py --check    # exit 1 if any input differs from caps.json
 
-One row per capability holds everything about it: what it makes (`kind`: image, video, audio, 3d, text or file)
+One row per capability holds everything about it: what it makes (`output_kind`: image, video, audio, 3d, text or file)
 and how (`modality`), whether it is offered (`status`: active, or retired with a `replacement`), the fal app settings (model_id, capacity, the arguments
 fal-app applies), its provider cost, and its tier, option, minimum, fee and pin tables. This script writes
 from it the files the existing generators read, so they are generated, never edited:
@@ -23,7 +23,7 @@ Then build_rates.py, sync_prices.py, build_schemas.py and build_manifest.py run 
 rules (phase1-variants.json) and fal's request schemas stay their own inputs: they are not facts about one cap.
 
 caps.json was imported once from LPA-850 PR 1's inputs (rows, costs and tables, losslessly) and the retired
-livepeer-agent lib/capabilities/registry.json (kind, modality; 15 caps it lacked were filled by hand).
+livepeer-agent lib/capabilities/registry.json (output_kind, modality; 15 caps it lacked were filled by hand).
 """
 
 from __future__ import annotations
@@ -41,10 +41,10 @@ CATALOGUE = HERE / "inputs" / "catalogue-prices.json"
 TIERS = HERE / "inputs" / "agent-tiers-and-pins.json"
 
 # agent-tiers-and-pins.json tables keyed by capability, in the file's order.
-KINDS = ("image", "video", "audio", "3d", "text", "file")
+OUTPUT_KINDS = ("image", "video", "audio", "3d", "text", "file")
 STATUSES = ("active", "retired")
 # Row fields about the cap itself; the rest of a row is what this script writes into the inputs.
-META = ("kind", "modality", "status", "replacement")
+META = ("output_kind", "modality", "status", "replacement")
 
 TABLES = (
     "tiers",
@@ -80,8 +80,8 @@ def problems(caps: dict) -> list[str]:
             out.append(f"{where} has no fal.model_id")
         if "cost" in row and "unpriced" in row:
             out.append(f"{where} has both cost and unpriced")
-        if row.get("kind") not in KINDS:
-            out.append(f"{where}: kind must be one of {', '.join(KINDS)}")
+        if row.get("output_kind") not in OUTPUT_KINDS:
+            out.append(f"{where}: output_kind must be one of {', '.join(OUTPUT_KINDS)}")
         if not isinstance(row.get("modality"), str) or not row["modality"]:
             out.append(f"{where}: modality must be a nonempty string")
         status, replacement = row.get("status"), row.get("replacement")

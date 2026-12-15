@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Add a fal capability: fetch its request schema from fal and write its caps.json row (LPA-855).
 
-    python prices/add_cap.py happywan-i2v alibaba/happy-wan/image-to-video --kind video --modality i2v \\
+    python prices/add_cap.py happywan-i2v alibaba/happy-wan/image-to-video --output-kind video --modality i2v \\
         --unit second --unit-usd 0.10 --default-quantity 5
-    python prices/add_cap.py some-cap fal-ai/some/endpoint --kind image --modality t2i --unpriced "no list price yet"
+    python prices/add_cap.py some-cap fal-ai/some/endpoint --output-kind image --modality t2i --unpriced "no list price yet"
     python prices/add_cap.py happywan-i2v alibaba/happy-wan/image-to-video --refresh-schema   # schema only
 
 Then run the generators (prices/caps.py, build_rates.py, sync_prices.py, build_schemas.py, build_manifest.py,
@@ -97,7 +97,7 @@ def add_schema(cap: str, schema: dict) -> None:
 
 
 def row(args: argparse.Namespace) -> dict:
-    out: dict = {"kind": args.kind, "modality": args.modality, "status": "active",
+    out: dict = {"output_kind": args.output_kind, "modality": args.modality, "status": "active",
                  "fal": {"model_id": args.endpoint, "capacity": args.capacity}}
     if args.unpriced:
         out["unpriced"] = args.unpriced
@@ -114,7 +114,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("cap", help="capability name, e.g. happywan-i2v (naming rule: <family>-<version>-<modality>)")
     parser.add_argument("endpoint", help="fal endpoint id, e.g. alibaba/happy-wan/image-to-video")
-    parser.add_argument("--kind", choices=caps.KINDS)
+    parser.add_argument("--output-kind", choices=caps.OUTPUT_KINDS)
     parser.add_argument("--modality", help="t2i, t2v, i2v, edit, ref2v, extend, tts, ...")
     parser.add_argument("--capacity", type=int, default=1)
     parser.add_argument("--unit", choices=UNITS)
@@ -133,8 +133,8 @@ def main(argv: list[str] | None = None) -> int:
     else:
         if exists:
             parser.error(f"{args.cap} is already in caps.json; edit its row, or pass --refresh-schema")
-        if not args.kind or not args.modality:
-            parser.error("--kind and --modality are required")
+        if not args.output_kind or not args.modality:
+            parser.error("--output-kind and --modality are required")
         if not args.unpriced and (args.unit is None or args.unit_usd is None):
             parser.error("give --unit and --unit-usd (the list price), or --unpriced <reason>")
 
