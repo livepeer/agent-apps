@@ -16,11 +16,6 @@ def test_inputs_are_written_from_caps_json():
     assert caps.main(["--check"]) == 0
 
 
-def test_import_reproduces_caps_json():
-    """The inputs and caps.json hold the same facts: importing them again changes nothing."""
-    assert caps.import_caps() == json.loads(caps.CAPS.read_text())
-
-
 def test_every_cap_has_a_fal_app():
     rows = json.loads(caps.CAPS.read_text())["caps"]
     assert rows and all(row["fal"].get("model_id") for row in rows.values())
@@ -36,6 +31,50 @@ def test_a_cap_cannot_be_both_priced_and_unpriced():
 
 def test_a_new_cap_reaches_the_app_list():
     doc = json.loads(caps.CAPS.read_text())
-    doc["caps"]["new-cap"] = {"fal": {"model_id": "fal-ai/new", "capacity": 1}}
+    doc["caps"]["new-cap"] = {"kind": "image", "modality": "t2i", "status": "active",
+                              "fal": {"model_id": "fal-ai/new", "capacity": 1}}
     models = json.loads(caps.split(doc)[caps.MODELS])["models"]
     assert models["new-cap"] == {"model_id": "fal-ai/new", "capacity": 1}
+
+
+def _doc():
+    return json.loads(caps.CAPS.read_text())
+
+
+def test_every_row_is_valid():
+    assert caps.problems(_doc()["caps"]) == []
+
+
+def test_a_retired_cap_gets_no_runner_and_names_an_active_replacement():
+    doc = _doc()
+    old, new = "flux-dev", "flux-schnell"
+    doc["caps"][old].update(status="retired", replacement=new)
+    models = json.loads(caps.split(doc)[caps.MODELS])["models"]
+    assert models[old]["capacity"] == 0
+    assert models[new]["capacity"] == doc["caps"][new]["fal"]["capacity"]
+
+
+@pytest.mark.parametrize(
+    "change, message",
+    [
+        ({"status": "retired"}, "replacement must name an active cap"),
+        ({"status": "retired", "replacement": "no-such-cap"}, "replacement must name an active cap"),
+        ({"replacement": "flux-schnell"}, "only a retired cap has a replacement"),
+        ({"status": "gone"}, "status must be one of"),
+        ({"kind": "picture"}, "kind must be one of"),
+        ({"modality": ""}, "modality must be a nonempty string"),
+    ],
+)
+def test_a_bad_row_is_refused(change, message):
+    doc = _doc()
+    doc["caps"]["flux-dev"].update(change)
+    with pytest.raises(ValueError, match=message):
+        caps.split(doc)
+
+
+def test_a_replacement_cannot_itself_be_retired():
+    doc = _doc()
+    doc["caps"]["flux-schnell"].update(status="retired", replacement="flux-dev")
+    doc["caps"]["flux-dev"].update(status="retired", replacement="flux-schnell")
+    with pytest.raises(ValueError, match="replacement must name an active cap"):
+        caps.split(doc)

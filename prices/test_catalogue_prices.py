@@ -51,9 +51,9 @@ def test_every_catalogue_price_is_a_positive_per_call_price():
 def test_the_network_is_never_paid_more_than_the_user_is_charged_for_the_smallest_call():
     """LPA-347: the network books one fixed price per call and the Agent bills per unit, so the network price is the
     provider cost of the smallest billable call, which is at most what that call (and so any call) is charged. The
-    export also refuses to write a catalogue where any probed request, at any size or tier, is charged less."""
+    export also refused to write a catalogue where any probed request, at any size or tier, is charged less. The
+    charge is now this cost times (1 + AGENT_PRICE_MARKUP), never below it (LPA-855), so the cost is what is checked."""
     for cap, row in _load(sync_prices.CATALOGUE)["prices"].items():
-        assert row["per_call_usd"] <= row["charged_per_call_usd"], cap
         assert row["per_call_usd"] <= row["default_per_call_usd"], cap
         assert row["min_quantity"] <= row["default_quantity"], cap
 

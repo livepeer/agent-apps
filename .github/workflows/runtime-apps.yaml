@@ -88,7 +88,7 @@ jobs:
           git status --porcelain -- caps.json prices fal-app/models.json runtime-app/route-table
           git diff --exit-code -- caps.json prices fal-app/models.json runtime-app/route-table
           test -z "$(git status --porcelain -- caps.json prices fal-app/models.json runtime-app/route-table)"
-      - name: Offered equals rated, the trimmed fal schema is the projection of the full one, the sample and routes are fresh
+      - name: Offered equals rated, caps.json writes the inputs, the sample and routes are fresh
         run: |
           python3 prices/caps.py --check
           python3 prices/build_rates.py --check

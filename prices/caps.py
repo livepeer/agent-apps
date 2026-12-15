@@ -3,9 +3,9 @@
 
     python prices/caps.py            # write the inputs below from caps.json
     python prices/caps.py --check    # exit 1 if any input differs from caps.json
-    python prices/caps.py --import   # one time: build caps.json from the inputs below
 
-One row per capability holds everything about it: the fal app settings (model_id, capacity, the arguments
+One row per capability holds everything about it: what it makes (`kind`: image, video, audio, 3d, text or file)
+and how (`modality`), whether it is offered (`status`: active, or retired with a `replacement`), the fal app settings (model_id, capacity, the arguments
 fal-app applies), its provider cost, and its tier, option, minimum, fee and pin tables. This script writes
 from it the files the existing generators read, so they are generated, never edited:
 
@@ -16,12 +16,14 @@ from it the files the existing generators read, so they are generated, never edi
                                           `per_request_fees`, `reference_surcharges`, `resolution_pins`,
                                           `tier_pins`
 
+A retired cap is written with capacity 0, so no runner registers it; build_schemas.py publishes its `status` and
+`replacement` in schemas.json so the sdk-service can still list it and the agent can name the replacement.
+
 Then build_rates.py, sync_prices.py, build_schemas.py and build_manifest.py run unchanged. The shared size-ladder
 rules (phase1-variants.json) and fal's request schemas stay their own inputs: they are not facts about one cap.
 
-The first version is lossless: `--import` then a plain run reproduces every input byte for byte, so the rebuilt
-release is identical to LPA-850 PR 1. Later changes (cost only, without the retired Agent's baked-in margin;
-`status` and `replacement`) change caps.json and are reviewed on their own.
+caps.json was imported once from LPA-850 PR 1's inputs (rows, costs and tables, losslessly) and the retired
+livepeer-agent lib/capabilities/registry.json (kind, modality; 15 caps it lacked were filled by hand).
 """
 
 from __future__ import annotations
@@ -39,6 +41,11 @@ CATALOGUE = HERE / "inputs" / "catalogue-prices.json"
 TIERS = HERE / "inputs" / "agent-tiers-and-pins.json"
 
 # agent-tiers-and-pins.json tables keyed by capability, in the file's order.
+KINDS = ("image", "video", "audio", "3d", "text", "file")
+STATUSES = ("active", "retired")
+# Row fields about the cap itself; the rest of a row is what this script writes into the inputs.
+META = ("kind", "modality", "status", "replacement")
+
 TABLES = (
     "tiers",
     "option_surcharges",
@@ -58,57 +65,49 @@ def _load(path: pathlib.Path) -> dict:
     return json.loads(path.read_text())
 
 
-def import_caps() -> dict:
-    """caps.json from today's inputs. Row order follows fal-app/models.json."""
-    models = _load(MODELS)
-    catalogue = _load(CATALOGUE)
-    tiers = _load(TIERS)
-    rows: dict[str, dict] = {}
-    for cap, row in models["models"].items():
-        rows[cap] = {"fal": {k: v for k, v in row.items() if k not in ("price", "size")}}
-    keyed = [("cost", catalogue["prices"]), ("unpriced", catalogue["unpriced"])]
-    keyed += [(t, tiers[t]) for t in TABLES]
-    for field, table in keyed:
-        for cap, value in table.items():
-            if cap not in rows:
-                raise SystemExit(f"{field}: {cap} has no fal-app/models.json row")
-            rows[cap][field] = value
-    return {
-        "_what": "One row per fal capability: the only file a person edits. prices/caps.py writes the "
-        "fal-app/models.json app list and prices/inputs/{catalogue-prices,agent-tiers-and-pins}.json from it; "
-        "never edit those (LPA-855).",
-        "_headers": {
-            "models": {k: v for k, v in models.items() if k != "models"},
-            "catalogue": {k: v for k, v in catalogue.items() if k not in ("prices", "unpriced")},
-            "tiers": {k: v for k, v in tiers.items() if k not in TABLES},
-        },
-        # Each input lists its rows in its own order; kept so the written files are unchanged byte for byte.
-        "_order": {
-            "cost": list(catalogue["prices"]),
-            "unpriced": list(catalogue["unpriced"]),
-            **{t: list(tiers[t]) for t in TABLES},
-        },
-        "caps": rows,
-    }
-
-
 def _ordered(caps: dict, field: str, order: list[str]) -> dict:
     have = {cap for cap, row in caps.items() if field in row}
     known = [cap for cap in order if cap in have]
     return {cap: caps[cap][field] for cap in known + sorted(have - set(known))}
 
 
+def problems(caps: dict) -> list[str]:
+    """Every row that breaks the rules, as one line each."""
+    out = []
+    for cap, row in caps.items():
+        where = f"caps.json: {cap}"
+        if "model_id" not in row.get("fal", {}):
+            out.append(f"{where} has no fal.model_id")
+        if "cost" in row and "unpriced" in row:
+            out.append(f"{where} has both cost and unpriced")
+        if row.get("kind") not in KINDS:
+            out.append(f"{where}: kind must be one of {', '.join(KINDS)}")
+        if not isinstance(row.get("modality"), str) or not row["modality"]:
+            out.append(f"{where}: modality must be a nonempty string")
+        status, replacement = row.get("status"), row.get("replacement")
+        if status not in STATUSES:
+            out.append(f"{where}: status must be one of {', '.join(STATUSES)}")
+        elif status == "retired":
+            target = caps.get(replacement) if isinstance(replacement, str) else None
+            if target is None or target.get("status") != "active":
+                out.append(f"{where} is retired: replacement must name an active cap")
+        elif replacement is not None:
+            out.append(f"{where} is active: only a retired cap has a replacement")
+    return out
+
+
 def split(doc: dict) -> dict[pathlib.Path, str]:
     """The text of every input caps.json generates."""
     caps, headers, order = doc["caps"], doc["_headers"], doc["_order"]
-    for cap, row in caps.items():
-        if "model_id" not in row.get("fal", {}):
-            raise ValueError(f"caps.json: {cap} has no fal.model_id")
-        if "cost" in row and "unpriced" in row:
-            raise ValueError(f"caps.json: {cap} has both cost and unpriced")
+    errors = problems(caps)
+    if errors:
+        raise ValueError("\n".join(errors))
     models = {**headers["models"], "models": {}}
     for cap, row in caps.items():
-        models["models"][cap] = dict(row["fal"])
+        fal = dict(row["fal"])
+        if row["status"] == "retired":
+            fal["capacity"] = 0  # no runner registers it
+        models["models"][cap] = fal
     catalogue = {
         **headers["catalogue"],
         "prices": _ordered(caps, "cost", order["cost"]),
@@ -122,14 +121,13 @@ def split(doc: dict) -> dict[pathlib.Path, str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--check", action="store_true", help="exit 1 if an input differs from caps.json")
-    mode.add_argument("--import", dest="do_import", action="store_true", help="build caps.json from the inputs")
+    parser.add_argument("--check", action="store_true", help="exit 1 if an input differs from caps.json")
     args = parser.parse_args(argv)
-    if args.do_import:
-        CAPS.write_text(_dump(import_caps()))
-        return 0
-    want = split(_load(CAPS))
+    try:
+        want = split(_load(CAPS))
+    except ValueError as err:
+        print(err, file=sys.stderr)
+        return 1
     if args.check:
         stale = [p for p, text in want.items() if p != MODELS and p.read_text() != text]
         # models.json also carries `price` and `size` (sync_prices.py): compare the rows without them.

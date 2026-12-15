@@ -716,7 +716,7 @@
         },
         "image_data_url": {},
         "learning_rate": {
-          "default": 0.00005
+          "default": 5e-05
         },
         "output_lora_format": {
           "enum": [
@@ -1641,7 +1641,7 @@
         "data_archive_format": {},
         "images_data_url": {},
         "learning_rate": {
-          "default": 0.00009
+          "default": 9e-05
         },
         "multiresolution_training": {
           "default": true

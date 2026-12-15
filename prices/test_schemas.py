@@ -21,7 +21,6 @@ SCHEMAS = json.loads((HERE / "schemas.json").read_text())["caps"]
 MODELS = json.loads((REPO / "fal-app" / "models.json").read_text())["models"]
 TOOLS = json.loads((REPO / "tool-app" / "capabilities.ffmpeg.json").read_text())
 FAL_INPUT = json.loads((HERE / "inputs" / "fal-input-schemas.json").read_text())
-FAL_TRIMMED = json.loads((HERE / "inputs" / "fal-schema.json").read_text())
 
 
 def test_schemas_json_is_what_build_schemas_generates_and_breaks_no_rule():
@@ -102,19 +101,12 @@ def test_seventeen_models_have_a_fal_tier_with_no_rate():
     assert len(models) == 17, sorted(models)
 
 
-def test_the_trimmed_fal_schema_is_the_projection_of_the_full_one():
-    assert FAL_TRIMMED["caps"] == bs.trimmed(FAL_INPUT)
-
-
-def test_a_drifted_trimmed_schema_or_an_unrated_offer_is_reported():
+def test_an_unrated_offer_is_reported():
     models = json.loads(json.dumps({"models": MODELS}))
-    trimmed = json.loads(json.dumps(FAL_TRIMMED))
-    trimmed["caps"]["flux-3-image-edit"]["fields"]["resolution"]["default"] = "2k"
     doc = json.loads(json.dumps({"caps": SCHEMAS}))
     doc["caps"]["flux-3-image-edit"]["size"]["offered_tiers"].append("2k")
-    errors = bs.problems(doc, models, FAL_INPUT, trimmed)
+    errors = bs.problems(doc, models, FAL_INPUT)
     assert any("flux-3-image-edit: resolution=2k is offered" in e for e in errors)
-    assert any("not the trimmed projection" in e and "flux-3-image-edit" in e for e in errors)
 
 
 # --- the Go conversion (livepeer/agent contracts/embed.go FalSchema.ToJSONSchema) -----------------------------
@@ -180,7 +172,7 @@ def test_a_tier_parameter_missing_from_fal_schema_is_an_error_not_a_guess():
     tool_input = json.loads((HERE / "inputs" / "tool-input-schemas.json").read_text())
     doc = bs.build({"models": MODELS}, fal_input, tool_input, tools, json.loads(bs.FAL_CUSTOM.read_text()))
     assert "resolution" not in doc["caps"]["flux-3-image-edit"]["input_schema"]["properties"]
-    errors = bs.problems(doc, {"models": MODELS}, fal_input, {"caps": bs.trimmed(fal_input)})
+    errors = bs.problems(doc, {"models": MODELS}, fal_input)
     assert any("flux-3-image-edit: the priced tier parameter resolution is not in fal's input schema" in e
                for e in errors)
 

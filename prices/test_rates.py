@@ -18,7 +18,9 @@ import sync_prices  # noqa: E402
 
 RATES = json.loads((HERE / "rates.json").read_text())
 MODELS = json.loads((HERE.parent / "fal-app" / "models.json").read_text())["models"]
-SCHEMA = json.loads((HERE / "inputs" / "fal-schema.json").read_text())["caps"]
+import build_schemas  # noqa: E402
+
+SCHEMA = build_schemas.trimmed(json.loads((HERE / "inputs" / "fal-input-schemas.json").read_text()))
 CATALOGUE = json.loads((HERE / "inputs" / "catalogue-prices.json").read_text())
 PRICED = RATES["models"]
 
@@ -105,14 +107,15 @@ def test_every_unrated_tier_has_a_reason_and_fails_closed():
 
 
 def test_a_cost_never_carries_the_agents_margin():
-    """per_call_usd is the provider cost; display_price_usd adds the margin. A flat model's unit rate is the
-    display rate less the margin, which is the per-call cost of one unit."""
+    """Every input amount is a provider cost (LPA-855): a flat model's unit rate is the catalogue's unit_usd,
+    unchanged, with no margin divided out or added."""
     for cap, rec in PRICED.items():
         row = CATALOGUE["prices"][cap]
         unit = rec["cost"].get("unit_usd")
         if unit is None or rec["cost"].get("options"):
             continue
-        assert unit == pytest.approx(row["display_price_usd"] / (1 + row["margin_pct"] / 100), rel=1e-6), cap
+        assert unit == pytest.approx(row["unit_usd"], rel=1e-9), cap
+        assert "margin_pct" not in row and "display_price_usd" not in row, cap
 
 
 # --- injected defaults are fal's -------------------------------------------------------------------------------

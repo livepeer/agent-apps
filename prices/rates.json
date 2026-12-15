@@ -9,10 +9,8 @@
   },
   "agent_tables": "prices/inputs/agent-tiers-and-pins.json",
   "fal_schema": {
-   "repo": "livepeer/agent",
-   "path": "contracts/fal-schema-snapshot.json",
-   "commit": "f673951f2c5ea727e4dd0566361f7f5880f74007",
-   "commit_date": "2026-12-10"
+   "path": "prices/inputs/fal-input-schemas.json",
+   "source": "fal OpenAPI (/api/openapi/queue/openapi.json)"
   }
  },
  "_policy": {

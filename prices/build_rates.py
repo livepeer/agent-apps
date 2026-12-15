@@ -7,11 +7,12 @@
 Inputs (none is fetched): the model list in ../fal-app/models.json, and in inputs/:
   catalogue-prices.json             the provider cost per unit of every model (exported from the retired Agent)
   agent-tiers-and-pins.json         its per-tier rates, option add-ons, minimum units, fees and pins
-  fal-schema.json                   fal's request schema: every parameter's default and allowed values
+  fal-input-schemas.json            fal's request schema: every parameter's default and allowed values (trimmed
+                                    by build_schemas.trimmed; LPA-855 keeps no stored trimmed copy)
   phase1-variants.json              the phase-1 variant names (live since 2026-12-10), kept where a rung matches
 
-For each model rates.json records the billing unit, the cost per unit (WITHOUT the Agent's margin: a catalogue
-display price includes it, per_call_usd does not), the per-tier and per-option rates, fal's schema default for
+For each model rates.json records the billing unit, the cost per unit (WITHOUT any margin: every
+amount in the inputs is a provider cost, and the Agent adds AGENT_PRICE_MARKUP), the per-tier and per-option rates, fal's schema default for
 each priced parameter (injected when a request omits it, so fal renders what was priced), how to read a
 request's quantity, the largest quantity we allow, and the price ladder (each rung named by the job it is priced
 at). sync_prices.py turns that into models.json `price` and `size` blocks; sdk-service and fal-app price every
@@ -43,7 +44,7 @@ INPUTS = HERE / "inputs"
 MODELS = HERE.parent / "fal-app" / "models.json"
 CATALOGUE = INPUTS / "catalogue-prices.json"
 AGENT = INPUTS / "agent-tiers-and-pins.json"
-SCHEMA = INPUTS / "fal-schema.json"
+SCHEMA = INPUTS / "fal-input-schemas.json"
 PHASE1 = INPUTS / "phase1-variants.json"
 RATES = HERE / "rates.json"
 
@@ -206,12 +207,9 @@ def _norm(value) -> str:
     return str(value).strip().lower()
 
 
-def _margin(row: dict) -> float:
-    return 1 + float(row.get("margin_pct", 0)) / 100
-
-
-def _cost(display: float, row: dict) -> float:
-    return round(display / _margin(row), 10)
+def _cost(unit_usd: float, row: dict) -> float:
+    """The provider cost per unit. Every amount in the inputs is a cost, without margin (LPA-855)."""
+    return round(unit_usd, 10)
 
 
 def _label(text: str) -> str:
@@ -233,7 +231,7 @@ def _tiers(cap: str, row: dict, agent: dict, fields: dict):
     rates = {_norm(k): _cost(v, row) for k, v in table["tiers"].items()}
     quoted = _norm(tier_pin["value"]) if tier_pin else _norm(pin) if pin else None
     if quoted and quoted not in rates:
-        rates[quoted] = _cost(row["display_price_usd"], row)
+        rates[quoted] = _cost(row["unit_usd"], row)
     allowed = fields.get(param, {}).get("enum")
     tier = {"param": param, "rates": {}}
     if allowed:
@@ -246,7 +244,7 @@ def _tiers(cap: str, row: dict, agent: dict, fields: dict):
         tier["custom"] = rates[_norm(table["custom_size_tier"])]
         # Presets are priced at the catalogue's quoted (default) rate.
         for value in allowed or []:
-            tier["rates"].setdefault(str(value), _cost(row["display_price_usd"], row))
+            tier["rates"].setdefault(str(value), _cost(row["unit_usd"], row))
         if "default" not in fields.get(param, {}):
             tier["absent"] = tier["custom"]  # fal sizes to the input: priced as a custom size
     unpriced = [str(v) for v in allowed or [] if str(v) not in tier["rates"]]
@@ -305,7 +303,7 @@ def _model(cap: str, entry: dict, row: dict, agent: dict, schema: dict) -> dict:
         if cap in ALSO_INPUT:
             rule["inputs"] = ALSO_INPUT[cap]
             rule["input_unit"] = "seconds"
-        unit_usd = _cost(row["display_price_usd"], row)
+        unit_usd = _cost(row["unit_usd"], row)
     elif unit == "1000_characters":
         param = "text" if "text" in fields else "prompt"
         if param not in fields:
@@ -315,7 +313,7 @@ def _model(cap: str, entry: dict, row: dict, agent: dict, schema: dict) -> dict:
             limit, why = fields[param]["maxLength"] / 1000.0, "fal's maxLength"
         else:
             limit, why = CHARACTERS_MAX_DEFAULT
-        unit_usd = _cost(row["display_price_usd"], row)
+        unit_usd = _cost(row["unit_usd"], row)
     elif unit == "1000_tokens":
         if cap not in TOKENS_MAX:
             raise Unverified("billed per 1000 tokens with no chosen maximum")
@@ -325,7 +323,7 @@ def _model(cap: str, entry: dict, row: dict, agent: dict, schema: dict) -> dict:
         rule = {"kind": "tokens", "default_max_tokens": max_tokens}
         defaults["max_tokens"] = max_tokens
         limit, why = TOKENS_MAX[cap]
-        unit_usd = _cost(row["display_price_usd"], row)
+        unit_usd = _cost(row["unit_usd"], row)
     elif unit == "megapixel":
         if cap in INPUT_MEGAPIXELS:
             rule = {"kind": "input", "inputs": INPUT_MEGAPIXELS[cap], "input_unit": "megapixels",
@@ -351,7 +349,7 @@ def _model(cap: str, entry: dict, row: dict, agent: dict, schema: dict) -> dict:
             limit, why = MEGAPIXELS_MAX[cap], "16 megapixels (the phase-1 --16mp variant)"
         else:
             limit, why = MEGAPIXELS_MAX_DEFAULT
-        unit_usd = _cost(row["display_price_usd"], row)
+        unit_usd = _cost(row["unit_usd"], row)
     elif unit == "image":
         if "num_images" in fields:
             rule = {"kind": "count", "default_num_images": fields["num_images"]["default"]}
@@ -361,11 +359,11 @@ def _model(cap: str, entry: dict, row: dict, agent: dict, schema: dict) -> dict:
         else:
             rule = {"kind": "fixed"}
             limit, why = 1, "one image per call"
-        unit_usd = _cost(row["display_price_usd"], row)
+        unit_usd = _cost(row["unit_usd"], row)
     elif unit in ("mesh", "call", "track", "video"):
         rule = {"kind": "fixed"}
         limit, why = 1, f"one {unit} per call"
-        unit_usd = _cost(row["display_price_usd"], row)
+        unit_usd = _cost(row["unit_usd"], row)
     else:
         raise Unverified(f"billing unit {unit!r} has no sizing rule")
 
@@ -378,7 +376,7 @@ def _model(cap: str, entry: dict, row: dict, agent: dict, schema: dict) -> dict:
     for o in agent["option_surcharges"].get(cap, []):
         if "default" not in fields.get(o["param"], {}):
             raise Unverified(f"option {o['param']} has no default in fal's schema")
-        options.append({"param": o["param"], "when": o["when"], "usd": round(o["usd"] / _margin(row), 10)})
+        options.append({"param": o["param"], "when": o["when"], "usd": round(o["usd"], 10)})
         defaults[o["param"]] = fields[o["param"]]["default"]
     if options:
         cost["options"] = options
@@ -388,13 +386,13 @@ def _model(cap: str, entry: dict, row: dict, agent: dict, schema: dict) -> dict:
         active = sum(o["usd"] for o in options if fields[o["param"]]["default"] == o["when"])
         unit_usd = round(row["default_per_call_usd"] - active, 10)
     if cap in agent["per_request_fees"]:
-        cost["fee_usd"] = round(agent["per_request_fees"][cap] / _margin(row), 10)
+        cost["fee_usd"] = round(agent["per_request_fees"][cap], 10)
     if cap in agent["min_billed_units"]:
         cost["min_units"] = agent["min_billed_units"][cap]
     if cap in agent["reference_surcharges"]:
         ref = agent["reference_surcharges"][cap]
         cost["per_item"] = {"param": ref["param"], "free": ref["free"],
-                            "usd_each": round(ref["usd_each"] / _margin(row), 10),
+                            "usd_each": round(ref["usd_each"], 10),
                             "max": fields.get(ref["param"], {}).get("maxItems", PER_ITEM_MAX)}
     pinned = {}
     for name in PINNED_COUNTS:
@@ -643,7 +641,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check", action="store_true", help="fail instead of writing when rates.json differs")
     args = parser.parse_args(argv)
     load = lambda p: json.loads(p.read_text())  # noqa: E731
-    want = render(build(load(MODELS), load(CATALOGUE), load(AGENT), load(SCHEMA), load(PHASE1)))
+    import build_schemas  # noqa: PLC0415 (it imports size_variants too; loaded only when building)
+
+    full = load(SCHEMA)
+    schema = {"caps": build_schemas.trimmed(full),
+              "_source": {"path": "prices/inputs/fal-input-schemas.json", "source": full["source"]}}
+    want = render(build(load(MODELS), load(CATALOGUE), load(AGENT), schema, load(PHASE1)))
     current = RATES.read_text() if RATES.exists() else ""
     if current == want:
         return 0
