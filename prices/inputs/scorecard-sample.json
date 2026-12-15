@@ -679,6 +679,126 @@
    "note": "rated tier 1080P"
   },
   {
+   "capability": "happywan-i2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "480p"
+   },
+   "note": "rated tier 480p"
+  },
+  {
+   "capability": "happywan-i2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "720p"
+   },
+   "note": "rated tier 720p"
+  },
+  {
+   "capability": "happywan-i2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "1080p"
+   },
+   "note": "rated tier 1080p"
+  },
+  {
+   "capability": "happywan-i2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 2,
+    "resolution": "480p"
+   },
+   "note": "laddered, the top of rung happywan-i2v"
+  },
+  {
+   "capability": "happywan-i2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 10,
+    "resolution": "480p"
+   },
+   "note": "laddered, the top of rung happywan-i2v--720p5s"
+  },
+  {
+   "capability": "happywan-i2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 12,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung happywan-i2v--1080p12s"
+  },
+  {
+   "capability": "happywan-i2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 15,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung happywan-i2v--1080p15s"
+  },
+  {
+   "capability": "happywan-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "480p"
+   },
+   "note": "rated tier 480p"
+  },
+  {
+   "capability": "happywan-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "720p"
+   },
+   "note": "rated tier 720p"
+  },
+  {
+   "capability": "happywan-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "1080p"
+   },
+   "note": "rated tier 1080p"
+  },
+  {
+   "capability": "happywan-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 2,
+    "resolution": "480p"
+   },
+   "note": "laddered, the top of rung happywan-t2v"
+  },
+  {
+   "capability": "happywan-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 10,
+    "resolution": "480p"
+   },
+   "note": "laddered, the top of rung happywan-t2v--720p5s"
+  },
+  {
+   "capability": "happywan-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 12,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung happywan-t2v--1080p12s"
+  },
+  {
+   "capability": "happywan-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 15,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung happywan-t2v--1080p15s"
+  },
+  {
    "capability": "heygen-filler-removal",
    "params": {
     "video_url": "https://example.invalid/lpa-850/input.mp4"
@@ -811,6 +931,87 @@
     "prompt": "A short sample request for the LPA-850 price scorecard."
    },
    "note": "sized (fixed)"
+  },
+  {
+   "capability": "kling-45-i2v",
+   "params": {
+    "resolution": "480p"
+   },
+   "note": "rated tier 480p"
+  },
+  {
+   "capability": "kling-45-i2v",
+   "params": {
+    "resolution": "1080p"
+   },
+   "note": "rated tier 1080p"
+  },
+  {
+   "capability": "kling-45-i2v",
+   "params": {
+    "duration": 3,
+    "resolution": "480p"
+   },
+   "note": "laddered, the top of rung kling-45-i2v"
+  },
+  {
+   "capability": "kling-45-i2v",
+   "params": {
+    "duration": 15,
+    "resolution": "480p"
+   },
+   "note": "laddered, the top of rung kling-45-i2v--480p15s"
+  },
+  {
+   "capability": "kling-45-i2v",
+   "params": {
+    "duration": 15,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung kling-45-i2v--1080p15s"
+  },
+  {
+   "capability": "kling-45-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "480p"
+   },
+   "note": "rated tier 480p"
+  },
+  {
+   "capability": "kling-45-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "1080p"
+   },
+   "note": "rated tier 1080p"
+  },
+  {
+   "capability": "kling-45-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 3,
+    "resolution": "480p"
+   },
+   "note": "laddered, the top of rung kling-45-t2v"
+  },
+  {
+   "capability": "kling-45-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 15,
+    "resolution": "480p"
+   },
+   "note": "laddered, the top of rung kling-45-t2v--480p15s"
+  },
+  {
+   "capability": "kling-45-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 15,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung kling-45-t2v--1080p15s"
   },
   {
    "capability": "kling-o3-i2v",

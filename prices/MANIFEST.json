@@ -1,11 +1,11 @@
 {
   "files": {
-    "prices/size_variants.json": "8833629dc03ec31d45296fb906838d6ed1bebdfdf7226c9d0949fbbba01d92de",
+    "prices/size_variants.json": "c266417b071dec2ed045d85f067ff66f309dc1cde42196285611fde546c4e9b5",
     "prices/size_variants.py": "3d5c5d17a10b4f27a924c03568d13e6bd324c4aec1bfb043fef8bae1d21cb7b5",
     "prices/size_phase1.py": "955dc227e2a02dc2a018f03cc2036e28429fae07fdb1f3ce82ad3d3e6d16af3b",
     "prices/phase1_payloads.py": "b89399aeedb54e08446b7f08194bb1d7429b0b3c8fa9ec2d242fdd9273e11cdd",
-    "prices/schemas.json": "aa27d1b49671de67b5a71fdbca95dd95004723d96ac49f2ac045e785f5ab8c8d",
-    "fal-app/models.json": "4f5cea6dd886268ce36886feb88ae457a6a8dd374fadbcc74a3be44d89e5460e",
+    "prices/schemas.json": "5731ced120c81095a4b9dab91d5f4b521452cd6baf41b0400ce6e98a8243b243",
+    "fal-app/models.json": "e19b285d69255f6945ea2d2534074184dba765fe2a42e9a3704a8151d46fb9f5",
     "tool-app/capabilities.ffmpeg.json": "65e4e9d3ebb6ed517c8c8a49173506976731ba711750aba4a695ac97a02b0080"
   }
 }

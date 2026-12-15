@@ -4408,6 +4408,132 @@
         "capacity": 12
       },
       "unpriced": "no static-pricing.json row; creative v2 prices it by an ASR ceiling per audio second of the given input, which has no default (estimateCost returns null without audioSeconds)"
+    },
+    "kling-45-t2v": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "kling/v4.5-preview/text-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.147,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.049,
+        "unit": "second",
+        "min_quantity": 3,
+        "default_quantity": 10,
+        "default_per_call_usd": 0.49,
+        "tier": "480p",
+        "min_request": {
+          "duration": 3
+        }
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "480p": 0.049,
+          "1080p": 0.197
+        },
+        "default_tier": "480p"
+      },
+      "resolution_pins": "480p"
+    },
+    "kling-45-i2v": {
+      "output_kind": "video",
+      "modality": "i2v",
+      "status": "active",
+      "fal": {
+        "model_id": "kling/v4.5-preview/image-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.147,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.049,
+        "unit": "second",
+        "min_quantity": 3,
+        "default_quantity": 10,
+        "default_per_call_usd": 0.49,
+        "tier": "480p",
+        "min_request": {
+          "duration": 3
+        }
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "480p": 0.049,
+          "1080p": 0.197
+        },
+        "default_tier": "480p"
+      },
+      "resolution_pins": "480p"
+    },
+    "happywan-t2v": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "alibaba/happy-wan/text-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.1,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.05,
+        "unit": "second",
+        "min_quantity": 2,
+        "default_quantity": 5,
+        "default_per_call_usd": 0.25,
+        "tier": "480p",
+        "min_request": {
+          "duration": 2
+        }
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "480p": 0.05,
+          "720p": 0.1,
+          "1080p": 0.2
+        },
+        "default_tier": "480p"
+      },
+      "resolution_pins": "480p"
+    },
+    "happywan-i2v": {
+      "output_kind": "video",
+      "modality": "i2v",
+      "status": "active",
+      "fal": {
+        "model_id": "alibaba/happy-wan/image-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.1,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.05,
+        "unit": "second",
+        "min_quantity": 2,
+        "default_quantity": 5,
+        "default_per_call_usd": 0.25,
+        "tier": "480p",
+        "min_request": {
+          "duration": 2
+        }
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "480p": 0.05,
+          "720p": 0.1,
+          "1080p": 0.2
+        },
+        "default_tier": "480p"
+      },
+      "resolution_pins": "480p"
     }
   }
 }

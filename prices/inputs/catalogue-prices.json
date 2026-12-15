@@ -1984,6 +1984,58 @@
       "tier": "480p",
       "default_quantity": 5.0625,
       "default_per_call_usd": 0.2025
+    },
+    "happywan-i2v": {
+      "per_call_usd": 0.1,
+      "cost_basis": "provider_published",
+      "unit_usd": 0.05,
+      "unit": "second",
+      "min_quantity": 2,
+      "default_quantity": 5,
+      "default_per_call_usd": 0.25,
+      "tier": "480p",
+      "min_request": {
+        "duration": 2
+      }
+    },
+    "happywan-t2v": {
+      "per_call_usd": 0.1,
+      "cost_basis": "provider_published",
+      "unit_usd": 0.05,
+      "unit": "second",
+      "min_quantity": 2,
+      "default_quantity": 5,
+      "default_per_call_usd": 0.25,
+      "tier": "480p",
+      "min_request": {
+        "duration": 2
+      }
+    },
+    "kling-45-i2v": {
+      "per_call_usd": 0.147,
+      "cost_basis": "provider_published",
+      "unit_usd": 0.049,
+      "unit": "second",
+      "min_quantity": 3,
+      "default_quantity": 10,
+      "default_per_call_usd": 0.49,
+      "tier": "480p",
+      "min_request": {
+        "duration": 3
+      }
+    },
+    "kling-45-t2v": {
+      "per_call_usd": 0.147,
+      "cost_basis": "provider_published",
+      "unit_usd": 0.049,
+      "unit": "second",
+      "min_quantity": 3,
+      "default_quantity": 10,
+      "default_per_call_usd": 0.49,
+      "tier": "480p",
+      "min_request": {
+        "duration": 3
+      }
     }
   },
   "unpriced": {

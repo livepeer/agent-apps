@@ -4803,6 +4803,138 @@
    "status": "active",
    "unit_kind": "second"
   },
+  "happywan-i2v": {
+   "input_schema": {
+    "properties": {
+     "aspect_ratio": {
+      "default": "adaptive",
+      "enum": [
+       "adaptive",
+       "21:9",
+       "16:9",
+       "4:3",
+       "1:1",
+       "3:4",
+       "9:16"
+      ],
+      "type": "string"
+     },
+     "audio": {
+      "default": true,
+      "type": "boolean"
+     },
+     "duration": {
+      "default": 5,
+      "type": "number"
+     },
+     "enable_safety_checker": {
+      "default": true,
+      "type": "boolean"
+     },
+     "end_image_url": {},
+     "prompt": {
+      "maxLength": 25000
+     },
+     "resolution": {
+      "default": "1080p",
+      "enum": [
+       "480p",
+       "720p",
+       "1080p"
+      ],
+      "type": "string"
+     },
+     "start_image_url": {}
+    },
+    "required": [
+     "prompt"
+    ],
+    "type": "object",
+    "x_endpoint": "alibaba/happy-wan/image-to-video"
+   },
+   "modality": "i2v",
+   "output_kind": "video",
+   "size": {
+    "defaults": {
+     "duration": 5,
+     "resolution": "1080p"
+    },
+    "max": 15,
+    "offered_tiers": [
+     "480p",
+     "720p",
+     "1080p"
+    ],
+    "tier_param": "resolution"
+   },
+   "status": "active",
+   "unit_kind": "second"
+  },
+  "happywan-t2v": {
+   "input_schema": {
+    "properties": {
+     "aspect_ratio": {
+      "default": "adaptive",
+      "enum": [
+       "adaptive",
+       "21:9",
+       "16:9",
+       "4:3",
+       "1:1",
+       "3:4",
+       "9:16"
+      ],
+      "type": "string"
+     },
+     "audio": {
+      "default": true,
+      "type": "boolean"
+     },
+     "duration": {
+      "default": 5,
+      "type": "number"
+     },
+     "enable_safety_checker": {
+      "default": true,
+      "type": "boolean"
+     },
+     "prompt": {
+      "maxLength": 25000
+     },
+     "resolution": {
+      "default": "1080p",
+      "enum": [
+       "480p",
+       "720p",
+       "1080p"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "prompt"
+    ],
+    "type": "object",
+    "x_endpoint": "alibaba/happy-wan/text-to-video"
+   },
+   "modality": "t2v",
+   "output_kind": "video",
+   "size": {
+    "defaults": {
+     "duration": 5,
+     "resolution": "1080p"
+    },
+    "max": 15,
+    "offered_tiers": [
+     "480p",
+     "720p",
+     "1080p"
+    ],
+    "tier_param": "resolution"
+   },
+   "status": "active",
+   "unit_kind": "second"
+  },
   "heygen-filler-removal": {
    "input_schema": {
     "properties": {
@@ -6152,6 +6284,110 @@
    },
    "status": "active",
    "unit_kind": "image"
+  },
+  "kling-45-i2v": {
+   "input_schema": {
+    "properties": {
+     "duration": {
+      "default": 10,
+      "type": "number"
+     },
+     "enable_safety_checker": {
+      "default": true,
+      "type": "boolean"
+     },
+     "end_image_url": {},
+     "prompt": {
+      "maxLength": 52000
+     },
+     "resolution": {
+      "default": "1080p",
+      "enum": [
+       "480p",
+       "1080p"
+      ],
+      "type": "string"
+     },
+     "start_image_url": {}
+    },
+    "type": "object",
+    "x_endpoint": "kling/v4.5-preview/image-to-video"
+   },
+   "modality": "i2v",
+   "output_kind": "video",
+   "size": {
+    "defaults": {
+     "duration": 10,
+     "resolution": "1080p"
+    },
+    "max": 15,
+    "offered_tiers": [
+     "480p",
+     "1080p"
+    ],
+    "tier_param": "resolution"
+   },
+   "status": "active",
+   "unit_kind": "second"
+  },
+  "kling-45-t2v": {
+   "input_schema": {
+    "properties": {
+     "aspect_ratio": {
+      "default": "16:9",
+      "enum": [
+       "auto",
+       "16:9",
+       "9:16",
+       "1:1",
+       "4:3",
+       "3:4",
+       "21:9"
+      ],
+      "type": "string"
+     },
+     "duration": {
+      "default": 10,
+      "type": "number"
+     },
+     "enable_safety_checker": {
+      "default": true,
+      "type": "boolean"
+     },
+     "prompt": {
+      "maxLength": 52000
+     },
+     "resolution": {
+      "default": "1080p",
+      "enum": [
+       "480p",
+       "1080p"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "prompt"
+    ],
+    "type": "object",
+    "x_endpoint": "kling/v4.5-preview/text-to-video"
+   },
+   "modality": "t2v",
+   "output_kind": "video",
+   "size": {
+    "defaults": {
+     "duration": 10,
+     "resolution": "1080p"
+    },
+    "max": 15,
+    "offered_tiers": [
+     "480p",
+     "1080p"
+    ],
+    "tier_param": "resolution"
+   },
+   "status": "active",
+   "unit_kind": "second"
   },
   "kling-o3-i2v": {
    "input_schema": {

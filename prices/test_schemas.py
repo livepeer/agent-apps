@@ -72,7 +72,7 @@ def test_offered_tiers_are_exactly_the_rated_ones_in_the_schema_too():
         unrated = [v for v in fal_enum if v not in size["offered_tiers"]]
         for value in unrated:
             assert sv.request_cost(MODELS[cap]["size"], {tier["param"]: value})[2] == sv.UNPRICED, (cap, value)
-    assert checked == 38
+    assert checked == 42  # LPA-855 M4: + kling-45-t2v, kling-45-i2v, happywan-t2v, happywan-i2v
 
 
 @pytest.mark.parametrize("cap,unrated", [

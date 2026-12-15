@@ -318,6 +318,40 @@
         "720p": 0.08
       },
       "default_tier": "480p"
+    },
+    "happywan-i2v": {
+      "param": "resolution",
+      "tiers": {
+        "480p": 0.05,
+        "720p": 0.1,
+        "1080p": 0.2
+      },
+      "default_tier": "480p"
+    },
+    "happywan-t2v": {
+      "param": "resolution",
+      "tiers": {
+        "480p": 0.05,
+        "720p": 0.1,
+        "1080p": 0.2
+      },
+      "default_tier": "480p"
+    },
+    "kling-45-i2v": {
+      "param": "resolution",
+      "tiers": {
+        "480p": 0.049,
+        "1080p": 0.197
+      },
+      "default_tier": "480p"
+    },
+    "kling-45-t2v": {
+      "param": "resolution",
+      "tiers": {
+        "480p": 0.049,
+        "1080p": 0.197
+      },
+      "default_tier": "480p"
     }
   },
   "option_surcharges": {
@@ -419,7 +453,11 @@
     "seedance-25-i2v": "480p",
     "seedance-25-ref2v": "480p",
     "seedance-25-t2v": "480p",
-    "wan-vace-outpaint": "480p"
+    "wan-vace-outpaint": "480p",
+    "happywan-i2v": "480p",
+    "happywan-t2v": "480p",
+    "kling-45-i2v": "480p",
+    "kling-45-t2v": "480p"
   },
   "tier_pins": {
     "ideogram-v45": {

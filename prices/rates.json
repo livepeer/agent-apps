@@ -23,6 +23,38 @@
      "768P"
     ]
    ],
+   "happywan-i2v": [
+    [
+     5,
+     "720p"
+    ],
+    [
+     12,
+     "1080p"
+    ]
+   ],
+   "happywan-t2v": [
+    [
+     5,
+     "720p"
+    ],
+    [
+     12,
+     "1080p"
+    ]
+   ],
+   "kling-45-i2v": [
+    [
+     15,
+     "480p"
+    ]
+   ],
+   "kling-45-t2v": [
+    [
+     15,
+     "480p"
+    ]
+   ],
    "kling-o3-i2v": [
     [
      5,
@@ -1798,6 +1830,108 @@
     }
    ]
   },
+  "happywan-i2v": {
+   "unit": "second",
+   "basis": "provider_published",
+   "catalogue_per_call_usd": 0.1,
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 5
+   },
+   "cost": {
+    "tier": {
+     "param": "resolution",
+     "rates": {
+      "480p": 0.05,
+      "720p": 0.1,
+      "1080p": 0.2
+     }
+    }
+   },
+   "defaults": {
+    "duration": 5,
+    "resolution": "1080p"
+   },
+   "max": 15,
+   "max_why": "one shot is 3-15 s (creative rule); fal allows 45 s",
+   "base": {
+    "rule": "catalogue smallest call",
+    "price": 0.1
+   },
+   "apps": [
+    {
+     "label": "720p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "1080p12s",
+     "quantity": 12.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
+     "label": "1080p15s",
+     "quantity": 15.0,
+     "args": {}
+    }
+   ]
+  },
+  "happywan-t2v": {
+   "unit": "second",
+   "basis": "provider_published",
+   "catalogue_per_call_usd": 0.1,
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 5
+   },
+   "cost": {
+    "tier": {
+     "param": "resolution",
+     "rates": {
+      "480p": 0.05,
+      "720p": 0.1,
+      "1080p": 0.2
+     }
+    }
+   },
+   "defaults": {
+    "duration": 5,
+    "resolution": "1080p"
+   },
+   "max": 15,
+   "max_why": "one shot is 3-15 s (creative rule); fal allows 45 s",
+   "base": {
+    "rule": "catalogue smallest call",
+    "price": 0.1
+   },
+   "apps": [
+    {
+     "label": "720p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "1080p12s",
+     "quantity": 12.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
+     "label": "1080p15s",
+     "quantity": 15.0,
+     "args": {}
+    }
+   ]
+  },
   "heygen-filler-removal": {
    "unit": "second",
    "basis": "provider_published",
@@ -2087,6 +2221,92 @@
     "price": 0.038095
    },
    "apps": []
+  },
+  "kling-45-i2v": {
+   "unit": "second",
+   "basis": "provider_published",
+   "catalogue_per_call_usd": 0.147,
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 10
+   },
+   "cost": {
+    "tier": {
+     "param": "resolution",
+     "rates": {
+      "480p": 0.049,
+      "1080p": 0.197
+     }
+    }
+   },
+   "defaults": {
+    "duration": 10,
+    "resolution": "1080p"
+   },
+   "max": 15,
+   "max_why": "one shot is 3-15 s (creative rule); fal allows 45 s",
+   "base": {
+    "rule": "catalogue smallest call",
+    "price": 0.147
+   },
+   "apps": [
+    {
+     "label": "480p15s",
+     "quantity": 15.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "1080p15s",
+     "quantity": 15.0,
+     "args": {}
+    }
+   ]
+  },
+  "kling-45-t2v": {
+   "unit": "second",
+   "basis": "provider_published",
+   "catalogue_per_call_usd": 0.147,
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 10
+   },
+   "cost": {
+    "tier": {
+     "param": "resolution",
+     "rates": {
+      "480p": 0.049,
+      "1080p": 0.197
+     }
+    }
+   },
+   "defaults": {
+    "duration": 10,
+    "resolution": "1080p"
+   },
+   "max": 15,
+   "max_why": "one shot is 3-15 s (creative rule); fal allows 45 s",
+   "base": {
+    "rule": "catalogue smallest call",
+    "price": 0.147
+   },
+   "apps": [
+    {
+     "label": "480p15s",
+     "quantity": 15.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "1080p15s",
+     "quantity": 15.0,
+     "args": {}
+    }
+   ]
   },
   "kling-o3-i2v": {
    "unit": "second",

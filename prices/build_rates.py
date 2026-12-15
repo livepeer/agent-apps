@@ -64,6 +64,12 @@ MAX_APPS_PER_HOST = 250
 # overpays: a job goes to the cheapest app that covers it, and a job above the top goes to the top (or the base).
 # A rung at the job a phase-1 app name prices keeps that name (and its phase-1 rule).
 LADDERS: dict[str, list[tuple[float, str | None]]] = {
+    # LPA-855 M4: new caps, no job history yet. The fewest rungs that keep every step within 5x (the Console
+    # allocation rule test_rates checks), plus the top rung (15 s at 1080p) _ladder adds.
+    "happywan-i2v": [(5, "720p"), (12, "1080p")],
+    "happywan-t2v": [(5, "720p"), (12, "1080p")],
+    "kling-45-i2v": [(15, "480p")],
+    "kling-45-t2v": [(15, "480p")],
     "seedance-25-i2v": [(5, "480p"), (4, "720p"), (5, "720p"), (6, "720p")],
     "kling-o3-i2v": [(5, None), (6, None), (8, None), (10, None)],
     "seedance-25-t2v": [(4, "720p"), (6, "720p")],
@@ -142,6 +148,10 @@ UNVERIFIED_MODELS = {
 # Largest quantity we allow where fal's schema sets none (in the model's unit). Each with its reason.
 CHOSEN_MAX = {
     # seconds
+    "happywan-i2v": (15, "one shot is 3-15 s (creative rule); fal allows 45 s"),
+    "happywan-t2v": (15, "one shot is 3-15 s (creative rule); fal allows 45 s"),
+    "kling-45-i2v": (15, "one shot is 3-15 s (creative rule); fal allows 45 s"),
+    "kling-45-t2v": (15, "one shot is 3-15 s (creative rule); fal allows 45 s"),
     "grok-imagine-lite-i2v": (15, "one shot is 3-15 s (creative rule); 30-day max 15 s"),
     "grok-imagine-lite-t2v": (15, "one shot is 3-15 s (creative rule)"),
     "grok-imagine-video": (15, "one shot is 3-15 s (creative rule)"),

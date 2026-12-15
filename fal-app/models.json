@@ -4345,6 +4345,164 @@
       "size": {
         "exception": "no catalogue price: no static-pricing.json row; creative v2 prices it by an ASR ceiling per audio second of the given input, which has no default (estimateCost returns null without audioSeconds)"
       }
+    },
+    "kling-45-t2v": {
+      "model_id": "kling/v4.5-preview/text-to-video",
+      "capacity": 4,
+      "price": 0.147,
+      "size": {
+        "rule": {
+          "kind": "duration",
+          "param": "duration",
+          "default": 10
+        },
+        "cost": {
+          "tier": {
+            "param": "resolution",
+            "rates": {
+              "480p": 0.049,
+              "1080p": 0.197
+            }
+          }
+        },
+        "defaults": {
+          "duration": 10,
+          "resolution": "1080p"
+        },
+        "max": 15,
+        "base_max": 0.0,
+        "variants": [
+          {
+            "label": "480p15s",
+            "price": 0.735
+          },
+          {
+            "label": "1080p15s",
+            "price": 2.955
+          }
+        ]
+      }
+    },
+    "kling-45-i2v": {
+      "model_id": "kling/v4.5-preview/image-to-video",
+      "capacity": 4,
+      "price": 0.147,
+      "size": {
+        "rule": {
+          "kind": "duration",
+          "param": "duration",
+          "default": 10
+        },
+        "cost": {
+          "tier": {
+            "param": "resolution",
+            "rates": {
+              "480p": 0.049,
+              "1080p": 0.197
+            }
+          }
+        },
+        "defaults": {
+          "duration": 10,
+          "resolution": "1080p"
+        },
+        "max": 15,
+        "base_max": 0.0,
+        "variants": [
+          {
+            "label": "480p15s",
+            "price": 0.735
+          },
+          {
+            "label": "1080p15s",
+            "price": 2.955
+          }
+        ]
+      }
+    },
+    "happywan-t2v": {
+      "model_id": "alibaba/happy-wan/text-to-video",
+      "capacity": 4,
+      "price": 0.1,
+      "size": {
+        "rule": {
+          "kind": "duration",
+          "param": "duration",
+          "default": 5
+        },
+        "cost": {
+          "tier": {
+            "param": "resolution",
+            "rates": {
+              "480p": 0.05,
+              "720p": 0.1,
+              "1080p": 0.2
+            }
+          }
+        },
+        "defaults": {
+          "duration": 5,
+          "resolution": "1080p"
+        },
+        "max": 15,
+        "base_max": 0.0,
+        "variants": [
+          {
+            "label": "720p5s",
+            "price": 0.5
+          },
+          {
+            "label": "1080p12s",
+            "price": 2.4
+          },
+          {
+            "label": "1080p15s",
+            "price": 3.0
+          }
+        ]
+      }
+    },
+    "happywan-i2v": {
+      "model_id": "alibaba/happy-wan/image-to-video",
+      "capacity": 4,
+      "price": 0.1,
+      "size": {
+        "rule": {
+          "kind": "duration",
+          "param": "duration",
+          "default": 5
+        },
+        "cost": {
+          "tier": {
+            "param": "resolution",
+            "rates": {
+              "480p": 0.05,
+              "720p": 0.1,
+              "1080p": 0.2
+            }
+          }
+        },
+        "defaults": {
+          "duration": 5,
+          "resolution": "1080p"
+        },
+        "max": 15,
+        "base_max": 0.0,
+        "variants": [
+          {
+            "label": "720p5s",
+            "price": 0.5
+          },
+          {
+            "label": "1080p12s",
+            "price": 2.4
+          },
+          {
+            "label": "1080p15s",
+            "price": 3.0
+          }
+        ]
+      }
     }
   }
 }
