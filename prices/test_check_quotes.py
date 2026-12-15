@@ -203,3 +203,13 @@ def test_a_measured_untiered_item_fails_when_the_sdk_invents_a_tier():
     assert local["how"] == "bound" and local["tier"] is None
     assert cq.run(sample, TABLES, [_remote(local, how="measured", cost_usd=0.5)], out=io.StringIO()) == 0
     assert cq.run(sample, TABLES, [_remote(local, how="measured", cost_usd=0.5, tier="720p")], out=io.StringIO()) == 1
+
+
+@pytest.mark.parametrize("bad", [float("nan"), float("inf"), float("-inf")])
+def test_a_non_finite_sdk_cost_fails(bad):
+    items = SAMPLE["items"]
+    remote = [_remote(cq.local_quote(i, TABLES)) for i in items]
+    n = next(k for k, i in enumerate(items) if cq.local_quote(i, TABLES).get("how") == "read")
+    remote[n] = _remote(remote[n], cost_usd=bad)
+    out = io.StringIO()
+    assert cq.run(SAMPLE, TABLES, remote, out=out) == 1

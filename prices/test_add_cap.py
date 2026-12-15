@@ -180,3 +180,11 @@ def test_prune_prefers_the_schema_the_post_request_body_names():
         "schema": {"$ref": "#/components/schemas/AnotherInput"}}}}}}}
     assert set(add_cap.prune(doc, "fal-ai/x")["fields"]) == {"a", "b"}
     assert "duration" in add_cap.prune(OPENAPI, "fal-ai/x")["fields"]  # no paths: the old rule
+
+
+def test_refresh_schema_refuses_an_endpoint_that_is_not_the_caps(sandbox, capsys):
+    have = json.loads(sandbox[0].read_text())["caps"]["flux-dev"]["fal"]["model_id"]
+    code, changed = _run(sandbox, "flux-dev", "fal-ai/someone/else", "--refresh-schema")
+    assert code == 2 and not changed and f"runs on {have}" in capsys.readouterr().err
+    code, changed = _run(sandbox, "flux-dev", have, "--refresh-schema")
+    assert code == 0 and changed  # the schema is rewritten (the fake OpenAPI differs from the stored one)

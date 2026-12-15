@@ -191,6 +191,10 @@ def check_args(parser: argparse.ArgumentParser, args: argparse.Namespace, doc: d
     if args.refresh_schema:
         if not exists:
             parser.error(f"{args.cap} is not in caps.json")
+        have = doc["caps"][args.cap]["fal"].get("model_id")
+        if args.endpoint != have:
+            parser.error(f"{args.cap} runs on {have}, not {args.endpoint}: --refresh-schema refetches that endpoint's "
+                         "schema; to change the endpoint, edit fal.model_id in caps.json first")
         return
     if exists:
         parser.error(f"{args.cap} is already in caps.json; edit its row, or pass --refresh-schema")

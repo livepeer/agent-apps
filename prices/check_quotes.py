@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import pathlib
 import sys
@@ -124,7 +125,8 @@ def compare(item: dict, local: dict, remote: dict | None, *, strict_listed: bool
                 failures.append(f"{cap}: the SDK reads tier {remote.get('tier')!r}, this release {local.get('tier')!r}")
             return failures, warnings
         got = remote.get("cost_usd")
-        if not isinstance(got, (int, float)) or isinstance(got, bool) or abs(got - local["cost_usd"]) > TOLERANCE_USD:
+        if (not isinstance(got, (int, float)) or isinstance(got, bool) or not math.isfinite(got)
+                or not abs(got - local["cost_usd"]) <= TOLERANCE_USD):  # NaN and inf are never within tolerance
             message = (f"{cap}: the SDK quotes {got!r} ({remote.get('how')}), this release costs it "
                        f"${local['cost_usd']:.6f} ({local['how']})")
             tool_listed = local["how"] == "listed" and cap not in fal
