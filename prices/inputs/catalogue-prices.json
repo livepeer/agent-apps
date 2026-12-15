@@ -2011,12 +2011,34 @@
       "min_quantity": 1,
       "default_quantity": 1,
       "default_per_call_usd": 1.6
+    },
+    "wizper": {
+      "per_call_usd": 0.00111,
+      "cost_basis": "provider_published (assumption)",
+      "unit_usd": 0.00111,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.00555
+    },
+    "whisper-word": {
+      "per_call_usd": 0.0008,
+      "cost_basis": "provider_published (assumption)",
+      "unit_usd": 0.0008,
+      "unit": "second",
+      "min_quantity": 1,
+      "min_request": {
+        "duration": 1
+      },
+      "default_quantity": 5,
+      "default_per_call_usd": 0.004
     }
   },
   "unpriced": {
     "flux-2-lora-training": "fal's cost of one run ($6.40) is above MAX_APP_USD $4.25, the payment ceiling of one call (LPA-850 decision D2 (a)); not offered until the owner raises the ceiling or splits the run",
-    "flux-portrait-lora-training": "fal's cost of one run ($6.00) is above MAX_APP_USD $4.25, the payment ceiling of one call (LPA-850 decision D2 (a)); not offered until the owner raises the ceiling or splits the run",
-    "whisper-word": "no static-pricing.json row; creative v2 prices it by an ASR ceiling per audio second of the given input, which has no default (estimateCost returns null without audioSeconds)",
-    "wizper": "no static-pricing.json row; creative v2 prices it by an ASR ceiling per audio second of the given input, which has no default (estimateCost returns null without audioSeconds)"
+    "flux-portrait-lora-training": "fal's cost of one run ($6.00) is above MAX_APP_USD $4.25, the payment ceiling of one call (LPA-850 decision D2 (a)); not offered until the owner raises the ceiling or splits the run"
   }
 }

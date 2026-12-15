@@ -109,6 +109,8 @@ INPUT_SECONDS = {
     "h3-max-recast": ["video_url"],
     "h3-max-3d2v": ["video_url"],
     "nemotron-asr": ["audio_url"],
+    "wizper": ["audio_url"],
+    "whisper-word": ["audio_url"],
     "veed-clean-audio": ["audio_url"],
     "mirelo-sfx-inpaint": ["audio_url"],
 }
@@ -182,6 +184,8 @@ CHOSEN_MAX = {
     "h3-max-recast": (15, "one shot is 3-15 s (creative rule); 30-day max 15 s"),
     "h3-max-3d2v": (15, "one shot is 3-15 s (creative rule)"),
     "nemotron-asr": (3600, "an hour of audio"),
+    "wizper": (3600, "an hour of audio"),
+    "whisper-word": (3600, "an hour of audio"),
     "veed-clean-audio": (3600, "an hour of audio"),
     "mirelo-sfx-inpaint": (30, "a 30 s clip"),
     # frames, in seconds
