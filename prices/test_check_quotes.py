@@ -78,8 +78,8 @@ def test_an_unmeasured_input_length_is_priced_at_the_bound():
 
 def test_unknown_and_listed_capabilities():
     assert cq.local_quote({"capability": "no-such", "params": {}}, TABLES)["reason"] == "unknown_capability"
-    wizper = cq.local_quote({"capability": "wizper", "params": {}}, TABLES)
-    assert wizper["how"] == "listed"  # an exception model keeps its listed price
+    seed = cq.local_quote({"capability": "seed-audio", "params": {}}, TABLES)
+    assert seed["how"] == "listed"  # an exception model keeps its listed price
 
 
 def _remote(local, **change):
@@ -170,7 +170,7 @@ def test_a_different_tier_fails():
 
 def test_a_fal_listed_price_difference_fails_even_for_an_exception_model():
     remote = _answers()
-    n = next(k for k, i in enumerate(SAMPLE["items"]) if i["capability"] == "wizper")
+    n = next(k for k, i in enumerate(SAMPLE["items"]) if i["capability"] == "seed-audio")
     remote[n] = _remote(remote[n], cost_usd=remote[n]["cost_usd"] + 0.01)
     assert cq.run(SAMPLE, TABLES, remote, out=io.StringIO()) == 1
 
@@ -213,3 +213,55 @@ def test_a_non_finite_sdk_cost_fails(bad):
     remote[n] = _remote(remote[n], cost_usd=bad)
     out = io.StringIO()
     assert cq.run(SAMPLE, TABLES, remote, out=out) == 1
+
+
+def test_a_capability_with_no_listed_price_is_refused_not_quoted_at_zero():
+    tables = {"sized": {}, "listed": {"fal-free": 0.0, "tool-free": 0.0, "tool-ok": 0.01}, "fal": {"fal-free"}}
+    for cap in ("fal-free", "tool-free"):
+        assert cq.local_quote({"capability": cap}, tables) == {"capability": cap, "offered": False, "reason": "unpriced"}
+    assert cq.local_quote({"capability": "tool-ok"}, tables)["offered"]
+    assert cq.local_quote({"capability": "wizper", "params": {}}, TABLES)["reason"] == "unpriced"
+
+
+def test_an_expect_refused_item_passes_only_when_the_sdk_refuses():
+    item = {"capability": "flux-2-lora-training", "params": {}, "expect": "refused"}
+    local = cq.local_quote(item, TABLES)
+    assert cq.compare(item, local, None, strict_listed=False) == ([], [])
+    refused = {"capability": item["capability"], "offered": False, "reason": "unpriced"}
+    assert cq.compare(item, local, refused, strict_listed=False)[0] == []
+    quoted = {"capability": item["capability"], "offered": True, "cost_usd": 0.0, "how": "listed"}
+    assert cq.compare(item, local, quoted, strict_listed=False)[0]
+
+
+def test_the_sample_marks_every_unpriced_cap_refused():
+    unpriced = {c for c, p in TABLES["listed"].items() if not p > 0}
+    assert unpriced >= {"flux-2-lora-training", "wan-22-t2v-lora-training"}
+    marked = {i["capability"] for i in SAMPLE["items"] if i.get("expect") == "refused"}
+    assert marked == unpriced
+
+
+AGENT_SAMPLE_PATH = HERE / "inputs" / "scorecard-sample-agent.json"
+AGENT_SAMPLE = json.loads(AGENT_SAMPLE_PATH.read_text())
+
+
+def test_the_agent_sample_has_30_items_that_check_offline_cleanly():
+    items = AGENT_SAMPLE["items"]
+    assert len(items) == 30
+    out = io.StringIO()
+    assert cq.run(AGENT_SAMPLE, TABLES, None, out=out) == 0, out.getvalue()
+    schemas = json.loads((HERE.parent / "prices" / "schemas.json").read_text())["caps"]
+    assert all(i["capability"] in schemas for i in items)
+    quotes = [cq.local_quote(i, TABLES) for i in items]
+    assert all(q["offered"] for q in quotes)
+    caps_used = {i["capability"] for i in items}
+    assert {"flux-3-image-t2i", "flux-3-image-edit", "ideogram-v45", "h3-max-extend", "qwen-image-3-t2i", "ltx-q-t2v",
+            "sonilo-t2m", "minimax-h3-t2v", "ffmpeg-concat", "ffmpeg-trim"} <= caps_used
+    assert {"grok-imagine-lite-t2v", "grok-imagine-lite-i2v"} & caps_used
+    assert sorted(i["params"]["duration"] for i in items if i["capability"] == "sonilo-t2m") == [10, 30, 60]
+    assert sorted(i["params"]["duration"] for i in items if i["capability"] == "minimax-h3-t2v") == [6, 10]
+    assert any(isinstance(i["params"].get("image_size"), dict) for i in items)  # a custom qwen size
+    assert any(q["cost_usd"] < 0.0001 for q in quotes)
+    for cap in ("flux-3-image-t2i", "flux-3-image-edit", "ideogram-v45", "h3-max-extend", "qwen-image-3-t2i"):
+        tiers = {str(next(v for k, v in i["params"].items() if k in ("resolution", "quality", "image_size")))
+                 for i in items if i["capability"] == cap}
+        assert len(tiers) >= 2, cap
