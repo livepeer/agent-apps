@@ -3,6 +3,7 @@
 
     python prices/check_quotes.py --sdk https://sdk.example --sample prices/inputs/scorecard-sample.json
     python prices/check_quotes.py --offline --sample prices/inputs/scorecard-sample.json
+    python prices/check_quotes.py --generate-sample [--check]   # (re)write the sample from the table
 
 For each sample item ({"capability", "params", optional "expect": "unoffered"}) the local cost is worked out the
 way sdk-service's `_size_cost` does it, on prices/size_variants.json with prices/size_variants.py:
@@ -13,13 +14,19 @@ does not rate is not offered (reason tier_unpriced).
 
 Online, the items are POSTed to <sdk>/quote ({"items": [{"capability", "params"}]}, at most 50 per request) and it
 fails (exit 1) when:
-  - a rated item's cost_usd differs from the local cost by more than 1e-6;
+  - a rated item's cost_usd differs from the local cost by more than 1e-6, or its tier differs;
+  - a fal model's listed price differs (exception models included);
   - an item the local table rates comes back offered: false;
   - an item the local table does not offer (or the sample marks expect=unoffered) comes back offered: true;
   - the sample's expectation disagrees with the local table (the sample is stale).
-A listed price that differs is a warning only, unless --strict-listed: until simple-infra reads the tool list
-from this release (LPA-850 PR 3), the SDK's tool prices come from its own copy.
+A tool's listed price that differs is a warning only, unless --strict-listed: until simple-infra reads the tool
+list from this release (LPA-850 PR 3), the SDK's tool prices come from its own copy. An item the SDK measured
+(how: measured) while this script could only bound it is reported "measured, not comparable" and does not fail.
 --offline prints the local costs only (no network), and still fails on a stale sample.
+
+--generate-sample writes the sample from the table: every rated tier of every tiered model, one item per rung of
+every laddered model (the largest request that rung covers), one item for every other sized model, every
+exception model, one ffmpeg tool, and the five negatives (tiers fal offers that the table does not rate).
 """
 
 from __future__ import annotations
@@ -37,6 +44,8 @@ sys.path.insert(0, str(HERE))
 import size_variants as sv  # noqa: E402
 
 TABLE = HERE / "size_variants.json"
+SAMPLE = HERE / "inputs" / "scorecard-sample.json"
+FAL_INPUT = HERE / "inputs" / "fal-input-schemas.json"
 MODELS = HERE.parent / "fal-app" / "models.json"
 TOOLS = HERE.parent / "tool-app" / "capabilities.ffmpeg.json"
 TOLERANCE_USD = 1e-6
@@ -50,7 +59,7 @@ def load_tables(table=TABLE, models=MODELS, tools=TOOLS) -> dict:
     for row in load(tools):
         if row.get("kind", "tool") == "tool":
             listed[row["name"]] = float(row.get("price_usd") or 0.0)
-    return {"sized": load(table)["models"], "listed": listed}
+    return {"sized": load(table)["models"], "listed": listed, "fal": set(load(models)["models"])}
 
 
 def local_quote(item: dict, tables: dict) -> dict:
@@ -82,11 +91,13 @@ def local_quote(item: dict, tables: dict) -> dict:
     if reason is not None:
         return {"capability": cap, "offered": False, "reason": "invalid_params", "detail": reason}
     return {"capability": cap, "offered": True, "cost_usd": cost, "quantity": quantity,
-            "tier": tier if tier is None or isinstance(tier, str) else json.dumps(tier), "how": how}
+            "tier": None if tier is None else str(tier), "how": how}
 
 
-def compare(item: dict, local: dict, remote: dict | None, *, strict_listed: bool) -> tuple[list[str], list[str]]:
-    """(failures, warnings) for one item. `remote` None: offline, only the sample is checked against the table."""
+def compare(item: dict, local: dict, remote: dict | None, *, strict_listed: bool,
+            fal: frozenset | set = frozenset()) -> tuple[list[str], list[str]]:
+    """(failures, warnings) for one item. `remote` None: offline, only the sample is checked against the table.
+    `fal` names the fal models, whose listed price must match; a tool's only warns unless strict_listed."""
     failures, warnings = [], []
     cap = item.get("capability")
     expect_offered = item.get("expect") != "unoffered"
@@ -104,11 +115,17 @@ def compare(item: dict, local: dict, remote: dict | None, *, strict_listed: bool
     elif not local["offered"] and remote.get("offered"):
         failures.append(f"{cap}: not offered here ({local['reason']}) but the SDK quotes ${remote.get('cost_usd')}")
     elif local["offered"]:
+        if local["how"] == "bound" and remote.get("how") == "measured":
+            warnings.append(f"{cap}: measured, not comparable (the SDK measured the input, this script bounds it)")
+            return failures, warnings
         got = remote.get("cost_usd")
         if not isinstance(got, (int, float)) or isinstance(got, bool) or abs(got - local["cost_usd"]) > TOLERANCE_USD:
             message = (f"{cap}: the SDK quotes {got!r} ({remote.get('how')}), this release costs it "
                        f"${local['cost_usd']:.6f} ({local['how']})")
-            (failures if local["how"] != "listed" or strict_listed else warnings).append(message)
+            tool_listed = local["how"] == "listed" and cap not in fal
+            (warnings if tool_listed and not strict_listed else failures).append(message)
+        if remote.get("tier") != local.get("tier"):
+            failures.append(f"{cap}: the SDK reads tier {remote.get('tier')!r}, this release {local.get('tier')!r}")
     return failures, warnings
 
 
@@ -131,20 +148,186 @@ def post_quotes(sdk: str, items: list[dict], bearer: str | None = None, timeout:
     return out
 
 
+# --- the sample, generated from the table ---------------------------------------------------------------------
+
+MEDIA = {"image": "https://example.invalid/lpa-850/input.png", "video": "https://example.invalid/lpa-850/input.mp4",
+         "audio": "https://example.invalid/lpa-850/input.mp3"}
+TEXT = "A short sample request for the LPA-850 price scorecard."
+# Tiers fal offers that the table does not rate: each must come back offered: false.
+NEGATIVES = (
+    ("flux-3-image-edit", {"resolution": "1.5k"}),
+    ("seedance-25-t2v", {"resolution": "1080p", "duration": 5}),
+    ("grok-image-2", {"resolution": "1.5k"}),
+    ("minimax-h3-t2v", {"resolution": "4K", "duration": 6}),
+    ("flux-3-t2v", {"resolution": "2160p", "duration": 5}),
+)
+UNSIZED_TOOLS = ("ffmpeg-trim",)
+
+
+def _placeholder(name: str, field: dict):
+    kind = next((k for k in ("video", "audio", "voice", "image") if k in name), "image")
+    url = MEDIA["audio" if kind == "voice" else kind]
+    if name.endswith("_urls") or field.get("type") == "array":
+        return [url] if "url" in name or name.endswith("s") else []
+    if "url" in name:
+        return url
+    if field.get("enum"):
+        return field["enum"][0]
+    if field.get("default") is not None:
+        return field["default"]
+    if field.get("type") in ("number", "integer"):
+        return 1
+    if field.get("type") == "boolean":
+        return False
+    return TEXT
+
+
+def _base_params(schema: dict) -> dict:
+    fields = schema.get("fields") or {}
+    return {name: _placeholder(name, fields.get(name) or {}) for name in schema.get("required") or []}
+
+
+def _tiers(entry: dict, schema: dict) -> list:
+    tier = (entry["size"].get("cost") or {}).get("tier")
+    if not tier:
+        return [None]
+    rated = {str(k).strip().lower(): k for k in tier.get("rates") or {}}
+    enum = ((schema.get("fields") or {}).get(tier["param"]) or {}).get("enum") or []
+    return [v for v in enum if str(v).strip().lower() in rated] or sorted(rated.values())
+
+
+def _quantities(entry: dict, schema: dict) -> tuple[str, list]:
+    """The rule's request parameter and every value worth trying for it, within the model's max."""
+    size, rule = entry["size"], entry["size"]["rule"]
+    param = rule.get("param")
+    param = param[0] if isinstance(param, list) else param
+    top = sv._number(size.get("max")) or 15.0
+    enum = ((schema.get("fields") or {}).get(param) or {}).get("enum") if param else None
+    if enum:
+        return param, list(enum)
+    if rule["kind"] == "frames":
+        return param, list(range(1, int(top * float(rule.get("fps") or 24)) + 1))
+    return param, list(range(1, int(top) + 1))
+
+
+def _complete(entry: dict, schema: dict, params: dict) -> dict:
+    """`params` with what its size rule needs to be priced: the measured inputs (bounded by the quote), the text a
+    character or token rule counts, and a quantity when the default alone ("auto") cannot be read."""
+    size, rule = entry["size"], entry["size"]["rule"]
+    params = dict(params)
+    fields = schema.get("fields") or {}
+    if rule["kind"] == "input":
+        for name in rule.get("inputs") or []:
+            params.setdefault(name, _placeholder(name, fields.get(name) or {}))
+    names = rule.get("param")
+    first = names[0] if isinstance(names, list) else names
+    if rule["kind"] in ("characters", "tokens") and isinstance(first, str):
+        params.setdefault(first, TEXT)
+
+    def priced(candidate):
+        args = sv.inject_defaults(size, sv.fal_arguments(entry, candidate))
+        if sv.needs_measuring(size, args):
+            return True  # the quote bounds it
+        return sv.request_cost(size, args)[2] is None
+
+    if priced(params) or not isinstance(first, str) or first in params:
+        return params
+    for value in _quantities(entry, schema)[1]:
+        if priced({**params, first: value}):
+            return {**params, first: value}
+    return params
+
+
+def _rung_items(cap: str, entry: dict, schema: dict, base: dict) -> list[dict]:
+    """One item per rung of the ladder: the dearest request whose cheapest covering app is that rung."""
+    size = entry["size"]
+    tier_param = ((size.get("cost") or {}).get("tier") or {}).get("param")
+    param, values = _quantities(entry, schema)
+    ladder = sv.ladder(cap, entry)
+    best: dict = {}
+    for tier in _tiers(entry, schema):
+        for value in values:
+            params = {**base, param: value, **({tier_param: tier} if tier_param else {})}
+            args = sv.inject_defaults(size, sv.fal_arguments(entry, params))
+            cost, _, reason = sv.request_cost(size, args)
+            if reason is not None:
+                continue
+            rung = next((name for name, price in ladder if sv.covers(price, cost)), None)
+            if rung is not None and (rung not in best or cost > best[rung][0] + sv.EPSILON):
+                best[rung] = (cost, params)
+    return [{"capability": cap, "params": best[name][1], "note": f"laddered, the top of rung {name}"}
+            for name, _ in ladder if name in best]
+
+
+def generate_sample(models=MODELS, table=TABLE, fal_input=FAL_INPUT) -> dict:
+    load = lambda p: json.loads(pathlib.Path(p).read_text())  # noqa: E731
+    sized, schemas = load(table)["models"], load(fal_input)["caps"]
+    names = load(models)["models"]
+    items: list[dict] = []
+    for cap in sorted(names):
+        entry, schema = sized.get(cap), schemas.get(cap) or {}
+        base = _base_params(schema)
+        if entry is None or entry["size"].get("exception"):
+            items.append({"capability": cap, "params": base, "note": "exception model: its listed price"})
+            continue
+        size = entry["size"]
+        tier_param = ((size.get("cost") or {}).get("tier") or {}).get("param")
+        if tier_param:
+            for tier in _tiers(entry, schema):
+                items.append({"capability": cap, "params": _complete(entry, schema, {**base, tier_param: tier}),
+                              "note": f"rated tier {tier}"})
+            if isinstance(size["cost"]["tier"].get("custom"), (int, float)):
+                custom = {"width": 1024, "height": 768}
+                items.append({"capability": cap, "params": _complete(entry, schema, {**base, tier_param: custom}),
+                              "note": "rated custom size"})
+        if size.get("variants") and size["rule"]["kind"] != "input":
+            items.extend(_rung_items(cap, entry, schema, base))
+        elif not tier_param:
+            note = "sized; an input length the quote cannot measure is bounded" if size["rule"]["kind"] == "input" \
+                else f"sized ({size['rule']['kind']})"
+            items.append({"capability": cap, "params": _complete(entry, schema, base), "note": note})
+    tools = load(TOOLS)
+    tool_schemas = load(HERE / "inputs" / "tool-input-schemas.json")["caps"]
+    for name in UNSIZED_TOOLS:
+        assert any(t["name"] == name for t in tools), name
+        items.append({"capability": name, "params": _base_params(tool_schemas.get(name) or {}),
+                      "note": "ffmpeg tool: its listed price"})
+    for cap, extra in NEGATIVES:
+        items.append({"capability": cap, "params": {**_base_params(schemas.get(cap) or {}), **extra},
+                      "note": "fal offers this tier, the table does not rate it", "expect": "unoffered"})
+    return {"_what": "LPA-850 staging scorecard sample for prices/check_quotes.py, generated by "
+                     "`prices/check_quotes.py --generate-sample` from the table; do not edit. Each item is POSTed "
+                     "to sdk-service /quote and compared with prices/size_variants.py run here. Items marked "
+                     "expect=unoffered must come back offered:false. Media URLs are placeholders: /quote makes "
+                     "no fal call.",
+            "items": items}
+
+
+def render_sample(doc: dict) -> str:
+    return json.dumps(doc, indent=1) + "\n"
+
+
+
 def run(sample: dict, tables: dict, remote: list[dict] | None, *, strict_listed: bool = False,
         out=sys.stdout) -> int:
     items = sample["items"]
     failures, warnings = [], []
     for index, item in enumerate(items):
         local = local_quote(item, tables)
-        answer = None if remote is None else remote[index]
-        f, w = compare(item, local, answer, strict_listed=strict_listed)
+        # None means offline only: online, a missing or null answer is a failure, never a skipped comparison.
+        answer = None if remote is None else (remote[index] if index < len(remote) else None)
+        if remote is not None and not isinstance(answer, dict):
+            f, w = [f"{item['capability']}: the SDK gave no answer for this item ({answer!r})"], []
+        else:
+            f, w = compare(item, local, answer, strict_listed=strict_listed, fal=tables.get("fal", ()))
         failures += f
         warnings += w
         row = {"capability": item["capability"], "params": item.get("params"), "local": local}
-        if answer is not None:
+        if remote is not None:
             row["sdk"] = answer
         row["result"] = "FAIL" if f else ("WARN" if w else "ok")
+        if w and any("not comparable" in m for m in w):
+            row["result"] = "measured, not comparable"
         print(json.dumps(row, sort_keys=True), file=out)
     for message in warnings:
         print(f"WARN {message}", file=out)
@@ -157,12 +340,24 @@ def run(sample: dict, tables: dict, remote: list[dict] | None, *, strict_listed:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--sample", type=pathlib.Path, default=HERE / "inputs" / "scorecard-sample.json")
+    parser.add_argument("--sample", type=pathlib.Path, default=SAMPLE)
     parser.add_argument("--sdk", help="sdk-service base URL, e.g. https://sdk.staging.example")
     parser.add_argument("--offline", action="store_true", help="print the local costs only; no network")
     parser.add_argument("--strict-listed", action="store_true", help="fail, not warn, on a listed-price difference")
+    parser.add_argument("--generate-sample", action="store_true", help="write the sample from the table")
+    parser.add_argument("--check", action="store_true", help="with --generate-sample: fail if the sample is stale")
     parser.add_argument("--bearer-env", help="name of an env var holding a bearer token for the SDK, if it needs one")
     args = parser.parse_args(argv)
+    if args.generate_sample:
+        want = render_sample(generate_sample())
+        current = args.sample.read_text() if args.sample.exists() else ""
+        if current == want:
+            return 0
+        if args.check:
+            print(f"{args.sample} is stale; run prices/check_quotes.py --generate-sample", file=sys.stderr)
+            return 1
+        args.sample.write_text(want)
+        return 0
     if not args.offline and not args.sdk:
         parser.error("give --sdk <url>, or --offline")
     sample = json.loads(args.sample.read_text())

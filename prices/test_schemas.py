@@ -68,7 +68,7 @@ def test_offered_tiers_are_exactly_the_rated_ones_in_the_schema_too():
         tier = MODELS[cap]["size"]["cost"]["tier"]
         for value in size["offered_tiers"]:
             assert sv.request_cost(MODELS[cap]["size"], {tier["param"]: value})[2] != sv.UNPRICED, (cap, value)
-        assert row["input_schema"]["properties"][tier["param"]]["enum"] == size["offered_tiers"], cap
+        assert bs.tier_enum(row["input_schema"]["properties"][tier["param"]]) == size["offered_tiers"], cap
         fal_enum = FAL_INPUT["caps"][cap]["fields"][tier["param"]].get("enum") or []
         unrated = [v for v in fal_enum if v not in size["offered_tiers"]]
         for value in unrated:
@@ -87,7 +87,7 @@ def test_offered_tiers_are_exactly_the_rated_ones_in_the_schema_too():
 ])
 def test_the_unrated_tiers_of_the_design_doc_are_not_offered(cap, unrated):
     assert not set(unrated) & set(SCHEMAS[cap]["size"]["offered_tiers"])
-    assert not set(unrated) & set(SCHEMAS[cap]["input_schema"]["properties"]["resolution"]["enum"])
+    assert not set(unrated) & set(bs.tier_enum(SCHEMAS[cap]["input_schema"]["properties"]["resolution"]))
 
 
 def test_seventeen_models_have_a_fal_tier_with_no_rate():
@@ -143,7 +143,7 @@ def test_to_json_schema_follows_the_go_type_rules():
     assert p["mode"] == {"type": "string", "enum": ["a", "b"]}
     assert p["steps"] == {"type": "number", "default": 4, "minimum": 1, "maximum": 50}
     assert p["flag"] == {"type": "boolean", "default": False}
-    assert p["loras"] == {"type": "array", "default": [], "items": {"type": "object"}}  # maxItems is not kept
+    assert p["loras"] == {"type": "array", "default": [], "items": {"type": "object"}, "maxItems": 3}
     assert p["frames"] == {"type": "array", "items": {"type": "string"}}
     assert p["size"] == {"default": {"width": 1}}  # Go sets no type for an object default
     assert p["text"] == {"type": "string", "maxLength": 10}
@@ -161,3 +161,41 @@ def test_an_untyped_source_field_gets_no_string_type():
     seeded = [cap for cap, row in SCHEMAS.items() if "seed" in (row.get("input_schema") or {}).get("properties", {})]
     for cap in ["bernini-r-edit", *seeded[:5]]:
         assert SCHEMAS[cap]["input_schema"]["properties"]["seed"].get("type") != "string", cap
+
+
+def test_list_and_text_limits_are_carried_through():
+    out = bs.to_json_schema({"fields": {"refs": {"type": "array", "minItems": 1, "maxItems": 4},
+                                        "text": {"type": "string", "minLength": 2, "maxLength": 9}}})
+    assert out["properties"]["refs"] == {"type": "array", "items": {"type": "string"}, "minItems": 1, "maxItems": 4}
+    assert out["properties"]["text"] == {"type": "string", "minLength": 2, "maxLength": 9}
+    carried = sum(1 for row in SCHEMAS.values()
+                  for prop in (row.get("input_schema") or {}).get("properties", {}).values() if "maxItems" in prop)
+    assert carried >= 48
+
+
+def test_a_tier_parameter_missing_from_fal_schema_is_an_error_not_a_guess():
+    fal_input = json.loads(json.dumps(FAL_INPUT))
+    del fal_input["caps"]["flux-3-image-edit"]["fields"]["resolution"]
+    tools = json.loads((REPO / "tool-app" / "capabilities.ffmpeg.json").read_text())
+    tool_input = json.loads((HERE / "inputs" / "tool-input-schemas.json").read_text())
+    doc = bs.build({"models": MODELS}, fal_input, tool_input, tools)
+    assert "resolution" not in doc["caps"]["flux-3-image-edit"]["input_schema"]["properties"]
+    errors = bs.problems(doc, {"models": MODELS}, fal_input, {"caps": bs.trimmed(fal_input)})
+    assert any("flux-3-image-edit: the priced tier parameter resolution is not in fal's input schema" in e
+               for e in errors)
+
+
+@pytest.mark.parametrize("cap", ["qwen-image-3-t2i", "qwen-image-3-edit"])
+def test_a_custom_size_the_table_prices_is_offered_as_well_as_the_presets(cap):
+    """Copilot review on #15: qwen-image-3 rates a custom {width, height}; the schema must not refuse it."""
+    jsonschema = pytest.importorskip("jsonschema")
+    prop = SCHEMAS[cap]["input_schema"]["properties"]["image_size"]
+    assert bs.tier_enum(prop) == SCHEMAS[cap]["size"]["offered_tiers"]
+    schema = {"type": "object", "properties": {"image_size": prop}}
+    size = MODELS[cap]["size"]
+    for value in ({"width": 1024, "height": 768}, "square_hd", "landscape_16_9"):
+        jsonschema.validate({"image_size": value}, schema)
+        assert sv.request_cost(size, {"image_size": value, "image_url": "https://x/a.png"})[2] is None, value
+    for value in ("auto", {"width": 1024}, 7):
+        with pytest.raises(jsonschema.ValidationError):
+            jsonschema.validate({"image_size": value}, schema)

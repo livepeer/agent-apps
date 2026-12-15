@@ -14,8 +14,9 @@ Inputs (none is fetched):
 
 schemas.json is {"caps": {<capability>: {"input_schema": <JSON Schema>, "size": <offered sizes>}}}:
   input_schema  the same conversion as the Agent's Go `FalSchema.ToJSONSchema` (livepeer/agent contracts/embed.go),
-                except that a field with no type evidence gets no "type" (Go says "string"), and a priced tier
-                parameter's enum lists ONLY the tiers the rate table rates. Absent when no
+                except that a field with no type evidence gets no "type" (Go says "string"), minItems, maxItems
+                and minLength are kept (Go drops them), and a priced tier parameter's enum lists ONLY the
+                tiers the rate table rates (a tier parameter missing from fal's schema is an error). Absent when no
                 schema is known for the capability (gemini-image, gemini-text, wizper today).
   size          for a size-priced fal model (not an exception): {"tier_param": the priced tier parameter or null,
                 "offered_tiers": the rated tiers in fal's order, or null, "defaults": fal's defaults the runner
@@ -81,7 +82,8 @@ def to_json_schema(schema: dict) -> dict:
             p["enum"] = enum
         if default is not None:
             p["default"] = default
-        for key in ("minimum", "maximum", "maxLength"):
+        # minItems/maxItems/minLength are kept too (Go drops them), so a consumer sees the list and text limits.
+        for key in ("minimum", "maximum", "minLength", "maxLength", "minItems", "maxItems"):
             if f.get(key) is not None:
                 p[key] = f[key]
         items = f.get("items")
@@ -121,6 +123,33 @@ def rated(tier: dict) -> dict:
     return {str(k).strip().lower(): k for k in (tier.get("rates") or {})}
 
 
+CUSTOM_SIZE = {
+    "type": "object",
+    "properties": {"width": {"type": "integer", "minimum": 1}, "height": {"type": "integer", "minimum": 1}},
+    "required": ["width", "height"],
+}
+
+
+def custom_size_property(prop: dict, offered: list) -> dict:
+    """A tier parameter the table also prices as a custom {width, height} (its tier has a `custom` rate, e.g.
+    qwen-image-3 image_size): one of the rated presets, or such an object. A standard JSON Schema validator
+    accepts both; the default stays at the top."""
+    out = {"anyOf": [{"type": "string", "enum": list(offered)}, CUSTOM_SIZE]}
+    if "default" in prop:
+        out["default"] = prop["default"]
+    return out
+
+
+def tier_enum(prop: dict) -> list | None:
+    """The tier values a property offers: its enum, or the enum of its string branch (custom_size_property)."""
+    if "enum" in prop:
+        return prop["enum"]
+    for branch in prop.get("anyOf") or []:
+        if "enum" in branch:
+            return branch["enum"]
+    return None
+
+
 def offered_size(size: dict, fields: dict) -> dict:
     tier = (size.get("cost") or {}).get("tier")
     param, offered = None, None
@@ -147,9 +176,13 @@ def build(models: dict, fal_input: dict, tool_input: dict, tools: list) -> dict:
         if sized:
             row["size"] = offered_size(size, (schema or {}).get("fields") or {})
             param, offered = row["size"]["tier_param"], row["size"]["offered_tiers"]
-            if param and "input_schema" in row:
-                prop = row["input_schema"]["properties"].setdefault(param, {"type": "string"})
-                prop["enum"] = list(offered)
+            # A tier parameter fal's schema does not list is not guessed at: problems() reports it.
+            if param and param in (row.get("input_schema") or {}).get("properties", {}):
+                props = row["input_schema"]["properties"]
+                if isinstance(size["cost"]["tier"].get("custom"), (int, float)):
+                    props[param] = custom_size_property(props[param], offered)
+                else:
+                    props[param]["enum"] = list(offered)
         caps[cap] = row
     for tool in tools:
         name = tool["name"]
@@ -176,7 +209,11 @@ def problems(doc: dict, models: dict, fal_input: dict, fal_trimmed: dict) -> lis
             continue
         rates = rated(models["models"][cap]["size"]["cost"]["tier"])
         offered = list(size["offered_tiers"] or [])
-        enum = ((row.get("input_schema") or {}).get("properties") or {}).get(size["tier_param"], {}).get("enum")
+        props = (row.get("input_schema") or {}).get("properties") or {}
+        if size["tier_param"] not in props:
+            out.append(f"{cap}: the priced tier parameter {size['tier_param']} is not in fal's input schema")
+            continue
+        enum = tier_enum(props[size["tier_param"]])
         for value in offered + list(enum or []):
             if str(value).strip().lower() not in rates:
                 out.append(f"{cap}: {size['tier_param']}={value} is offered but the table does not rate it")

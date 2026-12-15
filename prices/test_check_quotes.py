@@ -41,15 +41,20 @@ def test_the_sample_covers_the_scorecard_set():
     negatives = [(i["capability"], json.dumps(i["params"], sort_keys=True)) for i in SAMPLE["items"]
                  if i.get("expect") == "unoffered"]
     assert len(negatives) == 5
+    assert len(SAMPLE["items"]) > 300  # generated from the whole table
+    custom = [i for i in SAMPLE["items"] if isinstance(i["params"].get("image_size"), dict)]
+    assert {i["capability"] for i in custom} == {"qwen-image-3-t2i", "qwen-image-3-edit"}
+    assert all(cq.local_quote(i, TABLES)["offered"] for i in custom)  # the table rates a custom size
     for item in SAMPLE["items"]:
         tier = (((TABLES["sized"].get(item["capability"]) or {}).get("size") or {}).get("cost") or {}).get("tier")
-        if tier and item.get("expect") != "unoffered":
+        if tier and item.get("expect") != "unoffered" and not isinstance(item["params"].get(tier["param"]), dict):
             assert item["params"][tier["param"]] in tier["rates"], item  # every tiered item is at a rated tier
     for cap in ("flux-3-image-t2i", "flux-3-image-edit", "grok-imagine-lite-t2v", "ideogram-v45",
                 "ideogram-v45-edit", "h3-max-extend", "qwen-image-3-t2i"):
         tier = TABLES["sized"][cap]["size"]["cost"]["tier"]
         sent = {i["params"][tier["param"]] for i in SAMPLE["items"]
-                if i["capability"] == cap and i.get("expect") != "unoffered"}
+                if i["capability"] == cap and i.get("expect") != "unoffered"
+                and not isinstance(i["params"][tier["param"]], dict)}
         assert sent == set(tier["rates"]), cap  # each rated tier once
 
 
@@ -115,3 +120,64 @@ def test_a_listed_price_difference_warns_unless_strict():
 def test_a_stale_sample_fails_offline():
     stale = {"items": [{"capability": "flux-3-image-edit", "params": {"prompt": "p", "resolution": "4k"}}]}
     assert cq.run(stale, TABLES, None, out=io.StringIO()) == 1
+
+
+def test_the_committed_sample_is_what_the_table_generates():
+    assert cq.main(["--generate-sample", "--check"]) == 0, "run prices/check_quotes.py --generate-sample"
+
+
+def test_the_generated_sample_covers_every_model_tier_and_rung():
+    items = SAMPLE["items"]
+    caps = {i["capability"] for i in items}
+    assert set(json.loads((HERE.parent / "fal-app" / "models.json").read_text())["models"]) <= caps
+    unreached = set()
+    for cap, entry in TABLES["sized"].items():
+        size = entry["size"]
+        tier = (size.get("cost") or {}).get("tier")
+        if tier:
+            sent = {i["params"].get(tier["param"]) for i in items if i["capability"] == cap and i.get("expect") is None
+                    and not isinstance(i["params"].get(tier["param"]), dict)}
+            assert {str(v).lower() for v in tier["rates"]} <= {str(v).lower() for v in sent}, cap
+        if size.get("variants") and size["rule"]["kind"] != "input":
+            rungs = {i["note"].rsplit(" ", 1)[-1] for i in items if i["capability"] == cap and "rung" in i["note"]}
+            # every variant rung; the base rung too unless no request fal accepts lands on it. ltx-25-t2v-fast: its
+            # shortest duration, 720p 6 s, costs more than the base price. seedance-25-t2v/i2v/ref2v: 480p 4 s costs
+            # $0.8820190476 and the base price is rounded to $0.882019 (pre-existing in simple-infra; a follow-up).
+            assert {name for name, _ in sv.ladder(cap, entry) if name != cap} <= rungs, cap
+            unreached.update({cap} - rungs)
+    assert unreached == {"ltx-25-t2v-fast", "seedance-25-i2v", "seedance-25-t2v", "seedance-25-ref2v"}
+
+
+def _answers():
+    return [_remote(cq.local_quote(i, TABLES)) for i in SAMPLE["items"]]
+
+
+def test_online_a_missing_or_null_answer_fails():
+    remote = _answers()
+    remote[0] = None
+    out = io.StringIO()
+    assert cq.run(SAMPLE, TABLES, remote, out=out) == 1 and "gave no answer" in out.getvalue()
+    assert cq.run(SAMPLE, TABLES, _answers()[:-1], out=io.StringIO()) == 1
+
+
+def test_a_different_tier_fails():
+    remote = _answers()
+    n = next(k for k, i in enumerate(SAMPLE["items"]) if cq.local_quote(i, TABLES).get("tier") == "768P")
+    remote[n] = _remote(remote[n], tier="2K")
+    out = io.StringIO()
+    assert cq.run(SAMPLE, TABLES, remote, out=out) == 1 and "tier" in out.getvalue()
+
+
+def test_a_fal_listed_price_difference_fails_even_for_an_exception_model():
+    remote = _answers()
+    n = next(k for k, i in enumerate(SAMPLE["items"]) if i["capability"] == "wizper")
+    remote[n] = _remote(remote[n], cost_usd=remote[n]["cost_usd"] + 0.01)
+    assert cq.run(SAMPLE, TABLES, remote, out=io.StringIO()) == 1
+
+
+def test_measured_by_the_sdk_but_bounded_here_is_not_comparable_and_does_not_fail():
+    remote = _answers()
+    n = next(k for k, i in enumerate(SAMPLE["items"]) if cq.local_quote(i, TABLES).get("how") == "bound")
+    remote[n] = _remote(remote[n], how="measured", cost_usd=0.001)
+    out = io.StringIO()
+    assert cq.run(SAMPLE, TABLES, remote, out=out) == 0 and "measured, not comparable" in out.getvalue()

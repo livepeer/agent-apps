@@ -297,6 +297,41 @@ async def test_the_runner_accepts_a_request_within_its_variant(runner):
 
 
 @pytest.mark.asyncio
+async def test_the_size_check_uses_the_overridden_price_that_is_advertised_and_paid(monkeypatch):
+    """LR_PRICE_OVERRIDE: the variant is paid the override, so a job the override covers runs (no fleet stack sets
+    an override; Copilot review on #15)."""
+    provider = Provider()
+    monkeypatch.setattr(fal_app.fal_client, "submit_async", provider.submit, raising=False)
+    monkeypatch.setenv("FAL_SIZE_VARIANTS", "1")
+    catalog = fal_app.with_variants({"kling-o3-i2v": MODELS["kling-o3-i2v"]})
+    name = sv.variant_name("kling-o3-i2v", "6s")
+    reg = SimpleNamespace(runner_id="r", stop_session=AsyncMock(), close=AsyncMock())
+    registered = {}
+
+    async def register(*args, app, **kwargs):
+        registered[app] = kwargs["price"]
+        if app == fal_app.APP_PREFIX + name:
+            reg.reserve = kwargs["on_session_reserve"]
+            return reg
+        return SimpleNamespace(runner_id="other", close=AsyncMock())
+
+    args = SimpleNamespace(orchestrator="unused", orchSecret="unused", runner_url="unused", price=0, capacity=1)
+    app = fal_app.create_app(args, catalog, 5.0, lease_s=5, register_runner=register)
+    client = TestClient(TestServer(app), headers={"Livepeer-Session-Id": "s", "Livepeer-Runner-Route": "r"})
+    await client.start_server()
+    try:
+        reg.reserve(SimpleNamespace(session_id="s"))
+        assert registered[fal_app.APP_PREFIX + name] == 5.0
+        # 8 s costs $0.896: above the 6 s variant's catalog price ($0.672), within the $5 override.
+        resp = await client.post("/generate", json={"model_id": MODEL_ID, "prompt": "p", "duration": "8"})
+        assert resp.status == 202
+        await asyncio.sleep(0.05)
+        assert provider.calls == 1
+    finally:
+        await client.close()
+
+
+@pytest.mark.asyncio
 async def test_with_the_flag_off_a_base_app_runs_what_main_ran(monkeypatch):
     """Flag off (a fleet host whose stack lists no sizeVariants): no size check and no size log, so even a request
     the sizing cannot read is accepted as before."""

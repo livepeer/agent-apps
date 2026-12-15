@@ -1032,6 +1032,10 @@ def create_app(args, catalog, override=None, *, lease_s=LEASE_S, register_runner
     if register_runner is None:
         from livepeer_gateway.live_runner import register_runner
 
+    # The size check compares a request's cost with the price this registration advertises and is paid, so each
+    # entry carries that price (LR_PRICE_OVERRIDE included), not only the catalog's.
+    if catalog:
+        catalog = {name: {**meta, "price": effective_price(meta, args.price, override)} for name, meta in catalog.items()}
     sessions = fal_sessions(catalog, lease_s)
     capacity = capacity_overrides(os.getenv("LR_CAPACITY_OVERRIDES"))
     unknown = sorted(set(capacity) - set(catalog))
