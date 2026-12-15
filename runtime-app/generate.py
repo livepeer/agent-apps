@@ -61,17 +61,17 @@ def load_catalogs(context):
     tools = json.loads((context / "tools.json").read_text(), parse_float=Decimal)
     fal_models = {}
     for name, model in sorted(models.items()):
-        if model.get("capacity") == 0:
+        # A definition needs a price for every app: a zero-capacity model, or one the catalogue does not price
+        # (prices/inputs/catalogue-prices.json `unpriced`; the fleet runs those off-chain at $0), is left out.
+        if model.get("capacity") == 0 or not model.get("price"):
             continue
         app = f"storyboard/fal-{name}"
         fal_models[app] = model
         size = model.get("size") or {}
         for variant in size.get("variants") or []:
-            fal_models[f"{app}--{variant['label']}"] = {
-                "model_id": model["model_id"],
-                "price": variant["price"],
-                "size_limit": {"kind": size["rule"]["kind"], "max": float(variant["max"])},
-            }
+            # LPA-819 phase 2: a variant has no size limit of its own. The runner refuses a request whose fal cost
+            # (prices/size_variants.request_cost) its price does not cover.
+            fal_models[f"{app}--{variant['label']}"] = {"model_id": model["model_id"], "price": variant["price"]}
     tool_rows = {
         row["name"]: row.get("price_usd", 0)
         for row in tools

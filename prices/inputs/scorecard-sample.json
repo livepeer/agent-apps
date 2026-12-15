@@ -1,0 +1,352 @@
+{
+ "_what": "LPA-850 staging scorecard sample for prices/check_quotes.py: each item is POSTed to sdk-service /quote and its cost compared with prices/size_variants.py run here on prices/size_variants.json. Items marked expect=unoffered must come back offered:false. Media URLs are placeholders: /quote makes no fal call.",
+ "items": [
+  {
+   "capability": "flux-3-image-t2i",
+   "params": {
+    "prompt": "a red kite",
+    "resolution": "768sq"
+   },
+   "note": "tiered, rated tier 768sq"
+  },
+  {
+   "capability": "flux-3-image-t2i",
+   "params": {
+    "prompt": "a red kite",
+    "resolution": "1k"
+   },
+   "note": "tiered, rated tier 1k"
+  },
+  {
+   "capability": "flux-3-image-edit",
+   "params": {
+    "prompt": "make it blue",
+    "image_urls": [
+     "https://example.invalid/lpa-850/input.png"
+    ],
+    "resolution": "768sq"
+   },
+   "note": "tiered, rated tier 768sq"
+  },
+  {
+   "capability": "flux-3-image-edit",
+   "params": {
+    "prompt": "make it blue",
+    "image_urls": [
+     "https://example.invalid/lpa-850/input.png"
+    ],
+    "resolution": "1k"
+   },
+   "note": "tiered, rated tier 1k"
+  },
+  {
+   "capability": "grok-imagine-lite-t2v",
+   "params": {
+    "prompt": "waves at dusk",
+    "duration": 6,
+    "resolution": "480p"
+   },
+   "note": "tiered, rated tier 480p, 6 s"
+  },
+  {
+   "capability": "grok-imagine-lite-t2v",
+   "params": {
+    "prompt": "waves at dusk",
+    "duration": 6,
+    "resolution": "720p"
+   },
+   "note": "tiered, rated tier 720p, 6 s"
+  },
+  {
+   "capability": "grok-imagine-lite-t2v",
+   "params": {
+    "prompt": "waves at dusk",
+    "duration": 6,
+    "resolution": "1080p"
+   },
+   "note": "tiered, rated tier 1080p, 6 s"
+  },
+  {
+   "capability": "ideogram-v45",
+   "params": {
+    "prompt": "a poster",
+    "quality": "low"
+   },
+   "note": "tiered, rated quality low"
+  },
+  {
+   "capability": "ideogram-v45",
+   "params": {
+    "prompt": "a poster",
+    "quality": "medium"
+   },
+   "note": "tiered, rated quality medium"
+  },
+  {
+   "capability": "ideogram-v45",
+   "params": {
+    "prompt": "a poster",
+    "quality": "high"
+   },
+   "note": "tiered, rated quality high"
+  },
+  {
+   "capability": "ideogram-v45-edit",
+   "params": {
+    "prompt": "add a hat",
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "quality": "very_low"
+   },
+   "note": "tiered, rated quality very_low"
+  },
+  {
+   "capability": "ideogram-v45-edit",
+   "params": {
+    "prompt": "add a hat",
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "quality": "low"
+   },
+   "note": "tiered, rated quality low"
+  },
+  {
+   "capability": "ideogram-v45-edit",
+   "params": {
+    "prompt": "add a hat",
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "quality": "medium"
+   },
+   "note": "tiered, rated quality medium"
+  },
+  {
+   "capability": "ideogram-v45-edit",
+   "params": {
+    "prompt": "add a hat",
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "quality": "high"
+   },
+   "note": "tiered, rated quality high"
+  },
+  {
+   "capability": "h3-max-extend",
+   "params": {
+    "prompt": "keep going",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "duration": 5,
+    "resolution": "480P"
+   },
+   "note": "tiered, rated tier 480P, 5 s"
+  },
+  {
+   "capability": "h3-max-extend",
+   "params": {
+    "prompt": "keep going",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "duration": 5,
+    "resolution": "768P"
+   },
+   "note": "tiered, rated tier 768P, 5 s"
+  },
+  {
+   "capability": "h3-max-extend",
+   "params": {
+    "prompt": "keep going",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "duration": 5,
+    "resolution": "1080P"
+   },
+   "note": "tiered, rated tier 1080P, 5 s"
+  },
+  {
+   "capability": "h3-max-extend",
+   "params": {
+    "prompt": "keep going",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "duration": 5,
+    "resolution": "2K"
+   },
+   "note": "tiered, rated tier 2K, 5 s"
+  },
+  {
+   "capability": "qwen-image-3-t2i",
+   "params": {
+    "prompt": "a lighthouse",
+    "image_size": "square_hd"
+   },
+   "note": "tiered, rated image_size square_hd"
+  },
+  {
+   "capability": "qwen-image-3-t2i",
+   "params": {
+    "prompt": "a lighthouse",
+    "image_size": "square"
+   },
+   "note": "tiered, rated image_size square"
+  },
+  {
+   "capability": "qwen-image-3-t2i",
+   "params": {
+    "prompt": "a lighthouse",
+    "image_size": "portrait_4_3"
+   },
+   "note": "tiered, rated image_size portrait_4_3"
+  },
+  {
+   "capability": "qwen-image-3-t2i",
+   "params": {
+    "prompt": "a lighthouse",
+    "image_size": "portrait_16_9"
+   },
+   "note": "tiered, rated image_size portrait_16_9"
+  },
+  {
+   "capability": "qwen-image-3-t2i",
+   "params": {
+    "prompt": "a lighthouse",
+    "image_size": "landscape_4_3"
+   },
+   "note": "tiered, rated image_size landscape_4_3"
+  },
+  {
+   "capability": "qwen-image-3-t2i",
+   "params": {
+    "prompt": "a lighthouse",
+    "image_size": "landscape_16_9"
+   },
+   "note": "tiered, rated image_size landscape_16_9"
+  },
+  {
+   "capability": "sonilo-t2m",
+   "params": {
+    "prompt": "calm piano",
+    "duration": 10
+   },
+   "note": "laddered (base, 30s, 60s rungs), 10 s"
+  },
+  {
+   "capability": "sonilo-t2m",
+   "params": {
+    "prompt": "calm piano",
+    "duration": 30
+   },
+   "note": "laddered (base, 30s, 60s rungs), 30 s"
+  },
+  {
+   "capability": "sonilo-t2m",
+   "params": {
+    "prompt": "calm piano",
+    "duration": 60
+   },
+   "note": "laddered (base, 30s, 60s rungs), 60 s"
+  },
+  {
+   "capability": "minimax-h3-t2v",
+   "params": {
+    "prompt": "a city at night",
+    "duration": 6,
+    "resolution": "768P"
+   },
+   "note": "laddered, 768P 6 s (rung 768p6s)"
+  },
+  {
+   "capability": "minimax-h3-t2v",
+   "params": {
+    "prompt": "a city at night",
+    "duration": 10,
+    "resolution": "768P"
+   },
+   "note": "laddered, 768P 10 s (rung 768p10s)"
+  },
+  {
+   "capability": "ltx-q-t2v",
+   "params": {
+    "prompt": "a fox runs",
+    "num_frames": 121
+   },
+   "note": "laddered, default 121 frames, base"
+  },
+  {
+   "capability": "ltx-q-t2v",
+   "params": {
+    "prompt": "a fox runs",
+    "num_frames": 360
+   },
+   "note": "laddered, 360 frames (15 s at 24 fps), top rung"
+  },
+  {
+   "capability": "flux-schnell",
+   "params": {
+    "prompt": "a blue cube",
+    "image_size": "square_hd",
+    "num_images": 1
+   },
+   "note": "megapixels, the busiest model"
+  },
+  {
+   "capability": "chatterbox-tts",
+   "params": {
+    "text": "Hello from the LPA-850 scorecard."
+   },
+   "note": "TTS, characters"
+  },
+  {
+   "capability": "ffmpeg-trim",
+   "params": {
+    "source_url": "https://example.invalid/lpa-850/input.mp4",
+    "start_sec": 0,
+    "duration_sec": 2
+   },
+   "note": "ffmpeg tool, listed per-call price"
+  },
+  {
+   "capability": "flux-3-image-edit",
+   "params": {
+    "prompt": "make it blue",
+    "image_urls": [
+     "https://example.invalid/lpa-850/input.png"
+    ],
+    "resolution": "1.5k"
+   },
+   "note": "fal offers 1.5k, the table does not rate it",
+   "expect": "unoffered"
+  },
+  {
+   "capability": "seedance-25-t2v",
+   "params": {
+    "prompt": "a dancer",
+    "duration": 5,
+    "resolution": "1080p"
+   },
+   "note": "fal offers 1080p, the table does not rate it",
+   "expect": "unoffered"
+  },
+  {
+   "capability": "grok-image-2",
+   "params": {
+    "prompt": "a cat",
+    "resolution": "1.5k"
+   },
+   "note": "fal offers 1.5k, the table does not rate it",
+   "expect": "unoffered"
+  },
+  {
+   "capability": "minimax-h3-t2v",
+   "params": {
+    "prompt": "a city at night",
+    "duration": 6,
+    "resolution": "4K"
+   },
+   "note": "fal offers 4K, the table does not rate it",
+   "expect": "unoffered"
+  },
+  {
+   "capability": "flux-3-t2v",
+   "params": {
+    "prompt": "a storm",
+    "duration": 5,
+    "resolution": "2160p"
+   },
+   "note": "fal offers 2160p, the table does not rate it",
+   "expect": "unoffered"
+  }
+ ]
+}

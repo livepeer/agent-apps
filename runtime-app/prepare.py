@@ -44,7 +44,9 @@ def main():
     files.update({
         "fal_app.py": repo / "fal-app/app.py",
         "models.json": repo / "fal-app/models.json",
-        "size_variants.py": repo / "fal-app/size_variants.py",
+        # The cost function lives in prices/ (LPA-850); size_variants imports size_phase1 for phase-1 names.
+        "size_variants.py": repo / "prices/size_variants.py",
+        "size_phase1.py": repo / "prices/size_phase1.py",
         "tools.json": args.tools,
     })
     for dest, package, source_dir in (

@@ -2,7 +2,8 @@
 !fal-app/Dockerfile
 !fal-app/app.py
 !fal-app/models.json
-!fal-app/size_variants.py
+!prices/size_variants.py
+!prices/size_phase1.py
 !live-runner/README.md
 !live-runner/pyproject.toml
 !live-runner/*.py

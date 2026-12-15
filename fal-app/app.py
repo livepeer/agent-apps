@@ -61,8 +61,6 @@ def _load_models(path: str | pathlib.Path, *, required: bool = False) -> dict:
                     raise ValueError(f"{name}: price must be a finite nonnegative number")
                 if type(capacity) is not int or capacity < 0:
                     raise ValueError(f"{name}: capacity must be a nonnegative integer")
-                if "size" in row:
-                    _check_size(name, row)
     except (OSError, ValueError) as exc:
         if required:
             raise SystemExit(f"Invalid model catalog at {path}: {exc}") from None
@@ -79,66 +77,129 @@ SOURCE_KEY = "image_url"
 
 log = logging.getLogger("fal-app")
 
-def _check_size(name: str, row: dict) -> None:
-    """An operator catalog's `size` block must name a known rule and give each variant a label, a max and a price."""
-    size = row["size"]
-    if not isinstance(size, dict) or (size.get("rule") or {}).get("kind") not in size_variants.RULE_KINDS:
-        raise ValueError(f"{name}: size.rule.kind must be one of {sorted(size_variants.RULE_KINDS)}")
-    for v in size.get("variants") or []:
-        if not isinstance(v, dict) or any(type(v.get(k)) not in (int, float) or not 0 < v[k] < math.inf
-                                          for k in ("max", "price")):
-            raise ValueError(f"{name}: each size variant needs a positive max and price")
-        if not isinstance(v.get("label"), str) or not re.fullmatch(r"[a-z0-9]+", v["label"]):
-            raise ValueError(f"{name}: each size variant needs a label of lowercase letters and digits")
+def size_variant_selection(raw: str | None = None):
+    """FAL_SIZE_VARIANTS: None = off; True = every sized model ("1"/"true"/"yes"/"all"); else the set of listed caps."""
+    value = (os.getenv("FAL_SIZE_VARIANTS", "") if raw is None else raw).strip().lower()
+    if value in ("", "0", "false", "no", "off"):
+        return None
+    if value in ("1", "true", "yes", "all"):
+        return True
+    return {c.strip() for c in value.split(",") if c.strip()}
 
 
-def with_variants(catalog: dict) -> dict:
+def size_variants_enabled() -> bool:
+    """FAL_SIZE_VARIANTS=1|all registers each model's size variants (models.json `size`) and checks request sizes
+    (LPA-819); a comma list of capability names does so for those models only. Off by default: off, the app
+    registers and runs exactly what it did before."""
+    return bool(size_variant_selection())
+
+
+def with_variants(catalog: dict, only=None) -> dict:
     """The catalog plus one entry per size variant its models declare under `size` (LPA-819).
 
-    A variant is the base model at a fixed price that covers requests up to its `max` size (fal's cost of that
-    largest request); its entry carries `variant_of` and `variant` so the runner can refuse a bigger request."""
+    Each variant is the base model at one fixed price; sdk-service routes a request to the cheapest variant whose
+    price covers fal's cost of it (size_variants.request_cost). Every entry of a selected model (base and variants)
+    is marked `sized`: build_input then sends fal's default for each priced parameter the request leaves out, so
+    fal renders exactly what was priced. A variant entry carries `variant_of` and `variant` so the runner can refuse
+    a request its price does not cover. A model whose `size` block is malformed keeps its base app and gets no
+    variant, loudly."""
     out = dict(catalog)
+    if isinstance(only, (set, frozenset)):
+        unknown = sorted(c for c in only if not isinstance(catalog.get(c), dict) or "size" not in catalog[c])
+        if unknown:
+            log.warning("FAL_SIZE_VARIANTS names no sized model, ignored: %s", ", ".join(unknown))
     for cap, base in catalog.items():
-        for v in size_variants.variants_of(cap, base):
+        if isinstance(only, (set, frozenset)) and cap not in only:
+            continue
+        if not isinstance(base, dict) or not isinstance(base.get("size"), dict) or base["size"].get("exception"):
+            continue  # an exception model (no provable cost) keeps today's base app, unchanged
+        try:
+            variants = size_variants.variants_of(cap, base)
+        except (KeyError, TypeError, ValueError) as exc:
+            log.error("size variants for %s skipped: malformed size block (%s)", cap, exc)
+            continue
+        out[cap] = {**base, "sized": True}
+        top = max((v["price"] for v in variants), default=None)
+        for v in variants:
             if v["name"] in catalog:
-                raise ValueError(f"{v['name']}: a size variant has the name of a model")
-            out[v["name"]] = {**base, "price": v["price"], "variant_of": cap, "variant": v}
+                log.error("size variant %s skipped: a model has that name", v["name"])
+                continue
+            out[v["name"]] = {**base, "sized": True, "price": v["price"], "variant_of": cap, "variant": v,
+                              "variant_top": v["price"] == top}
     return out
 
 
-def size_refusal(meta: dict, payload: dict) -> dict | None:
-    """None when the request may run on this registration; else the 413 body. Also logs the request's size.
+def _fmt(value) -> str:
+    return "unknown" if value is None else f"{value:g}"
 
-    The size is read from the fal arguments the job will send (build_input: catalog defaults and fixed arguments
-    applied), so a default can never make a request bigger than the one checked. A variant was paid fal's cost of
-    its largest request, so a bigger one (or one whose size or tier cannot be checked) is refused before anything
-    is sent to fal: nothing is billed."""
+
+def size_refusal(meta: dict, payload: dict) -> dict | None:
+    """None when the request may run on this registration; else the 413 body. Also logs the request's fal cost.
+
+    The cost is worked out on the fal arguments the job will send (build_input: catalog defaults, fal's injected
+    defaults and fixed arguments applied), so what is checked is what fal bills.
+
+    A VARIANT refuses, before anything reaches fal (nothing is billed), a request its price does not cover, or one
+    whose cost cannot be worked out (an unpriced tier, a size above the limit, an unreadable size). Exceptions: a
+    size set by an input file's length, which only sdk-service measures; and the model's TOP variant, where
+    sdk-service sends jobs of unknown size or above every price (no job that runs today is refused): those run,
+    logged. An unpriced tier is refused everywhere but the base. A PHASE-1 app name also runs every job main's
+    phase-1 check accepts (an sdk-service not yet refreshed routes by that check, and nothing it sends may be
+    refused after payment): when its cost is above the price it is logged `size under price`.
+    The BASE app never refuses (LPA-819 W4): sdk-service routes a request it cannot pay to a variant or refuses it,
+    so a job here above the base price is a routing gap. It runs and is logged as `size over base`."""
     size = meta.get("size")
-    if not size:
+    if not isinstance(size, dict) or size.get("exception"):
         return None
-    args = build_input(payload, meta)
+    try:
+        args = build_input(payload, meta)
+        cost, quantity, reason = size_variants.request_cost(size, args)
+    except Exception:  # noqa: BLE001 - sizing must never fail a job by itself; a variant refuses below
+        log.exception("size of %s could not be worked out", meta.get("model_id"))
+        cost, quantity, reason, args = None, None, size_variants.UNKNOWN, {}
+    price = float(meta.get("price") or 0.0)
     variant = meta.get("variant")
     if variant:
-        ok, quantity, reason = size_variants.check(size, variant, args)
-        log.info("size variant=%s max=%g quantity=%s fits=%s", variant["name"], variant["max"],
-                 "unknown" if quantity is None else f"{quantity:g}", ok)
+        unmeasured = reason == size_variants.UNKNOWN and bool(size_variants.needs_measuring(size, args))
+        top = bool(meta.get("variant_top")) and reason != size_variants.UNPRICED
+        covered = reason is None and size_variants.covers(price, cost)
+        phase1 = False
+        if not covered and "phase1_max" in variant:
+            try:
+                phase1 = size_variants.phase1_accepts(size, variant, build_input(payload, {**meta, "sized": False}))
+            except Exception:  # noqa: BLE001 - the phase-1 check is best effort; the cost check stands
+                log.exception("phase-1 size check of %s failed", variant["name"])
+        if phase1:
+            log.warning("size under price variant=%s price=%g cost=%s quantity=%s reason=%s", variant["name"],
+                        price, _fmt(cost), _fmt(quantity), reason or "cost above price")
+        ok = unmeasured or top or covered or phase1
+        log.info("size variant=%s price=%g cost=%s quantity=%s reason=%s fits=%s", variant["name"], price,
+                 _fmt(cost), _fmt(quantity), reason or ("input_unmeasured" if unmeasured else "-"), ok)
+        if top and not covered and not phase1:
+            log.warning("size over top variant=%s price=%g cost=%s quantity=%s reason=%s", variant["name"], price,
+                        _fmt(cost), _fmt(quantity), reason or "cost above price")
         if ok:
             return None
-        return {"error": f"request too large for this offering: {reason}", "model_id": meta.get("model_id"),
-                "code": "size_above_variant", "variant": variant["name"], "max": variant["max"],
-                "quantity": quantity}
-    try:  # the base app only logs its job's size: that must never fail a job main would have run
-        quantity = size_variants.request_quantity(size.get("rule") or {}, args)
-        log.info("size base=%s quantity=%s base_max=%g", meta.get("model_id"),
-                 "unknown" if quantity is None else f"{quantity:g}", size.get("base_max", 0))
-    except Exception:  # noqa: BLE001
-        log.exception("size base=%s could not be worked out", meta.get("model_id"))
+        return {"error": f"request costs more than this offering pays: {reason or 'cost above price'}",
+                "model_id": meta.get("model_id"), "code": "size_above_variant", "variant": variant["name"],
+                "price": price, "cost": cost, "quantity": quantity, "reason": reason}
+    log.info("size base=%s price=%g cost=%s quantity=%s base_max=%g", meta.get("model_id"), price, _fmt(cost),
+             _fmt(quantity), float(size.get("base_max") or 0))
+    if reason is not None or not size_variants.covers(price, cost):
+        log.warning("size over base model=%s price=%g cost=%s quantity=%s reason=%s", meta.get("model_id"), price,
+                    _fmt(cost), _fmt(quantity), reason or "cost above price")
     return None
 
 
 class SizeAboveVariant(web.HTTPClientError):
     status_code = 413
 
+
+def size_checked(meta: dict) -> bool:
+    """Whether a job on this registration is size-checked: always when FAL_SIZE_VARIANTS is on (the fleet; exactly
+    simple-infra's phase-2 runner), and for any entry with_variants marked `sized` (a Control Center runtime host,
+    whose fal.toml always lists the variants, so its variant apps must refuse what their price does not cover)."""
+    return size_variants_enabled() or bool(meta.get("sized"))
 
 
 # The provider queue can hold a request for many minutes before it starts
@@ -361,6 +422,10 @@ def build_input(payload: dict[str, Any], meta: dict[str, Any] | None = None) -> 
     # model than the one the capability advertises, so these are applied last
     # and deliberately win.
     args.update(meta.get("extra_args") or {})
+    if meta.get("sized") and isinstance(meta.get("size"), dict):
+        # LPA-819: fal's default for every priced parameter the request leaves out, sent explicitly, so fal renders
+        # exactly what was priced (each injected value is fal's schema default; a CI test checks it).
+        args = size_variants.inject_defaults(meta["size"], args)
     return args
 
 
@@ -741,6 +806,35 @@ def rejected_input_response(model_id: str, exc: BaseException) -> dict[str, Any]
     return body
 
 
+def billed_units(result: Any = None, exc: BaseException | None = None) -> dict[str, Any]:
+    """What fal reports it billed for one job (pure): `usage` token counts from a result, and the
+    x-fal-billable-units header from a failed call. Empty when fal reported neither.
+
+    A successful call's response headers are not exposed by fal_client's queue handle, so on success only `usage`
+    can be read; fal's billing export remains the record for per-second and per-image models (LPA-819 W4)."""
+    out: dict[str, Any] = {}
+    usage = extract_usage(result) if result is not None else None
+    if usage:
+        out["usage"] = usage
+    if exc is not None:
+        headers = getattr(exc, "response_headers", None) or {}
+        units = next((v for k, v in headers.items() if k.lower() == "x-fal-billable-units"), None)
+        if units is not None:
+            out["billable_units"] = units
+    return out
+
+
+def log_billed(model_id: str, job: Any, result: Any = None, exc: BaseException | None = None) -> None:
+    """One `fal billed` line per job, so fal's bill can be set against the price the host was paid (LPA-819)."""
+    try:
+        units = billed_units(result, exc)
+        log.info("fal billed model=%s request_id=%s session=%s outcome=%s billed=%s", model_id,
+                 getattr(getattr(job, "handle", None), "request_id", None), getattr(job, "session_id", None),
+                 "ok" if exc is None else "error", json.dumps(units, sort_keys=True) if units else "unreported")
+    except Exception:  # noqa: BLE001 - a log line never fails a job
+        log.exception("fal billed line for %s could not be written", model_id)
+
+
 def start_timeout_response(model_id: str, start_timeout: float | None = None) -> dict[str, Any]:
     """Body for a provider-queue timeout: retryable, and explicit that nothing ran."""
     waited = START_TIMEOUT_S if start_timeout is None else start_timeout
@@ -841,6 +935,7 @@ class FalJob:
                     report_progress(progress)
                 result = await handle.get(interval=QUEUE_POLL_INTERVAL_S)
                 self.provider_finished = True
+                log_billed(model_id, self, result=result)
                 if isinstance(result, bytes):
                     return Result(200, result, "application/octet-stream")
                 result = build_response(model_id, result)
@@ -853,6 +948,7 @@ class FalJob:
                 error = f"{label} timed out after {CLIENT_TIMEOUT_S} seconds"
             else:
                 error = str(exc)
+            log_billed(model_id, self, exc=exc)
             elapsed = asyncio.get_running_loop().time() - submitted_at
             late = start_timeout is not None and elapsed > start_timeout + START_TIMEOUT_GRACE_S
             start_expired = is_start_timeout(exc)
@@ -898,7 +994,7 @@ def add_fal_routes(app, sessions, route=None):
             raise web.HTTPBadRequest(text="model_id is required")
         if backend.meta.get("model_id") and payload["model_id"] != backend.meta["model_id"]:
             raise web.HTTPBadRequest(text="model_id does not match the reserved offering")
-        if (refusal := size_refusal(backend.meta, payload)) is not None:
+        if size_checked(backend.meta) and (refusal := size_refusal(backend.meta, payload)) is not None:
             raise SizeAboveVariant(text=json.dumps(refusal), content_type="application/json")
 
     async def generate(request):
@@ -1021,7 +1117,8 @@ def main() -> None:
         if args.models is None
         else _load_models(args.models, required=True)
     )
-    catalog = with_variants(catalog)
+    if catalog and size_variants_enabled():
+        catalog = with_variants(catalog, size_variant_selection())
     web.run_app(create_app(args, catalog, price_override()), host=args.host, port=8990)
 
 

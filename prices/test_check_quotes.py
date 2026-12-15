@@ -1,0 +1,117 @@
+"""check_quotes.py (LPA-850 scorecard): the offline costs and the online comparison, with no network.
+
+Run:  python -m pytest prices/test_check_quotes.py -q
+"""
+import io
+import json
+import pathlib
+import sys
+
+import pytest
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+import check_quotes as cq  # noqa: E402
+import size_variants as sv  # noqa: E402
+
+SAMPLE = json.loads((HERE / "inputs" / "scorecard-sample.json").read_text())
+TABLES = cq.load_tables()
+
+
+def _rows(out: str) -> list[dict]:
+    return [json.loads(line) for line in out.splitlines() if line.startswith("{")]
+
+
+def test_offline_prints_every_item_and_passes_on_the_committed_sample():
+    out = io.StringIO()
+    assert cq.main(["--offline", "--sample", str(HERE / "inputs" / "scorecard-sample.json")]) == 0
+    assert cq.run(SAMPLE, TABLES, None, out=out) == 0
+    rows = _rows(out.getvalue())
+    assert len(rows) == len(SAMPLE["items"]) and all(r["result"] == "ok" for r in rows)
+    assert "offline: %d items, 0 failed" % len(rows) in out.getvalue()
+
+
+def test_the_sample_covers_the_scorecard_set():
+    caps = {i["capability"] for i in SAMPLE["items"]}
+    for cap in ("flux-3-image-t2i", "flux-3-image-edit", "grok-imagine-lite-t2v", "ideogram-v45",
+                "ideogram-v45-edit", "h3-max-extend", "qwen-image-3-t2i", "sonilo-t2m", "minimax-h3-t2v",
+                "ltx-q-t2v", "flux-schnell", "chatterbox-tts", "ffmpeg-trim"):
+        assert cap in caps, cap
+    negatives = [(i["capability"], json.dumps(i["params"], sort_keys=True)) for i in SAMPLE["items"]
+                 if i.get("expect") == "unoffered"]
+    assert len(negatives) == 5
+    for item in SAMPLE["items"]:
+        tier = (((TABLES["sized"].get(item["capability"]) or {}).get("size") or {}).get("cost") or {}).get("tier")
+        if tier and item.get("expect") != "unoffered":
+            assert item["params"][tier["param"]] in tier["rates"], item  # every tiered item is at a rated tier
+    for cap in ("flux-3-image-t2i", "flux-3-image-edit", "grok-imagine-lite-t2v", "ideogram-v45",
+                "ideogram-v45-edit", "h3-max-extend", "qwen-image-3-t2i"):
+        tier = TABLES["sized"][cap]["size"]["cost"]["tier"]
+        sent = {i["params"][tier["param"]] for i in SAMPLE["items"]
+                if i["capability"] == cap and i.get("expect") != "unoffered"}
+        assert sent == set(tier["rates"]), cap  # each rated tier once
+
+
+def test_the_local_cost_is_the_sdk_size_cost():
+    """fal_arguments, inject_defaults, request_cost(limits=False): what sdk-service `_size_cost` runs."""
+    item = {"capability": "minimax-h3-t2v", "params": {"prompt": "p", "duration": 6, "resolution": "768P"}}
+    entry = TABLES["sized"]["minimax-h3-t2v"]
+    args = sv.inject_defaults(entry["size"], sv.fal_arguments(entry, item["params"]))
+    want = sv.request_cost(entry["size"], args, limits=False)[0]
+    got = cq.local_quote(item, TABLES)
+    assert got["offered"] and got["cost_usd"] == want and got["how"] == "read" and got["tier"] == "768P"
+
+
+def test_an_unmeasured_input_length_is_priced_at_the_bound():
+    entry = {"price": 0.1, "size": {"rule": {"kind": "input", "inputs": ["audio_url"], "input_unit": "seconds"},
+                                    "cost": {"unit_usd": 0.01}, "defaults": {}, "max": 60}}
+    tables = {"sized": {"m": entry}, "listed": {"m": 0.1}}
+    got = cq.local_quote({"capability": "m", "params": {"audio_url": "https://x/a.mp3"}}, tables)
+    assert got["how"] == "bound" and got["cost_usd"] == pytest.approx(0.6) and got["quantity"] == 60
+
+
+def test_unknown_and_listed_capabilities():
+    assert cq.local_quote({"capability": "no-such", "params": {}}, TABLES)["reason"] == "unknown_capability"
+    wizper = cq.local_quote({"capability": "wizper", "params": {}}, TABLES)
+    assert wizper["how"] == "listed"  # an exception model keeps its listed price
+
+
+def _remote(local, **change):
+    return {**{k: v for k, v in local.items() if k != "detail"}, **change}
+
+
+def test_online_fails_on_a_cost_difference_and_on_offered_mismatches():
+    items = SAMPLE["items"]
+    remote = [_remote(cq.local_quote(i, TABLES)) for i in items]
+    assert cq.run(SAMPLE, TABLES, remote, out=io.StringIO()) == 0
+
+    first = next(n for n, i in enumerate(items) if cq.local_quote(i, TABLES).get("how") == "read")
+    bad = list(remote)
+    bad[first] = _remote(remote[first], cost_usd=remote[first]["cost_usd"] + 2e-6)
+    out = io.StringIO()
+    assert cq.run(SAMPLE, TABLES, bad, out=out) == 1 and "FAIL" in out.getvalue()
+
+    bad = list(remote)
+    bad[first] = {"capability": items[first]["capability"], "offered": False, "reason": "tier_unpriced"}
+    assert cq.run(SAMPLE, TABLES, bad, out=io.StringIO()) == 1
+
+    negative = next(n for n, i in enumerate(items) if i.get("expect") == "unoffered")
+    bad = list(remote)
+    bad[negative] = {"capability": items[negative]["capability"], "offered": True, "cost_usd": 0.05, "how": "read"}
+    assert cq.run(SAMPLE, TABLES, bad, out=io.StringIO()) == 1
+
+
+def test_a_listed_price_difference_warns_unless_strict():
+    items = SAMPLE["items"]
+    remote = [_remote(cq.local_quote(i, TABLES)) for i in items]
+    tool = next(n for n, i in enumerate(items) if i["capability"] == "ffmpeg-trim")
+    remote[tool] = _remote(remote[tool], cost_usd=1.0)
+    out = io.StringIO()
+    assert cq.run(SAMPLE, TABLES, remote, out=out) == 0 and "WARN" in out.getvalue()
+    assert cq.run(SAMPLE, TABLES, remote, strict_listed=True, out=io.StringIO()) == 1
+
+
+def test_a_stale_sample_fails_offline():
+    stale = {"items": [{"capability": "flux-3-image-edit", "params": {"prompt": "p", "resolution": "4k"}}]}
+    assert cq.run(stale, TABLES, None, out=io.StringIO()) == 1

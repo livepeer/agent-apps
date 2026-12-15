@@ -1,0 +1,480 @@
+{
+ "_what": "The phase-1 size variants (LPA-819, simple-infra #1624, live since 2026-12-10), frozen: each app name (<cap>--<label>) stays, priced by build_rates.py at the job its label names (quantity `max`, at `tier` when set). An input of build_rates.py only. `rules`: each model's phase-1 size rule as main had it (origin/main d1925030 models.json), so a phase-1 app name is only routed jobs main's phase-1 check accepts, and accepts every job it accepted (mixed-version rollout).",
+ "models": {
+  "eleven-v4-tts": [
+   {
+    "label": "500c",
+    "max": 0.5
+   },
+   {
+    "label": "1000c",
+    "max": 1.0
+   },
+   {
+    "label": "5000c",
+    "max": 5.0
+   }
+  ],
+  "eleven-v4-turbo-tts": [
+   {
+    "label": "500c",
+    "max": 0.5
+   },
+   {
+    "label": "1000c",
+    "max": 1.0
+   },
+   {
+    "label": "5000c",
+    "max": 5.0
+   }
+  ],
+  "flux-dev": [
+   {
+    "label": "1mp",
+    "max": 1.0
+   },
+   {
+    "label": "4mp",
+    "max": 4.0
+   },
+   {
+    "label": "16mp",
+    "max": 16.0
+   }
+  ],
+  "flux-schnell": [
+   {
+    "label": "1mp",
+    "max": 1.0
+   },
+   {
+    "label": "4mp",
+    "max": 4.0
+   },
+   {
+    "label": "16mp",
+    "max": 16.0
+   }
+  ],
+  "gemini-38-flash-tts": [
+   {
+    "label": "500c",
+    "max": 0.5
+   },
+   {
+    "label": "1000c",
+    "max": 1.0
+   },
+   {
+    "label": "5000c",
+    "max": 5.0
+   }
+  ],
+  "grok-imagine-lite-i2v": [
+   {
+    "label": "5s",
+    "max": 5.0,
+    "tier": {
+     "resolution": "480p"
+    }
+   },
+   {
+    "label": "8s",
+    "max": 8.0,
+    "tier": {
+     "resolution": "480p"
+    }
+   },
+   {
+    "label": "15s",
+    "max": 15.0,
+    "tier": {
+     "resolution": "480p"
+    }
+   }
+  ],
+  "kling-o3-i2v": [
+   {
+    "label": "5s",
+    "max": 5.0
+   },
+   {
+    "label": "8s",
+    "max": 8.0
+   },
+   {
+    "label": "15s",
+    "max": 15.0
+   }
+  ],
+  "kling-o3-ref2v": [
+   {
+    "label": "5s",
+    "max": 5.0
+   },
+   {
+    "label": "8s",
+    "max": 8.0
+   },
+   {
+    "label": "15s",
+    "max": 15.0
+   }
+  ],
+  "kling-o3-t2v": [
+   {
+    "label": "5s",
+    "max": 5.0
+   },
+   {
+    "label": "8s",
+    "max": 8.0
+   },
+   {
+    "label": "15s",
+    "max": 15.0
+   }
+  ],
+  "kling-v3-turbo-i2v": [
+   {
+    "label": "5s",
+    "max": 5.0
+   },
+   {
+    "label": "8s",
+    "max": 8.0
+   },
+   {
+    "label": "15s",
+    "max": 15.0
+   }
+  ],
+  "minimax-h3-i2v": [
+   {
+    "label": "5s",
+    "max": 5.0,
+    "tier": {
+     "resolution": "768p"
+    }
+   },
+   {
+    "label": "8s",
+    "max": 8.0,
+    "tier": {
+     "resolution": "768p"
+    }
+   },
+   {
+    "label": "15s",
+    "max": 15.0,
+    "tier": {
+     "resolution": "768p"
+    }
+   }
+  ],
+  "minimax-h3-t2v": [
+   {
+    "label": "5s",
+    "max": 5.0,
+    "tier": {
+     "resolution": "768p"
+    }
+   },
+   {
+    "label": "8s",
+    "max": 8.0,
+    "tier": {
+     "resolution": "768p"
+    }
+   },
+   {
+    "label": "15s",
+    "max": 15.0,
+    "tier": {
+     "resolution": "768p"
+    }
+   }
+  ],
+  "mirelo-sfx": [
+   {
+    "label": "5s",
+    "max": 5.0
+   },
+   {
+    "label": "15s",
+    "max": 15.0
+   },
+   {
+    "label": "60s",
+    "max": 60.0
+   }
+  ],
+  "pixverse-transition": [
+   {
+    "label": "5s",
+    "max": 5.0
+   },
+   {
+    "label": "8s",
+    "max": 8.0
+   },
+   {
+    "label": "15s",
+    "max": 15.0
+   }
+  ],
+  "seedance-25-i2v": [
+   {
+    "label": "5s",
+    "max": 5.0,
+    "tier": {
+     "resolution": "480p"
+    }
+   },
+   {
+    "label": "10s",
+    "max": 10.0,
+    "tier": {
+     "resolution": "480p"
+    }
+   },
+   {
+    "label": "20s",
+    "max": 20.0,
+    "tier": {
+     "resolution": "480p"
+    }
+   }
+  ],
+  "seedance-mini-ref2v": [
+   {
+    "label": "5s",
+    "max": 5.0
+   },
+   {
+    "label": "8s",
+    "max": 8.0
+   },
+   {
+    "label": "15s",
+    "max": 15.0
+   }
+  ],
+  "sonilo-t2m": [
+   {
+    "label": "10s",
+    "max": 10.0
+   },
+   {
+    "label": "60s",
+    "max": 60.0
+   },
+   {
+    "label": "600s",
+    "max": 600.0
+   }
+  ],
+  "veo-i2v": [
+   {
+    "label": "6s",
+    "max": 6.0,
+    "tier": {
+     "resolution": "1080p"
+    }
+   },
+   {
+    "label": "8s",
+    "max": 8.0,
+    "tier": {
+     "resolution": "1080p"
+    }
+   }
+  ],
+  "veo-t2v": [
+   {
+    "label": "6s",
+    "max": 6.0,
+    "tier": {
+     "resolution": "1080p"
+    }
+   },
+   {
+    "label": "8s",
+    "max": 8.0,
+    "tier": {
+     "resolution": "1080p"
+    }
+   }
+  ],
+  "veo-transition": [
+   {
+    "label": "6s",
+    "max": 6.0,
+    "tier": {
+     "resolution": "1080p"
+    }
+   },
+   {
+    "label": "8s",
+    "max": 8.0,
+    "tier": {
+     "resolution": "1080p"
+    }
+   }
+  ]
+ },
+ "rules": {
+  "eleven-v4-tts": {
+   "kind": "characters",
+   "param": "text"
+  },
+  "eleven-v4-turbo-tts": {
+   "kind": "characters",
+   "param": "text"
+  },
+  "flux-dev": {
+   "kind": "megapixels",
+   "default_image_size": "landscape_4_3",
+   "default_num_images": 1
+  },
+  "flux-schnell": {
+   "kind": "megapixels",
+   "default_image_size": "landscape_4_3",
+   "default_num_images": 1
+  },
+  "gemini-38-flash-tts": {
+   "kind": "characters",
+   "param": "prompt"
+  },
+  "grok-imagine-lite-i2v": {
+   "kind": "duration",
+   "param": "duration",
+   "default": 6,
+   "tier": {
+    "param": "resolution",
+    "allowed": [
+     "480p"
+    ],
+    "default": "480p"
+   }
+  },
+  "kling-o3-i2v": {
+   "kind": "duration",
+   "param": "duration",
+   "default": "5"
+  },
+  "kling-o3-ref2v": {
+   "kind": "duration",
+   "param": "duration",
+   "default": "5"
+  },
+  "kling-o3-t2v": {
+   "kind": "duration",
+   "param": "duration",
+   "default": "5"
+  },
+  "kling-v3-turbo-i2v": {
+   "kind": "duration",
+   "param": "duration",
+   "default": "5"
+  },
+  "minimax-h3-i2v": {
+   "kind": "duration",
+   "param": "duration",
+   "default": 5,
+   "tier": {
+    "param": "resolution",
+    "allowed": [
+     "768p"
+    ],
+    "default": "768p"
+   }
+  },
+  "minimax-h3-t2v": {
+   "kind": "duration",
+   "param": "duration",
+   "default": 5,
+   "tier": {
+    "param": "resolution",
+    "allowed": [
+     "768p"
+    ],
+    "default": "768p"
+   }
+  },
+  "mirelo-sfx": {
+   "kind": "duration",
+   "param": "duration",
+   "default": 10
+  },
+  "pixverse-transition": {
+   "kind": "duration",
+   "param": "duration",
+   "default": 5
+  },
+  "seedance-25-i2v": {
+   "kind": "duration",
+   "param": "duration",
+   "default": "auto",
+   "auto": 30.0,
+   "tier": {
+    "param": "resolution",
+    "allowed": [
+     "480p"
+    ],
+    "default": "480p"
+   }
+  },
+  "seedance-mini-ref2v": {
+   "kind": "duration",
+   "param": "duration",
+   "default": "auto",
+   "auto": 15.0
+  },
+  "sonilo-t2m": {
+   "kind": "duration",
+   "param": "duration",
+   "default": 90
+  },
+  "veo-i2v": {
+   "kind": "duration",
+   "param": "duration",
+   "default": "8s",
+   "tier": {
+    "param": "resolution",
+    "allowed": [
+     "1080p",
+     "720p"
+    ],
+    "default": "1080p"
+   }
+  },
+  "veo-t2v": {
+   "kind": "duration",
+   "param": "duration",
+   "default": "8s",
+   "tier": {
+    "param": "resolution",
+    "allowed": [
+     "1080p",
+     "720p"
+    ],
+    "default": "1080p"
+   }
+  },
+  "veo-transition": {
+   "kind": "duration",
+   "param": "duration",
+   "default": "8s",
+   "tier": {
+    "param": "resolution",
+    "allowed": [
+     "1080p",
+     "720p"
+    ],
+    "default": "1080p"
+   }
+  }
+ }
+}

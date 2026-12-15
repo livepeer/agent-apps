@@ -37,7 +37,8 @@ class DefinitionTests(unittest.TestCase):
         fal, tools = definitions["fal"], definitions["tools"]
         models = json.loads((self.context / "models.json").read_text(), parse_float=Decimal)["models"]
         capabilities = json.loads((self.context / "tools.json").read_text(), parse_float=Decimal)
-        enabled = {name: row for name, row in models.items() if row.get("capacity") != 0}
+        # Zero-capacity and unpriced models (the fleet runs those off-chain) are left out of a definition.
+        enabled = {name: row for name, row in models.items() if row.get("capacity") != 0 and row.get("price")}
         self.assertEqual(
             {app["name"]: Decimal(app["price"]["amount"]) for app in fal["apps"]},
             {f"storyboard/fal-{name}": row.get("price", 0) for name, row in enabled.items()}
@@ -125,12 +126,8 @@ class DefinitionTests(unittest.TestCase):
             {app["name"]: models[app["name"].removeprefix("storyboard/fal-").split("--", 1)[0]]["model_id"]
              for app in fal["apps"]},
         )
-        self.assertEqual(
-            {name: row["size_limit"] for name, row in offerings.items() if "size_limit" in row},
-            {f"storyboard/fal-{name}--{variant['label']}": {"kind": row["size"]["rule"]["kind"], "max": variant["max"]}
-             for name, row in models.items() if row.get("capacity") != 0
-             for variant in row.get("size", {}).get("variants", [])},
-        )
+        # LPA-819 phase 2: variants are priced by cost, so no offering carries a size limit.
+        self.assertFalse([name for name, row in offerings.items() if "size_limit" in row])
         self.assertIn("413", fal_spec["paths"]["/generate"]["post"]["responses"])
         self.assertEqual(offerings["storyboard/fal-flux-schnell"]["input_docs"],
                          "https://fal.ai/models/fal-ai/flux/schnell/api")
