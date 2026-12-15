@@ -464,7 +464,7 @@
    "modality": "t2v",
    "output_kind": "video",
    "status": "active",
-   "unit_kind": "second"
+   "unit_kind": "call"
   },
   "chatterbox-tts": {
    "input_schema": {
@@ -969,6 +969,7 @@
     "x_endpoint": "/run/ffmpeg-audio-arrange"
    },
    "modality": "tool",
+   "output_kind": "audio",
    "status": "active",
    "unit_kind": "call"
   },
@@ -1007,6 +1008,7 @@
     "x_endpoint": "/run/ffmpeg-audio-mix"
    },
    "modality": "tool",
+   "output_kind": "audio",
    "status": "active",
    "unit_kind": "call"
   },
@@ -1060,6 +1062,7 @@
     "x_endpoint": "/run/ffmpeg-burn-subtitles"
    },
    "modality": "tool",
+   "output_kind": "video",
    "status": "active",
    "unit_kind": "call"
   },
@@ -1104,6 +1107,7 @@
     "x_endpoint": "/run/ffmpeg-colorgrade"
    },
    "modality": "tool",
+   "output_kind": "video",
    "status": "active",
    "unit_kind": "call"
   },
@@ -1145,6 +1149,7 @@
     "x_endpoint": "/run/ffmpeg-concat"
    },
    "modality": "tool",
+   "output_kind": "video",
    "status": "active",
    "unit_kind": "call"
   },
@@ -1165,6 +1170,7 @@
     "x_endpoint": "/run/ffmpeg-denoise"
    },
    "modality": "tool",
+   "output_kind": "video",
    "status": "active",
    "unit_kind": "call"
   },
@@ -1206,6 +1212,7 @@
     "x_endpoint": "/run/ffmpeg-export"
    },
    "modality": "tool",
+   "output_kind": "video",
    "status": "active",
    "unit_kind": "call"
   },
@@ -1248,6 +1255,7 @@
     "x_endpoint": "/run/ffmpeg-grid"
    },
    "modality": "tool",
+   "output_kind": "video",
    "status": "active",
    "unit_kind": "call"
   },
@@ -1296,6 +1304,7 @@
     "x_endpoint": "/run/ffmpeg-kenburns"
    },
    "modality": "tool",
+   "output_kind": "video",
    "status": "active",
    "unit_kind": "call"
   },
@@ -1310,6 +1319,7 @@
     "x_endpoint": "/run/ffmpeg-last-frame"
    },
    "modality": "tool",
+   "output_kind": "image",
    "status": "active",
    "unit_kind": "call"
   },
@@ -1334,6 +1344,7 @@
     "x_endpoint": "/run/ffmpeg-loop"
    },
    "modality": "tool",
+   "output_kind": "video",
    "status": "active",
    "unit_kind": "call"
   },
@@ -1384,6 +1395,7 @@
     "x_endpoint": "/run/ffmpeg-mux"
    },
    "modality": "tool",
+   "output_kind": "video",
    "status": "active",
    "unit_kind": "call"
   },
@@ -1454,6 +1466,7 @@
     "x_endpoint": "/run/ffmpeg-overlay"
    },
    "modality": "tool",
+   "output_kind": "video",
    "status": "active",
    "unit_kind": "call"
   },
@@ -1501,6 +1514,7 @@
     "x_endpoint": "/run/ffmpeg-reframe"
    },
    "modality": "tool",
+   "output_kind": "video",
    "status": "active",
    "unit_kind": "call"
   },
@@ -1541,6 +1555,7 @@
     "x_endpoint": "/run/ffmpeg-silence-cut"
    },
    "modality": "tool",
+   "output_kind": "video",
    "status": "active",
    "unit_kind": "call"
   },
@@ -1561,6 +1576,7 @@
     "x_endpoint": "/run/ffmpeg-stabilize"
    },
    "modality": "tool",
+   "output_kind": "video",
    "status": "active",
    "unit_kind": "call"
   },
@@ -1590,6 +1606,7 @@
     "x_endpoint": "/run/ffmpeg-trim"
    },
    "modality": "tool",
+   "output_kind": "video",
    "status": "active",
    "unit_kind": "call"
   },
@@ -1604,6 +1621,7 @@
     "x_endpoint": "/run/ffprobe-info"
    },
    "modality": "tool",
+   "output_kind": "text",
    "status": "active",
    "unit_kind": "call"
   },
@@ -1772,7 +1790,7 @@
    "modality": "edit",
    "output_kind": "video",
    "status": "active",
-   "unit_kind": "second"
+   "unit_kind": "call"
   },
   "flux-3-draft-extend": {
    "input_schema": {
@@ -3475,13 +3493,13 @@
    "modality": "t2i",
    "output_kind": "image",
    "status": "active",
-   "unit_kind": "image"
+   "unit_kind": "call"
   },
   "gemini-text": {
    "modality": "text",
    "output_kind": "text",
    "status": "active",
-   "unit_kind": "1000_tokens"
+   "unit_kind": "call"
   },
   "gemini-tts": {
    "input_schema": {
@@ -8229,7 +8247,8 @@
     "type": "object",
     "x_endpoint": "fal-ai/ltx-2.3-quality/audio-to-video/lora"
    },
-   "modality": "lora",
+   "lora": true,
+   "modality": "a2v",
    "output_kind": "video",
    "size": {
     "defaults": {
@@ -8547,7 +8566,8 @@
     "type": "object",
     "x_endpoint": "fal-ai/ltx-2.3-quality/hdr/lora"
    },
-   "modality": "lora",
+   "lora": true,
+   "modality": "hdr",
    "output_kind": "video",
    "size": {
     "defaults": {
@@ -8753,7 +8773,8 @@
     "type": "object",
     "x_endpoint": "fal-ai/ltx-2.3-quality/image-to-video/lora"
    },
-   "modality": "lora",
+   "lora": true,
+   "modality": "i2v",
    "output_kind": "video",
    "size": {
     "defaults": {
@@ -9093,7 +9114,8 @@
     "type": "object",
     "x_endpoint": "fal-ai/ltx-2.3-quality/reference-video-to-video/lora"
    },
-   "modality": "lora",
+   "lora": true,
+   "modality": "ref2v",
    "output_kind": "video",
    "size": {
     "defaults": {
@@ -9285,7 +9307,8 @@
     "type": "object",
     "x_endpoint": "fal-ai/ltx-2.3-quality/text-to-video/lora"
    },
-   "modality": "lora",
+   "lora": true,
+   "modality": "t2v",
    "output_kind": "video",
    "size": {
     "defaults": {
@@ -9466,7 +9489,7 @@
    "modality": "text",
    "output_kind": "text",
    "status": "active",
-   "unit_kind": "1000_tokens"
+   "unit_kind": "call"
   },
   "meshy-v7-i3d": {
    "input_schema": {
@@ -10525,7 +10548,7 @@
    "modality": "a2t",
    "output_kind": "text",
    "status": "active",
-   "unit_kind": "1000_tokens"
+   "unit_kind": "call"
   },
   "nemotron-omni-video": {
    "input_schema": {
@@ -10568,7 +10591,7 @@
    "modality": "v2t",
    "output_kind": "text",
    "status": "active",
-   "unit_kind": "1000_tokens"
+   "unit_kind": "call"
   },
   "nemotron-omni-vision": {
    "input_schema": {
@@ -10611,7 +10634,7 @@
    "modality": "vision",
    "output_kind": "text",
    "status": "active",
-   "unit_kind": "1000_tokens"
+   "unit_kind": "call"
   },
   "pixelcut-loop": {
    "input_schema": {
@@ -12062,7 +12085,7 @@
    "modality": "audio",
    "output_kind": "audio",
    "status": "active",
-   "unit_kind": "second"
+   "unit_kind": "call"
   },
   "seedance-25-i2v": {
    "input_schema": {
@@ -14413,7 +14436,8 @@
     "type": "object",
     "x_endpoint": "fal-ai/wan/v2.2-a14b/image-to-video/lora"
    },
-   "modality": "lora",
+   "lora": true,
+   "modality": "i2v",
    "output_kind": "video",
    "size": {
     "defaults": {
@@ -14583,7 +14607,8 @@
     "type": "object",
     "x_endpoint": "fal-ai/wan/v2.2-a14b/text-to-video/lora"
    },
-   "modality": "lora",
+   "lora": true,
+   "modality": "t2v",
    "output_kind": "video",
    "size": {
     "defaults": {
@@ -14813,7 +14838,7 @@
    "modality": "outpaint",
    "output_kind": "video",
    "status": "active",
-   "unit_kind": "second"
+   "unit_kind": "call"
   },
   "whisper-word": {
    "input_schema": {
@@ -14960,7 +14985,7 @@
     "type": "object",
     "x_endpoint": "fal-ai/whisper"
    },
-   "modality": "text",
+   "modality": "asr",
    "output_kind": "text",
    "status": "active"
   },

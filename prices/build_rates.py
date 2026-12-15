@@ -217,7 +217,7 @@ def _norm(value) -> str:
     return str(value).strip().lower()
 
 
-def _cost(unit_usd: float, row: dict) -> float:
+def _cost(unit_usd: float) -> float:
     """The provider cost per unit. Every amount in the inputs is a cost, without margin (LPA-855)."""
     return round(unit_usd, 10)
 
@@ -238,10 +238,10 @@ def _tiers(cap: str, row: dict, agent: dict, fields: dict):
     if not table:
         return None, []
     param = table["param"]
-    rates = {_norm(k): _cost(v, row) for k, v in table["tiers"].items()}
+    rates = {_norm(k): _cost(v) for k, v in table["tiers"].items()}
     quoted = _norm(tier_pin["value"]) if tier_pin else _norm(pin) if pin else None
     if quoted and quoted not in rates:
-        rates[quoted] = _cost(row["unit_usd"], row)
+        rates[quoted] = _cost(row["unit_usd"])
     allowed = fields.get(param, {}).get("enum")
     tier = {"param": param, "rates": {}}
     if allowed:
@@ -254,7 +254,7 @@ def _tiers(cap: str, row: dict, agent: dict, fields: dict):
         tier["custom"] = rates[_norm(table["custom_size_tier"])]
         # Presets are priced at the catalogue's quoted (default) rate.
         for value in allowed or []:
-            tier["rates"].setdefault(str(value), _cost(row["unit_usd"], row))
+            tier["rates"].setdefault(str(value), _cost(row["unit_usd"]))
         if "default" not in fields.get(param, {}):
             tier["absent"] = tier["custom"]  # fal sizes to the input: priced as a custom size
     unpriced = [str(v) for v in allowed or [] if str(v) not in tier["rates"]]
@@ -313,7 +313,7 @@ def _model(cap: str, entry: dict, row: dict, agent: dict, schema: dict) -> dict:
         if cap in ALSO_INPUT:
             rule["inputs"] = ALSO_INPUT[cap]
             rule["input_unit"] = "seconds"
-        unit_usd = _cost(row["unit_usd"], row)
+        unit_usd = _cost(row["unit_usd"])
     elif unit == "1000_characters":
         param = "text" if "text" in fields else "prompt"
         if param not in fields:
@@ -323,7 +323,7 @@ def _model(cap: str, entry: dict, row: dict, agent: dict, schema: dict) -> dict:
             limit, why = fields[param]["maxLength"] / 1000.0, "fal's maxLength"
         else:
             limit, why = CHARACTERS_MAX_DEFAULT
-        unit_usd = _cost(row["unit_usd"], row)
+        unit_usd = _cost(row["unit_usd"])
     elif unit == "1000_tokens":
         if cap not in TOKENS_MAX:
             raise Unverified("billed per 1000 tokens with no chosen maximum")
@@ -333,7 +333,7 @@ def _model(cap: str, entry: dict, row: dict, agent: dict, schema: dict) -> dict:
         rule = {"kind": "tokens", "default_max_tokens": max_tokens}
         defaults["max_tokens"] = max_tokens
         limit, why = TOKENS_MAX[cap]
-        unit_usd = _cost(row["unit_usd"], row)
+        unit_usd = _cost(row["unit_usd"])
     elif unit == "megapixel":
         if cap in INPUT_MEGAPIXELS:
             rule = {"kind": "input", "inputs": INPUT_MEGAPIXELS[cap], "input_unit": "megapixels",
@@ -359,7 +359,7 @@ def _model(cap: str, entry: dict, row: dict, agent: dict, schema: dict) -> dict:
             limit, why = MEGAPIXELS_MAX[cap], "16 megapixels (the phase-1 --16mp variant)"
         else:
             limit, why = MEGAPIXELS_MAX_DEFAULT
-        unit_usd = _cost(row["unit_usd"], row)
+        unit_usd = _cost(row["unit_usd"])
     elif unit == "image":
         if "num_images" in fields:
             rule = {"kind": "count", "default_num_images": fields["num_images"]["default"]}
@@ -369,11 +369,11 @@ def _model(cap: str, entry: dict, row: dict, agent: dict, schema: dict) -> dict:
         else:
             rule = {"kind": "fixed"}
             limit, why = 1, "one image per call"
-        unit_usd = _cost(row["unit_usd"], row)
+        unit_usd = _cost(row["unit_usd"])
     elif unit in ("mesh", "call", "track", "video"):
         rule = {"kind": "fixed"}
         limit, why = 1, f"one {unit} per call"
-        unit_usd = _cost(row["unit_usd"], row)
+        unit_usd = _cost(row["unit_usd"])
     else:
         raise Unverified(f"billing unit {unit!r} has no sizing rule")
 

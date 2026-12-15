@@ -10,7 +10,7 @@
         "commit_date": "2026-12-04",
         "exported_with": "agent-fleet/images/fal-app/export_catalogue_prices.ts, run from a checkout of that commit"
       },
-      "_rule": "Each call is priced by estimateCost(capability, params, auth, V2_PRICING) with no live registry: lib/mcp-server/pricing/static-pricing.json (generated from upstream-costs.ts) plus the estimator's own rules (tiers and resolution pins, provider duration defaults, frame-length contracts, max_tokens defaults, MIN_BILLED_UNITS, per-request fees, option add-ons). The smallest call is the cheapest of: the default request, and the smallest request of the capability's unit (seconds: the schema's smallest numeric duration choice, else 1 s; megapixels: 512x512; 1000 characters: one character; 1000 tokens: a one-character prompt with max_tokens 1) at every tier and every option add-on. per_call_usd is that call without the house margin: the unrounded display total / (1 + margin_pct/100), rounded to 6 decimals, at least $0.000001; charged_per_call_usd is what the user is charged for it (4 decimals, $0.0001 floor); min_quantity and min_request name it. default_* is the same for the default request, for reference only. cost_basis none means upstream-costs.ts records no provider cost, so the display price is used as is."
+      "_rule": "Each call is priced by estimateCost(capability, params, auth, V2_PRICING) with no live registry: lib/mcp-server/pricing/static-pricing.json (generated from upstream-costs.ts) plus the estimator's own rules (tiers and resolution pins, provider duration defaults, frame-length contracts, max_tokens defaults, MIN_BILLED_UNITS, per-request fees, option add-ons). The smallest call is the cheapest of: the default request, and the smallest request of the capability's unit (seconds: the schema's smallest numeric duration choice, else 1 s; megapixels: 512x512; 1000 characters: one character; 1000 tokens: a one-character prompt with max_tokens 1) at every tier and every option add-on. per_call_usd is that call at the provider's cost, without any margin, rounded to 6 decimals, at least $0.000001; min_quantity and min_request name it. default_* is the same for the default request, for reference only. cost_basis none means upstream-costs.ts records no provider cost, so the display price is used as is."
     },
     "tiers": {
       "_what": "The tier, option, minimum-unit, fee and pin tables, written from caps.json by prices/caps.py (LPA-855). Every amount is the provider cost, without any margin: the only markup is the Agent's AGENT_PRICE_MARKUP. First imported from the retired livepeer/livepeer-agent (lib/mcp-server/pricing), where they were display prices; the 5% margin was divided out on import. An input of build_rates.py only."
@@ -2454,7 +2454,8 @@
     },
     "ltx-q-a2v-lora": {
       "output_kind": "video",
-      "modality": "lora",
+      "modality": "a2v",
+      "lora": true,
       "status": "active",
       "fal": {
         "model_id": "fal-ai/ltx-2.3-quality/audio-to-video/lora",
@@ -2521,7 +2522,8 @@
     },
     "ltx-q-hdr-lora": {
       "output_kind": "video",
-      "modality": "lora",
+      "modality": "hdr",
+      "lora": true,
       "status": "active",
       "fal": {
         "model_id": "fal-ai/ltx-2.3-quality/hdr/lora",
@@ -2565,7 +2567,8 @@
     },
     "ltx-q-i2v-lora": {
       "output_kind": "video",
-      "modality": "lora",
+      "modality": "i2v",
+      "lora": true,
       "status": "active",
       "fal": {
         "model_id": "fal-ai/ltx-2.3-quality/image-to-video/lora",
@@ -2631,7 +2634,8 @@
     },
     "ltx-q-ref2v-lora": {
       "output_kind": "video",
-      "modality": "lora",
+      "modality": "ref2v",
+      "lora": true,
       "status": "active",
       "fal": {
         "model_id": "fal-ai/ltx-2.3-quality/reference-video-to-video/lora",
@@ -2675,7 +2679,8 @@
     },
     "ltx-q-t2v-lora": {
       "output_kind": "video",
-      "modality": "lora",
+      "modality": "t2v",
+      "lora": true,
       "status": "active",
       "fal": {
         "model_id": "fal-ai/ltx-2.3-quality/text-to-video/lora",
@@ -4328,7 +4333,8 @@
     },
     "wan-22-i2v-lora": {
       "output_kind": "video",
-      "modality": "lora",
+      "modality": "i2v",
+      "lora": true,
       "status": "active",
       "fal": {
         "model_id": "fal-ai/wan/v2.2-a14b/image-to-video/lora",
@@ -4360,7 +4366,8 @@
     },
     "wan-22-t2v-lora": {
       "output_kind": "video",
-      "modality": "lora",
+      "modality": "t2v",
+      "lora": true,
       "status": "active",
       "fal": {
         "model_id": "fal-ai/wan/v2.2-a14b/text-to-video/lora",
@@ -4423,7 +4430,7 @@
     },
     "whisper-word": {
       "output_kind": "text",
-      "modality": "text",
+      "modality": "asr",
       "status": "active",
       "fal": {
         "model_id": "fal-ai/whisper",

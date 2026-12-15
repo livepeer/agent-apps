@@ -101,6 +101,7 @@ def synced(models: dict, catalogue: dict, rates: dict | None = None) -> dict:
         raise ValueError(f"catalogue-prices.json prices capabilities models.json lacks: {unknown}")
     sized = (rates or {}).get("models") or {}
     exceptions = (rates or {}).get("exceptions") or {}
+    unpriced = catalogue.get("unpriced") or {}
     out = json.loads(json.dumps(models))
     for cap, meta in out["models"].items():
         meta.pop("size", None)
@@ -111,6 +112,8 @@ def synced(models: dict, catalogue: dict, rates: dict | None = None) -> dict:
             if not isinstance(per_call, (int, float)) or isinstance(per_call, bool) or not per_call > 0:
                 raise ValueError(f"{cap}: per_call_usd must be a positive number, got {per_call!r}")
             meta["price"] = per_call
+        if cap in unpriced and cap not in prices:
+            meta.pop("price", None)  # explicitly unpriced: no price survives from before (caps.py keeps the old one)
         if cap in exceptions:
             meta["size"] = {"exception": exceptions[cap]}
         if cap in prices and not isinstance(prices[cap]["per_call_usd"], (int, float)):

@@ -129,3 +129,11 @@ def test_sync_writes_the_price_and_size_block_from_rates():
     assert out["models"]["a"]["price"] == 0.1  # rates.json decides a sized model's base price
     assert out["models"]["a"]["size"]["variants"] == [] and out["models"]["a"]["size"]["base_max"] == 1.0
     assert out["models"]["b"]["size"] == {"exception": "no rate"} and out["models"]["b"]["price"] == 7.0
+
+
+def test_a_capability_marked_unpriced_loses_its_old_price():
+    models = {"models": {"a": {"model_id": "x/a", "price": 0.0398}, "b": {"model_id": "x/b", "price": 0.5},
+                         "c": {"model_id": "x/c"}}}
+    catalogue = {"prices": {"b": {"per_call_usd": 0.5}}, "unpriced": {"a": "no list price yet"}}
+    out = sync_prices.synced(models, catalogue)["models"]
+    assert "price" not in out["a"] and out["b"]["price"] == 0.5 and "price" not in out["c"]

@@ -44,7 +44,7 @@ TIERS = HERE / "inputs" / "agent-tiers-and-pins.json"
 OUTPUT_KINDS = ("image", "video", "audio", "3d", "text", "file")
 STATUSES = ("active", "retired")
 # Row fields about the cap itself; the rest of a row is what this script writes into the inputs.
-META = ("output_kind", "modality", "status", "replacement")
+META = ("output_kind", "modality", "status", "replacement", "lora")
 
 TABLES = (
     "tiers",
@@ -91,8 +91,13 @@ def problems(caps: dict) -> list[str]:
             target = caps.get(replacement) if isinstance(replacement, str) else None
             if target is None or target.get("status") != "active":
                 out.append(f"{where} is retired: replacement must name an active cap")
+            elif target.get("output_kind") != row.get("output_kind"):
+                out.append(f"{where} is retired: its replacement {replacement} makes {target.get('output_kind')}, "
+                           f"not {row.get('output_kind')}")
         elif replacement is not None:
             out.append(f"{where} is active: only a retired cap has a replacement")
+        if "lora" in row and row["lora"] is not True:
+            out.append(f"{where}: lora, when present, must be true")
     return out
 
 

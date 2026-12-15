@@ -368,6 +368,26 @@ async def test_a_control_center_variant_is_checked_without_the_flag(monkeypatch)
         await client.close()
 
 
+def _legacy_catalog():
+    """kling-o3-i2v as agent-apps main's own catalog format (--models / LR_MODELS_FILE): a rule and variants with
+    `max`, no phase-2 cost block and no phase1_max."""
+    entry = dict(MODELS["kling-o3-i2v"])
+    entry["size"] = {"base_max": 3.0, "rule": {"kind": "duration", "param": "duration", "default": "5"},
+                     "variants": [{"label": "5s", "price": 0.56, "max": 5.0}, {"label": "8s", "price": 0.896, "max": 8.0}]}
+    return {"kling-o3-i2v": entry}
+
+
+def test_a_main_format_catalog_keeps_each_variants_limit_without_the_flag():
+    catalog = fal_app.managed_variants(_legacy_catalog())
+    five, eight = catalog[sv.variant_name("kling-o3-i2v", "5s")], catalog[sv.variant_name("kling-o3-i2v", "8s")]
+    assert five["variant"]["phase1_max"] == 5.0 and eight["variant"]["phase1_max"] == 8.0
+    assert five["size"]["phase1_rule"] == {"kind": "duration", "param": "duration", "default": "5"}
+    assert fal_app.managed_size_refusal(five, {"prompt": "p", "duration": "5"}) is None
+    refused = fal_app.managed_size_refusal(five, {"prompt": "p", "duration": "8"})
+    assert refused["code"] == "size_above_variant" and "above this variant's 5" in refused["error"]
+    assert fal_app.managed_size_refusal(eight, {"prompt": "p", "duration": "8"}) is None
+
+
 def test_main_registers_variants_only_with_the_flag(monkeypatch):
     """The standalone image: FAL_SIZE_VARIANTS selects simple-infra's phase-2 variants; unset, it serves what
     agent-apps main served (managed_variants, as runtime-app/entry.py)."""

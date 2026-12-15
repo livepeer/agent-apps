@@ -1,0 +1,256 @@
+{
+ "_what": "A 30-item sample for the Agent-side price check (LPA-850): tiered families at two tiers, per-second, per-character and per-call caps, a custom image_size, a cost under $0.0001, and two ffmpeg tools. Same item format as scorecard-sample.json; run with prices/check_quotes.py --sample prices/inputs/scorecard-sample-agent.json. Hand-written; test_check_quotes.py checks every item offline.",
+ "items": [
+  {
+   "capability": "flux-3-image-t2i",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "768sq"
+   },
+   "note": "tier 768sq"
+  },
+  {
+   "capability": "flux-3-image-edit",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "768sq",
+    "image_urls": [
+     "https://example.invalid/lpa-850/input.png"
+    ]
+   },
+   "note": "tier 768sq"
+  },
+  {
+   "capability": "flux-3-image-t2i",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "1k"
+   },
+   "note": "tier 1k"
+  },
+  {
+   "capability": "flux-3-image-edit",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "1k",
+    "image_urls": [
+     "https://example.invalid/lpa-850/input.png"
+    ]
+   },
+   "note": "tier 1k"
+  },
+  {
+   "capability": "grok-imagine-lite-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "480p",
+    "duration": 6
+   },
+   "note": "tier 480p"
+  },
+  {
+   "capability": "grok-imagine-lite-i2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "480p",
+    "duration": 6,
+    "image_url": "https://example.invalid/lpa-850/input.png"
+   },
+   "note": "tier 480p"
+  },
+  {
+   "capability": "grok-imagine-lite-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "1080p",
+    "duration": 6
+   },
+   "note": "tier 1080p"
+  },
+  {
+   "capability": "grok-imagine-lite-i2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "1080p",
+    "duration": 6,
+    "image_url": "https://example.invalid/lpa-850/input.png"
+   },
+   "note": "tier 1080p"
+  },
+  {
+   "capability": "ideogram-v45",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "quality": "low"
+   },
+   "note": "tier low"
+  },
+  {
+   "capability": "ideogram-v45",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "quality": "high"
+   },
+   "note": "tier high"
+  },
+  {
+   "capability": "h3-max-extend",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "480P",
+    "duration": 5,
+    "video_url": "https://example.invalid/lpa-850/input.mp4"
+   },
+   "note": "tier 480P"
+  },
+  {
+   "capability": "h3-max-extend",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "1080P",
+    "duration": 5,
+    "video_url": "https://example.invalid/lpa-850/input.mp4"
+   },
+   "note": "tier 1080P"
+  },
+  {
+   "capability": "qwen-image-3-t2i",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "image_size": "square_hd"
+   },
+   "note": "tier square_hd"
+  },
+  {
+   "capability": "qwen-image-3-t2i",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "image_size": "landscape_16_9"
+   },
+   "note": "tier landscape_16_9"
+  },
+  {
+   "capability": "qwen-image-3-t2i",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "image_size": {
+     "width": 1024,
+     "height": 768
+    }
+   },
+   "note": "custom image_size"
+  },
+  {
+   "capability": "sonilo-t2m",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 10
+   },
+   "note": "per second, 10 s"
+  },
+  {
+   "capability": "sonilo-t2m",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 30
+   },
+   "note": "per second, 30 s"
+  },
+  {
+   "capability": "sonilo-t2m",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 60
+   },
+   "note": "per second, 60 s"
+  },
+  {
+   "capability": "minimax-h3-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "768P",
+    "duration": 6
+   },
+   "note": "768P 6 s"
+  },
+  {
+   "capability": "minimax-h3-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "768P",
+    "duration": 10
+   },
+   "note": "768P 10 s"
+  },
+  {
+   "capability": "ltx-q-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard."
+   },
+   "note": "per second, default length"
+  },
+  {
+   "capability": "eleven-v4-tts",
+   "params": {
+    "text": "x"
+   },
+   "note": "per character, below $0.0001"
+  },
+  {
+   "capability": "eleven-v4-tts",
+   "params": {
+    "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "note": "per character, 1000 characters"
+  },
+  {
+   "capability": "music",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard."
+   },
+   "note": "per call"
+  },
+  {
+   "capability": "flux-schnell",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard."
+   },
+   "note": "per megapixel"
+  },
+  {
+   "capability": "ffmpeg-concat",
+   "params": {},
+   "note": "ffmpeg tool: its listed price"
+  },
+  {
+   "capability": "ffmpeg-trim",
+   "params": {},
+   "note": "ffmpeg tool: its listed price"
+  },
+  {
+   "capability": "ltx-q-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "num_frames": 481
+   },
+   "note": "per second (frames), 20 s"
+  },
+  {
+   "capability": "ideogram-v45",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "quality": "medium"
+   },
+   "note": "tier medium"
+  },
+  {
+   "capability": "grok-imagine-lite-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "720p",
+    "duration": 6
+   },
+   "note": "tier 720p"
+  }
+ ]
+}

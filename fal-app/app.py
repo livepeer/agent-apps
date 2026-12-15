@@ -212,6 +212,18 @@ def never_runs_on_lcc(size: dict, variant: dict) -> bool:
     return (size.get("rule") or {}).get("kind") == "input" and "phase1_max" not in variant
 
 
+def legacy_maxes(size: dict) -> dict[str, float]:
+    """{label: max} for a size block in agent-apps main's own format (a catalog from --models / LR_MODELS_FILE): a
+    `rule` and variants with `max`, but no phase-2 `cost` block and no `phase1_max`. {} for any other block."""
+    if "cost" in size or "phase1_rule" in size or not isinstance(size.get("rule"), dict):
+        return {}
+    out = {}
+    for v in size.get("variants") or []:
+        if isinstance(v, dict) and "phase1_max" not in v and size_variants._number(v.get("max")) is not None:
+            out[v.get("label")] = float(v["max"])
+    return out
+
+
 def managed_variants(catalog: dict, main_sizes: dict | None = None) -> dict:
     """The catalog an LCC host serves with FAL_SIZE_VARIANTS unset (the Control Center runtime, and the standalone
     image): the base entries as on agent-apps main (not size-checked, no fal default injected; a model main sized
@@ -231,10 +243,15 @@ def managed_variants(catalog: dict, main_sizes: dict | None = None) -> dict:
         except (KeyError, TypeError, ValueError) as exc:
             log.error("size variants for %s skipped: malformed size block (%s)", cap, exc)
             continue
+        legacy = legacy_maxes(base["size"])
+        if legacy:  # main's own block: its rule and each variant's max are main's check, kept as phase-1 terms
+            base = {**base, "size": {**base["size"], "phase1_rule": base["size"]["rule"]}}
         for v in variants:
             if v["name"] in catalog:
                 log.error("size variant %s skipped: a model has that name", v["name"])
                 continue
+            if v["label"] in legacy:
+                v = {**v, "phase1_max": legacy[v["label"]]}
             if never_runs_on_lcc(base["size"], v):
                 continue
             out[v["name"]] = {**base, "price": v["price"], "variant_of": cap, "variant": v, "managed_variant": True}

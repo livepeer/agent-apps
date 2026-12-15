@@ -78,3 +78,24 @@ def test_a_replacement_cannot_itself_be_retired():
     doc["caps"]["flux-dev"].update(status="retired", replacement="flux-schnell")
     with pytest.raises(ValueError, match="replacement must name an active cap"):
         caps.split(doc)
+
+
+def test_a_replacement_must_make_the_same_kind():
+    doc = _doc()
+    doc["caps"]["flux-dev"].update(status="retired", replacement="ltx-q-t2v")  # active, but video
+    with pytest.raises(ValueError, match="replacement ltx-q-t2v makes video, not image"):
+        caps.split(doc)
+
+
+def test_lora_is_a_flag_not_a_modality():
+    rows = _doc()["caps"]
+    assert not [c for c, r in rows.items() if r["modality"] == "lora"] or all(r["output_kind"] == "image" for c, r in rows.items() if r["modality"] == "lora")
+    flagged = {c for c, r in rows.items() if r.get("lora")}
+    assert flagged >= {"wan-22-i2v-lora", "wan-22-t2v-lora", "ltx-q-i2v-lora", "ltx-q-t2v-lora", "ltx-q-a2v-lora",
+                       "ltx-q-ref2v-lora", "ltx-q-hdr-lora"}
+    assert all(r["output_kind"] == "video" and r["modality"] != "lora" for c, r in rows.items() if c in flagged)
+    assert rows["whisper-word"]["modality"] == "asr"
+    doc = _doc()
+    doc["caps"]["flux-dev"]["lora"] = False
+    with pytest.raises(ValueError, match="lora, when present, must be true"):
+        caps.split(doc)
