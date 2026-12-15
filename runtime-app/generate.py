@@ -73,6 +73,10 @@ def load_catalog_files(models_path, tools_path):
         fal_models[app] = model
         size = model.get("size") or {}
         for variant in size.get("variants") or []:
+            if (size.get("rule") or {}).get("kind") == "input" and "phase1_max" not in variant:
+                # A new variant sized by an input file's length always fails on a managed host (fal-app cannot
+                # measure inputs): not listed (fal_app.never_runs_on_lcc). Its route number stays reserved.
+                continue
             # LPA-819 phase 2: a variant has no size limit of its own. The runner refuses a request whose fal cost
             # (prices/size_variants.request_cost) its price does not cover.
             fal_models[f"{app}--{variant['label']}"] = {"model_id": model["model_id"], "price": variant["price"]}

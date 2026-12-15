@@ -178,7 +178,7 @@ def test_a_tier_parameter_missing_from_fal_schema_is_an_error_not_a_guess():
     del fal_input["caps"]["flux-3-image-edit"]["fields"]["resolution"]
     tools = json.loads((REPO / "tool-app" / "capabilities.ffmpeg.json").read_text())
     tool_input = json.loads((HERE / "inputs" / "tool-input-schemas.json").read_text())
-    doc = bs.build({"models": MODELS}, fal_input, tool_input, tools)
+    doc = bs.build({"models": MODELS}, fal_input, tool_input, tools, json.loads(bs.FAL_CUSTOM.read_text()))
     assert "resolution" not in doc["caps"]["flux-3-image-edit"]["input_schema"]["properties"]
     errors = bs.problems(doc, {"models": MODELS}, fal_input, {"caps": bs.trimmed(fal_input)})
     assert any("flux-3-image-edit: the priced tier parameter resolution is not in fal's input schema" in e
@@ -232,3 +232,19 @@ def test_a_model_whose_cost_ignores_image_size_keeps_the_presets_only():
     for cap in ("ideogram-v45", "cosmos-3-image", "recraft-v4"):
         prop = SCHEMAS[cap]["input_schema"]["properties"]["image_size"]
         assert "anyOf" not in prop and prop["enum"], cap
+
+
+def test_custom_image_size_is_offered_only_where_fals_openapi_shows_it_with_fals_bounds():
+    """Re-review of #15: the object form comes from fal's per-model OpenAPI (inputs/fal-custom-image-size.json);
+    instant-id (fal-ai/instant-character) publishes none, so it keeps the presets only."""
+    evidence = json.loads(bs.FAL_CUSTOM.read_text())["caps"]
+    offered = {c for c, r in SCHEMAS.items()
+               if "anyOf" in ((r.get("input_schema") or {}).get("properties") or {}).get("image_size", {})}
+    assert offered <= set(evidence)
+    assert offered == {"flux-dev", "flux-schnell", "flux-2-lora", "flux-flex", "ideogram-v4", "krea-2-lora",
+                       "krea-2-os", "qwen-2512-lora", "qwen-image-3-t2i", "qwen-image-3-edit"}
+    assert "anyOf" not in SCHEMAS["instant-id"]["input_schema"]["properties"]["image_size"]
+    for cap in offered:
+        obj = SCHEMAS[cap]["input_schema"]["properties"]["image_size"]["anyOf"][1]
+        assert obj["properties"]["width"] == {"type": "integer", "minimum": 1, "maximum": 14142}, cap
+        assert MODELS[cap]["model_id"] == evidence[cap]["endpoint"], cap

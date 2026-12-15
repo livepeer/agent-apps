@@ -195,3 +195,11 @@ def test_a_measured_item_still_compares_its_tier():
     other = [_remote(local, how="measured", cost_usd=0.01, tier="1080P")]
     out = io.StringIO()
     assert cq.run(sample, TABLES, other, out=out) == 1 and "tier" in out.getvalue()
+
+
+def test_a_measured_untiered_item_fails_when_the_sdk_invents_a_tier():
+    sample = {"items": [{"capability": "lipsync", "params": {"video_url": "https://x/a.mp4", "audio_url": "https://x/a.mp3"}}]}
+    local = cq.local_quote(sample["items"][0], TABLES)
+    assert local["how"] == "bound" and local["tier"] is None
+    assert cq.run(sample, TABLES, [_remote(local, how="measured", cost_usd=0.5)], out=io.StringIO()) == 0
+    assert cq.run(sample, TABLES, [_remote(local, how="measured", cost_usd=0.5, tier="720p")], out=io.StringIO()) == 1

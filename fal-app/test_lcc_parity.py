@@ -9,7 +9,9 @@ Run:  python -m pytest fal-app/test_lcc_parity.py -q
 import ast
 import hashlib
 import json
+import logging
 import pathlib
+from types import SimpleNamespace
 
 import pytest
 
@@ -25,11 +27,28 @@ MAIN_BODY_KEYS = {"error", "model_id", "code", "variant", "max", "quantity"}
 
 def _lcc_refusal(meta, payload):
     """What add_fal_routes' validate does on an LCC host with the flag unset."""
-    if fal_app.size_checked(meta):
-        return fal_app.size_refusal(meta, payload)
-    if meta.get("managed_variant"):
-        return fal_app.managed_size_refusal(meta, payload)
-    return None
+    return fal_app.size_check(meta, payload)
+
+
+class _Logs(logging.Handler):
+    def __init__(self):
+        super().__init__()
+        self.lines = []
+
+    def emit(self, record):
+        self.lines.append(f"{record.levelname} {record.getMessage()}")
+
+
+@pytest.fixture
+def logs():
+    handler, level, propagate = _Logs(), fal_app.log.level, fal_app.log.propagate
+    fal_app.log.addHandler(handler)
+    fal_app.log.setLevel(logging.DEBUG)
+    fal_app.log.propagate = False
+    yield handler.lines
+    fal_app.log.removeHandler(handler)
+    fal_app.log.setLevel(level)
+    fal_app.log.propagate = propagate
 
 
 @pytest.fixture(autouse=True)
@@ -38,14 +57,18 @@ def _flag_unset(monkeypatch):
 
 
 @pytest.mark.parametrize("case", GOLDEN["cases"], ids=lambda c: f"{c['app']}:{c['payload'].get('duration')}")
-def test_lcc_refusals_and_fal_arguments_equal_main(case):
+def test_lcc_refusals_fal_arguments_and_log_lines_equal_main(case, logs):
     meta = MANAGED[case["app"]]
     assert not fal_app.size_checked(meta)  # no phase-2 check, no `size over base`, no default injection
     assert fal_app.build_input(case["payload"], meta) == case["fal_args"]
+    logs.clear()
     assert _lcc_refusal(meta, case["payload"]) == case["refusal"]
+    assert logs == case["log"]
 
 
 def test_lcc_base_apps_are_never_checked_and_get_no_fal_defaults():
+    main_sized = set(json.loads((HERE / "lcc-main-sizes.json").read_text())["models"])
+    assert {n for n, m in MANAGED.items() if m.get("main_size")} == main_sized
     for name, meta in MANAGED.items():
         if "variant" not in meta:
             assert not meta.get("sized") and not meta.get("managed_variant"), name
@@ -54,20 +77,28 @@ def test_lcc_base_apps_are_never_checked_and_get_no_fal_defaults():
     assert "image_size" not in fal_app.build_input({"model_id": flux["model_id"], "prompt": "p"}, flux)
 
 
-def test_an_lcc_input_length_variant_refuses_an_unmeasured_input_with_mains_body():
-    meta = MANAGED["lipsync--6s"]
-    body = _lcc_refusal(meta, {"model_id": meta["model_id"], "video_url": "https://x/a.mp4",
-                               "audio_url": "https://x/a.mp3"})
-    assert set(body) == MAIN_BODY_KEYS and body["code"] == "size_above_variant" and body["quantity"] is None
-    assert body["error"] == "request too large for this offering: the request size cannot be worked out"
+NEVER_ON_LCC = {"lipsync--6s", "lipsync--31s", "talking-head--6s", "talking-head--26s",
+                "h3-max-recast--768p5s", "h3-max-recast--768p14s"}
+
+
+def test_new_input_length_variants_are_not_served_on_lcc():
+    """fal-app cannot measure an input file, so main's check would refuse every request on these new apps: an LCC
+    host does not register or list them (none existed on main). Their route numbers stay reserved."""
+    every = {v["name"] for c, e in MODELS.items() for v in sv.variants_of(c, e)}
+    assert NEVER_ON_LCC <= every
+    assert not NEVER_ON_LCC & set(MANAGED)
+    assert {n for n in every - set(MANAGED)} == NEVER_ON_LCC
 
 
 def test_an_lcc_top_rung_refuses_above_its_max():
     meta = MANAGED["minimax-h3-t2v--2k15s"]
     assert _lcc_refusal(meta, {"model_id": meta["model_id"], "prompt": "p", "resolution": "2K", "duration": 15}) is None
     body = _lcc_refusal(meta, {"model_id": meta["model_id"], "prompt": "p", "resolution": "2K", "duration": 20})
-    assert set(body) == MAIN_BODY_KEYS and body["quantity"] == 20 and body["max"] == pytest.approx(15)
+    assert set(body) == MAIN_BODY_KEYS and body["quantity"] == 20 and body["max"] == 15
     assert body["error"] == "request too large for this offering: the request is 20 units, above this variant's 15"
+    # Just above the model's own max (ABOVE_MAX): the max reported is the model's 15, not what the price covers.
+    body = _lcc_refusal(meta, {"model_id": meta["model_id"], "prompt": "p", "resolution": "2K", "duration": 15.01})
+    assert body["max"] == 15 and body["error"].endswith("above this variant's 15")
 
 
 def test_a_new_lcc_variant_refuses_what_its_price_does_not_cover_and_an_unrated_tier():
@@ -95,6 +126,30 @@ async def test_an_lcc_route_answers_413_with_mains_body(monkeypatch):
         assert resp.status == 413 and await resp.json() == case["refusal"] and provider.calls == 0
     finally:
         await client.close()
+
+
+SHARED_VARIANTS = {"kling-o3-i2v--5s", "kling-o3-i2v--8s", "kling-o3-i2v--15s", "kling-o3-ref2v--15s",
+                   "kling-o3-t2v--15s", "kling-v3-turbo-i2v--5s", "kling-v3-turbo-i2v--15s", "mirelo-sfx--60s",
+                   "pixverse-transition--15s", "seedance-25-i2v--5s", "seedance-mini-ref2v--15s", "sonilo-t2m--60s",
+                   "sonilo-t2m--600s", "veo-t2v--6s"}
+
+
+def test_the_standalone_image_serves_mains_shared_variants_with_mains_check(monkeypatch):
+    """fal-app main() with the flag unset registers what main registered for the 14 variants main and this
+    release share, and checks them as main did."""
+    seen = {}
+    monkeypatch.setattr(fal_app, "_parse_args", lambda: SimpleNamespace(models=None, host="h"))
+    monkeypatch.setattr(fal_app, "create_app", lambda args, catalog, override=None: seen.setdefault("c", catalog))
+    monkeypatch.setattr(fal_app.web, "run_app", lambda *a, **k: None)
+    fal_app.main()
+    catalog = seen.pop("c")
+    assert SHARED_VARIANTS <= set(catalog) and not NEVER_ON_LCC & set(catalog)
+    for case in GOLDEN["cases"]:
+        if case["app"] in SHARED_VARIANTS:
+            meta = catalog[case["app"]]
+            assert meta.get("managed_variant") and not meta.get("sized")
+            assert fal_app.size_check(meta, case["payload"]) == case["refusal"]
+    assert all("phase1_max" in catalog[n]["variant"] for n in SHARED_VARIANTS)
 
 
 def test_with_the_flag_on_an_lcc_host_runs_the_fleet_phase2_check(monkeypatch):

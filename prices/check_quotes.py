@@ -117,10 +117,11 @@ def compare(item: dict, local: dict, remote: dict | None, *, strict_listed: bool
         failures.append(f"{cap}: not offered here ({local['reason']}) but the SDK quotes ${remote.get('cost_usd')}")
     elif local["offered"]:
         if local["how"] == "bound" and remote.get("how") == "measured":
-            # Only the cost depends on the measured length; a tier read from the params is still compared.
+            # Only the cost depends on the measured length. The tier is read from the params (and fal's defaults),
+            # which this script knows as well as the SDK, so it is compared exactly as on the normal path.
             warnings.append(f"{cap}: measured, not comparable (the SDK measured the input, this script bounds it)")
-            if local.get("tier") is not None and remote.get("tier") != local["tier"]:
-                failures.append(f"{cap}: the SDK reads tier {remote.get('tier')!r}, this release {local['tier']!r}")
+            if remote.get("tier") != local.get("tier"):
+                failures.append(f"{cap}: the SDK reads tier {remote.get('tier')!r}, this release {local.get('tier')!r}")
             return failures, warnings
         got = remote.get("cost_usd")
         if not isinstance(got, (int, float)) or isinstance(got, bool) or abs(got - local["cost_usd"]) > TOLERANCE_USD:

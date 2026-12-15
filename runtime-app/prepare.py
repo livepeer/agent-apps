@@ -50,6 +50,7 @@ def main():
     files.update({
         "fal_app.py": repo / "fal-app/app.py",
         "models.json": repo / "fal-app/models.json",
+        "lcc-main-sizes.json": repo / "fal-app/lcc-main-sizes.json",
         # The cost function lives in prices/ (LPA-850); size_variants imports size_phase1 for phase-1 names.
         "size_variants.py": repo / "prices/size_variants.py",
         "size_phase1.py": repo / "prices/size_phase1.py",

@@ -203,12 +203,26 @@ def size_checked(meta: dict) -> bool:
     return size_variants_enabled() or bool(meta.get("sized"))
 
 
-def managed_variants(catalog: dict) -> dict:
-    """The catalog a Control Center runtime host serves (fal.toml lists every variant as an app): the base entries
-    unchanged, so a base app is not size-checked and gets no fal default injected (as on agent-apps main), plus one
-    entry per size variant, marked `managed_variant`, which managed_size_refusal checks with main's semantics.
-    Owner decision 2026-12-15 (LPA-850): PR 1 does not change what LCC operators pay."""
-    out = dict(catalog)
+MAIN_SIZES_FILE = pathlib.Path(__file__).with_name("lcc-main-sizes.json")
+
+
+def never_runs_on_lcc(size: dict, variant: dict) -> bool:
+    """A variant new in phase 2 whose size is an input file's length: an LCC host cannot measure it, so main's check
+    refuses every request. It is not listed or registered there (runtime-app/generate.py applies the same rule)."""
+    return (size.get("rule") or {}).get("kind") == "input" and "phase1_max" not in variant
+
+
+def managed_variants(catalog: dict, main_sizes: dict | None = None) -> dict:
+    """The catalog an LCC host serves with FAL_SIZE_VARIANTS unset (the Control Center runtime, and the standalone
+    image): the base entries as on agent-apps main (not size-checked, no fal default injected; a model main sized
+    carries main's size block as `main_size`, for main's `size base=` log line), plus one entry per size variant,
+    marked `managed_variant`, which managed_size_refusal checks with main's semantics. A variant that can never run
+    on such a host (never_runs_on_lcc) is left out. Owner decision 2026-12-15 (LPA-850): PR 1 does not change what
+    LCC operators pay."""
+    if main_sizes is None:
+        main_sizes = json.loads(MAIN_SIZES_FILE.read_text())["models"] if MAIN_SIZES_FILE.exists() else {}
+    out = {cap: ({**meta, "main_size": main_sizes[cap]} if cap in main_sizes and isinstance(meta, dict) else meta)
+           for cap, meta in catalog.items()}
     for cap, base in catalog.items():
         if not isinstance(base, dict) or not isinstance(base.get("size"), dict) or base["size"].get("exception"):
             continue
@@ -220,6 +234,8 @@ def managed_variants(catalog: dict) -> dict:
         for v in variants:
             if v["name"] in catalog:
                 log.error("size variant %s skipped: a model has that name", v["name"])
+                continue
+            if never_runs_on_lcc(base["size"], v):
                 continue
             out[v["name"]] = {**base, "price": v["price"], "variant_of": cap, "variant": v, "managed_variant": True}
     return out
@@ -248,6 +264,23 @@ def _covered_quantity(size: dict, args: dict, price: float) -> float | None:
     return round(low, 6)
 
 
+def main_base_log(meta: dict, payload: dict) -> None:
+    """agent-apps main's base-app branch of size_refusal, byte for byte in effect: build the fal arguments, then log
+    the request's size by main's rule (size_phase1 is main's size_variants.py). Logging only; never refuses."""
+    size = meta.get("main_size")
+    if not size:
+        return
+    args = build_input(payload, meta)
+    try:  # the base app only logs its job's size: that must never fail a job main would have run
+        import size_phase1
+
+        quantity = size_phase1.request_quantity(size.get("rule") or {}, args)
+        log.info("size base=%s quantity=%s base_max=%g", meta.get("model_id"),
+                 "unknown" if quantity is None else f"{quantity:g}", size.get("base_max", 0))
+    except Exception:  # noqa: BLE001
+        log.exception("size base=%s could not be worked out", meta.get("model_id"))
+
+
 def managed_size_refusal(meta: dict, payload: dict) -> dict | None:
     """A Control Center variant with FAL_SIZE_VARIANTS unset: main's check (agent-apps 6e8f523 size_refusal). None
     when the request fits; else main's 413 body. Unknown size, an unrated tier, or a size above the variant's max is
@@ -268,6 +301,9 @@ def managed_size_refusal(meta: dict, payload: dict) -> dict | None:
         price = float(meta.get("price") or 0.0)
         cost, quantity, why = size_variants.request_cost(size, args)
         limit = _covered_quantity(size, args, price)
+        top = size_variants._number(size.get("max"))
+        if top is not None and (limit is None or limit > top):
+            limit = top  # the model's own max bounds the variant too (ABOVE_MAX)
         ok = why is None and size_variants.covers(price, cost)
         if why == size_variants.UNPRICED:
             tier = (size.get("cost") or {}).get("tier") or {}
@@ -1069,6 +1105,17 @@ def fal_sessions(catalog, lease_s=None, **options):
     )
 
 
+def size_check(meta: dict, payload: dict) -> dict | None:
+    """The size check of one job: the fleet's phase-2 check (size_refusal) when size_checked, else, on an LCC host,
+    main's (managed_size_refusal for a variant, main's base log line for a base app). None, or the 413 body."""
+    if size_checked(meta):
+        return size_refusal(meta, payload)
+    if meta.get("managed_variant"):
+        return managed_size_refusal(meta, payload)
+    main_base_log(meta, payload)
+    return None
+
+
 def add_fal_routes(app, sessions, route=None):
     add_routes(app, sessions, route=route, sse_heartbeat=lambda: SSE_HEARTBEAT_S)
 
@@ -1077,13 +1124,7 @@ def add_fal_routes(app, sessions, route=None):
             raise web.HTTPBadRequest(text="model_id is required")
         if backend.meta.get("model_id") and payload["model_id"] != backend.meta["model_id"]:
             raise web.HTTPBadRequest(text="model_id does not match the reserved offering")
-        if size_checked(backend.meta):
-            refusal = size_refusal(backend.meta, payload)
-        elif backend.meta.get("managed_variant"):
-            refusal = managed_size_refusal(backend.meta, payload)
-        else:
-            refusal = None
-        if refusal is not None:
+        if (refusal := size_check(backend.meta, payload)) is not None:
             raise SizeAboveVariant(text=json.dumps(refusal), content_type="application/json")
 
     async def generate(request):
@@ -1210,8 +1251,10 @@ def main() -> None:
         if args.models is None
         else _load_models(args.models, required=True)
     )
-    if catalog and size_variants_enabled():
-        catalog = with_variants(catalog, size_variant_selection())
+    if catalog:
+        # As runtime-app/entry.py: the flag selects the fleet's phase-2 variants; unset, the image serves what
+        # agent-apps main served (its variants with main's check; LPA-850 owner decision 2026-12-15).
+        catalog = with_variants(catalog, size_variant_selection()) if size_variants_enabled() else managed_variants(catalog)
     web.run_app(create_app(args, catalog, price_override()), host=args.host, port=8990)
 
 

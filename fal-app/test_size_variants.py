@@ -367,15 +367,15 @@ async def test_a_control_center_variant_is_checked_without_the_flag(monkeypatch)
 
 
 def test_main_registers_variants_only_with_the_flag(monkeypatch):
-    """The standalone image registers what simple-infra's phase-2 fal-app registered: base apps only unless
-    FAL_SIZE_VARIANTS selects models."""
+    """The standalone image: FAL_SIZE_VARIANTS selects simple-infra's phase-2 variants; unset, it serves what
+    agent-apps main served (managed_variants, as runtime-app/entry.py)."""
     seen = {}
     monkeypatch.setattr(fal_app, "_parse_args", lambda: SimpleNamespace(models=None, host="h"))
     monkeypatch.setattr(fal_app, "create_app", lambda args, catalog, override=None: seen.setdefault("n", len(catalog)))
     monkeypatch.setattr(fal_app.web, "run_app", lambda *a, **k: None)
     monkeypatch.delenv("FAL_SIZE_VARIANTS", raising=False)
     fal_app.main()
-    assert seen.pop("n") == len(MODELS)
+    assert seen.pop("n") == len(fal_app.managed_variants(MODELS))
     monkeypatch.setenv("FAL_SIZE_VARIANTS", "all")
     fal_app.main()
     assert seen.pop("n") == len(fal_app.with_variants(MODELS))
@@ -392,11 +392,13 @@ def test_dockerfile_copies_the_sizing_module():
     # The build context is an allowlist: a file it does not name is not there to copy.
     allowed = (HERE.parent / ".dockerignore").read_text().splitlines()
     assert "!prices/size_variants.py" in allowed and "!prices/size_phase1.py" in allowed
+    assert "fal-app/lcc-main-sizes.json" in df and "!fal-app/lcc-main-sizes.json" in allowed
 
 
 def test_the_runtime_context_carries_the_sizing_module():
     prepare = (HERE.parent / "runtime-app" / "prepare.py").read_text()
     assert '"size_variants.py"' in prepare and '"size_phase1.py"' in prepare
+    assert '"lcc-main-sizes.json"' in prepare
 
 
 def test_a_fal_host_registers_at_most_250_apps():

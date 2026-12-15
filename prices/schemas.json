@@ -1531,10 +1531,12 @@
        {
         "properties": {
          "height": {
+          "maximum": 14142,
           "minimum": 1,
           "type": "integer"
          },
          "width": {
+          "maximum": 14142,
           "minimum": 1,
           "type": "integer"
          }
@@ -2576,10 +2578,12 @@
        {
         "properties": {
          "height": {
+          "maximum": 14142,
           "minimum": 1,
           "type": "integer"
          },
          "width": {
+          "maximum": 14142,
           "minimum": 1,
           "type": "integer"
          }
@@ -2756,10 +2760,12 @@
        {
         "properties": {
          "height": {
+          "maximum": 14142,
           "minimum": 1,
           "type": "integer"
          },
          "width": {
+          "maximum": 14142,
           "minimum": 1,
           "type": "integer"
          }
@@ -3006,10 +3012,12 @@
        {
         "properties": {
          "height": {
+          "maximum": 14142,
           "minimum": 1,
           "type": "integer"
          },
          "width": {
+          "maximum": 14142,
           "minimum": 1,
           "type": "integer"
          }
@@ -5221,10 +5229,12 @@
        {
         "properties": {
          "height": {
+          "maximum": 14142,
           "minimum": 1,
           "type": "integer"
          },
          "width": {
+          "maximum": 14142,
           "minimum": 1,
           "type": "integer"
          }
@@ -5519,37 +5529,16 @@
       "type": "number"
      },
      "image_size": {
-      "anyOf": [
-       {
-        "enum": [
-         "square_hd",
-         "square",
-         "portrait_4_3",
-         "portrait_16_9",
-         "landscape_4_3",
-         "landscape_16_9"
-        ],
-        "type": "string"
-       },
-       {
-        "properties": {
-         "height": {
-          "minimum": 1,
-          "type": "integer"
-         },
-         "width": {
-          "minimum": 1,
-          "type": "integer"
-         }
-        },
-        "required": [
-         "width",
-         "height"
-        ],
-        "type": "object"
-       }
+      "default": "square_hd",
+      "enum": [
+       "square_hd",
+       "square",
+       "portrait_4_3",
+       "portrait_16_9",
+       "landscape_4_3",
+       "landscape_16_9"
       ],
-      "default": "square_hd"
+      "type": "string"
      },
      "image_url": {},
      "negative_prompt": {
@@ -6515,10 +6504,12 @@
        {
         "properties": {
          "height": {
+          "maximum": 14142,
           "minimum": 1,
           "type": "integer"
          },
          "width": {
+          "maximum": 14142,
           "minimum": 1,
           "type": "integer"
          }
@@ -6668,10 +6659,12 @@
        {
         "properties": {
          "height": {
+          "maximum": 14142,
           "minimum": 1,
           "type": "integer"
          },
          "width": {
+          "maximum": 14142,
           "minimum": 1,
           "type": "integer"
          }
@@ -10213,10 +10206,12 @@
        {
         "properties": {
          "height": {
+          "maximum": 14142,
           "minimum": 1,
           "type": "integer"
          },
          "width": {
+          "maximum": 14142,
           "minimum": 1,
           "type": "integer"
          }
@@ -10330,10 +10325,12 @@
        {
         "properties": {
          "height": {
+          "maximum": 14142,
           "minimum": 1,
           "type": "integer"
          },
          "width": {
+          "maximum": 14142,
           "minimum": 1,
           "type": "integer"
          }
@@ -10429,10 +10426,12 @@
        {
         "properties": {
          "height": {
+          "maximum": 14142,
           "minimum": 1,
           "type": "integer"
          },
          "width": {
+          "maximum": 14142,
           "minimum": 1,
           "type": "integer"
          }

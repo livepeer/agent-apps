@@ -5,7 +5,10 @@ Run:  python -m pytest runtime-app/route-table -q
 """
 import json
 from pathlib import Path
+import shutil
 import sys
+
+import pytest
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -50,7 +53,10 @@ def test_the_prepared_config_serves_every_shared_app_on_mains_path(tmp_path):
                 assert paths[name] == f"/apps/o{number}", (kind, name)
         assert len(set(paths.values())) == len(paths)
     fal = {r["name"] for r in config["fal"]["routes"]}
-    assert len(fal & set(MAIN["fal"])) == 193 and len(fal - set(MAIN["fal"])) == 50
+    # 44 new apps listed; the 6 new input-length variants keep their numbers but are not listed (never on LCC).
+    assert len(fal & set(MAIN["fal"])) == 193 and len(fal - set(MAIN["fal"])) == 44
+    reserved = set(TABLE["fal"]) - fal - set(MAIN["fal"])
+    assert {TABLE["fal"][n] for n in reserved} == {236, 237, 248, 249, 280, 281}
 
 
 def test_an_app_without_a_number_fails_instead_of_shifting_others():
@@ -61,5 +67,82 @@ def test_an_app_without_a_number_fails_instead_of_shifting_others():
     else:
         raise AssertionError("an unassigned app must fail")
     grown = route_table.assign(TABLE, {"fal": ["storyboard/fal-not-assigned"]})
-    assert grown["fal"]["storyboard/fal-not-assigned"] == max(TABLE["fal"].values()) + 1
+    assert grown["fal"]["storyboard/fal-not-assigned"] == TABLE["next"]["fal"] == 286
+    assert grown["next"]["fal"] == 287
     assert all(grown["fal"][n] == v for n, v in TABLE["fal"].items())
+
+
+PINNED = route_table.load(route_table.PINNED)
+
+
+def test_every_number_already_given_is_pinned():
+    """pinned.json: main's numbers plus o236-o285, and routes.json keeps every one of them."""
+    for kind in route_table.KINDS:
+        assert {n: v for n, v in PINNED[kind].items() if n in MAIN[kind]} == MAIN[kind], kind
+        assert PINNED[kind] == {n: TABLE[kind][n] for n in PINNED[kind]}, kind
+    assert sorted(PINNED["fal"].values()) == list(range(286)) and PINNED["next"]["fal"] == 286
+    assert route_table.pin_problems(TABLE, PINNED) == []
+
+
+def test_next_is_a_high_water_mark_a_dropped_top_number_is_not_given_again():
+    table = {k: dict(v) for k, v in TABLE.items()}
+    top = max(table["fal"], key=table["fal"].get)
+    del table["fal"][top]
+    grown = route_table.assign(table, {"fal": ["storyboard/fal-brand-new"]})
+    assert grown["fal"]["storyboard/fal-brand-new"] == 286
+    assert route_table.pin_problems(grown, PINNED)  # and dropping a given number fails --check
+
+
+def _edit(tmp_path, monkeypatch, change):
+    """--check on a hand-edited copy of routes.json (pinned.json untouched)."""
+    for name in ("routes.json", "pinned.json"):
+        shutil.copy(HERE / name, tmp_path / name)
+    data = json.loads((tmp_path / "routes.json").read_text())
+    change(data)
+    (tmp_path / "routes.json").write_text(json.dumps(data, indent=1) + "\n")
+    monkeypatch.setattr(route_table, "TABLE", tmp_path / "routes.json")
+    monkeypatch.setattr(route_table, "PINNED", tmp_path / "pinned.json")
+    return route_table.main(["--check"])
+
+
+A, B = "storyboard/fal-h3-max-recast--768p5s", "storyboard/fal-h3-max-recast--768p14s"
+
+
+def _swap(d):
+    d["fal"][A], d["fal"][B] = d["fal"][B], d["fal"][A]
+
+
+def _duplicate(d):
+    d["fal"][B] = d["fal"][A]
+
+
+def _changed(d):
+    d["fal"]["storyboard/fal-flux-dev"] = 900
+    d["next"]["fal"] = 901
+
+
+def _retired_then_new(d):
+    top = max(d["fal"], key=d["fal"].get)
+    del d["fal"][top]
+    d["next"]["fal"] = max(d["fal"].values()) + 1
+    d["fal"]["storyboard/fal-brand-new"] = d["next"]["fal"]
+    d["next"]["fal"] += 1
+
+
+@pytest.mark.parametrize("change", [lambda d: None, _swap, _duplicate, _changed, _retired_then_new],
+                         ids=["unchanged", "swap", "duplicate", "changed", "retired-then-new"])
+def test_check_fails_on_a_hand_edit_that_moves_a_given_number(tmp_path, monkeypatch, change):
+    assert _edit(tmp_path, monkeypatch, change) == (0 if change.__name__ == "<lambda>" else 1)
+
+
+def test_load_and_routes_for_refuse_duplicates(tmp_path):
+    (tmp_path / "t.json").write_text('{"fal": {"a": 0, "a": 1}}')
+    with pytest.raises(ValueError, match="twice"):
+        route_table.load(tmp_path / "t.json")
+    (tmp_path / "t.json").write_text('{"fal": {"a": 0, "b": 0}}')
+    with pytest.raises(ValueError, match="given to both"):
+        route_table.load(tmp_path / "t.json")
+    with pytest.raises(ValueError, match="given to both"):
+        route_table.routes_for({"fal": {"a": 0, "b": 0}}, "fal", ["a", "b"])
+    with pytest.raises(ValueError, match="listed twice"):
+        route_table.routes_for(TABLE, "fal", [A, A])

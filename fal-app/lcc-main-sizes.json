@@ -1,0 +1,217 @@
+{
+ "_what": "The size block of each sized model in agent-apps origin/main 6e8f523 fal-app/models.json (rule and base_max only), recorded once. An LCC host with FAL_SIZE_VARIANTS unset logs main's `size base=` line for these base apps exactly as main did (fal-app managed_variants; LPA-850 owner decision 2026-12-15). Do not edit.",
+ "models": {
+  "eleven-v4-tts": {
+   "base_max": 0.001,
+   "rule": {
+    "kind": "characters",
+    "param": "text"
+   }
+  },
+  "eleven-v4-turbo-tts": {
+   "base_max": 0.001,
+   "rule": {
+    "kind": "characters",
+    "param": "text"
+   }
+  },
+  "flux-dev": {
+   "base_max": 0.25,
+   "rule": {
+    "default_image_size": "landscape_4_3",
+    "default_num_images": 1,
+    "kind": "megapixels"
+   }
+  },
+  "flux-schnell": {
+   "base_max": 0.25,
+   "rule": {
+    "default_image_size": "landscape_4_3",
+    "default_num_images": 1,
+    "kind": "megapixels"
+   }
+  },
+  "gemini-38-flash-tts": {
+   "base_max": 0.001,
+   "rule": {
+    "kind": "characters",
+    "param": "prompt"
+   }
+  },
+  "grok-imagine-lite-i2v": {
+   "base_max": 1.0,
+   "rule": {
+    "default": 6,
+    "kind": "duration",
+    "param": "duration",
+    "tier": {
+     "allowed": [
+      "480p"
+     ],
+     "default": "480p",
+     "param": "resolution"
+    }
+   }
+  },
+  "kling-o3-i2v": {
+   "base_max": 3.0,
+   "rule": {
+    "default": "5",
+    "kind": "duration",
+    "param": "duration"
+   }
+  },
+  "kling-o3-ref2v": {
+   "base_max": 3.0,
+   "rule": {
+    "default": "5",
+    "kind": "duration",
+    "param": "duration"
+   }
+  },
+  "kling-o3-t2v": {
+   "base_max": 3.0,
+   "rule": {
+    "default": "5",
+    "kind": "duration",
+    "param": "duration"
+   }
+  },
+  "kling-v3-turbo-i2v": {
+   "base_max": 3.0,
+   "rule": {
+    "default": "5",
+    "kind": "duration",
+    "param": "duration"
+   }
+  },
+  "minimax-h3-i2v": {
+   "base_max": 1.0,
+   "rule": {
+    "default": 5,
+    "kind": "duration",
+    "param": "duration",
+    "tier": {
+     "allowed": [
+      "768p"
+     ],
+     "default": "768p",
+     "param": "resolution"
+    }
+   }
+  },
+  "minimax-h3-t2v": {
+   "base_max": 1.0,
+   "rule": {
+    "default": 5,
+    "kind": "duration",
+    "param": "duration",
+    "tier": {
+     "allowed": [
+      "768p"
+     ],
+     "default": "768p",
+     "param": "resolution"
+    }
+   }
+  },
+  "mirelo-sfx": {
+   "base_max": 1.0,
+   "rule": {
+    "default": 10,
+    "kind": "duration",
+    "param": "duration"
+   }
+  },
+  "pixverse-transition": {
+   "base_max": 1.0,
+   "rule": {
+    "default": 5,
+    "kind": "duration",
+    "param": "duration"
+   }
+  },
+  "seedance-25-i2v": {
+   "base_max": 4.0,
+   "rule": {
+    "auto": 30.0,
+    "default": "auto",
+    "kind": "duration",
+    "param": "duration",
+    "tier": {
+     "allowed": [
+      "480p"
+     ],
+     "default": "480p",
+     "param": "resolution"
+    }
+   }
+  },
+  "seedance-mini-ref2v": {
+   "base_max": 4.0,
+   "rule": {
+    "auto": 15.0,
+    "default": "auto",
+    "kind": "duration",
+    "param": "duration"
+   }
+  },
+  "sonilo-t2m": {
+   "base_max": 1.0,
+   "rule": {
+    "default": 90,
+    "kind": "duration",
+    "param": "duration"
+   }
+  },
+  "veo-i2v": {
+   "base_max": 4.0,
+   "rule": {
+    "default": "8s",
+    "kind": "duration",
+    "param": "duration",
+    "tier": {
+     "allowed": [
+      "1080p",
+      "720p"
+     ],
+     "default": "1080p",
+     "param": "resolution"
+    }
+   }
+  },
+  "veo-t2v": {
+   "base_max": 4.0,
+   "rule": {
+    "default": "8s",
+    "kind": "duration",
+    "param": "duration",
+    "tier": {
+     "allowed": [
+      "1080p",
+      "720p"
+     ],
+     "default": "1080p",
+     "param": "resolution"
+    }
+   }
+  },
+  "veo-transition": {
+   "base_max": 4.0,
+   "rule": {
+    "default": "8s",
+    "kind": "duration",
+    "param": "duration",
+    "tier": {
+     "allowed": [
+      "1080p",
+      "720p"
+     ],
+     "default": "1080p",
+     "param": "resolution"
+    }
+   }
+  }
+ },
+ "source": "6e8f523"
+}

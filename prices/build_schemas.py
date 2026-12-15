@@ -43,6 +43,7 @@ INPUTS = HERE / "inputs"
 FAL_INPUT = INPUTS / "fal-input-schemas.json"
 TOOL_INPUT = INPUTS / "tool-input-schemas.json"
 FAL_TRIMMED = INPUTS / "fal-schema.json"
+FAL_CUSTOM = INPUTS / "fal-custom-image-size.json"
 MODELS = REPO / "fal-app" / "models.json"
 TOOLS = REPO / "tool-app" / "capabilities.ffmpeg.json"
 SCHEMAS = HERE / "schemas.json"
@@ -131,18 +132,17 @@ def rated(tier: dict) -> dict:
     return {str(k).strip().lower(): k for k in (tier.get("rates") or {})}
 
 
-CUSTOM_SIZE = {
-    "type": "object",
-    "properties": {"width": {"type": "integer", "minimum": 1}, "height": {"type": "integer", "minimum": 1}},
-    "required": ["width", "height"],
-}
+def custom_size_object(bounds: dict) -> dict:
+    """fal's custom image size, with fal's own bounds (inputs/fal-custom-image-size.json)."""
+    return {"type": "object", "required": ["width", "height"],
+            "properties": {"width": dict(bounds["width"]), "height": dict(bounds["height"])}}
 
 
-def custom_size_property(prop: dict, offered: list) -> dict:
-    """A tier parameter the table also prices as a custom {width, height} (its tier has a `custom` rate, e.g.
-    qwen-image-3 image_size): one of the rated presets, or such an object. A standard JSON Schema validator
+def custom_size_property(prop: dict, offered: list, bounds: dict) -> dict:
+    """An image_size fal also takes as a custom {width, height} (fal's OpenAPI shows the object branch) and the
+    cost function prices that way: one of the offered presets, or such an object. A standard JSON Schema validator
     accepts both; the default stays at the top."""
-    out = {"anyOf": [{"type": "string", "enum": list(offered)}, CUSTOM_SIZE]}
+    out = {"anyOf": [{"type": "string", "enum": list(offered)}, custom_size_object(bounds)]}
     if "default" in prop:
         out["default"] = prop["default"]
     return out
@@ -187,8 +187,9 @@ def offered_size(size: dict, fields: dict) -> dict:
             "max": size.get("max")}
 
 
-def build(models: dict, fal_input: dict, tool_input: dict, tools: list) -> dict:
+def build(models: dict, fal_input: dict, tool_input: dict, tools: list, custom: dict | None = None) -> dict:
     caps: dict = {}
+    custom = (custom or {}).get("caps") or {}
     fal_schemas = fal_input["caps"]
     for cap, entry in sorted(models["models"].items()):
         row: dict = {}
@@ -203,13 +204,13 @@ def build(models: dict, fal_input: dict, tool_input: dict, tools: list) -> dict:
             # A tier parameter fal's schema does not list is not guessed at: problems() reports it.
             if param and param in (row.get("input_schema") or {}).get("properties", {}):
                 props = row["input_schema"]["properties"]
-                if isinstance(size["cost"]["tier"].get("custom"), (int, float)):
-                    props[param] = custom_size_property(props[param], offered)
+                if isinstance(size["cost"]["tier"].get("custom"), (int, float)) and cap in custom:
+                    props[param] = custom_size_property(props[param], offered, custom[cap])
                 else:
                     props[param]["enum"] = list(offered)
             props = (row.get("input_schema") or {}).get("properties") or {}
-            if param != "image_size" and prices_custom_size(size, props.get("image_size")):
-                props["image_size"] = custom_size_property(props["image_size"], props["image_size"]["enum"])
+            if param != "image_size" and cap in custom and prices_custom_size(size, props.get("image_size")):
+                props["image_size"] = custom_size_property(props["image_size"], props["image_size"]["enum"], custom[cap])
         caps[cap] = row
     for tool in tools:
         name = tool["name"]
@@ -263,7 +264,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     load = lambda p: json.loads(p.read_text())  # noqa: E731
     models, fal_input = load(MODELS), load(FAL_INPUT)
-    doc = build(models, fal_input, load(TOOL_INPUT), load(TOOLS))
+    doc = build(models, fal_input, load(TOOL_INPUT), load(TOOLS), load(FAL_CUSTOM))
     errors = problems(doc, models, fal_input, load(FAL_TRIMMED))
     for error in errors:
         print(error, file=sys.stderr)
