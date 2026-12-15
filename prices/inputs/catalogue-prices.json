@@ -2016,7 +2016,7 @@
   "unpriced": {
     "flux-2-lora-training": "fal's cost of one run ($6.40) is above MAX_APP_USD $4.25, the payment ceiling of one call (LPA-850 decision D2 (a)); not offered until the owner raises the ceiling or splits the run",
     "flux-portrait-lora-training": "fal's cost of one run ($6.00) is above MAX_APP_USD $4.25, the payment ceiling of one call (LPA-850 decision D2 (a)); not offered until the owner raises the ceiling or splits the run",
-    "whisper-word": "no static-pricing.json row; creative v2 prices it by an ASR ceiling per audio second of the given input, which has no default (estimateCost returns null without audioSeconds)",
-    "wizper": "no static-pricing.json row; creative v2 prices it by an ASR ceiling per audio second of the given input, which has no default (estimateCost returns null without audioSeconds)"
+    "whisper-word": "per-second network charge needs variant rungs; 250-app cap full",
+    "wizper": "per-second network charge needs variant rungs; 250-app cap full"
   }
 }
