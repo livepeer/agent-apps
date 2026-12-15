@@ -1516,16 +1516,37 @@
       "type": "number"
      },
      "image_size": {
-      "default": "landscape_4_3",
-      "enum": [
-       "square_hd",
-       "square",
-       "portrait_4_3",
-       "portrait_16_9",
-       "landscape_4_3",
-       "landscape_16_9"
+      "anyOf": [
+       {
+        "enum": [
+         "square_hd",
+         "square",
+         "portrait_4_3",
+         "portrait_16_9",
+         "landscape_4_3",
+         "landscape_16_9"
+        ],
+        "type": "string"
+       },
+       {
+        "properties": {
+         "height": {
+          "minimum": 1,
+          "type": "integer"
+         },
+         "width": {
+          "minimum": 1,
+          "type": "integer"
+         }
+        },
+        "required": [
+         "width",
+         "height"
+        ],
+        "type": "object"
+       }
       ],
-      "type": "string"
+      "default": "landscape_4_3"
      },
      "loras": {
       "default": [],
@@ -1661,8 +1682,7 @@
        18,
        19,
        20
-      ],
-      "type": "string"
+      ]
      },
      "generate_audio": {
       "default": true,
@@ -1728,8 +1748,7 @@
        18,
        19,
        20
-      ],
-      "type": "string"
+      ]
      },
      "generate_audio": {
       "default": true,
@@ -1868,8 +1887,7 @@
        18,
        19,
        20
-      ],
-      "type": "string"
+      ]
      },
      "generate_audio": {
       "default": true,
@@ -2001,8 +2019,7 @@
        18,
        19,
        20
-      ],
-      "type": "string"
+      ]
      },
      "generate_audio": {
       "default": true,
@@ -2080,8 +2097,7 @@
        18,
        19,
        20
-      ],
-      "type": "string"
+      ]
      },
      "generate_audio": {
       "default": true,
@@ -2405,8 +2421,7 @@
        18,
        19,
        20
-      ],
-      "type": "string"
+      ]
      },
      "generate_audio": {
       "default": true,
@@ -2546,16 +2561,37 @@
       "type": "number"
      },
      "image_size": {
-      "default": "landscape_4_3",
-      "enum": [
-       "square_hd",
-       "square",
-       "portrait_4_3",
-       "portrait_16_9",
-       "landscape_4_3",
-       "landscape_16_9"
+      "anyOf": [
+       {
+        "enum": [
+         "square_hd",
+         "square",
+         "portrait_4_3",
+         "portrait_16_9",
+         "landscape_4_3",
+         "landscape_16_9"
+        ],
+        "type": "string"
+       },
+       {
+        "properties": {
+         "height": {
+          "minimum": 1,
+          "type": "integer"
+         },
+         "width": {
+          "minimum": 1,
+          "type": "integer"
+         }
+        },
+        "required": [
+         "width",
+         "height"
+        ],
+        "type": "object"
+       }
       ],
-      "type": "string"
+      "default": "landscape_4_3"
      },
      "num_images": {
       "default": 1,
@@ -2705,16 +2741,37 @@
       "type": "number"
      },
      "image_size": {
-      "default": "landscape_4_3",
-      "enum": [
-       "square_hd",
-       "square",
-       "portrait_4_3",
-       "portrait_16_9",
-       "landscape_4_3",
-       "landscape_16_9"
+      "anyOf": [
+       {
+        "enum": [
+         "square_hd",
+         "square",
+         "portrait_4_3",
+         "portrait_16_9",
+         "landscape_4_3",
+         "landscape_16_9"
+        ],
+        "type": "string"
+       },
+       {
+        "properties": {
+         "height": {
+          "minimum": 1,
+          "type": "integer"
+         },
+         "width": {
+          "minimum": 1,
+          "type": "integer"
+         }
+        },
+        "required": [
+         "width",
+         "height"
+        ],
+        "type": "object"
+       }
       ],
-      "type": "string"
+      "default": "landscape_4_3"
      },
      "num_inference_steps": {
       "default": 28,
@@ -2934,16 +2991,37 @@
       "type": "number"
      },
      "image_size": {
-      "default": "landscape_4_3",
-      "enum": [
-       "square_hd",
-       "square",
-       "portrait_4_3",
-       "portrait_16_9",
-       "landscape_4_3",
-       "landscape_16_9"
+      "anyOf": [
+       {
+        "enum": [
+         "square_hd",
+         "square",
+         "portrait_4_3",
+         "portrait_16_9",
+         "landscape_4_3",
+         "landscape_16_9"
+        ],
+        "type": "string"
+       },
+       {
+        "properties": {
+         "height": {
+          "minimum": 1,
+          "type": "integer"
+         },
+         "width": {
+          "minimum": 1,
+          "type": "integer"
+         }
+        },
+        "required": [
+         "width",
+         "height"
+        ],
+        "type": "object"
+       }
       ],
-      "type": "string"
+      "default": "landscape_4_3"
      },
      "num_images": {
       "default": 1,
@@ -5128,16 +5206,37 @@
       "type": "string"
      },
      "image_size": {
-      "default": "square_hd",
-      "enum": [
-       "square_hd",
-       "square",
-       "portrait_4_3",
-       "portrait_16_9",
-       "landscape_4_3",
-       "landscape_16_9"
+      "anyOf": [
+       {
+        "enum": [
+         "square_hd",
+         "square",
+         "portrait_4_3",
+         "portrait_16_9",
+         "landscape_4_3",
+         "landscape_16_9"
+        ],
+        "type": "string"
+       },
+       {
+        "properties": {
+         "height": {
+          "minimum": 1,
+          "type": "integer"
+         },
+         "width": {
+          "minimum": 1,
+          "type": "integer"
+         }
+        },
+        "required": [
+         "width",
+         "height"
+        ],
+        "type": "object"
+       }
       ],
-      "type": "string"
+      "default": "square_hd"
      },
      "num_images": {
       "default": 1,
@@ -5420,16 +5519,37 @@
       "type": "number"
      },
      "image_size": {
-      "default": "square_hd",
-      "enum": [
-       "square_hd",
-       "square",
-       "portrait_4_3",
-       "portrait_16_9",
-       "landscape_4_3",
-       "landscape_16_9"
+      "anyOf": [
+       {
+        "enum": [
+         "square_hd",
+         "square",
+         "portrait_4_3",
+         "portrait_16_9",
+         "landscape_4_3",
+         "landscape_16_9"
+        ],
+        "type": "string"
+       },
+       {
+        "properties": {
+         "height": {
+          "minimum": 1,
+          "type": "integer"
+         },
+         "width": {
+          "minimum": 1,
+          "type": "integer"
+         }
+        },
+        "required": [
+         "width",
+         "height"
+        ],
+        "type": "object"
+       }
       ],
-      "type": "string"
+      "default": "square_hd"
      },
      "image_url": {},
      "negative_prompt": {
@@ -6380,16 +6500,37 @@
       "type": "boolean"
      },
      "image_size": {
-      "default": "square_hd",
-      "enum": [
-       "square_hd",
-       "square",
-       "portrait_4_3",
-       "portrait_16_9",
-       "landscape_4_3",
-       "landscape_16_9"
+      "anyOf": [
+       {
+        "enum": [
+         "square_hd",
+         "square",
+         "portrait_4_3",
+         "portrait_16_9",
+         "landscape_4_3",
+         "landscape_16_9"
+        ],
+        "type": "string"
+       },
+       {
+        "properties": {
+         "height": {
+          "minimum": 1,
+          "type": "integer"
+         },
+         "width": {
+          "minimum": 1,
+          "type": "integer"
+         }
+        },
+        "required": [
+         "width",
+         "height"
+        ],
+        "type": "object"
+       }
       ],
-      "type": "string"
+      "default": "square_hd"
      },
      "loras": {
       "default": [],
@@ -6512,16 +6653,37 @@
       "type": "boolean"
      },
      "image_size": {
-      "default": "square_hd",
-      "enum": [
-       "square_hd",
-       "square",
-       "portrait_4_3",
-       "portrait_16_9",
-       "landscape_4_3",
-       "landscape_16_9"
+      "anyOf": [
+       {
+        "enum": [
+         "square_hd",
+         "square",
+         "portrait_4_3",
+         "portrait_16_9",
+         "landscape_4_3",
+         "landscape_16_9"
+        ],
+        "type": "string"
+       },
+       {
+        "properties": {
+         "height": {
+          "minimum": 1,
+          "type": "integer"
+         },
+         "width": {
+          "minimum": 1,
+          "type": "integer"
+         }
+        },
+        "required": [
+         "width",
+         "height"
+        ],
+        "type": "object"
+       }
       ],
-      "type": "string"
+      "default": "square_hd"
      },
      "num_images": {
       "default": 1,
@@ -6770,8 +6932,7 @@
        18,
        20,
        "auto"
-      ],
-      "type": "number"
+      ]
      },
      "end_image_url": {},
      "fps": {
@@ -6857,8 +7018,7 @@
        8,
        10,
        "auto"
-      ],
-      "type": "number"
+      ]
      },
      "end_image_url": {},
      "fps": {
@@ -6943,8 +7103,7 @@
        18,
        20,
        "auto"
-      ],
-      "type": "number"
+      ]
      },
      "fps": {
       "default": 25,
@@ -7026,8 +7185,7 @@
        8,
        10,
        "auto"
-      ],
-      "type": "number"
+      ]
      },
      "fps": {
       "default": 25,
@@ -10040,16 +10198,37 @@
       "type": "number"
      },
      "image_size": {
-      "default": "landscape_4_3",
-      "enum": [
-       "square_hd",
-       "square",
-       "portrait_4_3",
-       "portrait_16_9",
-       "landscape_4_3",
-       "landscape_16_9"
+      "anyOf": [
+       {
+        "enum": [
+         "square_hd",
+         "square",
+         "portrait_4_3",
+         "portrait_16_9",
+         "landscape_4_3",
+         "landscape_16_9"
+        ],
+        "type": "string"
+       },
+       {
+        "properties": {
+         "height": {
+          "minimum": 1,
+          "type": "integer"
+         },
+         "width": {
+          "minimum": 1,
+          "type": "integer"
+         }
+        },
+        "required": [
+         "width",
+         "height"
+        ],
+        "type": "object"
+       }
       ],
-      "type": "string"
+      "default": "landscape_4_3"
      },
      "loras": {
       "default": [],

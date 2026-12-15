@@ -199,3 +199,36 @@ def test_a_custom_size_the_table_prices_is_offered_as_well_as_the_presets(cap):
     for value in ("auto", {"width": 1024}, 7):
         with pytest.raises(jsonschema.ValidationError):
             jsonschema.validate({"image_size": value}, schema)
+
+
+def test_an_enum_mixing_json_types_gives_no_type():
+    """Copilot review on #15: ltx-25 duration is [6, 8, ..., "auto"]; `type: number` would refuse "auto"."""
+    out = bs.to_json_schema({"fields": {"duration": {"enum": [6, 8, "auto"], "default": "auto"},
+                                        "mode": {"enum": ["a", "b"]}, "flag": {"enum": [True, False]}}})
+    p = out["properties"]
+    assert p["duration"] == {"enum": [6, 8, "auto"], "default": "auto"}
+    assert p["mode"]["type"] == "string" and p["flag"]["type"] == "boolean"
+    for cap in ("ltx-25-i2v-fast", "ltx-25-i2v-pro", "ltx-25-t2v-fast", "ltx-25-t2v-pro"):
+        assert "type" not in SCHEMAS[cap]["input_schema"]["properties"]["duration"], cap
+
+
+@pytest.mark.parametrize("cap", ["flux-dev", "flux-schnell", "krea-2-os"])
+def test_a_megapixel_model_offers_a_custom_size_its_cost_function_prices(cap):
+    """Copilot review on #15: fal takes {width, height} wherever it takes the presets, and a megapixel rule prices it."""
+    jsonschema = pytest.importorskip("jsonschema")
+    prop = SCHEMAS[cap]["input_schema"]["properties"]["image_size"]
+    schema = {"type": "object", "properties": {"image_size": prop}}
+    size = MODELS[cap]["size"]
+    for value in ("square_hd", {"width": 1024, "height": 1024}):
+        jsonschema.validate({"image_size": value}, schema)
+    small = sv.request_cost(size, {"image_size": {"width": 1024, "height": 1024}})
+    large = sv.request_cost(size, {"image_size": {"width": 2048, "height": 2048}})
+    assert small[2] is None and large[2] is None and large[0] > small[0]
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate({"image_size": "auto"}, schema)
+
+
+def test_a_model_whose_cost_ignores_image_size_keeps_the_presets_only():
+    for cap in ("ideogram-v45", "cosmos-3-image", "recraft-v4"):
+        prop = SCHEMAS[cap]["input_schema"]["properties"]["image_size"]
+        assert "anyOf" not in prop and prop["enum"], cap

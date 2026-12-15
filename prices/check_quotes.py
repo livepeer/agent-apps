@@ -21,7 +21,8 @@ fails (exit 1) when:
   - the sample's expectation disagrees with the local table (the sample is stale).
 A tool's listed price that differs is a warning only, unless --strict-listed: until simple-infra reads the tool
 list from this release (LPA-850 PR 3), the SDK's tool prices come from its own copy. An item the SDK measured
-(how: measured) while this script could only bound it is reported "measured, not comparable" and does not fail.
+(how: measured) while this script could only bound it is reported "measured, not comparable": its cost is not
+compared, but its tier still is.
 --offline prints the local costs only (no network), and still fails on a stale sample.
 
 --generate-sample writes the sample from the table: every rated tier of every tiered model, one item per rung of
@@ -116,7 +117,10 @@ def compare(item: dict, local: dict, remote: dict | None, *, strict_listed: bool
         failures.append(f"{cap}: not offered here ({local['reason']}) but the SDK quotes ${remote.get('cost_usd')}")
     elif local["offered"]:
         if local["how"] == "bound" and remote.get("how") == "measured":
+            # Only the cost depends on the measured length; a tier read from the params is still compared.
             warnings.append(f"{cap}: measured, not comparable (the SDK measured the input, this script bounds it)")
+            if local.get("tier") is not None and remote.get("tier") != local["tier"]:
+                failures.append(f"{cap}: the SDK reads tier {remote.get('tier')!r}, this release {local['tier']!r}")
             return failures, warnings
         got = remote.get("cost_usd")
         if not isinstance(got, (int, float)) or isinstance(got, bool) or abs(got - local["cost_usd"]) > TOLERANCE_USD:
@@ -326,7 +330,7 @@ def run(sample: dict, tables: dict, remote: list[dict] | None, *, strict_listed:
         if remote is not None:
             row["sdk"] = answer
         row["result"] = "FAIL" if f else ("WARN" if w else "ok")
-        if w and any("not comparable" in m for m in w):
+        if not f and any("not comparable" in m for m in w):
             row["result"] = "measured, not comparable"
         print(json.dumps(row, sort_keys=True), file=out)
     for message in warnings:

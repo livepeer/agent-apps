@@ -15,8 +15,10 @@ Inputs (none is fetched):
 schemas.json is {"caps": {<capability>: {"input_schema": <JSON Schema>, "size": <offered sizes>}}}:
   input_schema  the same conversion as the Agent's Go `FalSchema.ToJSONSchema` (livepeer/agent contracts/embed.go),
                 except that a field with no type evidence gets no "type" (Go says "string"), minItems, maxItems
-                and minLength are kept (Go drops them), and a priced tier parameter's enum lists ONLY the
-                tiers the rate table rates (a tier parameter missing from fal's schema is an error). Absent when no
+                and minLength are kept (Go drops them), an enum mixing JSON types gives no "type", a priced tier
+                parameter's enum lists ONLY the tiers the rate table rates (a tier parameter missing from fal's
+                schema is an error), and an image_size whose custom {width, height} the cost function prices
+                (a custom tier rate, or a megapixel rule) is anyOf [presets, {width, height}]. Absent when no
                 schema is known for the capability (gemini-image, gemini-text, wizper today).
   size          for a size-priced fal model (not an exception): {"tier_param": the priced tier parameter or null,
                 "offered_tiers": the rated tiers in fal's order, or null, "defaults": fal's defaults the runner
@@ -33,6 +35,10 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent
+sys.path.insert(0, str(HERE))
+
+import size_variants as sv  # noqa: E402
+from size_variants import IMAGE_SIZE_PRESETS  # noqa: E402
 INPUTS = HERE / "inputs"
 FAL_INPUT = INPUTS / "fal-input-schemas.json"
 TOOL_INPUT = INPUTS / "tool-input-schemas.json"
@@ -69,7 +75,9 @@ def to_json_schema(schema: dict) -> dict:
         if f.get("type"):
             p["type"] = f["type"]
         elif enum:
-            if (t := _json_type(enum[0])) is not None:
+            # Only an enum whose members share one JSON type gives a type (ltx-25 duration mixes 6 and "auto").
+            types = {_json_type(v) for v in enum}
+            if len(types) == 1 and (t := types.pop()) is not None:
                 p["type"] = t
         elif default is not None:
             if (t := _json_type(default)) is not None:
@@ -140,6 +148,22 @@ def custom_size_property(prop: dict, offered: list) -> dict:
     return out
 
 
+def prices_custom_size(size: dict, prop: dict | None) -> bool:
+    """Whether an `image_size` property should also offer a custom {width, height}: fal's schema lists only its
+    named presets (fal accepts a custom size wherever it takes those presets), and the cost function prices a
+    custom size for this model (a megapixel rule: flux-dev, flux-schnell, ...)."""
+    if not isinstance(prop, dict) or not prop.get("enum") or "anyOf" in prop:
+        return False
+    if not set(prop["enum"]) <= set(IMAGE_SIZE_PRESETS):
+        return False
+    rule = size.get("rule") or {}
+    if rule.get("kind") != "megapixels" or rule.get("square_param"):
+        return False  # the cost does not read image_size (a count or fixed rule): a custom size is not priced
+    small, large = ({"image_size": {"width": w, "height": w}} for w in (1024, 2048))
+    costs = [sv.request_cost(size, probe, limits=False) for probe in (small, large)]
+    return all(c[2] is None for c in costs) and costs[1][0] > costs[0][0]  # priced, and by its size
+
+
 def tier_enum(prop: dict) -> list | None:
     """The tier values a property offers: its enum, or the enum of its string branch (custom_size_property)."""
     if "enum" in prop:
@@ -183,6 +207,9 @@ def build(models: dict, fal_input: dict, tool_input: dict, tools: list) -> dict:
                     props[param] = custom_size_property(props[param], offered)
                 else:
                     props[param]["enum"] = list(offered)
+            props = (row.get("input_schema") or {}).get("properties") or {}
+            if param != "image_size" and prices_custom_size(size, props.get("image_size")):
+                props["image_size"] = custom_size_property(props["image_size"], props["image_size"]["enum"])
         caps[cap] = row
     for tool in tools:
         name = tool["name"]

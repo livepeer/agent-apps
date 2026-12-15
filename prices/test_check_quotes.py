@@ -181,3 +181,17 @@ def test_measured_by_the_sdk_but_bounded_here_is_not_comparable_and_does_not_fai
     remote[n] = _remote(remote[n], how="measured", cost_usd=0.001)
     out = io.StringIO()
     assert cq.run(SAMPLE, TABLES, remote, out=out) == 0 and "measured, not comparable" in out.getvalue()
+
+
+def test_a_measured_item_still_compares_its_tier():
+    """Copilot review on #15: the resolution tier is read from the params, not measured."""
+    sample = {"items": [{"capability": "h3-max-recast",
+                         "params": {"prompt": "p", "video_url": "https://x/a.mp4", "resolution": "768P"}}]}
+    local = cq.local_quote(sample["items"][0], TABLES)
+    assert local["how"] == "bound" and local["tier"] == "768P"
+    same = [_remote(local, how="measured", cost_usd=0.01)]
+    out = io.StringIO()
+    assert cq.run(sample, TABLES, same, out=out) == 0 and "measured, not comparable" in out.getvalue()
+    other = [_remote(local, how="measured", cost_usd=0.01, tier="1080P")]
+    out = io.StringIO()
+    assert cq.run(sample, TABLES, other, out=out) == 1 and "tier" in out.getvalue()
