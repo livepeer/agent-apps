@@ -240,3 +240,58 @@ def test_custom_image_size_is_offered_only_where_fals_openapi_shows_it_with_fals
         obj = SCHEMAS[cap]["input_schema"]["properties"]["image_size"]["anyOf"][1]
         assert obj["properties"]["width"] == {"type": "integer", "minimum": 1, "maximum": 14142}, cap
         assert MODELS[cap]["model_id"] == evidence[cap]["endpoint"], cap
+
+
+# ---- what every cap says it is (LPA-855 M1 review) ----
+
+import caps as caps_mod  # noqa: E402
+import check_quotes as cq  # noqa: E402
+
+ROWS = json.loads(caps_mod.CAPS.read_text())["caps"]
+
+
+def test_every_active_cap_has_an_output_kind_and_every_metered_cap_a_unit_kind():
+    assert SCHEMAS
+    for cap, row in SCHEMAS.items():
+        if row.get("status") != "active":
+            continue
+        assert row.get("output_kind") in caps_mod.OUTPUT_KINDS, f"{cap}: output_kind {row.get('output_kind')!r}"
+        if cap in ROWS and "cost" in ROWS[cap]:
+            assert row.get("unit_kind"), f"{cap}: a metered cap has no unit_kind"
+    tools = {t["name"] for t in TOOLS if t.get("kind", "tool") == "tool"}
+    assert all(SCHEMAS[t]["unit_kind"] == "call" and SCHEMAS[t]["output_kind"] for t in tools)
+    assert SCHEMAS["ffprobe-info"]["output_kind"] == "text" and SCHEMAS["ffmpeg-last-frame"]["output_kind"] == "image"
+
+
+def test_a_tool_without_an_output_kind_stops_the_build():
+    tool_input = json.loads((HERE / "inputs" / "tool-input-schemas.json").read_text())
+    tools = [{"name": "ffmpeg-new", "kind": "tool"}]
+    tool_input["caps"]["ffmpeg-new"] = {"fields": {}}
+    with pytest.raises(SystemExit, match="no output kind"):
+        bs.build({"models": {}}, {"caps": {}}, tool_input, tools)
+
+
+def test_unit_kind_is_the_unit_quote_bills_in():
+    """An exception cap is quoted at its flat price (/quote how: "listed"): unit_kind "call". A size-priced cap
+    publishes its cost row's unit."""
+    tables = cq.load_tables()
+    listed = 0
+    for cap, entry in MODELS.items():
+        row = ROWS[cap]
+        if "cost" not in row:
+            continue
+        flat = (tables["sized"].get(cap) or {"size": {"exception": True}})["size"].get("exception")
+        if flat:
+            listed += 1
+            assert cq.local_quote({"capability": cap}, tables)["how"] == "listed"
+            assert SCHEMAS[cap]["unit_kind"] == "call", cap
+        else:
+            assert SCHEMAS[cap]["unit_kind"] == row["cost"]["unit"], cap
+    assert listed >= 5  # seed-audio, gemini-text, wan-vace-outpaint, ...
+    for cap in ("seed-audio", "gemini-text", "wan-vace-outpaint"):
+        assert SCHEMAS[cap]["unit_kind"] == "call"
+
+
+def test_the_lora_flag_reaches_schemas_json():
+    flagged = {c for c, r in ROWS.items() if r.get("lora")}
+    assert flagged and {c for c, r in SCHEMAS.items() if r.get("lora")} == flagged

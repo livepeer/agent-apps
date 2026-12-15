@@ -57,7 +57,7 @@ def test_prune_refuses_a_document_without_an_input_schema():
 
 def _args(**kw):
     base = dict(cap="x-i2v", endpoint="fal-ai/x", output_kind="video", modality="i2v", capacity=2, unit="second",
-                unit_usd=0.1, min_quantity=1, default_quantity=5, unpriced=None)
+                unit_usd=0.1, min_quantity=1, default_quantity=5, unpriced=None, min_request=None)
     return argparse.Namespace(**{**base, **kw})
 
 
@@ -73,3 +73,110 @@ def test_a_priced_row_holds_cost_only_and_passes_the_rules():
 def test_an_unpriced_row_has_no_cost():
     r = add_cap.row(_args(unpriced="no list price yet"))
     assert r["unpriced"] == "no list price yet" and "cost" not in r
+
+
+# ---- main(): everything is validated before anything is written ----
+
+import build_rates  # noqa: E402
+
+
+@pytest.fixture
+def sandbox(tmp_path, monkeypatch):
+    """caps.json and the schema inputs copied to tmp, fal's OpenAPI faked: main() runs without network or side effects."""
+    caps_copy, input_copy = tmp_path / "caps.json", tmp_path / "fal-input-schemas.json"
+    caps_copy.write_text(caps.CAPS.read_text())
+    input_copy.write_text(add_cap.FAL_INPUT.read_text())
+    monkeypatch.setattr(caps, "CAPS", caps_copy)
+    monkeypatch.setattr(add_cap, "FAL_INPUT", input_copy)
+    monkeypatch.setattr(add_cap, "fetch_openapi", lambda endpoint: OPENAPI)
+    monkeypatch.setitem(build_rates.LADDERS, "x-i2v", [(10, None)])
+    return caps_copy, input_copy
+
+
+def _run(sandbox, *argv):
+    """(exit code or message, whether caps.json or the schema inputs changed)."""
+    caps_copy, input_copy = sandbox
+    before = (caps_copy.read_text(), input_copy.read_text())
+    try:
+        code = add_cap.main(list(argv))
+    except SystemExit as exc:
+        code = exc.code
+    return code, (caps_copy.read_text(), input_copy.read_text()) != before
+
+
+PRICED = ["x-i2v", "fal-ai/new/x", "--output-kind", "video", "--modality", "i2v", "--unit", "second", "--unit-usd", "0.1"]
+
+
+def test_a_duration_enum_sets_the_smallest_job_and_a_min_request(sandbox):
+    code, changed = _run(sandbox, *PRICED)
+    assert code == 0 and changed
+    cost = json.loads(sandbox[0].read_text())["caps"]["x-i2v"]["cost"]
+    # duration ["5", "10"] at $0.1/s: the smallest real job is 5 s = $0.50, not 1 s
+    assert cost["min_quantity"] == 5 and cost["min_request"] == {"duration": 5}
+    assert cost["per_call_usd"] == 0.5 and cost["default_quantity"] == 5 and cost["default_per_call_usd"] == 0.5
+
+
+def test_a_per_unit_cap_without_duration_choices_needs_a_min_quantity(sandbox, capsys, monkeypatch):
+    doc = {"components": {"schemas": {"AInput": {"properties": {"prompt": {}, "seed": {}}}}}}
+    monkeypatch.setattr(add_cap, "fetch_openapi", lambda endpoint: doc)
+    code, changed = _run(sandbox, *PRICED)
+    assert code == 2 and not changed and "--min-quantity is required" in capsys.readouterr().err
+    code, changed = _run(sandbox, *PRICED, "--min-quantity", "3")
+    assert code == 0 and json.loads(sandbox[0].read_text())["caps"]["x-i2v"]["cost"]["min_quantity"] == 3
+
+
+def test_a_multi_quantity_cap_without_a_ladder_is_refused_naming_what_to_add(sandbox, capsys, monkeypatch):
+    monkeypatch.delitem(build_rates.LADDERS, "x-i2v")
+    code, changed = _run(sandbox, *PRICED)
+    err = capsys.readouterr().err
+    assert code == 2 and not changed
+    assert "LADDERS" in err and '"x-i2v"' in err and "prices/build_rates.py" in err
+
+
+@pytest.mark.parametrize("extra, message", [
+    (["--unit-usd", "nan"], "finite number above 0"),
+    (["--unit-usd", "inf"], "finite number above 0"),
+    (["--unit-usd", "0"], "finite number above 0"),
+    (["--unit-usd", "-0.1"], "finite number above 0"),
+    (["--min-quantity", "0"], "finite number above 0"),
+    (["--min-quantity", "5", "--default-quantity", "2"], "below --min-quantity"),
+    (["--unpriced", "no list price yet"], "contradict"),
+])
+def test_a_bad_price_or_quantity_is_refused_and_nothing_is_written(sandbox, capsys, extra, message):
+    code, changed = _run(sandbox, *PRICED, *extra)  # a repeated option: argparse keeps the last
+    assert code == 2 and not changed and message in capsys.readouterr().err
+
+
+def test_a_missing_price_is_refused(sandbox, capsys):
+    code, changed = _run(sandbox, "x-i2v", "fal-ai/new/x", "--output-kind", "video", "--modality", "i2v")
+    assert code == 2 and not changed and "--unit and --unit-usd" in capsys.readouterr().err
+
+
+def test_a_duplicate_name_is_refused(sandbox, capsys):
+    code, changed = _run(sandbox, "flux-dev", *PRICED[1:])
+    assert code == 2 and not changed and "already in caps.json" in capsys.readouterr().err
+
+
+def test_an_endpoint_another_cap_uses_is_refused(sandbox, capsys):
+    taken = json.loads(sandbox[0].read_text())["caps"]["flux-dev"]["fal"]["model_id"]
+    code, changed = _run(sandbox, "x-i2v", taken, *PRICED[2:])
+    err = capsys.readouterr().err
+    assert code == 2 and not changed and "already used by flux-dev" in err
+
+
+def test_an_unpriced_cap_needs_no_quantities(sandbox):
+    code, changed = _run(sandbox, "x-i2v", "fal-ai/new/x", "--output-kind", "video", "--modality", "i2v",
+                         "--unpriced", "no list price yet")
+    assert code == 0 and changed
+    assert "cost" not in json.loads(sandbox[0].read_text())["caps"]["x-i2v"]
+
+
+# ---- prune picks the schema the POST names ----
+
+def test_prune_prefers_the_schema_the_post_request_body_names():
+    doc = json.loads(json.dumps(OPENAPI))
+    doc["components"]["schemas"]["AnotherInput"] = {"properties": {"a": {}, "b": {}}}
+    doc["paths"] = {"/fal-ai/x": {"post": {"requestBody": {"content": {"application/json": {
+        "schema": {"$ref": "#/components/schemas/AnotherInput"}}}}}}}
+    assert set(add_cap.prune(doc, "fal-ai/x")["fields"]) == {"a", "b"}
+    assert "duration" in add_cap.prune(OPENAPI, "fal-ai/x")["fields"]  # no paths: the old rule

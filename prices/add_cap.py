@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import pathlib
 import sys
 import urllib.parse
@@ -30,6 +31,10 @@ import caps  # noqa: E402
 
 FAL_INPUT = HERE / "inputs" / "fal-input-schemas.json"
 OPENAPI = "https://fal.ai/api/openapi/queue/openapi.json?endpoint_id={}"
+# Units whose job size varies (quantity of seconds, megapixels, characters or tokens): a cap billed in one takes
+# more than one quantity, so build_rates.py needs its ladder (LADDERS) to cover the larger jobs.
+PER_UNIT = ("second", "audio_seconds", "megapixel", "1000_characters", "1000_tokens")
+DURATION_PARAMS = ("duration", "append_duration")  # the parameters build_rates.py reads a length from
 UNITS = ("second", "image", "megapixel", "call", "1000_characters", "1000_tokens", "mesh", "track", "video",
          "audio_seconds")
 
@@ -58,11 +63,24 @@ def _first(prop: dict, key: str):
     return next((alt[key] for alt in prop.get("anyOf") or [] if key in alt), None)
 
 
+def _request_body(doc: dict, schemas: dict) -> tuple[str, dict] | None:
+    """The schema a POST's requestBody names by $ref (fal's queue endpoint takes its input there), or None."""
+    for methods in (doc.get("paths") or {}).values():
+        ref = ((((methods or {}).get("post") or {}).get("requestBody") or {}).get("content") or {}) \
+            .get("application/json", {}).get("schema", {}).get("$ref")
+        name = ref.rsplit("/", 1)[-1] if isinstance(ref, str) else None
+        if name in schemas and (schemas[name] or {}).get("properties"):
+            return name, schemas[name]
+    return None
+
+
 def prune(doc: dict, endpoint: str) -> dict:
     """fal's OpenAPI document cut to what the generators read, in inputs/fal-input-schemas.json's shape."""
     schemas = (doc.get("components") or {}).get("schemas") or {}
     named = [(n, b) for n, b in schemas.items() if n.endswith("Input") and len((b or {}).get("properties") or {}) > 1]
-    pick = named[0] if named else next(((n, b) for n, b in schemas.items() if "prompt" in (b or {}).get("properties", {})), None)
+    pick = _request_body(doc, schemas) or (named[0] if named else None)
+    if pick is None:
+        pick = next(((n, b) for n, b in schemas.items() if "prompt" in (b or {}).get("properties", {})), None)
     if pick is None:
         raise SystemExit(f"{endpoint}: fal's OpenAPI has no input schema")
     body = pick[1]
@@ -96,6 +114,61 @@ def add_schema(cap: str, schema: dict) -> None:
     FAL_INPUT.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
 
 
+def _number(value) -> float | None:
+    try:
+        n = float(value)
+    except (TypeError, ValueError):
+        return None
+    return n if math.isfinite(n) else None
+
+
+def duration_choices(schema: dict) -> tuple[str, list[float]] | None:
+    """(parameter, its numeric enum values) for the schema's duration parameter, when it lists numbers."""
+    fields = schema.get("fields") or {}
+    for param in DURATION_PARAMS:
+        if param in fields:
+            numbers = sorted(n for v in fields[param].get("enum") or [] if (n := _number(v)) is not None)
+            return (param, numbers) if numbers else None
+    return None
+
+
+def resolve_quantities(args: argparse.Namespace, schema: dict) -> list[str]:
+    """Fill args.min_quantity, args.default_quantity and args.min_request for a priced cap; return what is wrong."""
+    unit, errors = args.unit, []
+    choices = duration_choices(schema) if unit in ("second", "audio_seconds") else None
+    args.min_request = None
+    if args.min_quantity is None:
+        if choices:
+            args.min_quantity = choices[1][0]  # the smallest real job: fal's smallest duration choice
+            args.min_request = {choices[0]: args.min_quantity}
+        elif unit in PER_UNIT:
+            errors.append(f"--min-quantity is required for a cap billed per {unit}: the quantity of the smallest "
+                          f"job fal accepts, in {unit} units (the schema lists no duration choices to read it from)")
+        else:
+            args.min_quantity = 1
+    if args.default_quantity is None:
+        default = ((schema.get("fields") or {}).get(choices[0] if choices else "", {}) or {}).get("default")
+        args.default_quantity = _number(default) if _number(default) is not None else args.min_quantity
+    if errors:
+        return errors
+    if args.default_quantity < args.min_quantity:
+        errors.append(f"--default-quantity {args.default_quantity:g} is below --min-quantity {args.min_quantity:g}")
+    multi = unit in PER_UNIT and (args.min_quantity != args.default_quantity or (choices and len(choices[1]) > 1))
+    if multi and args.cap not in ladders():
+        errors.append(
+            f"{args.cap} is billed per {unit} and takes more than one quantity, so it needs a ladder before it can be "
+            f"priced above its base: add '\"{args.cap}\": [(<quantity in {unit}>, <tier value or None>), ...]' to LADDERS "
+            f"in prices/build_rates.py (the jobs, above the base of {args.min_quantity:g}, that get their own app), "
+            "then run this again")
+    return errors
+
+
+def ladders() -> dict:
+    import build_rates  # noqa: PLC0415 (only a priced per-unit cap needs it)
+
+    return build_rates.LADDERS
+
+
 def row(args: argparse.Namespace) -> dict:
     out: dict = {"output_kind": args.output_kind, "modality": args.modality, "status": "active",
                  "fal": {"model_id": args.endpoint, "capacity": args.capacity}}
@@ -103,11 +176,39 @@ def row(args: argparse.Namespace) -> dict:
         out["unpriced"] = args.unpriced
         return out
     cost = {"per_call_usd": round(args.unit_usd * args.min_quantity, 10), "cost_basis": "provider_published",
-            "unit_usd": args.unit_usd, "unit": args.unit, "min_quantity": args.min_quantity,
-            "default_quantity": args.default_quantity,
-            "default_per_call_usd": round(args.unit_usd * args.default_quantity, 10)}
+            "unit_usd": args.unit_usd, "unit": args.unit, "min_quantity": args.min_quantity}
+    if getattr(args, "min_request", None):
+        cost["min_request"] = args.min_request
+    cost.update(default_quantity=args.default_quantity,
+                default_per_call_usd=round(args.unit_usd * args.default_quantity, 10))
     out["cost"] = cost
     return out
+
+
+def check_args(parser: argparse.ArgumentParser, args: argparse.Namespace, doc: dict) -> None:
+    """Every refusal that needs no network, before anything is fetched or written."""
+    exists = args.cap in doc["caps"]
+    if args.refresh_schema:
+        if not exists:
+            parser.error(f"{args.cap} is not in caps.json")
+        return
+    if exists:
+        parser.error(f"{args.cap} is already in caps.json; edit its row, or pass --refresh-schema")
+    if not args.output_kind or not args.modality:
+        parser.error("--output-kind and --modality are required")
+    other = next((c for c, r in doc["caps"].items() if r["fal"].get("model_id") == args.endpoint), None)
+    if other:
+        parser.error(f"fal endpoint {args.endpoint} is already used by {other}; one endpoint is one cap")
+    if args.unpriced:
+        if args.unit_usd is not None or args.unit is not None:
+            parser.error("--unpriced and --unit/--unit-usd contradict each other: a cap has a price or a reason, not both")
+        return
+    if args.unit is None or args.unit_usd is None:
+        parser.error("give --unit and --unit-usd (the list price), or --unpriced <reason>")
+    for name, value in (("--unit-usd", args.unit_usd), ("--min-quantity", args.min_quantity),
+                        ("--default-quantity", args.default_quantity)):
+        if value is not None and (not math.isfinite(value) or value <= 0):
+            parser.error(f"{name} must be a finite number above 0, not {value}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -119,31 +220,30 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--capacity", type=int, default=1)
     parser.add_argument("--unit", choices=UNITS)
     parser.add_argument("--unit-usd", type=float, help="provider LIST cost per unit, without margin")
-    parser.add_argument("--min-quantity", type=float, default=1)
-    parser.add_argument("--default-quantity", type=float, default=1)
+    parser.add_argument("--min-quantity", type=float, default=None,
+                        help="the smallest job's quantity in --unit; read from the schema's smallest duration choice "
+                             "when it lists one, else required for a per-unit cap (1 for a per-call cap)")
+    parser.add_argument("--default-quantity", type=float, default=None,
+                        help="the default job's quantity; the schema's default duration, else --min-quantity")
     parser.add_argument("--unpriced", help="reason the cap has no price yet (it is listed but never offered)")
     parser.add_argument("--refresh-schema", action="store_true", help="only refetch the schema of an existing cap")
     args = parser.parse_args(argv)
 
     doc = json.loads(caps.CAPS.read_text())
-    exists = args.cap in doc["caps"]
-    if args.refresh_schema:
-        if not exists:
-            parser.error(f"{args.cap} is not in caps.json")
-    else:
-        if exists:
-            parser.error(f"{args.cap} is already in caps.json; edit its row, or pass --refresh-schema")
-        if not args.output_kind or not args.modality:
-            parser.error("--output-kind and --modality are required")
-        if not args.unpriced and (args.unit is None or args.unit_usd is None):
-            parser.error("give --unit and --unit-usd (the list price), or --unpriced <reason>")
-
-    add_schema(args.cap, prune(fetch_openapi(args.endpoint), args.endpoint))
+    check_args(parser, args, doc)
+    schema = prune(fetch_openapi(args.endpoint), args.endpoint)
     if not args.refresh_schema:
+        if not args.unpriced:
+            errors = resolve_quantities(args, schema)
+            if errors:
+                parser.error("\n".join(errors))
         doc["caps"][args.cap] = row(args)
         errors = caps.problems(doc["caps"])
         if errors:
-            raise SystemExit("\n".join(errors))
+            parser.error("\n".join(errors))
+    # Everything is valid: only now is anything written.
+    add_schema(args.cap, schema)
+    if not args.refresh_schema:
         caps.CAPS.write_text(json.dumps(doc, indent=2) + "\n")
     print(f"{args.cap}: wrote {'the schema' if args.refresh_schema else 'its caps.json row and schema'}; "
           "now run the generators (see this script's help)")
