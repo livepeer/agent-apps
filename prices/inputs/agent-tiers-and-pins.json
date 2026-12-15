@@ -364,9 +364,7 @@
   "min_billed_units": {
     "chatterbox-tts": 1,
     "heygen-filler-removal": 60,
-    "veed-clean-audio": 60,
-    "wizper": 4.5046,
-    "whisper-word": 6.25
+    "veed-clean-audio": 60
   },
   "per_request_fees": {
     "h3-max-3d2v": 0.5

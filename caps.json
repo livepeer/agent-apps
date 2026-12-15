@@ -199,13 +199,13 @@
       "wan-vace-outpaint",
       "qwen-2512-lora-training",
       "wan-22-i2v-lora-training",
-      "wan-22-t2v-lora-training",
-      "wizper",
-      "whisper-word"
+      "wan-22-t2v-lora-training"
     ],
     "unpriced": [
       "flux-2-lora-training",
-      "flux-portrait-lora-training"
+      "flux-portrait-lora-training",
+      "whisper-word",
+      "wizper"
     ],
     "tiers": [
       "flux-3-extend",
@@ -255,9 +255,7 @@
     "min_billed_units": [
       "chatterbox-tts",
       "heygen-filler-removal",
-      "veed-clean-audio",
-      "wizper",
-      "whisper-word"
+      "veed-clean-audio"
     ],
     "per_request_fees": [
       "h3-max-3d2v"
@@ -4430,19 +4428,7 @@
         "model_id": "fal-ai/whisper",
         "capacity": 12
       },
-      "cost": {
-        "per_call_usd": 0.0008,
-        "cost_basis": "provider_published (assumption)",
-        "unit_usd": 0.0008,
-        "unit": "second",
-        "min_quantity": 1,
-        "min_request": {
-          "duration": 1
-        },
-        "default_quantity": 5,
-        "default_per_call_usd": 0.004
-      },
-      "min_billed_units": 6.25
+      "unpriced": "no static-pricing.json row; creative v2 prices it by an ASR ceiling per audio second of the given input, which has no default (estimateCost returns null without audioSeconds)"
     },
     "wizper": {
       "output_kind": "text",
@@ -4452,19 +4438,7 @@
         "model_id": "fal-ai/wizper",
         "capacity": 12
       },
-      "cost": {
-        "per_call_usd": 0.00111,
-        "cost_basis": "provider_published (assumption)",
-        "unit_usd": 0.00111,
-        "unit": "second",
-        "min_quantity": 1,
-        "min_request": {
-          "duration": 1
-        },
-        "default_quantity": 5,
-        "default_per_call_usd": 0.00555
-      },
-      "min_billed_units": 4.5046
+      "unpriced": "no static-pricing.json row; creative v2 prices it by an ASR ceiling per audio second of the given input, which has no default (estimateCost returns null without audioSeconds)"
     }
   }
 }

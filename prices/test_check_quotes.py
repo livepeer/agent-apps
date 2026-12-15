@@ -220,7 +220,7 @@ def test_a_capability_with_no_listed_price_is_refused_not_quoted_at_zero():
     for cap in ("fal-free", "tool-free"):
         assert cq.local_quote({"capability": cap}, tables) == {"capability": cap, "offered": False, "reason": "unpriced"}
     assert cq.local_quote({"capability": "tool-ok"}, tables)["offered"]
-    assert cq.local_quote({"capability": "flux-2-lora-training", "params": {}}, TABLES)["reason"] == "unpriced"
+    assert cq.local_quote({"capability": "wizper", "params": {}}, TABLES)["reason"] == "unpriced"
 
 
 def test_three_lora_trainers_are_offered_at_their_listed_price():
@@ -233,7 +233,7 @@ def test_three_lora_trainers_are_offered_at_their_listed_price():
 
 
 def test_an_expect_refused_item_passes_only_when_the_sdk_refuses():
-    item = {"capability": "flux-2-lora-training", "params": {}, "expect": "refused"}
+    item = {"capability": "wizper", "params": {}, "expect": "refused"}
     local = cq.local_quote(item, TABLES)
     assert cq.compare(item, local, None, strict_listed=False) == ([], [])
     refused = {"capability": item["capability"], "offered": False, "reason": "unpriced"}
@@ -244,7 +244,7 @@ def test_an_expect_refused_item_passes_only_when_the_sdk_refuses():
 
 def test_the_sample_marks_every_unpriced_cap_refused():
     unpriced = {c for c, p in TABLES["listed"].items() if not p > 0}
-    assert unpriced == {"flux-2-lora-training", "flux-portrait-lora-training"}  # above MAX_APP_USD
+    assert unpriced >= {"flux-2-lora-training", "flux-portrait-lora-training", "wizper", "whisper-word"}
     marked = {i["capability"] for i in SAMPLE["items"] if i.get("expect") == "refused"}
     assert marked == unpriced
 
@@ -385,16 +385,3 @@ def test_online_fails_without_the_charges_and_apps_or_on_a_difference():
         out = io.StringIO()
         assert cq.run(SAMPLE, TABLES, bad, out=out) == 1 and field in out.getvalue()
     assert cq.run(SAMPLE, TABLES, remote, out=io.StringIO()) == 0
-
-
-def test_the_asr_caps_are_priced_per_audio_second_with_a_half_cent_minimum():
-    """LPA-850 ASR rule (unpriced-capabilities.ts:64-94): compute rate x RTF 1.0 per audio second, at least $0.005."""
-    for cap, rate in (("wizper", 0.00111), ("whisper-word", 0.0008)):
-        got = cq.local_quote({"capability": cap, "params": {"audio_url": "https://x/a.mp3"}}, TABLES)
-        assert got["how"] == "bound" and got["quantity"] == 3600  # the length is measured online; here bounded
-        assert got["cost_usd"] == pytest.approx(rate * 3600)
-        assert got["app"] == got["app_max"] == f"storyboard/fal-{cap}"
-        size = TABLES["sized"][cap]["size"]
-        short = sv.request_cost(size, {"audio_url": "u"}, {"audio_url": 1.0})[0]  # a 1 s clip pays the minimum
-        assert short == pytest.approx(0.005, abs=1e-4) and short >= 0.005
-        assert sv.request_cost(size, {"audio_url": "u"}, {"audio_url": 60.0})[0] == pytest.approx(60 * rate)

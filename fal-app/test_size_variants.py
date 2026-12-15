@@ -121,7 +121,7 @@ def test_the_top_variant_runs_a_job_of_unknown_size_or_above_every_price(caplog)
 
 def test_an_exception_model_keeps_its_base_app_only_and_never_refuses():
     meta = fal_app.with_variants(MODELS)
-    for cap in ("nemotron-omni-audio", "gemini-text", "flux-2-lora-training"):
+    for cap in ("nemotron-omni-audio", "gemini-text", "wizper"):
         assert meta[cap] == MODELS[cap] and not meta[cap].get("sized"), cap
         assert not [n for n in meta if n.startswith(f"{cap}--")], cap
         assert fal_app.size_refusal(meta[cap], {"model_id": "m", "prompt": "p"}) is None

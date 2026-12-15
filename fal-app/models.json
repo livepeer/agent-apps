@@ -4365,45 +4365,15 @@
     "whisper-word": {
       "model_id": "fal-ai/whisper",
       "capacity": 12,
-      "price": 0.0008,
       "size": {
-        "rule": {
-          "kind": "input",
-          "inputs": [
-            "audio_url"
-          ],
-          "input_unit": "seconds"
-        },
-        "cost": {
-          "min_units": 6.25,
-          "unit_usd": 0.0008
-        },
-        "defaults": {},
-        "max": 3600,
-        "base_max": 0.0,
-        "variants": []
+        "exception": "no catalogue price: no static-pricing.json row; creative v2 prices it by an ASR ceiling per audio second of the given input, which has no default (estimateCost returns null without audioSeconds)"
       }
     },
     "wizper": {
       "model_id": "fal-ai/wizper",
       "capacity": 12,
-      "price": 0.00111,
       "size": {
-        "rule": {
-          "kind": "input",
-          "inputs": [
-            "audio_url"
-          ],
-          "input_unit": "seconds"
-        },
-        "cost": {
-          "min_units": 4.5046,
-          "unit_usd": 0.00111
-        },
-        "defaults": {},
-        "max": 3600,
-        "base_max": 0.0,
-        "variants": []
+        "exception": "no catalogue price: no static-pricing.json row; creative v2 prices it by an ASR ceiling per audio second of the given input, which has no default (estimateCost returns null without audioSeconds)"
       }
     }
   }

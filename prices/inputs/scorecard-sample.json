@@ -2627,14 +2627,14 @@
    "params": {
     "audio_url": "https://example.invalid/lpa-850/input.mp3"
    },
-   "note": "sized; an input length the quote cannot measure is bounded"
+   "note": "no listed price: refused",
+   "expect": "refused"
   },
   {
    "capability": "wizper",
-   "params": {
-    "audio_url": "https://example.invalid/lpa-850/input.mp3"
-   },
-   "note": "sized; an input length the quote cannot measure is bounded"
+   "params": {},
+   "note": "no listed price: refused",
+   "expect": "refused"
   },
   {
    "capability": "ffmpeg-trim",
