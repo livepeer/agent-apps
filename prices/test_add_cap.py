@@ -116,6 +116,19 @@ def test_a_duration_enum_sets_the_smallest_job_and_a_min_request(sandbox):
     assert cost["per_call_usd"] == 0.5 and cost["default_quantity"] == 5 and cost["default_per_call_usd"] == 0.5
 
 
+def test_an_explicit_min_quantity_below_the_smallest_duration_choice_is_refused(sandbox, capsys):
+    code, changed = _run(sandbox, *PRICED, "--min-quantity", "1")
+    err = capsys.readouterr().err
+    # duration ["5", "10"]: a 1 s minimum would write $0.10 as the base price instead of $0.50
+    assert code == 2 and not changed and "below the smallest duration" in err
+
+
+def test_an_explicit_min_quantity_at_or_above_the_smallest_duration_choice_is_accepted(sandbox):
+    code, changed = _run(sandbox, *PRICED, "--min-quantity", "5")
+    assert code == 0 and changed
+    assert json.loads(sandbox[0].read_text())["caps"]["x-i2v"]["cost"]["per_call_usd"] == 0.5
+
+
 def test_a_per_unit_cap_without_duration_choices_needs_a_min_quantity(sandbox, capsys, monkeypatch):
     doc = {"components": {"schemas": {"AInput": {"properties": {"prompt": {}, "seed": {}}}}}}
     monkeypatch.setattr(add_cap, "fetch_openapi", lambda endpoint: doc)
