@@ -1,7 +1,7 @@
 {
  "_what": "Every /apps/oN number ever given, per kind, and the high-water `next` (append only; LPA-850). route_table.py --check fails if routes.json drops, changes or swaps one of these, or lowers next. Only route_table.py --pin writes it, after a new app got its number.",
  "next": {
-  "fal": 337,
+  "fal": 316,
   "tools": 18,
   "daydream": 1,
   "daydream-livepeer": 1
@@ -322,28 +322,7 @@
   "storyboard/fal-nano-banana-3-edit": 312,
   "storyboard/fal-nano-banana-3-edit--2k": 313,
   "storyboard/fal-nano-banana-3-edit--4k": 314,
-  "storyboard/fal-nano-banana-3-edit--8k": 315,
-  "storyboard/fal-happywan-i2v--480p4s": 316,
-  "storyboard/fal-happywan-i2v--480p7s": 317,
-  "storyboard/fal-happywan-i2v--480p12s": 318,
-  "storyboard/fal-happywan-i2v--720p9s": 319,
-  "storyboard/fal-happywan-i2v--720p15s": 320,
-  "storyboard/fal-happywan-ref2v--480p4s": 321,
-  "storyboard/fal-happywan-ref2v--480p7s": 322,
-  "storyboard/fal-happywan-ref2v--480p12s": 323,
-  "storyboard/fal-happywan-ref2v--720p9s": 324,
-  "storyboard/fal-happywan-ref2v--720p15s": 325,
-  "storyboard/fal-happywan-t2v--480p4s": 326,
-  "storyboard/fal-happywan-t2v--480p7s": 327,
-  "storyboard/fal-happywan-t2v--480p12s": 328,
-  "storyboard/fal-happywan-t2v--720p9s": 329,
-  "storyboard/fal-happywan-t2v--720p15s": 330,
-  "storyboard/fal-kling-45-i2v--480p8s": 331,
-  "storyboard/fal-kling-45-i2v--1080p4s": 332,
-  "storyboard/fal-kling-45-i2v--1080p10s": 333,
-  "storyboard/fal-kling-45-t2v--480p8s": 334,
-  "storyboard/fal-kling-45-t2v--1080p4s": 335,
-  "storyboard/fal-kling-45-t2v--1080p10s": 336
+  "storyboard/fal-nano-banana-3-edit--8k": 315
  },
  "tools": {
   "ffmpeg-audio-arrange": 0,

@@ -143,8 +143,7 @@ def size_refusal(meta: dict, payload: dict) -> dict | None:
     whose cost cannot be worked out (an unpriced tier, a size above the limit, an unreadable size). Exceptions: a
     size set by an input file's length, which only sdk-service measures; and the model's TOP variant, where
     sdk-service sends jobs of unknown size or above every price (no job that runs today is refused): those run,
-    logged (a STRICT model's top variant refuses them: size.strict). An unpriced tier is refused everywhere but the
-    base. A PHASE-1 app name also runs every job main's
+    logged. An unpriced tier is refused everywhere but the base. A PHASE-1 app name also runs every job main's
     phase-1 check accepts (an sdk-service not yet refreshed routes by that check, and nothing it sends may be
     refused after payment): when its cost is above the price it is logged `size under price`.
     The BASE app never refuses (LPA-819 W4): sdk-service routes a request it cannot pay to a variant or refuses it,
@@ -162,11 +161,7 @@ def size_refusal(meta: dict, payload: dict) -> dict | None:
     variant = meta.get("variant")
     if variant:
         unmeasured = reason == size_variants.UNKNOWN and bool(size_variants.needs_measuring(size, args))
-        # A STRICT model's top variant runs only what it covers (owner rule "never under pay a host"; size.strict,
-        # prices/build_rates.py STRICT): sdk-service refuses its jobs above the top or of unknown size before any
-        # charge, so one that arrives here anyway is refused before it reaches fal.
-        strict = size.get("strict") is True
-        top = bool(meta.get("variant_top")) and reason != size_variants.UNPRICED and not strict
+        top = bool(meta.get("variant_top")) and reason != size_variants.UNPRICED
         covered = reason is None and size_variants.covers(price, cost)
         phase1 = False
         if not covered and "phase1_max" in variant:
@@ -180,9 +175,6 @@ def size_refusal(meta: dict, payload: dict) -> dict | None:
         ok = unmeasured or top or covered or phase1
         log.info("size variant=%s price=%g cost=%s quantity=%s reason=%s fits=%s", variant["name"], price,
                  _fmt(cost), _fmt(quantity), reason or ("input_unmeasured" if unmeasured else "-"), ok)
-        if strict and meta.get("variant_top") and not ok:
-            log.warning("size refuse strict variant=%s price=%g cost=%s quantity=%s reason=%s", variant["name"],
-                        price, _fmt(cost), _fmt(quantity), reason or "cost above price")
         if top and not covered and not phase1:
             log.warning("size over top variant=%s price=%g cost=%s quantity=%s reason=%s", variant["name"], price,
                         _fmt(cost), _fmt(quantity), reason or "cost above price")

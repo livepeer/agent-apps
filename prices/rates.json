@@ -25,75 +25,27 @@
    ],
    "happywan-edit": [
     [
-     9,
-     "480p"
-    ],
-    [
-     15,
-     "480p"
+     10,
+     "720p"
     ],
     [
      12,
-     "720p"
-    ],
-    [
-     18,
-     "720p"
-    ],
-    [
-     28,
-     "720p"
-    ],
-    [
-     21,
      "1080p"
     ]
    ],
    "happywan-extend": [
     [
-     9,
-     "480p"
-    ],
-    [
-     15,
-     "480p"
+     10,
+     "720p"
     ],
     [
      12,
-     "720p"
-    ],
-    [
-     18,
-     "720p"
-    ],
-    [
-     28,
-     "720p"
-    ],
-    [
-     21,
      "1080p"
     ]
    ],
    "happywan-i2v": [
     [
-     4,
-     "480p"
-    ],
-    [
-     7,
-     "480p"
-    ],
-    [
-     12,
-     "480p"
-    ],
-    [
-     9,
-     "720p"
-    ],
-    [
-     15,
+     5,
      "720p"
     ],
     [
@@ -103,23 +55,7 @@
    ],
    "happywan-ref2v": [
     [
-     4,
-     "480p"
-    ],
-    [
-     7,
-     "480p"
-    ],
-    [
-     12,
-     "480p"
-    ],
-    [
-     9,
-     "720p"
-    ],
-    [
-     15,
+     5,
      "720p"
     ],
     [
@@ -129,23 +65,7 @@
    ],
    "happywan-t2v": [
     [
-     4,
-     "480p"
-    ],
-    [
-     7,
-     "480p"
-    ],
-    [
-     12,
-     "480p"
-    ],
-    [
-     9,
-     "720p"
-    ],
-    [
-     15,
+     5,
      "720p"
     ],
     [
@@ -155,30 +75,14 @@
    ],
    "kling-45-i2v": [
     [
-     8,
+     15,
      "480p"
-    ],
-    [
-     4,
-     "1080p"
-    ],
-    [
-     10,
-     "1080p"
     ]
    ],
    "kling-45-t2v": [
     [
-     8,
+     15,
      "480p"
-    ],
-    [
-     4,
-     "1080p"
-    ],
-    [
-     10,
-     "1080p"
     ]
    ],
    "kling-o3-i2v": [
@@ -430,18 +334,7 @@
     ]
    ],
    "veo-transition": []
-  },
-  "strict": [
-   "happywan-edit",
-   "happywan-extend",
-   "happywan-i2v",
-   "happywan-ref2v",
-   "happywan-t2v",
-   "kling-45-i2v",
-   "kling-45-t2v",
-   "nano-banana-3",
-   "nano-banana-3-edit"
-  ]
+  }
  },
  "models": {
   "bernini-r-edit": {
@@ -2042,56 +1935,29 @@
    },
    "max": 30,
    "max_why": "a 15 s source (one shot, creative rule) and its 15 s edit; fal allows 45 s of input",
-   "tier_max": {
-    "1080p": 21
-   },
-   "strict": true,
    "base": {
     "rule": "catalogue smallest call",
     "price": 0.2
    },
    "apps": [
     {
-     "label": "480p9s",
-     "quantity": 9.0,
+     "label": "720p10s",
+     "quantity": 10.0,
      "args": {
-      "resolution": "480p"
+      "resolution": "720p"
      }
     },
     {
-     "label": "480p15s",
-     "quantity": 15.0,
-     "args": {
-      "resolution": "480p"
-     }
-    },
-    {
-     "label": "720p12s",
+     "label": "1080p12s",
      "quantity": 12.0,
      "args": {
-      "resolution": "720p"
-     }
-    },
-    {
-     "label": "720p18s",
-     "quantity": 18.0,
-     "args": {
-      "resolution": "720p"
-     }
-    },
-    {
-     "label": "720p28s",
-     "quantity": 28.0,
-     "args": {
-      "resolution": "720p"
+      "resolution": "1080p"
      }
     },
     {
      "label": "1080p21s",
      "quantity": 21.0,
-     "args": {
-      "resolution": "1080p"
-     }
+     "args": {}
     }
    ]
   },
@@ -2124,56 +1990,29 @@
    },
    "max": 30,
    "max_why": "a 15 s source plus a 15 s new segment (one shot each, creative rule)",
-   "tier_max": {
-    "1080p": 21
-   },
-   "strict": true,
    "base": {
     "rule": "catalogue smallest call",
     "price": 0.2
    },
    "apps": [
     {
-     "label": "480p9s",
-     "quantity": 9.0,
+     "label": "720p10s",
+     "quantity": 10.0,
      "args": {
-      "resolution": "480p"
+      "resolution": "720p"
      }
     },
     {
-     "label": "480p15s",
-     "quantity": 15.0,
-     "args": {
-      "resolution": "480p"
-     }
-    },
-    {
-     "label": "720p12s",
+     "label": "1080p12s",
      "quantity": 12.0,
      "args": {
-      "resolution": "720p"
-     }
-    },
-    {
-     "label": "720p18s",
-     "quantity": 18.0,
-     "args": {
-      "resolution": "720p"
-     }
-    },
-    {
-     "label": "720p28s",
-     "quantity": 28.0,
-     "args": {
-      "resolution": "720p"
+      "resolution": "1080p"
      }
     },
     {
      "label": "1080p21s",
      "quantity": 21.0,
-     "args": {
-      "resolution": "1080p"
-     }
+     "args": {}
     }
    ]
   },
@@ -2202,43 +2041,14 @@
    },
    "max": 15,
    "max_why": "one shot is 3-15 s (creative rule); fal allows 45 s",
-   "strict": true,
    "base": {
     "rule": "catalogue smallest call",
     "price": 0.1
    },
    "apps": [
     {
-     "label": "480p4s",
-     "quantity": 4.0,
-     "args": {
-      "resolution": "480p"
-     }
-    },
-    {
-     "label": "480p7s",
-     "quantity": 7.0,
-     "args": {
-      "resolution": "480p"
-     }
-    },
-    {
-     "label": "480p12s",
-     "quantity": 12.0,
-     "args": {
-      "resolution": "480p"
-     }
-    },
-    {
-     "label": "720p9s",
-     "quantity": 9.0,
-     "args": {
-      "resolution": "720p"
-     }
-    },
-    {
-     "label": "720p15s",
-     "quantity": 15.0,
+     "label": "720p5s",
+     "quantity": 5.0,
      "args": {
       "resolution": "720p"
      }
@@ -2282,43 +2092,14 @@
    },
    "max": 15,
    "max_why": "one shot is 3-15 s (creative rule); fal allows 45 s",
-   "strict": true,
    "base": {
     "rule": "catalogue smallest call",
     "price": 0.1
    },
    "apps": [
     {
-     "label": "480p4s",
-     "quantity": 4.0,
-     "args": {
-      "resolution": "480p"
-     }
-    },
-    {
-     "label": "480p7s",
-     "quantity": 7.0,
-     "args": {
-      "resolution": "480p"
-     }
-    },
-    {
-     "label": "480p12s",
-     "quantity": 12.0,
-     "args": {
-      "resolution": "480p"
-     }
-    },
-    {
-     "label": "720p9s",
-     "quantity": 9.0,
-     "args": {
-      "resolution": "720p"
-     }
-    },
-    {
-     "label": "720p15s",
-     "quantity": 15.0,
+     "label": "720p5s",
+     "quantity": 5.0,
      "args": {
       "resolution": "720p"
      }
@@ -2362,43 +2143,14 @@
    },
    "max": 15,
    "max_why": "one shot is 3-15 s (creative rule); fal allows 45 s",
-   "strict": true,
    "base": {
     "rule": "catalogue smallest call",
     "price": 0.1
    },
    "apps": [
     {
-     "label": "480p4s",
-     "quantity": 4.0,
-     "args": {
-      "resolution": "480p"
-     }
-    },
-    {
-     "label": "480p7s",
-     "quantity": 7.0,
-     "args": {
-      "resolution": "480p"
-     }
-    },
-    {
-     "label": "480p12s",
-     "quantity": 12.0,
-     "args": {
-      "resolution": "480p"
-     }
-    },
-    {
-     "label": "720p9s",
-     "quantity": 9.0,
-     "args": {
-      "resolution": "720p"
-     }
-    },
-    {
-     "label": "720p15s",
-     "quantity": 15.0,
+     "label": "720p5s",
+     "quantity": 5.0,
      "args": {
       "resolution": "720p"
      }
@@ -2731,31 +2483,16 @@
    },
    "max": 15,
    "max_why": "one shot is 3-15 s (creative rule); fal allows 45 s",
-   "strict": true,
    "base": {
     "rule": "catalogue smallest call",
     "price": 0.147
    },
    "apps": [
     {
-     "label": "480p8s",
-     "quantity": 8.0,
+     "label": "480p15s",
+     "quantity": 15.0,
      "args": {
       "resolution": "480p"
-     }
-    },
-    {
-     "label": "1080p4s",
-     "quantity": 4.0,
-     "args": {
-      "resolution": "1080p"
-     }
-    },
-    {
-     "label": "1080p10s",
-     "quantity": 10.0,
-     "args": {
-      "resolution": "1080p"
      }
     },
     {
@@ -2789,31 +2526,16 @@
    },
    "max": 15,
    "max_why": "one shot is 3-15 s (creative rule); fal allows 45 s",
-   "strict": true,
    "base": {
     "rule": "catalogue smallest call",
     "price": 0.147
    },
    "apps": [
     {
-     "label": "480p8s",
-     "quantity": 8.0,
+     "label": "480p15s",
+     "quantity": 15.0,
      "args": {
       "resolution": "480p"
-     }
-    },
-    {
-     "label": "1080p4s",
-     "quantity": 4.0,
-     "args": {
-      "resolution": "1080p"
-     }
-    },
-    {
-     "label": "1080p10s",
-     "quantity": 10.0,
-     "args": {
-      "resolution": "1080p"
      }
     },
     {
@@ -4531,7 +4253,6 @@
    },
    "max": 1,
    "max_why": "num_images above 1 has no traffic in 30 days; refused rather than priced at 2-4x for every job",
-   "strict": true,
    "base": {
     "rule": "catalogue smallest call",
     "price": 0.065
@@ -4586,7 +4307,6 @@
    },
    "max": 1,
    "max_why": "num_images above 1 has no traffic in 30 days; refused rather than priced at 2-4x for every job",
-   "strict": true,
    "base": {
     "rule": "catalogue smallest call",
     "price": 0.077

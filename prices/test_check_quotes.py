@@ -82,7 +82,7 @@ def test_an_unmeasured_input_length_is_priced_at_the_bound():
 
 def test_unknown_and_listed_capabilities():
     assert cq.local_quote({"capability": "no-such", "params": {}}, TABLES)["reason"] == "unknown_capability"
-    seed = cq.local_quote({"capability": "nemotron-omni-audio", "params": {}}, TABLES)
+    seed = cq.local_quote({"capability": "seed-audio", "params": {}}, TABLES)
     assert seed["how"] == "listed"  # an exception model keeps its listed price
 
 
@@ -193,7 +193,7 @@ def test_a_different_tier_fails():
 
 def test_a_fal_listed_price_difference_fails_even_for_an_exception_model():
     remote = _answers()
-    n = next(k for k, i in enumerate(SAMPLE["items"]) if i["capability"] == "nemotron-omni-audio")
+    n = next(k for k, i in enumerate(SAMPLE["items"]) if i["capability"] == "seed-audio")
     remote[n] = _remote(remote[n], cost_usd=remote[n]["cost_usd"] + 0.01)
     assert cq.run(SAMPLE, TABLES, remote, out=io.StringIO()) == 1
 
@@ -400,7 +400,7 @@ def test_offline_passes_on_every_item_under_all_and_the_prod_list(selection):
     out = io.StringIO()
     tables = cq.load_tables(size_variants=cq.parse_size_variants(selection))
     assert cq.run(SAMPLE, tables, None, out=out) == 0, out.getvalue()
-    assert "offline: 320 items, 0 failed" in out.getvalue()
+    assert "offline: 318 items, 0 failed" in out.getvalue()
     assert cq.main(["--offline", "--size-variants", selection]) == 0
     rows = _rows(out.getvalue())
     assert all(r["local"]["charge_usd"] > 0 and r["local"]["app"] for r in rows if r["local"]["offered"])

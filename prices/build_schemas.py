@@ -55,20 +55,6 @@ COUNT_BOUND = {cap: 1 for cap in (
     "ideogram-v45-edit", "kontext-edit", "mai-image-2.5", "nano-banana", "seedream-5-lite",
     "nano-banana-3", "nano-banana-3-edit")}
 
-# Duration bounds published in the input schema (owner decision B on #17, 2026-12-16): (minimum, maximum) in
-# seconds. The minimum is fal's own (OpenAPI, 2026-12-16: HappyWan 2, Kling 4.5 3); the maximum is policy, one shot
-# is 3-15 s (the Agent never sends more; fal allows 45 s). happywan-extend's duration is its new segment, the output;
-# its billed total (source + segment) stays bounded by the size `max` (30) and `tier_max` (1080p 21). happywan-edit
-# has no duration: its output is as long as its source.
-DURATION_BOUND = {
-    "happywan-t2v": (2, 15),
-    "happywan-i2v": (2, 15),
-    "happywan-ref2v": (2, 15),
-    "happywan-extend": (2, 15),
-    "kling-45-t2v": (3, 15),
-    "kling-45-i2v": (3, 15),
-}
-
 # What a cap is, from its caps.json row (LPA-855), published with its schema so the sdk-service lists it and the
 # agent reads it instead of guessing from the name. unit_kind is the billing unit of its cost row.
 # A tool's sdk-service row already says kind "tool" (its adapter), which the agent reads as a finishing step.
@@ -246,13 +232,8 @@ def offered_size(size: dict, fields: dict) -> dict:
         enum = (fields.get(param) or {}).get("enum")
         # fal's own values and order where its schema lists them, else the table's.
         offered = [v for v in enum if str(v).strip().lower() in rates] if enum else sorted(rates.values())
-    out = {"tier_param": param, "offered_tiers": offered, "defaults": size.get("defaults") or {},
-           "max": size.get("max")}
-    if size.get("tier_max"):
-        out["tier_max"] = dict(size["tier_max"])  # a lower max at these tier values
-    if size.get("strict") is True:
-        out["strict"] = True
-    return out
+    return {"tier_param": param, "offered_tiers": offered, "defaults": size.get("defaults") or {},
+            "max": size.get("max")}
 
 
 def build(models: dict, fal_input: dict, tool_input: dict, tools: list, custom: dict | None = None,
@@ -281,11 +262,6 @@ def build(models: dict, fal_input: dict, tool_input: dict, tools: list, custom: 
             props = (row.get("input_schema") or {}).get("properties") or {}
             if param != "image_size" and cap in custom and prices_custom_size(size, props.get("image_size")):
                 props["image_size"] = custom_size_property(props["image_size"], props["image_size"]["enum"], custom[cap])
-        if cap in DURATION_BOUND:
-            duration = ((row.get("input_schema") or {}).get("properties") or {}).get("duration")
-            if duration is None:
-                raise SystemExit(f"{cap}: DURATION_BOUND names a cap whose schema has no duration")
-            duration["minimum"], duration["maximum"] = DURATION_BOUND[cap]
         bound = COUNT_BOUND.get(cap)
         if bound is not None:
             count = ((row.get("input_schema") or {}).get("properties") or {}).get("num_images")

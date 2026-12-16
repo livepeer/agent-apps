@@ -286,7 +286,7 @@
     },
     "flux-2-lora": {
       "model_id": "fal-ai/flux-2/lora",
-      "capacity": 0,
+      "capacity": 2,
       "price": 0.00525,
       "size": {
         "rule": {
@@ -325,7 +325,7 @@
     "flux-3-draft-extend": {
       "model_id": "blackforestlabs/flux-3/extend-video/draft",
       "price": 0.6,
-      "capacity": 0,
+      "capacity": 4,
       "size": {
         "rule": {
           "kind": "duration",
@@ -367,7 +367,7 @@
     "flux-3-draft-keyframes": {
       "model_id": "blackforestlabs/flux-3/keyframes-to-video/draft",
       "price": 0.3,
-      "capacity": 0,
+      "capacity": 4,
       "size": {
         "rule": {
           "kind": "duration",
@@ -409,7 +409,7 @@
     "flux-3-draft-transition": {
       "model_id": "blackforestlabs/flux-3/first-last-frame-to-video/draft",
       "price": 0.3,
-      "capacity": 0,
+      "capacity": 4,
       "size": {
         "rule": {
           "kind": "duration",
@@ -849,7 +849,7 @@
     "gemini-tts": {
       "model_id": "fal-ai/gemini-3.1-flash-tts",
       "price": 5e-05,
-      "capacity": 0,
+      "capacity": 4,
       "size": {
         "rule": {
           "kind": "characters",
@@ -1144,7 +1144,7 @@
     "grok-tts": {
       "model_id": "xai/tts/v1",
       "price": 1.5e-05,
-      "capacity": 0,
+      "capacity": 4,
       "size": {
         "rule": {
           "kind": "characters",
@@ -1517,7 +1517,7 @@
     "inworld-tts": {
       "model_id": "fal-ai/inworld-tts",
       "price": 1e-05,
-      "capacity": 0,
+      "capacity": 4,
       "size": {
         "rule": {
           "kind": "characters",
@@ -2528,7 +2528,7 @@
     },
     "marlin-video": {
       "model_id": "fal-ai/marlin",
-      "capacity": 0,
+      "capacity": 12,
       "price": 3e-05,
       "size": {
         "exception": "billed per 1000 tokens including the input video's tokens, which a request cannot bound"
@@ -2951,7 +2951,7 @@
     "nemotron-omni": {
       "model_id": "nvidia/nemotron-3-nano-omni",
       "price": 2e-05,
-      "capacity": 0,
+      "capacity": 12,
       "size": {
         "rule": {
           "kind": "tokens",
@@ -3375,7 +3375,7 @@
     "rodin-i3d": {
       "model_id": "fal-ai/hyper3d/rodin/v2.5",
       "price": 0.4,
-      "capacity": 0,
+      "capacity": 2,
       "size": {
         "rule": {
           "kind": "fixed"
@@ -3392,7 +3392,7 @@
     "rodin-t3d": {
       "model_id": "fal-ai/hyper3d/rodin/v2.5/text-to-3d",
       "price": 0.4,
-      "capacity": 0,
+      "capacity": 2,
       "size": {
         "rule": {
           "kind": "fixed"
@@ -3426,7 +3426,7 @@
     "seed-audio": {
       "model_id": "bytedance/seed-audio-1.0",
       "price": 0.003124,
-      "capacity": 0,
+      "capacity": 2,
       "size": {
         "exception": "billed per second of generated speech, whose length follows the text and cannot be read from the request"
       }
@@ -3938,7 +3938,7 @@
     "tripo-p1-i3d": {
       "model_id": "tripo3d/p1/image-to-3d",
       "price": 0.5,
-      "capacity": 0,
+      "capacity": 2,
       "size": {
         "rule": {
           "kind": "fixed"
@@ -3955,7 +3955,7 @@
     "tripo-p1-t3d": {
       "model_id": "tripo3d/p1/text-to-3d",
       "price": 0.2,
-      "capacity": 0,
+      "capacity": 2,
       "size": {
         "rule": {
           "kind": "fixed"
@@ -4380,20 +4380,11 @@
           "resolution": "1080p"
         },
         "max": 15,
-        "strict": true,
         "base_max": 0.0,
         "variants": [
           {
-            "label": "480p8s",
-            "price": 0.392
-          },
-          {
-            "label": "1080p4s",
-            "price": 0.788
-          },
-          {
-            "label": "1080p10s",
-            "price": 1.97
+            "label": "480p15s",
+            "price": 0.735
           },
           {
             "label": "1080p15s",
@@ -4427,20 +4418,11 @@
           "resolution": "1080p"
         },
         "max": 15,
-        "strict": true,
         "base_max": 0.0,
         "variants": [
           {
-            "label": "480p8s",
-            "price": 0.392
-          },
-          {
-            "label": "1080p4s",
-            "price": 0.788
-          },
-          {
-            "label": "1080p10s",
-            "price": 1.97
+            "label": "480p15s",
+            "price": 0.735
           },
           {
             "label": "1080p15s",
@@ -4474,28 +4456,11 @@
           "resolution": "1080p"
         },
         "max": 15,
-        "strict": true,
         "base_max": 0.0,
         "variants": [
           {
-            "label": "480p4s",
-            "price": 0.2
-          },
-          {
-            "label": "480p7s",
-            "price": 0.35
-          },
-          {
-            "label": "480p12s",
-            "price": 0.6
-          },
-          {
-            "label": "720p9s",
-            "price": 0.9
-          },
-          {
-            "label": "720p15s",
-            "price": 1.5
+            "label": "720p5s",
+            "price": 0.5
           },
           {
             "label": "1080p12s",
@@ -4534,28 +4499,11 @@
           "resolution": "1080p"
         },
         "max": 15,
-        "strict": true,
         "base_max": 0.0,
         "variants": [
           {
-            "label": "480p4s",
-            "price": 0.2
-          },
-          {
-            "label": "480p7s",
-            "price": 0.35
-          },
-          {
-            "label": "480p12s",
-            "price": 0.6
-          },
-          {
-            "label": "720p9s",
-            "price": 0.9
-          },
-          {
-            "label": "720p15s",
-            "price": 1.5
+            "label": "720p5s",
+            "price": 0.5
           },
           {
             "label": "1080p12s",
@@ -4601,31 +4549,15 @@
           "resolution": "1080p"
         },
         "max": 30,
-        "tier_max": {
-          "1080p": 21
-        },
-        "strict": true,
         "base_max": 1.0,
         "variants": [
           {
-            "label": "480p9s",
-            "price": 0.45
+            "label": "720p10s",
+            "price": 1.0
           },
           {
-            "label": "480p15s",
-            "price": 0.75
-          },
-          {
-            "label": "720p12s",
-            "price": 1.2
-          },
-          {
-            "label": "720p18s",
-            "price": 1.8
-          },
-          {
-            "label": "720p28s",
-            "price": 2.8
+            "label": "1080p12s",
+            "price": 2.4
           },
           {
             "label": "1080p21s",
@@ -4669,31 +4601,15 @@
           "resolution": "1080p"
         },
         "max": 30,
-        "tier_max": {
-          "1080p": 21
-        },
-        "strict": true,
         "base_max": 1.0,
         "variants": [
           {
-            "label": "480p9s",
-            "price": 0.45
+            "label": "720p10s",
+            "price": 1.0
           },
           {
-            "label": "480p15s",
-            "price": 0.75
-          },
-          {
-            "label": "720p12s",
-            "price": 1.2
-          },
-          {
-            "label": "720p18s",
-            "price": 1.8
-          },
-          {
-            "label": "720p28s",
-            "price": 2.8
+            "label": "1080p12s",
+            "price": 2.4
           },
           {
             "label": "1080p21s",
@@ -4732,28 +4648,11 @@
           "resolution": "1080p"
         },
         "max": 15,
-        "strict": true,
         "base_max": 0.0,
         "variants": [
           {
-            "label": "480p4s",
-            "price": 0.2
-          },
-          {
-            "label": "480p7s",
-            "price": 0.35
-          },
-          {
-            "label": "480p12s",
-            "price": 0.6
-          },
-          {
-            "label": "720p9s",
-            "price": 0.9
-          },
-          {
-            "label": "720p15s",
-            "price": 1.5
+            "label": "720p5s",
+            "price": 0.5
           },
           {
             "label": "1080p12s",
@@ -4825,7 +4724,6 @@
         },
         "max": 1,
         "max_count": 1,
-        "strict": true,
         "base_max": 1.0,
         "variants": [
           {
@@ -4911,7 +4809,6 @@
         },
         "max": 1,
         "max_count": 1,
-        "strict": true,
         "base_max": 1.0,
         "variants": [
           {

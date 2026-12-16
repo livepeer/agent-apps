@@ -121,40 +121,6 @@ def test_the_top_variant_runs_a_job_of_unknown_size_or_above_every_price(caplog)
     assert fal_app.size_refusal(meta[top], {"model_id": "m", "duration": "5", "resolution": "1080p"})
 
 
-@pytest.mark.parametrize("cap", ["kling-45-t2v", "happywan-t2v"])
-def test_a_strict_models_top_variant_refuses_what_it_does_not_cover(cap, caplog):
-    """Owner decision B on #17 (2026-12-16): a STRICT model (size.strict) never runs a job above its top app on
-    it (that would under pay the host). Its top variant refuses a job above the max or of unknown size before
-    anything reaches fal, and still runs every job it covers, the Agent's largest (15 s at 1080p) included."""
-    meta = fal_app.with_variants(MODELS)
-    top = sv.variants_of(cap, MODELS[cap])[-1]["name"]
-    assert meta[top]["variant_top"] and meta[top]["size"]["strict"] is True
-    assert fal_app.size_refusal(meta[top], {"model_id": "m", "duration": 15, "resolution": "1080p"}) is None
-    with caplog.at_level("WARNING", logger="fal-app"):
-        above = fal_app.size_refusal(meta[top], {"model_id": "m", "duration": 16, "resolution": "1080p"})
-        unknown = fal_app.size_refusal(meta[top], {"model_id": "m", "duration": "soon", "resolution": "1080p"})
-    assert above["code"] == "size_above_variant" and above["reason"] == sv.ABOVE_MAX
-    assert unknown["code"] == "size_above_variant" and unknown["reason"] == sv.UNKNOWN
-    assert sum("size refuse strict" in r.getMessage() for r in caplog.records) == 2
-    assert not [r for r in caplog.records if "size over top" in r.getMessage()]
-
-
-def test_a_strict_sum_models_top_variant_still_runs_an_unmeasured_source():
-    """fal-app cannot measure the source video (sdk-service measured it and routed by it): an unmeasured HappyWan edit
-    runs on the top variant; one above 21 billed s at 1080p is refused by sdk-service, which measures it."""
-    meta = fal_app.with_variants(MODELS)
-    top = sv.variants_of("happywan-edit", MODELS["happywan-edit"])[-1]["name"]
-    assert meta[top]["price"] == pytest.approx(4.2)
-    assert fal_app.size_refusal(meta[top], {"model_id": "m", "prompt": "p", "source_url": "https://x/v.mp4"}) is None
-
-
-def test_a_non_strict_top_variant_is_unchanged():
-    meta = fal_app.with_variants(MODELS)
-    top = sv.variants_of("seedance-25-i2v", MODELS["seedance-25-i2v"])[-1]["name"]
-    assert "strict" not in meta[top]["size"]
-    assert fal_app.size_refusal(meta[top], {"model_id": "m", "duration": "30", "resolution": "720p"}) is None
-
-
 def test_an_exception_model_keeps_its_base_app_only_and_never_refuses():
     meta = fal_app.with_variants(MODELS)
     for cap in ("nemotron-omni-audio", "gemini-text", "wizper"):

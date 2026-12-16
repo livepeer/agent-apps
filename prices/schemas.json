@@ -1725,7 +1725,6 @@
    },
    "modality": "lora",
    "output_kind": "image",
-   "replacement": "krea-2-lora",
    "size": {
     "defaults": {
      "image_size": "landscape_4_3",
@@ -1735,7 +1734,7 @@
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "retired",
+   "status": "active",
    "unit_kind": "megapixel"
   },
   "flux-2-lora-training": {
@@ -1854,7 +1853,6 @@
    },
    "modality": "extend",
    "output_kind": "video",
-   "replacement": "flux-3-extend",
    "size": {
     "defaults": {
      "duration": "auto"
@@ -1863,7 +1861,7 @@
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "retired",
+   "status": "active",
    "unit_kind": "second"
   },
   "flux-3-draft-i2v": {
@@ -2002,7 +2000,6 @@
    },
    "modality": "transition",
    "output_kind": "video",
-   "replacement": "flux-3-keyframes",
    "size": {
     "defaults": {
      "duration": 5
@@ -2011,7 +2008,7 @@
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "retired",
+   "status": "active",
    "unit_kind": "second"
   },
   "flux-3-draft-t2v": {
@@ -2143,7 +2140,6 @@
    },
    "modality": "transition",
    "output_kind": "video",
-   "replacement": "flux-3-transition",
    "size": {
     "defaults": {
      "duration": 5
@@ -2152,7 +2148,7 @@
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "retired",
+   "status": "active",
    "unit_kind": "second"
   },
   "flux-3-extend": {
@@ -3683,14 +3679,13 @@
    },
    "modality": "tts",
    "output_kind": "audio",
-   "replacement": "gemini-38-flash-tts",
    "size": {
     "defaults": {},
     "max": 50.0,
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "retired",
+   "status": "active",
    "unit_kind": "1000_characters"
   },
   "gpt-image": {
@@ -4574,14 +4569,13 @@
    },
    "modality": "tts",
    "output_kind": "audio",
-   "replacement": "gemini-38-flash-tts",
    "size": {
     "defaults": {},
     "max": 15.0,
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "retired",
+   "status": "active",
    "unit_kind": "1000_characters"
   },
   "h3-max-3d2v": {
@@ -4915,10 +4909,6 @@
      "720p",
      "1080p"
     ],
-    "strict": true,
-    "tier_max": {
-     "1080p": 21
-    },
     "tier_param": "resolution"
    },
    "status": "active",
@@ -4933,8 +4923,6 @@
      },
      "duration": {
       "default": 5,
-      "maximum": 15,
-      "minimum": 2,
       "type": "number"
      },
      "enable_safety_checker": {
@@ -4982,10 +4970,6 @@
      "720p",
      "1080p"
     ],
-    "strict": true,
-    "tier_max": {
-     "1080p": 21
-    },
     "tier_param": "resolution"
    },
    "status": "active",
@@ -5013,8 +4997,6 @@
      },
      "duration": {
       "default": 5,
-      "maximum": 15,
-      "minimum": 2,
       "type": "number"
      },
      "enable_safety_checker": {
@@ -5055,7 +5037,6 @@
      "720p",
      "1080p"
     ],
-    "strict": true,
     "tier_param": "resolution"
    },
    "status": "active",
@@ -5083,8 +5064,6 @@
      },
      "duration": {
       "default": 5,
-      "maximum": 15,
-      "minimum": 2,
       "type": "number"
      },
      "enable_safety_checker": {
@@ -5144,7 +5123,6 @@
      "720p",
      "1080p"
     ],
-    "strict": true,
     "tier_param": "resolution"
    },
    "status": "active",
@@ -5172,8 +5150,6 @@
      },
      "duration": {
       "default": 5,
-      "maximum": 15,
-      "minimum": 2,
       "type": "number"
      },
      "enable_safety_checker": {
@@ -5212,7 +5188,6 @@
      "720p",
      "1080p"
     ],
-    "strict": true,
     "tier_param": "resolution"
    },
    "status": "active",
@@ -6490,14 +6465,13 @@
    },
    "modality": "tts",
    "output_kind": "audio",
-   "replacement": "gemini-38-flash-tts",
    "size": {
     "defaults": {},
     "max": 2.0,
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "retired",
+   "status": "active",
    "unit_kind": "1000_characters"
   },
   "ip-adapter-face": {
@@ -6581,8 +6555,6 @@
     "properties": {
      "duration": {
       "default": 10,
-      "maximum": 15,
-      "minimum": 3,
       "type": "number"
      },
      "enable_safety_checker": {
@@ -6618,7 +6590,6 @@
      "480p",
      "1080p"
     ],
-    "strict": true,
     "tier_param": "resolution"
    },
    "status": "active",
@@ -6642,8 +6613,6 @@
      },
      "duration": {
       "default": 10,
-      "maximum": 15,
-      "minimum": 3,
       "type": "number"
      },
      "enable_safety_checker": {
@@ -6680,7 +6649,6 @@
      "480p",
      "1080p"
     ],
-    "strict": true,
     "tier_param": "resolution"
    },
    "status": "active",
@@ -9762,8 +9730,7 @@
    },
    "modality": "text",
    "output_kind": "text",
-   "replacement": "nemotron-omni-video",
-   "status": "retired",
+   "status": "active",
    "unit_kind": "call"
   },
   "meshy-v7-i3d": {
@@ -10778,7 +10745,6 @@
      "4K",
      "8K"
     ],
-    "strict": true,
     "tier_param": "resolution"
    },
    "status": "active",
@@ -10917,7 +10883,6 @@
      "4K",
      "8K"
     ],
-    "strict": true,
     "tier_param": "resolution"
    },
    "status": "active",
@@ -11041,7 +11006,6 @@
    },
    "modality": "text",
    "output_kind": "text",
-   "replacement": "gemini-text",
    "size": {
     "defaults": {
      "max_tokens": 1024
@@ -11050,7 +11014,7 @@
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "retired",
+   "status": "active",
    "unit_kind": "1000_tokens"
   },
   "nemotron-omni-audio": {
@@ -12370,14 +12334,13 @@
    },
    "modality": "i3d",
    "output_kind": "3d",
-   "replacement": "tripo-i3d",
    "size": {
     "defaults": {},
     "max": 1,
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "retired",
+   "status": "active",
    "unit_kind": "call"
   },
   "rodin-t3d": {
@@ -12485,14 +12448,13 @@
    },
    "modality": "t3d",
    "output_kind": "3d",
-   "replacement": "tripo-t3d",
    "size": {
     "defaults": {},
     "max": 1,
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "retired",
+   "status": "active",
    "unit_kind": "call"
   },
   "sam3": {
@@ -12635,8 +12597,7 @@
    },
    "modality": "audio",
    "output_kind": "audio",
-   "replacement": "music",
-   "status": "retired",
+   "status": "active",
    "unit_kind": "call"
   },
   "seedance-25-i2v": {
@@ -13982,14 +13943,13 @@
    },
    "modality": "i3d",
    "output_kind": "3d",
-   "replacement": "tripo-i3d",
    "size": {
     "defaults": {},
     "max": 1,
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "retired",
+   "status": "active",
    "unit_kind": "mesh"
   },
   "tripo-p1-t3d": {
@@ -14017,14 +13977,13 @@
    },
    "modality": "t3d",
    "output_kind": "3d",
-   "replacement": "tripo-t3d",
    "size": {
     "defaults": {},
     "max": 1,
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "retired",
+   "status": "active",
    "unit_kind": "mesh"
   },
   "tripo-t3d": {

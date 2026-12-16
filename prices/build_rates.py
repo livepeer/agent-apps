@@ -64,22 +64,17 @@ MAX_APPS_PER_HOST = 250
 # overpays: a job goes to the cheapest app that covers it, and a job above the top goes to the top (or the base).
 # A rung at the job a phase-1 app name prices keeps that name (and its phase-1 rule).
 LADDERS: dict[str, list[tuple]] = {
-    # LPA-855 M4: new caps, no job history yet. Owner decision B on #17 (2026-12-16, "never under pay a host, never
-    # over charge a user"): the Agent never sends a shot over 15 s, so every job it can send (3-15 s at every
-    # resolution) is covered by a rung at most 1.5x its cost (HappyWan) or 2.0x (Kling). Each rung is priced at a
-    # real job (the dearest job within the ratio of the cheapest one not yet covered); the top rung (15 s at 1080p)
-    # is the one _ladder adds. prices/test_size_pricing.py (S40) checks the ratios and that every job is covered.
-    "happywan-i2v": [(4, "480p"), (7, "480p"), (12, "480p"), (9, "720p"), (15, "720p"), (12, "1080p")],
-    "happywan-t2v": [(4, "480p"), (7, "480p"), (12, "480p"), (9, "720p"), (15, "720p"), (12, "1080p")],
-    "happywan-ref2v": [(4, "480p"), (7, "480p"), (12, "480p"), (9, "720p"), (15, "720p"), (12, "1080p")],
-    "kling-45-i2v": [(8, "480p"), (4, "1080p"), (10, "1080p")],
-    "kling-45-t2v": [(8, "480p"), (4, "1080p"), (10, "1080p")],
+    # LPA-855 M4: new caps, no job history yet. The fewest rungs that keep every step within 5x (the Console
+    # allocation rule test_rates checks), plus the top rung (15 s at 1080p) _ladder adds.
+    "happywan-i2v": [(5, "720p"), (12, "1080p")],
+    "happywan-t2v": [(5, "720p"), (12, "1080p")],
+    "kling-45-i2v": [(15, "480p")],
+    "kling-45-t2v": [(15, "480p")],
     # Billed seconds = the source video's (and, for edit, the output's, as long as the source) plus the new segment:
-    # the quantity is the SUM (size_variants rule `sum`), 6-30 billed s. Ratio <= 1.5 up to the $4.20 top (1080p
-    # 21 s), the dearest job one call can pay (MAX_APP_USD; the signer refuses a price above $5). 1080p is bounded
-    # at 21 billed s (TIER_MAX), so every job accepted is covered.
-    "happywan-edit": [(9, "480p"), (15, "480p"), (12, "720p"), (18, "720p"), (28, "720p"), (21, "1080p")],
-    "happywan-extend": [(9, "480p"), (15, "480p"), (12, "720p"), (18, "720p"), (28, "720p"), (21, "1080p")],
+    # the quantity is the SUM (size_variants rule `sum`). Same steps as happywan-t2v, on the billed total.
+    "happywan-edit": [(10, "720p"), (12, "1080p")],
+    "happywan-extend": [(10, "720p"), (12, "1080p")],
+    "happywan-ref2v": [(5, "720p"), (12, "1080p")],
     # Nano Banana 3: one app per resolution (owner design 2026-12-16), the 8K top rung added by _ladder.
     "nano-banana-3": [(1, "2K", "2k"), (1, "4K", "4k"), (1, "8K", "8k")],
     "nano-banana-3-edit": [(1, "2K", "2k"), (1, "4K", "4k"), (1, "8K", "8k")],
@@ -171,23 +166,6 @@ UNVERIFIED_MODELS = {
     "marlin-video": "billed per 1000 tokens including the input video's tokens, which a request cannot bound",
     "seed-audio": "billed per second of generated speech, whose length follows the text and cannot be read from "
     "the request",
-}
-
-# STRICT models (owner rule "never under pay a host, never over charge a user", decision B on #17, 2026-12-16):
-# `size.strict` in size_variants.json. sdk-service (simple-infra #1648) refuses before any charge a job of a strict
-# model that is above its top app, above its max or of unknown size, and never falls back to a base app that does
-# not cover it; fal-app's top variant refuses such a job too (size_refusal). Every job the Agent sends is covered
-# by a rung (S40 test), so a strict model refuses only what the Agent never sends.
-STRICT = frozenset({"happywan-edit", "happywan-extend", "happywan-i2v", "happywan-ref2v", "happywan-t2v",
-                    "kling-45-i2v", "kling-45-t2v", "nano-banana-3", "nano-banana-3-edit"})
-
-# A lower maximum for one tier value (`size.tier_max`, size_variants.request_cost: above it is size_above_max), where
-# the model's max at that tier costs more than one call can pay. HappyWan edit/extend at 1080p: 21 billed s = $4.20,
-# the top rung; 22-30 s ($4.40-$6.00) would need an app above the $5 signer ceiling (open owner decision: raise the
-# ceiling later, or keep this limit). 720p 30 s is $3.00, covered.
-TIER_MAX = {
-    "happywan-edit": {"1080p": 21},
-    "happywan-extend": {"1080p": 21},
 }
 
 # Largest quantity we allow where fal's schema sets none (in the model's unit). Each with its reason.
@@ -484,10 +462,6 @@ def _model(cap: str, entry: dict, row: dict, agent: dict, schema: dict) -> dict:
             raise Unverified(f"{param} has no default in fal's schema, so an omitted {param} cannot be priced")
     out.update({"rule": rule, "cost": cost, "defaults": dict(sorted(defaults.items())), "max": limit,
                 "max_why": why})
-    if cap in TIER_MAX:
-        out["tier_max"] = dict(TIER_MAX[cap])
-    if cap in STRICT:
-        out["strict"] = True
     if unpriced:
         out["unpriced_tiers"] = unpriced
     return out
@@ -495,7 +469,7 @@ def _model(cap: str, entry: dict, row: dict, agent: dict, schema: dict) -> dict:
 
 def _size(rec: dict) -> dict:
     """The size block request_cost reads, from a rates.json model record."""
-    size = {k: rec[k] for k in ("rule", "cost", "defaults", "max", "tier_max") if k in rec}
+    size = {k: rec[k] for k in ("rule", "cost", "defaults", "max") if k in rec}
     if "max_count" in rec:
         size["max_count"] = rec["max_count"]
     return size
@@ -691,9 +665,6 @@ def build(models: dict, catalogue: dict, agent: dict, schema: dict, phase1: dict
             # Main's phase-1 rule: its app names take only jobs main's check accepts, and accept all of them.
             rec["phase1_rule"] = phase1["rules"][cap]
         out_models[cap] = rec
-    for cap in sorted(STRICT | set(TIER_MAX)):
-        if cap not in out_models:
-            raise SystemExit(f"{cap}: STRICT or TIER_MAX names a model rates.json does not size")
     return {
         "_what": "The fal rate table the fleet prices its fal apps from (LPA-819 phase 2). Costs are fal's, "
         "WITHOUT the Agent's margin. Generated by build_rates.py; sync_prices.py turns it into models.json "
@@ -707,7 +678,6 @@ def build(models: dict, catalogue: dict, agent: dict, schema: dict, phase1: dict
             "max_app_usd": MAX_APP_USD,
             "max_apps_per_host": MAX_APPS_PER_HOST,
             "ladders": {k: [list(e) for e in v] for k, v in sorted(LADDERS.items())},
-            "strict": sorted(STRICT),
         },
         "models": out_models,
         "unverified": dict(sorted(unverified.items())),
