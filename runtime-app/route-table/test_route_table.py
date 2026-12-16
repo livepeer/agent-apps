@@ -58,10 +58,13 @@ def test_the_prepared_config_serves_every_shared_app_on_mains_path(tmp_path):
     # 0) and their rungs, and two newer apps (o250, o251: ltx-25-t2v-fast rungs) are retired too. Retired apps keep
     # their numbers and are not listed. Appended after #15's numbers: o288-o301 Kling 4.5 and HappyWan t2v/i2v,
     # o302-o315 HappyWan edit/extend/ref2v and Nano Banana 3. HappyWan edit/extend rungs are sized by input length
-    # (never on LCC), so they get none.
-    assert len(fal & set(MAIN["fal"])) == 150 and len(fal - set(MAIN["fal"])) == 72
+    # (never on LCC), so they get none. Owner decision B on #17 (2026-12-16): 14 more of main's caps retired (the
+    # audit's "a" leans and rodin/tripo P1), and the HappyWan t2v/i2v/ref2v and Kling 4.5 ladders re-cut to cover every
+    # 3-15 s job (o316-o336 appended); the five rungs they no longer have (o289, o293, o297, o300, o305) keep their
+    # numbers, unlisted.
+    assert len(fal & set(MAIN["fal"])) == 136 and len(fal - set(MAIN["fal"])) == 88
     reserved = set(TABLE["fal"]) - fal - set(MAIN["fal"])
-    assert {TABLE["fal"][n] for n in reserved} == {236, 237, 248, 249, 250, 251, 280, 281}
+    assert {TABLE["fal"][n] for n in reserved} == {236, 237, 248, 249, 250, 251, 280, 281, 289, 293, 297, 300, 305}
 
 
 def test_an_app_without_a_number_fails_instead_of_shifting_others():
@@ -72,8 +75,8 @@ def test_an_app_without_a_number_fails_instead_of_shifting_others():
     else:
         raise AssertionError("an unassigned app must fail")
     grown = route_table.assign(TABLE, {"fal": ["storyboard/fal-not-assigned"]})
-    assert grown["fal"]["storyboard/fal-not-assigned"] == TABLE["next"]["fal"] == 316
-    assert grown["next"]["fal"] == 317
+    assert grown["fal"]["storyboard/fal-not-assigned"] == TABLE["next"]["fal"] == 337
+    assert grown["next"]["fal"] == 338
     assert all(grown["fal"][n] == v for n, v in TABLE["fal"].items())
 
 
@@ -81,11 +84,11 @@ PINNED = route_table.load(route_table.PINNED)
 
 
 def test_every_number_already_given_is_pinned():
-    """pinned.json: main's numbers plus o236-o315, and routes.json keeps every one of them."""
+    """pinned.json: main's numbers plus o236-o336, and routes.json keeps every one of them."""
     for kind in route_table.KINDS:
         assert {n: v for n, v in PINNED[kind].items() if n in MAIN[kind]} == MAIN[kind], kind
         assert PINNED[kind] == {n: TABLE[kind][n] for n in PINNED[kind]}, kind
-    assert sorted(PINNED["fal"].values()) == list(range(316)) and PINNED["next"]["fal"] == 316
+    assert sorted(PINNED["fal"].values()) == list(range(337)) and PINNED["next"]["fal"] == 337
     assert route_table.pin_problems(TABLE, PINNED) == []
 
 
@@ -94,7 +97,7 @@ def test_next_is_a_high_water_mark_a_dropped_top_number_is_not_given_again():
     top = max(table["fal"], key=table["fal"].get)
     del table["fal"][top]
     grown = route_table.assign(table, {"fal": ["storyboard/fal-brand-new"]})
-    assert grown["fal"]["storyboard/fal-brand-new"] == 316
+    assert grown["fal"]["storyboard/fal-brand-new"] == 337
     assert route_table.pin_problems(grown, PINNED)  # and dropping a given number fails --check
 
 

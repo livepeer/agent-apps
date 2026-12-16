@@ -611,7 +611,7 @@
     "flux-2-lora": {
       "output_kind": "image",
       "modality": "lora",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/flux-2/lora",
         "capacity": 2
@@ -628,7 +628,8 @@
         },
         "default_quantity": 1,
         "default_per_call_usd": 0.021
-      }
+      },
+      "replacement": "krea-2-lora"
     },
     "flux-2-lora-training": {
       "output_kind": "file",
@@ -665,7 +666,7 @@
     "flux-3-draft-extend": {
       "output_kind": "video",
       "modality": "extend",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "blackforestlabs/flux-3/extend-video/draft",
         "capacity": 4
@@ -678,7 +679,8 @@
         "min_quantity": 5,
         "default_quantity": 5,
         "default_per_call_usd": 0.6
-      }
+      },
+      "replacement": "flux-3-extend"
     },
     "flux-3-draft-i2v": {
       "output_kind": "video",
@@ -701,7 +703,7 @@
     "flux-3-draft-keyframes": {
       "output_kind": "video",
       "modality": "transition",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "blackforestlabs/flux-3/keyframes-to-video/draft",
         "capacity": 4
@@ -714,7 +716,8 @@
         "min_quantity": 5,
         "default_quantity": 5,
         "default_per_call_usd": 0.3
-      }
+      },
+      "replacement": "flux-3-keyframes"
     },
     "flux-3-draft-t2v": {
       "output_kind": "video",
@@ -737,7 +740,7 @@
     "flux-3-draft-transition": {
       "output_kind": "video",
       "modality": "transition",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "blackforestlabs/flux-3/first-last-frame-to-video/draft",
         "capacity": 4
@@ -750,7 +753,8 @@
         "min_quantity": 5,
         "default_quantity": 5,
         "default_per_call_usd": 0.3
-      }
+      },
+      "replacement": "flux-3-transition"
     },
     "flux-3-extend": {
       "output_kind": "video",
@@ -1201,7 +1205,7 @@
     "gemini-tts": {
       "output_kind": "audio",
       "modality": "tts",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/gemini-3.1-flash-tts",
         "capacity": 4
@@ -1217,7 +1221,8 @@
         },
         "default_quantity": 0.2,
         "default_per_call_usd": 0.01
-      }
+      },
+      "replacement": "gemini-38-flash-tts"
     },
     "gpt-image": {
       "output_kind": "image",
@@ -1496,7 +1501,7 @@
     "grok-tts": {
       "output_kind": "audio",
       "modality": "tts",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "xai/tts/v1",
         "capacity": 4
@@ -1512,7 +1517,8 @@
         },
         "default_quantity": 0.2,
         "default_per_call_usd": 0.003
-      }
+      },
+      "replacement": "gemini-38-flash-tts"
     },
     "h3-max-3d2v": {
       "output_kind": "video",
@@ -1882,7 +1888,7 @@
     "inworld-tts": {
       "output_kind": "audio",
       "modality": "tts",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/inworld-tts",
         "capacity": 4
@@ -1898,7 +1904,8 @@
         },
         "default_quantity": 0.2,
         "default_per_call_usd": 0.002
-      }
+      },
+      "replacement": "gemini-38-flash-tts"
     },
     "ip-adapter-face": {
       "output_kind": "image",
@@ -2764,7 +2771,7 @@
     "marlin-video": {
       "output_kind": "text",
       "modality": "text",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/marlin",
         "capacity": 12
@@ -2781,7 +2788,8 @@
         },
         "default_quantity": 3.048,
         "default_per_call_usd": 0.04572
-      }
+      },
+      "replacement": "nemotron-omni-video"
     },
     "meshy-v7-i3d": {
       "output_kind": "3d",
@@ -3128,7 +3136,7 @@
     "nemotron-omni": {
       "output_kind": "text",
       "modality": "text",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "nvidia/nemotron-3-nano-omni",
         "capacity": 12
@@ -3145,7 +3153,8 @@
         },
         "default_quantity": 2.024,
         "default_per_call_usd": 0.02024
-      }
+      },
+      "replacement": "gemini-text"
     },
     "nemotron-omni-audio": {
       "output_kind": "text",
@@ -3560,7 +3569,7 @@
     "rodin-i3d": {
       "output_kind": "3d",
       "modality": "i3d",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/hyper3d/rodin/v2.5",
         "capacity": 2
@@ -3573,12 +3582,13 @@
         "min_quantity": 1,
         "default_quantity": 1,
         "default_per_call_usd": 0.4
-      }
+      },
+      "replacement": "tripo-i3d"
     },
     "rodin-t3d": {
       "output_kind": "3d",
       "modality": "t3d",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/hyper3d/rodin/v2.5/text-to-3d",
         "capacity": 2
@@ -3591,7 +3601,8 @@
         "min_quantity": 1,
         "default_quantity": 1,
         "default_per_call_usd": 0.4
-      }
+      },
+      "replacement": "tripo-t3d"
     },
     "sam3": {
       "output_kind": "image",
@@ -3614,7 +3625,7 @@
     "seed-audio": {
       "output_kind": "audio",
       "modality": "audio",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "bytedance/seed-audio-1.0",
         "capacity": 2
@@ -3630,7 +3641,8 @@
         },
         "default_quantity": 5,
         "default_per_call_usd": 0.015619
-      }
+      },
+      "replacement": "music"
     },
     "seedance-25-i2v": {
       "output_kind": "video",
@@ -4033,7 +4045,7 @@
     "tripo-p1-i3d": {
       "output_kind": "3d",
       "modality": "i3d",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "tripo3d/p1/image-to-3d",
         "capacity": 2
@@ -4046,12 +4058,13 @@
         "min_quantity": 1,
         "default_quantity": 1,
         "default_per_call_usd": 0.5
-      }
+      },
+      "replacement": "tripo-i3d"
     },
     "tripo-p1-t3d": {
       "output_kind": "3d",
       "modality": "t3d",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "tripo3d/p1/text-to-3d",
         "capacity": 2
@@ -4064,7 +4077,8 @@
         "min_quantity": 1,
         "default_quantity": 1,
         "default_per_call_usd": 0.2
-      }
+      },
+      "replacement": "tripo-t3d"
     },
     "tripo-t3d": {
       "output_kind": "3d",

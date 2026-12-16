@@ -58,27 +58,11 @@
    "note": "sized (fixed)"
   },
   {
-   "capability": "flux-2-lora",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard."
-   },
-   "note": "sized (megapixels)"
-  },
-  {
    "capability": "flux-3-draft-enhance",
    "params": {
     "draft_cache_url": "https://example.invalid/lpa-850/input.png"
    },
    "note": "exception model: its listed price"
-  },
-  {
-   "capability": "flux-3-draft-extend",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "duration": 5
-   },
-   "note": "sized (duration)"
   },
   {
    "capability": "flux-3-draft-i2v",
@@ -90,29 +74,10 @@
    "note": "sized (duration)"
   },
   {
-   "capability": "flux-3-draft-keyframes",
-   "params": {
-    "keyframes": [
-     "https://example.invalid/lpa-850/input.png"
-    ],
-    "prompt": "A short sample request for the LPA-850 price scorecard."
-   },
-   "note": "sized (duration)"
-  },
-  {
    "capability": "flux-3-draft-t2v",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "duration": 5
-   },
-   "note": "sized (duration)"
-  },
-  {
-   "capability": "flux-3-draft-transition",
-   "params": {
-    "end_image_url": "https://example.invalid/lpa-850/input.png",
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "start_image_url": "https://example.invalid/lpa-850/input.png"
    },
    "note": "sized (duration)"
   },
@@ -305,13 +270,6 @@
    "note": "exception model: its listed price"
   },
   {
-   "capability": "gemini-tts",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard."
-   },
-   "note": "sized (characters)"
-  },
-  {
    "capability": "gpt-image",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard."
@@ -454,13 +412,6 @@
     "resolution": "1080p"
    },
    "note": "rated tier 1080p"
-  },
-  {
-   "capability": "grok-tts",
-   "params": {
-    "text": "A short sample request for the LPA-850 price scorecard."
-   },
-   "note": "sized (characters)"
   },
   {
    "capability": "h3-max-3d2v",
@@ -655,10 +606,46 @@
    "capability": "happywan-i2v",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 10,
+    "duration": 4,
     "resolution": "480p"
    },
-   "note": "laddered, the top of rung happywan-i2v--720p5s"
+   "note": "laddered, the top of rung happywan-i2v--480p4s"
+  },
+  {
+   "capability": "happywan-i2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 7,
+    "resolution": "480p"
+   },
+   "note": "laddered, the top of rung happywan-i2v--480p7s"
+  },
+  {
+   "capability": "happywan-i2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 12,
+    "resolution": "480p"
+   },
+   "note": "laddered, the top of rung happywan-i2v--480p12s"
+  },
+  {
+   "capability": "happywan-i2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 9,
+    "resolution": "720p"
+   },
+   "note": "laddered, the top of rung happywan-i2v--720p9s"
+  },
+  {
+   "capability": "happywan-i2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 15,
+    "resolution": "720p"
+   },
+   "note": "laddered, the top of rung happywan-i2v--720p15s"
   },
   {
    "capability": "happywan-i2v",
@@ -715,10 +702,46 @@
    "capability": "happywan-ref2v",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 10,
+    "duration": 4,
     "resolution": "480p"
    },
-   "note": "laddered, the top of rung happywan-ref2v--720p5s"
+   "note": "laddered, the top of rung happywan-ref2v--480p4s"
+  },
+  {
+   "capability": "happywan-ref2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 7,
+    "resolution": "480p"
+   },
+   "note": "laddered, the top of rung happywan-ref2v--480p7s"
+  },
+  {
+   "capability": "happywan-ref2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 12,
+    "resolution": "480p"
+   },
+   "note": "laddered, the top of rung happywan-ref2v--480p12s"
+  },
+  {
+   "capability": "happywan-ref2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 9,
+    "resolution": "720p"
+   },
+   "note": "laddered, the top of rung happywan-ref2v--720p9s"
+  },
+  {
+   "capability": "happywan-ref2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 15,
+    "resolution": "720p"
+   },
+   "note": "laddered, the top of rung happywan-ref2v--720p15s"
   },
   {
    "capability": "happywan-ref2v",
@@ -775,10 +798,46 @@
    "capability": "happywan-t2v",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 10,
+    "duration": 4,
     "resolution": "480p"
    },
-   "note": "laddered, the top of rung happywan-t2v--720p5s"
+   "note": "laddered, the top of rung happywan-t2v--480p4s"
+  },
+  {
+   "capability": "happywan-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 7,
+    "resolution": "480p"
+   },
+   "note": "laddered, the top of rung happywan-t2v--480p7s"
+  },
+  {
+   "capability": "happywan-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 12,
+    "resolution": "480p"
+   },
+   "note": "laddered, the top of rung happywan-t2v--480p12s"
+  },
+  {
+   "capability": "happywan-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 9,
+    "resolution": "720p"
+   },
+   "note": "laddered, the top of rung happywan-t2v--720p9s"
+  },
+  {
+   "capability": "happywan-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 15,
+    "resolution": "720p"
+   },
+   "note": "laddered, the top of rung happywan-t2v--720p15s"
   },
   {
    "capability": "happywan-t2v",
@@ -889,13 +948,6 @@
    "note": "sized (fixed)"
   },
   {
-   "capability": "inworld-tts",
-   "params": {
-    "text": "A short sample request for the LPA-850 price scorecard."
-   },
-   "note": "sized (characters)"
-  },
-  {
    "capability": "kling-45-i2v",
    "params": {
     "resolution": "480p"
@@ -920,10 +972,26 @@
   {
    "capability": "kling-45-i2v",
    "params": {
-    "duration": 15,
+    "duration": 8,
     "resolution": "480p"
    },
-   "note": "laddered, the top of rung kling-45-i2v--480p15s"
+   "note": "laddered, the top of rung kling-45-i2v--480p8s"
+  },
+  {
+   "capability": "kling-45-i2v",
+   "params": {
+    "duration": 4,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung kling-45-i2v--1080p4s"
+  },
+  {
+   "capability": "kling-45-i2v",
+   "params": {
+    "duration": 10,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung kling-45-i2v--1080p10s"
   },
   {
    "capability": "kling-45-i2v",
@@ -962,10 +1030,28 @@
    "capability": "kling-45-t2v",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 15,
+    "duration": 8,
     "resolution": "480p"
    },
-   "note": "laddered, the top of rung kling-45-t2v--480p15s"
+   "note": "laddered, the top of rung kling-45-t2v--480p8s"
+  },
+  {
+   "capability": "kling-45-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 4,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung kling-45-t2v--1080p4s"
+  },
+  {
+   "capability": "kling-45-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 10,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung kling-45-t2v--1080p10s"
   },
   {
    "capability": "kling-45-t2v",
@@ -1294,14 +1380,6 @@
     "num_frames": 360
    },
    "note": "laddered, the top of rung ltx-q-t2v--15s"
-  },
-  {
-   "capability": "marlin-video",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "video_url": "https://example.invalid/lpa-850/input.mp4"
-   },
-   "note": "exception model: its listed price"
   },
   {
    "capability": "meshy-v7-i3d",
@@ -1681,13 +1759,6 @@
    "note": "laddered, the top of rung nano-banana-3-edit--8k"
   },
   {
-   "capability": "nemotron-omni",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard."
-   },
-   "note": "sized (tokens)"
-  },
-  {
    "capability": "nemotron-omni-audio",
    "params": {
     "audio_url": "https://example.invalid/lpa-850/input.mp3",
@@ -2056,30 +2127,11 @@
    "note": "sized (fixed)"
   },
   {
-   "capability": "rodin-i3d",
-   "params": {},
-   "note": "sized (fixed)"
-  },
-  {
-   "capability": "rodin-t3d",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard."
-   },
-   "note": "sized (fixed)"
-  },
-  {
    "capability": "sam3",
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png"
    },
    "note": "sized (fixed)"
-  },
-  {
-   "capability": "seed-audio",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard."
-   },
-   "note": "exception model: its listed price"
   },
   {
    "capability": "seedance-25-i2v",
@@ -2343,20 +2395,6 @@
    "capability": "tripo-i3d",
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png"
-   },
-   "note": "sized (fixed)"
-  },
-  {
-   "capability": "tripo-p1-i3d",
-   "params": {
-    "image_url": "https://example.invalid/lpa-850/input.png"
-   },
-   "note": "sized (fixed)"
-  },
-  {
-   "capability": "tripo-p1-t3d",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard."
    },
    "note": "sized (fixed)"
   },

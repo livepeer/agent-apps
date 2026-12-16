@@ -311,9 +311,10 @@ def test_happywan_edit_and_extend_bill_the_source_plus_the_output(cap):
                 args = {"prompt": "p", "video_url": "v", "resolution": res}
                 if cap == "happywan-extend":
                     args["duration"] = out
-                if source + out > size["max"]:
-                    continue
                 cost, q, why = sv.request_cost(size, args, measured={"video_url": source})
+                if source + out > size["tier_max"].get(res, size["max"]):
+                    assert why == sv.ABOVE_MAX, (cap, res, source, out)  # 1080p above 21 s: refused before any charge
+                    continue
                 assert why is None and q == source + out, (cap, res, source, out)
                 assert cost == pytest.approx(rate * (source + out))  # fal: output + source, at the output tier
                 app = _cheapest_cover(cap, cost)
@@ -380,3 +381,124 @@ def test_input_length_is_capped_at_the_top_rung(cap):
     cost, quantity, why = sv.request_cost(size, args, measured={**others, param: top})
     assert why is None and quantity == top and cost == pytest.approx(top_price)
     assert sv.request_cost(size, args, measured={**others, param: top + 0.5})[2] == sv.ABOVE_MAX
+
+
+# --- Owner decision B on #17 (2026-12-16): the new caps are STRICT and cover every job the Agent sends -------------
+
+SDK = json.loads((HERE / "size_variants.json").read_text())["models"]  # the table sdk-service reads
+STRICT_CAPS = {"happywan-edit", "happywan-extend", "happywan-i2v", "happywan-ref2v", "happywan-t2v", "kling-45-i2v",
+               "kling-45-t2v", "nano-banana-3", "nano-banana-3-edit"}
+# The worst price/cost the ladder may charge over every job the Agent sends (3-15 s shots; edit/extend 6-30 billed s).
+RATIO = {"happywan-t2v": 1.5, "happywan-i2v": 1.5, "happywan-ref2v": 1.5, "happywan-edit": 1.5,
+         "happywan-extend": 1.5, "kling-45-t2v": 2.0, "kling-45-i2v": 2.0}
+# The largest billed seconds a HappyWan edit/extend job may have at each resolution (1080p: the $4.20 top rung).
+SUM_TOP = {"480p": 30, "720p": 30, "1080p": 21}
+
+
+def test_exactly_the_nine_new_caps_are_strict():
+    assert {c for c, e in SDK.items() if e["size"].get("strict") is True} == STRICT_CAPS
+    assert all("strict" not in e["size"] or e["size"]["strict"] is True for e in SDK.values())
+    for cap in STRICT_CAPS:
+        assert MODELS[cap]["size"]["strict"] is True  # fal-app reads the same block
+
+
+def _agent_jobs(cap):
+    """Every job the Agent can send to `cap`, as (resolution, args, measured, billed quantity)."""
+    size = SDK[cap]["size"]
+    tiers = size["cost"]["tier"]["rates"]
+    for res in tiers:
+        if cap.startswith("nano-banana-3"):
+            yield res, {"prompt": "p", "resolution": res, "num_images": 1}, None, 1.0
+        elif cap == "happywan-edit":
+            for billed in range(6, SUM_TOP[res] + 1):  # source s, output s: billed 2s
+                yield res, {"prompt": "p", "video_url": "v", "resolution": res}, {"video_url": billed / 2}, billed
+        elif cap == "happywan-extend":
+            for source in range(3, 16):
+                for segment in range(3, 16):
+                    if source + segment <= SUM_TOP[res]:
+                        yield (res, {"prompt": "p", "video_url": "v", "resolution": res, "duration": segment},
+                               {"video_url": source}, source + segment)
+        else:
+            for d in range(3, 16):
+                yield res, {"prompt": "p", "resolution": res, "duration": d}, None, d
+
+
+@pytest.mark.parametrize("cap", sorted(STRICT_CAPS))
+def test_s40_every_agent_job_routes_to_a_covering_app_within_the_ratio(cap):
+    """Scorecard row S40: the Agent's largest job at every resolution (15 s; edit/extend 30 billed s, 21 at 1080p;
+    Nano Banana 3 one image at every resolution, 8K included) is priced without a refusal and routed to an app whose
+    price covers its cost; over every job it can send, price/cost stays within the ratio (1.5 HappyWan, 2.0 Kling)."""
+    entry = SDK[cap]
+    worst, top = 0.0, {}
+    for res, args, measured, billed in _agent_jobs(cap):
+        cost, q, why = sv.request_cost(entry["size"], args, measured=measured)
+        assert why is None and q == pytest.approx(billed), (cap, res, billed, why)
+        apps = sv.covering(cap, entry, cost)
+        assert apps and apps[0][1] + sv.EPSILON >= cost, (cap, res, billed, cost)
+        worst = max(worst, apps[0][1] / cost)
+        top[res] = max(top.get(res, 0.0), billed)
+    if cap in RATIO:
+        assert worst <= RATIO[cap] + 1e-9, (cap, worst)
+        want = SUM_TOP if cap in ("happywan-edit", "happywan-extend") else {r: 15 for r in top}
+        assert top == want  # the maximum job at every resolution was checked
+    else:
+        assert set(top) == {"1K", "2K", "4K", "8K"}
+
+
+@pytest.mark.parametrize("cap", sorted(RATIO))
+def test_s40_a_job_above_the_agents_max_is_refused_before_any_charge(cap):
+    entry = SDK[cap]
+    if cap in ("happywan-edit", "happywan-extend"):
+        for res, top in SUM_TOP.items():
+            args = {"prompt": "p", "video_url": "v", "resolution": res}
+            if cap == "happywan-extend":
+                args["duration"] = 15
+                measured = {"video_url": top - 15 + 1}
+            else:
+                measured = {"video_url": (top + 1) / 2}
+            assert sv.request_cost(entry["size"], args, measured=measured)[2] == sv.ABOVE_MAX, (cap, res)
+    else:
+        for res in entry["size"]["cost"]["tier"]["rates"]:
+            args = {"prompt": "p", "resolution": res, "duration": 16}
+            assert sv.request_cost(entry["size"], args)[2] == sv.ABOVE_MAX, (cap, res)
+
+
+def test_a_tier_max_bounds_the_unmeasured_sum_at_its_tier():
+    size = SDK["happywan-edit"]["size"]
+    assert size["tier_max"] == {"1080p": 21} and size["max"] == 30
+    for res, top in SUM_TOP.items():
+        args = {"prompt": "p", "video_url": "v", "resolution": res}
+        assert sv.bound_cost(size, args) == pytest.approx(HAPPYWAN_RATES[res] * top)
+    assert sv.bound_cost(size, {"prompt": "p", "video_url": "v"}) == pytest.approx(4.2)  # fal's default is 1080p
+    assert max(p for _, p in sv.ladder("happywan-edit", SDK["happywan-edit"])) == pytest.approx(4.2)
+
+
+def test_tier_max_matches_tier_values_case_blind_and_ignores_others():
+    size = {"rule": {"kind": "duration", "param": "duration"}, "max": 30, "tier_max": {"1080P": 10},
+            "cost": {"tier": {"param": "resolution", "rates": {"720p": 0.1, "1080p": 0.2}}}, "defaults": {}}
+    assert sv.request_cost(size, {"duration": 11, "resolution": "1080p"})[2] == sv.ABOVE_MAX
+    assert sv.request_cost(size, {"duration": 10, "resolution": "1080p"})[2] is None
+    assert sv.request_cost(size, {"duration": 30, "resolution": "720p"})[2] is None
+    assert sv.request_cost(size, {"duration": 11, "resolution": "1080p"}, limits=False)[2] is None
+
+
+def test_sync_carries_strict_and_tier_max_into_the_size_block():
+    import sync_prices
+
+    rec = {"rule": {"kind": "duration", "param": "duration"}, "cost": {"unit_usd": 0.1}, "defaults": {}, "max": 15,
+           "tier_max": {"x": 3}, "strict": True, "base": {"price": 0.1}, "apps": []}
+    _, size = sync_prices.size_block(rec)
+    assert size["strict"] is True and size["tier_max"] == {"x": 3}
+    _, plain = sync_prices.size_block({k: v for k, v in rec.items() if k not in ("strict", "tier_max")})
+    assert "strict" not in plain and "tier_max" not in plain
+
+
+def test_the_new_duration_caps_publish_fals_minimum_and_the_15_s_maximum():
+    schemas = json.loads((HERE / "schemas.json").read_text())["caps"]
+    for cap, low in {"happywan-t2v": 2, "happywan-i2v": 2, "happywan-ref2v": 2, "happywan-extend": 2,
+                     "kling-45-t2v": 3, "kling-45-i2v": 3}.items():
+        duration = schemas[cap]["input_schema"]["properties"]["duration"]
+        assert (duration["minimum"], duration["maximum"]) == (low, 15), cap
+    assert schemas["happywan-extend"]["size"]["max"] == 30  # billed seconds: source + segment
+    assert schemas["happywan-edit"]["size"]["tier_max"] == {"1080p": 21}
+    assert all(schemas[c]["size"]["strict"] is True for c in STRICT_CAPS)

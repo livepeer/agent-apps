@@ -80,8 +80,8 @@ def test_lcc_base_apps_are_never_checked_and_get_no_fal_defaults():
 NEVER_ON_LCC = {"lipsync--6s", "lipsync--31s", "talking-head--6s", "talking-head--26s",
                 "h3-max-recast--768p5s", "h3-max-recast--768p14s",
                 # LPA-855 M4: sized by the source video's seconds plus the output's (rule `sum`)
-                "happywan-edit--720p10s", "happywan-edit--1080p12s", "happywan-edit--1080p21s",
-                "happywan-extend--720p10s", "happywan-extend--1080p12s", "happywan-extend--1080p21s"}
+                *(f"{cap}--{label}" for cap in ("happywan-edit", "happywan-extend")
+                  for label in ("480p9s", "480p15s", "720p12s", "720p18s", "720p28s", "1080p21s"))}
 
 
 def test_new_input_length_variants_are_not_served_on_lcc():
@@ -162,13 +162,15 @@ def test_with_the_flag_on_an_lcc_host_runs_the_fleet_phase2_check(monkeypatch):
     assert fal_app.size_checked(MANAGED["kling-o3-i2v--15s"])
 
 
-# The fleet's size functions, byte for byte as simple-infra a21f636c agent-fleet/images/fal-app/app.py.
+# The fleet's size functions, byte for byte as simple-infra a21f636c agent-fleet/images/fal-app/app.py, except
+# size_refusal: a STRICT model's top variant refuses a job it does not cover (owner decision B on agent-apps #17,
+# 2026-12-16); simple-infra's copy takes the same change when the fleet's fal-app is next refreshed from here.
 SIMPLE_INFRA_A21F636C = {
     "size_variant_selection": "ddea41a1b055d2ac",
     "size_variants_enabled": "f756ac5c6515ecf1",
     "with_variants": "be8a3f26893ebd4d",
     "_fmt": "2e0d417acf273c45",
-    "size_refusal": "ca10404319fc797d",
+    "size_refusal": "49f9fdc7f2da7878",
     "build_input": "ac50dea3eafafa0a",
     "billed_units": "11982d5260dd9b73",
     "log_billed": "75c210b1a9b0f7fe",

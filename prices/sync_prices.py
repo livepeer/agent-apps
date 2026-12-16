@@ -69,9 +69,11 @@ def _base_max(size: dict, price: float) -> float:
 
 def size_block(rec: dict) -> tuple[float, dict]:
     """(base price, models.json size block) for one rates.json model."""
-    size = {k: rec[k] for k in ("rule", "cost", "defaults", "max") if k in rec}
+    size = {k: rec[k] for k in ("rule", "cost", "defaults", "max", "tier_max") if k in rec}
     if "max_count" in rec:
         size["max_count"] = rec["max_count"]
+    if rec.get("strict") is True:
+        size["strict"] = True  # sdk-service and fal-app's top variant refuse a job no app covers (build_rates.STRICT)
     base = rec["base"]
     price = float(base["price"]) if "price" in base else _job_price(size, base)
     variants = sorted(
