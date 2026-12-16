@@ -222,11 +222,13 @@ def test_a_job_above_the_ceiling_has_no_app():
 # phase-1 name is dropped: an sdk-service on main routes only to an advertised variant and otherwise to the base app
 # (sdk-service/app.py `_size_variant_app` on main before #1641; `_size_route` since), so no job fails for it.
 # LPA-819 v5 placement: kling-v3-turbo-i2v--5s, seedance-25-i2v--5s, sonilo-t2m--60s and veo-t2v--6s are no longer
-# rungs (dropped, not renamed); the 5000c TTS and 16mp flux names are rungs again at their phase-1 job.
+# rungs (dropped, not renamed); the 5000c TTS and 16mp flux names are rungs again at their phase-1 job. The host-pay
+# rule (2026-12-16) makes kling-o3-ref2v--8s and kling-o3-t2v--5s rungs again, at their phase-1 job.
 KEPT_PHASE1 = {
     "eleven-v4-tts--5000c", "eleven-v4-turbo-tts--5000c", "flux-dev--16mp", "flux-schnell--16mp",
     "gemini-38-flash-tts--5000c",
-    "kling-o3-i2v--5s", "kling-o3-i2v--8s", "kling-o3-i2v--15s", "kling-o3-ref2v--15s", "kling-o3-t2v--15s",
+    "kling-o3-i2v--5s", "kling-o3-i2v--8s", "kling-o3-i2v--15s", "kling-o3-ref2v--8s", "kling-o3-ref2v--15s",
+    "kling-o3-t2v--5s", "kling-o3-t2v--15s",
     "kling-v3-turbo-i2v--15s", "mirelo-sfx--60s", "pixverse-transition--15s",
     "seedance-mini-ref2v--15s", "sonilo-t2m--600s",
 }
@@ -329,16 +331,19 @@ def test_a_bad_quantity_is_unknown(value):
 
 def test_the_placement_fills_the_host_and_covers_every_offered_model():
     """LPA-819 v5: place_rungs.py adds rungs until the host registers 250 apps (node maxRunners 256), and every
-    offered, priced model is placed (build_rates.py refuses a rungs file that misses one)."""
+    offered, priced model is placed (build_rates.py refuses a rungs file that misses one). The host-pay rule takes
+    its slots first (2026-12-16), so the 30-day overpay rose from 3.5% to 7.2% of fal's bill; it stays under 7.5%."""
     assert RATES["_policy"]["apps_per_host"] == RUNGS["_placement"]["apps_per_host"] == br.MAX_APPS_PER_HOST == 250
     assert set(RUNGS["models"]) == set(OFFERED)
-    assert RUNGS["_placement"]["overpay_usd_30d"] < RUNGS["_placement"]["fal_usd_30d"] * 0.05
+    assert RUNGS["_placement"]["overpay_usd_30d"] < RUNGS["_placement"]["fal_usd_30d"] * 0.075
 
 
 def test_the_30_day_commonest_jobs_route_to_a_rung_priced_at_them():
-    """The audit's most frequent sizes get their own app (cheapest covering app = their own price)."""
-    common = {"seedance-25-i2v": ({"duration": "4", "resolution": "720p"}, 1.892),
+    """The audit's most frequent sizes route to an app within the host-pay rule of their cost; kling-o3-i2v 5 s has
+    its own app (seedance-25-i2v 720p 4 s now runs on the 480p 9 s rung, 1.05x its cost)."""
+    common = {"seedance-25-i2v": ({"duration": "4", "resolution": "720p"}, 1.984543),
               "kling-o3-i2v": ({"duration": "5"}, 0.56)}
     for cap, (args, price) in common.items():
         cost = sv.request_cost(MODELS[cap]["size"], args)[0]
         assert _cheapest_covering(cap, cost)[1] == pytest.approx(price), cap
+        assert price <= br.rule_bound(cost), cap

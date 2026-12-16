@@ -35,8 +35,101 @@
    "apps_per_host": 250,
    "fal_usd_30d": 6192.21,
    "jobs_30d": 43721,
-   "overpay_usd_30d": 217.35,
-   "rungs_added": 76
+   "overpay_usd_30d": 444.31,
+   "rule": {
+    "left_over": [
+     "bria-video-bg-remove",
+     "chatterbox-tts",
+     "cosmos-3-i2v",
+     "eleven-v4-tts",
+     "eleven-v4-turbo-tts",
+     "flux-2-lora",
+     "flux-3-draft-extend",
+     "flux-3-draft-i2v",
+     "flux-3-draft-keyframes",
+     "flux-3-draft-t2v",
+     "flux-3-draft-transition",
+     "flux-3-extend",
+     "flux-3-i2v",
+     "flux-3-keyframes",
+     "flux-3-t2v",
+     "flux-3-transition",
+     "flux-dev",
+     "flux-fill",
+     "flux-schnell",
+     "gemini-38-flash-tts",
+     "gemini-tts",
+     "grok-imagine-lite-i2v",
+     "grok-imagine-lite-t2v",
+     "grok-imagine-video",
+     "grok-imagine-video-ref2v",
+     "grok-imagine-video-t2v",
+     "grok-tts",
+     "h3-max-3d2v",
+     "h3-max-extend",
+     "h3-max-insert",
+     "h3-max-recast",
+     "happywan-edit",
+     "happywan-extend",
+     "happywan-i2v",
+     "happywan-ref2v",
+     "happywan-t2v",
+     "heygen-filler-removal",
+     "heygen-translate-speed",
+     "heygen-twin",
+     "ideogram-v45",
+     "ideogram-v45-edit",
+     "kling-45-i2v",
+     "kling-45-t2v",
+     "kling-v3-turbo-i2v",
+     "kling-v3-turbo-pro-i2v",
+     "kling-v3-turbo-pro-t2v",
+     "krea-2-os",
+     "lipsync",
+     "ltx-q-a2v",
+     "ltx-q-extend",
+     "ltx-q-hdr",
+     "ltx-q-i2v",
+     "ltx-q-ingredient",
+     "ltx-q-ref2v",
+     "ltx-q-t2v",
+     "minimax-h3-i2v",
+     "minimax-h3-ref2v",
+     "minimax-h3-t2v",
+     "minimax-music-3",
+     "mirelo-sfx",
+     "mirelo-sfx-extend",
+     "mirelo-sfx-inpaint",
+     "mirelo-sfx-v2v",
+     "pixelcut-loop",
+     "pixverse-i2v",
+     "pixverse-ref2v",
+     "pixverse-t2v",
+     "pixverse-transition",
+     "qwen-2512-lora",
+     "qwen-image-3-edit",
+     "ray-32-reframe",
+     "seedance-25-ref2v",
+     "seedance-25-t2v",
+     "seedance-mini-i2v",
+     "seedance-mini-ref2v",
+     "seedance-mini-t2v",
+     "sonilo-t2m",
+     "sonilo-v2m",
+     "sync-lipsync-v3",
+     "talking-head",
+     "veed-clean-audio",
+     "veed-lipsync-v2",
+     "veo-t2v",
+     "veo-transition",
+     "wan-22-i2v-lora",
+     "wan-22-t2v-lora"
+    ],
+    "met": 13,
+    "ratio": 1.25,
+    "slack_usd": 0.02
+   },
+   "rungs_added": 0
   }
  },
  "models": {
@@ -2522,8 +2615,8 @@
      "phase1_max": 8.0
     },
     {
-     "label": "10s",
-     "quantity": 10.0,
+     "label": "11s",
+     "quantity": 11.0,
      "args": {}
     },
     {
@@ -2577,8 +2670,24 @@
    },
    "apps": [
     {
+     "label": "4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
      "label": "6s",
      "quantity": 6.0,
+     "args": {}
+    },
+    {
+     "label": "8s",
+     "quantity": 8.0,
+     "args": {},
+     "phase1_max": 8.0
+    },
+    {
+     "label": "11s",
+     "quantity": 11.0,
      "args": {}
     },
     {
@@ -2632,13 +2741,24 @@
    },
    "apps": [
     {
-     "label": "6s",
-     "quantity": 6.0,
+     "label": "5s",
+     "quantity": 5.0,
+     "args": {},
+     "phase1_max": 5.0
+    },
+    {
+     "label": "7s",
+     "quantity": 7.0,
      "args": {}
     },
     {
      "label": "10s",
      "quantity": 10.0,
+     "args": {}
+    },
+    {
+     "label": "13s",
+     "quantity": 13.0,
      "args": {}
     },
     {
@@ -2693,16 +2813,6 @@
    },
    "apps": [
     {
-     "label": "6s",
-     "quantity": 6.0,
-     "args": {}
-    },
-    {
-     "label": "10s",
-     "quantity": 10.0,
-     "args": {}
-    },
-    {
      "label": "15s",
      "quantity": 15.0,
      "args": {},
@@ -2752,11 +2862,6 @@
     "price": 0.42
    },
    "apps": [
-    {
-     "label": "5s",
-     "quantity": 5.0,
-     "args": {}
-    },
     {
      "label": "15s",
      "quantity": 15.0,
@@ -2847,13 +2952,23 @@
    },
    "apps": [
     {
+     "label": "5s",
+     "quantity": 5.0,
+     "args": {}
+    },
+    {
      "label": "6s",
      "quantity": 6.0,
      "args": {}
     },
     {
-     "label": "10s",
-     "quantity": 10.0,
+     "label": "8s",
+     "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "11s",
+     "quantity": 11.0,
      "args": {}
     },
     {
@@ -3854,13 +3969,6 @@
    },
    "apps": [
     {
-     "label": "768p10s",
-     "quantity": 10.0,
-     "args": {
-      "resolution": "768P"
-     }
-    },
-    {
      "label": "2k15s",
      "quantity": 15.0,
      "args": {}
@@ -3907,13 +4015,6 @@
     "catalogue_price": 0.06
    },
    "apps": [
-    {
-     "label": "768p15s",
-     "quantity": 15.0,
-     "args": {
-      "resolution": "768P"
-     }
-    },
     {
      "label": "c227",
      "quantity": 15.0,
@@ -3967,13 +4068,6 @@
     "catalogue_price": 0.06
    },
    "apps": [
-    {
-     "label": "768p10s",
-     "quantity": 10.0,
-     "args": {
-      "resolution": "768P"
-     }
-    },
     {
      "label": "2k15s",
      "quantity": 15.0,
@@ -4037,16 +4131,6 @@
     "catalogue_price": 0.02
    },
    "apps": [
-    {
-     "label": "14s",
-     "quantity": 14.0,
-     "args": {}
-    },
-    {
-     "label": "31s",
-     "quantity": 31.0,
-     "args": {}
-    },
     {
      "label": "60s",
      "quantity": 60.0,
@@ -4658,7 +4742,13 @@
     "price": 0.6,
     "catalogue_price": 0.3
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "5s",
+     "quantity": 5.0,
+     "args": {}
+    }
+   ]
   },
   "ray-32-reframe": {
    "unit": "second",
@@ -4724,7 +4814,13 @@
     "price": 0.6,
     "catalogue_price": 0.3
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "5s",
+     "quantity": 5.0,
+     "args": {}
+    }
+   ]
   },
   "recraft-v4": {
    "unit": "image",
@@ -4891,25 +4987,37 @@
    },
    "apps": [
     {
-     "label": "720p4s",
+     "label": "480p4s",
      "quantity": 4.0,
      "args": {
-      "resolution": "720p"
+      "resolution": "480p"
      }
     },
     {
-     "label": "720p5s",
-     "quantity": 5.0,
+     "label": "480p7s",
+     "quantity": 7.0,
      "args": {
-      "resolution": "720p"
+      "resolution": "480p"
      }
     },
     {
-     "label": "720p6s",
-     "quantity": 6.0,
+     "label": "480p9s",
+     "quantity": 9.0,
      "args": {
-      "resolution": "720p"
+      "resolution": "480p"
      }
+    },
+    {
+     "label": "480p12s",
+     "quantity": 12.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "720p7s",
+     "quantity": 7.0,
+     "args": {}
     },
     {
      "label": "480p19s",
@@ -5067,13 +5175,6 @@
     "catalogue_price": 0.882019
    },
    "apps": [
-    {
-     "label": "720p6s",
-     "quantity": 6.0,
-     "args": {
-      "resolution": "720p"
-     }
-    },
     {
      "label": "480p19s",
      "quantity": 19.0,
@@ -5394,16 +5495,6 @@
     "catalogue_price": 0.002505
    },
    "apps": [
-    {
-     "label": "63s",
-     "quantity": 63.0,
-     "args": {}
-    },
-    {
-     "label": "180s",
-     "quantity": 180.0,
-     "args": {}
-    },
     {
      "label": "600s",
      "quantity": 600.0,
@@ -5824,11 +5915,9 @@
    },
    "apps": [
     {
-     "label": "4k4s",
-     "quantity": 4.0,
-     "args": {
-      "resolution": "4k"
-     }
+     "label": "720p6s",
+     "quantity": 6.0,
+     "args": {}
     },
     {
      "label": "4k6s",

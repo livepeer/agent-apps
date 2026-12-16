@@ -59,8 +59,9 @@ MAX_APPS_PER_HOST = 250
 # Each model's apps (LPA-819 plan v5, design item 7), chosen by prices/place_rungs.py from 30 days of real fal jobs
 # and written to inputs/rungs-v5.json, which this builder reads (the job history itself is not committed). Every
 # offered, priced model starts with one app at its biggest allowed job; then each step adds, over all models, the
-# rung that cuts the 30-day overpay most, until the host registers MAX_APPS_PER_HOST apps. A model's cheapest app
-# is its base app (`storyboard/fal-<cap>`); the others are variants (`--<label>`), each priced at one job. A model
+# rung that cuts the 30-day overpay most, until the host registers MAX_APPS_PER_HOST apps. Since 2026-12-16 the
+# host-pay rule (RULE_RATIO, below) takes the slots first and base prices stay put, so a variant may be cheaper than
+# the base app (`storyboard/fal-<cap>`); the variants (`--<label>`) are each priced at one job. A model
 # with no traffic keeps main's base price where it covers its default request, plus one top variant. A model not
 # offered (NOT_OFFERED), an exception, or a retired cap keeps main's base price alone.
 RUNGS = INPUTS / "rungs-v5.json"
@@ -535,6 +536,77 @@ def _price(c: float) -> float:
     return math.ceil(round(c * 1e6, 4)) / 1e6
 
 
+# The host-pay rule (owner, LPA-819 v5, 2026-12-16): for every job size of an offered, size-priced model, the cheapest
+# app whose price covers the job is paid at most max(RULE_RATIO x its cost, its cost + RULE_SLACK_USD). A job size is
+# every tier value x every allowed quantity (fal's enum, or the quantity grid up to the max), fal's defaults otherwise.
+# place_rungs.py adds the fewest rungs that meet it, within MAX_APPS_PER_HOST, and lists the models it could not fit.
+RULE_RATIO = 1.25
+RULE_SLACK_USD = 0.02
+# Nano Banana 3 runs at 1K only and keeps its base app (owner): the rule does not apply to it.
+RULE_EXEMPT = ("nano-banana-3", "nano-banana-3-edit")
+
+
+def rule_bound(cost: float) -> float:
+    """The most the cheapest covering app may be paid for a job that costs `cost`."""
+    return max(RULE_RATIO * cost, cost + RULE_SLACK_USD)
+
+
+def rule_jobs(rec: dict) -> list[tuple[float, float, dict]]:
+    """Every job size the rule checks, as (cost, quantity, args), cheapest first, one per distinct cost (the
+    simplest job at it): every tier value (and a custom size) x every allowed quantity, fal's defaults otherwise."""
+    size = _size(rec)
+    tier = rec["cost"].get("tier")
+    values = [None] + (list(tier["rates"]) if tier else [])
+    if tier and isinstance(tier.get("custom"), (int, float)):
+        values.append(dict(CUSTOM_SIZE))
+    out: dict[float, tuple[float, float, dict]] = {}
+    for q in _quantities(rec):
+        for t in values:
+            args: dict = {}
+            if t is not None:
+                args[tier["param"]] = t
+            if rec["rule"]["kind"] == "count":
+                args["num_images"] = int(q)
+            c, _, reason = sv.request_cost(size, args, quantity=q)
+            if reason is not None:
+                continue
+            key = round(c, 9)
+            if key not in out or (len(args), q) < (len(out[key][2]), out[key][1]):
+                out[key] = (c, q, args)
+    return sorted(out.values(), key=lambda j: (j[0], j[1]))
+
+
+def rule_applies(cap: str, rec: dict) -> bool:
+    """The rule covers an offered model whose cost depends on the job's size (more than one job cost)."""
+    return cap not in RULE_EXEMPT and len(rule_jobs(rec)) > 1
+
+
+def rule_misses(rec: dict, prices: list[float]) -> list[tuple[float, float, dict, float | None]]:
+    """The job sizes whose cheapest covering app (among `prices`) breaks the rule: (cost, quantity, args, app price
+    or None when no app covers it)."""
+    ps = sorted(prices)
+    out = []
+    for c, q, args in rule_jobs(rec):
+        covering = [p for p in ps if sv.covers(p, c)]
+        if not covering or covering[0] > rule_bound(c) + 1e-9:
+            out.append((c, q, args, covering[0] if covering else None))
+    return out
+
+
+def rule_worst(rec: dict, prices: list[float]) -> tuple[float, float | None, dict | None]:
+    """(the worst ratio of the cheapest covering app's price to a job's cost, that job's quantity and args)."""
+    ps = sorted(prices)
+    worst = (0.0, None, None)
+    for c, q, args in rule_jobs(rec):
+        covering = [p for p in ps if sv.covers(p, c)]
+        if c <= 0:
+            continue
+        r = covering[0] / c if covering else math.inf
+        if r > worst[0] + 1e-12:
+            worst = (r, q, args)
+    return worst
+
+
 def _job_label(rec: dict, q: float, args: dict) -> str:
     """The rung's label (letters and digits only), or "" when the job has no short name: it is named by price."""
     label = _job_name(rec, q, args)
@@ -737,8 +809,8 @@ def apply_rungs(models: dict, recs: dict, rungs: dict, phase1: dict) -> None:
             job = {"quantity": v["quantity"], "args": v["args"]}
             if _job_cost(rec, job) != float(v["price"]):
                 raise SystemExit(f"{cap}--{v['label']}: price {v['price']} is not its job's cost {_job_cost(rec, job)}")
-            if float(v["price"]) <= base + sv.EPSILON:
-                raise SystemExit(f"{cap}--{v['label']}: not above the base app's price")
+            if abs(float(v["price"]) - base) <= sv.EPSILON:
+                raise SystemExit(f"{cap}--{v['label']}: at the base app's price")
             apps.append({"label": v["label"], "quantity": float(v["quantity"]), "args": v["args"],
                          **({"phase1_max": v["phase1_max"]} if "phase1_max" in v else {})})
         if len({a["label"] for a in apps}) != len(apps):

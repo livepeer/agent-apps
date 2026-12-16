@@ -1788,8 +1788,8 @@
             "phase1_max": 8.0
           },
           {
-            "label": "10s",
-            "price": 1.12
+            "label": "11s",
+            "price": 1.232
           },
           {
             "label": "15s",
@@ -1824,8 +1824,21 @@
         "base_max": 3.0,
         "variants": [
           {
+            "label": "4s",
+            "price": 0.448
+          },
+          {
             "label": "6s",
             "price": 0.672
+          },
+          {
+            "label": "8s",
+            "price": 0.896,
+            "phase1_max": 8.0
+          },
+          {
+            "label": "11s",
+            "price": 1.232
           },
           {
             "label": "15s",
@@ -1860,12 +1873,21 @@
         "base_max": 3.0,
         "variants": [
           {
-            "label": "6s",
-            "price": 0.672
+            "label": "5s",
+            "price": 0.56,
+            "phase1_max": 5.0
+          },
+          {
+            "label": "7s",
+            "price": 0.784
           },
           {
             "label": "10s",
             "price": 1.12
+          },
+          {
+            "label": "13s",
+            "price": 1.456
           },
           {
             "label": "15s",
@@ -1900,14 +1922,6 @@
         "base_max": 5.0,
         "variants": [
           {
-            "label": "6s",
-            "price": 0.672
-          },
-          {
-            "label": "10s",
-            "price": 1.12
-          },
-          {
             "label": "15s",
             "price": 1.68,
             "phase1_max": 15.0
@@ -1934,10 +1948,6 @@
         "max": 15.0,
         "base_max": 3.0,
         "variants": [
-          {
-            "label": "5s",
-            "price": 0.7
-          },
           {
             "label": "15s",
             "price": 2.1
@@ -1991,12 +2001,20 @@
         "base_max": 3.0,
         "variants": [
           {
+            "label": "5s",
+            "price": 0.56
+          },
+          {
             "label": "6s",
             "price": 0.672
           },
           {
-            "label": "10s",
-            "price": 1.12
+            "label": "8s",
+            "price": 0.896
+          },
+          {
+            "label": "11s",
+            "price": 1.232
           },
           {
             "label": "15s",
@@ -2861,10 +2879,6 @@
         "base_max": 2.0,
         "variants": [
           {
-            "label": "768p10s",
-            "price": 0.6
-          },
-          {
             "label": "2k15s",
             "price": 1.95
           }
@@ -2904,10 +2918,6 @@
         "base_max": 2.0,
         "variants": [
           {
-            "label": "768p15s",
-            "price": 0.9
-          },
-          {
             "label": "c227",
             "price": 2.27
           }
@@ -2940,10 +2950,6 @@
         "max": 15,
         "base_max": 2.0,
         "variants": [
-          {
-            "label": "768p10s",
-            "price": 0.6
-          },
           {
             "label": "2k15s",
             "price": 1.95
@@ -3005,14 +3011,6 @@
         },
         "base_max": 7.0,
         "variants": [
-          {
-            "label": "14s",
-            "price": 0.28
-          },
-          {
-            "label": "31s",
-            "price": 0.62
-          },
           {
             "label": "60s",
             "price": 1.2,
@@ -3517,7 +3515,12 @@
         },
         "max": 10.0,
         "base_max": 10.0,
-        "variants": []
+        "variants": [
+          {
+            "label": "5s",
+            "price": 0.3
+          }
+        ]
       }
     },
     "ray-32-reframe": {
@@ -3570,7 +3573,12 @@
         },
         "max": 10.0,
         "base_max": 10.0,
-        "variants": []
+        "variants": [
+          {
+            "label": "5s",
+            "price": 0.3
+          }
+        ]
       }
     },
     "recraft-v4": {
@@ -3697,16 +3705,24 @@
         "base_max": 2.0,
         "variants": [
           {
-            "label": "720p4s",
-            "price": 1.892
+            "label": "480p4s",
+            "price": 0.88202
           },
           {
-            "label": "720p5s",
-            "price": 2.365
+            "label": "480p7s",
+            "price": 1.543534
           },
           {
-            "label": "720p6s",
-            "price": 2.838
+            "label": "480p9s",
+            "price": 1.984543
+          },
+          {
+            "label": "480p12s",
+            "price": 2.646058
+          },
+          {
+            "label": "720p7s",
+            "price": 3.311
           },
           {
             "label": "480p19s",
@@ -3782,10 +3798,6 @@
         },
         "base_max": 4.0,
         "variants": [
-          {
-            "label": "720p6s",
-            "price": 2.838
-          },
           {
             "label": "480p19s",
             "price": 4.189591
@@ -4007,14 +4019,6 @@
         },
         "base_max": 30.0,
         "variants": [
-          {
-            "label": "63s",
-            "price": 0.1578
-          },
-          {
-            "label": "180s",
-            "price": 0.450858
-          },
           {
             "label": "600s",
             "price": 1.502858,
@@ -4380,7 +4384,7 @@
         "base_max": 4.0,
         "variants": [
           {
-            "label": "4k4s",
+            "label": "720p6s",
             "price": 2.4
           },
           {

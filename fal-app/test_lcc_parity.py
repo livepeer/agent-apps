@@ -124,8 +124,9 @@ def test_a_new_lcc_variant_refuses_what_its_price_does_not_cover_and_an_unrated_
     assert _lcc_refusal(meta, ok) is None
     body = _lcc_refusal(meta, {**ok, "duration": "8"})
     assert body["quantity"] == 8 and body["max"] == pytest.approx(6)
-    tiered = MANAGED["minimax-h3-t2v--768p10s"]
-    body = _lcc_refusal(tiered, {"model_id": tiered["model_id"], "prompt": "p", "resolution": "4K", "duration": 6})
+    tiered = MANAGED["seedance-25-i2v--480p7s"]  # host-pay rule rung (2026-12-16); minimax-h3-t2v--768p10s is gone
+    body = _lcc_refusal(tiered, {"model_id": tiered["model_id"], "prompt": "p", "image_url": "https://x/a.png",
+                                 "resolution": "4K", "duration": 6})
     assert body["quantity"] is None and "resolution must be one of" in body["error"]
 
 

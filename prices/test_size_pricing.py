@@ -43,13 +43,15 @@ def test_every_size_block_is_well_formed():
         assert all(re.fullmatch(r"[a-z0-9]+", label) for label in labels), cap
 
 
-def test_variant_prices_rise_start_above_the_base_and_stay_under_the_payment_ceiling():
+def test_variant_prices_rise_differ_from_the_base_and_stay_under_the_payment_ceiling():
+    """Variants are listed cheapest first. The base app keeps its price (owner, 2026-12-16), so a host-pay rung may
+    sit below it (sdk-service and fal-app route on the sorted ladder, size_variants.ladder); never at it."""
     for cap, e in SIZED.items():
         if e["size"].get("exception"):
             continue
         prices = [v["price"] for v in e["size"].get("variants") or []]
         assert prices == sorted(prices), cap
-        assert all(p > e["price"] for p in prices), cap
+        assert len(set(prices + [e["price"]])) == len(prices) + 1, cap
         assert all(p <= MAX_APP_USD for p in prices + [e["price"]]), cap
 
 
