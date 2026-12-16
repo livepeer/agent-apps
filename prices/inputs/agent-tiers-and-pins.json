@@ -239,7 +239,7 @@
     "qwen-image-3-edit": {
       "param": "image_size",
       "tiers": {
-        "2k": 0.1519047619
+        "2k": 0.075
       },
       "custom_size_tier": "2k"
     },

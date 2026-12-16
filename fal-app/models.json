@@ -3190,7 +3190,7 @@
     },
     "qwen-image-3-edit": {
       "model_id": "alibaba/qwen-image-3/edit",
-      "price": 0.081,
+      "price": 0.04,
       "capacity": 12,
       "size": {
         "rule": {
@@ -3201,15 +3201,15 @@
           "tier": {
             "param": "image_size",
             "rates": {
-              "square_hd": 0.081,
-              "square": 0.081,
-              "portrait_4_3": 0.081,
-              "portrait_16_9": 0.081,
-              "landscape_4_3": 0.081,
-              "landscape_16_9": 0.081
+              "square_hd": 0.04,
+              "square": 0.04,
+              "portrait_4_3": 0.04,
+              "portrait_16_9": 0.04,
+              "landscape_4_3": 0.04,
+              "landscape_16_9": 0.04
             },
-            "custom": 0.1519047619,
-            "absent": 0.1519047619
+            "custom": 0.075,
+            "absent": 0.075
           }
         },
         "defaults": {

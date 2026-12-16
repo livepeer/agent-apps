@@ -10941,12 +10941,12 @@
        {
         "properties": {
          "height": {
-          "maximum": 14142,
+          "maximum": 2048,
           "minimum": 1,
           "type": "integer"
          },
          "width": {
-          "maximum": 14142,
+          "maximum": 2048,
           "minimum": 1,
           "type": "integer"
          }
@@ -11046,12 +11046,12 @@
        {
         "properties": {
          "height": {
-          "maximum": 14142,
+          "maximum": 2048,
           "minimum": 1,
           "type": "integer"
          },
          "width": {
-          "maximum": 14142,
+          "maximum": 2048,
           "minimum": 1,
           "type": "integer"
          }

@@ -3372,18 +3372,18 @@
         "capacity": 12
       },
       "cost": {
-        "per_call_usd": 0.081,
-        "cost_basis": "provider_published (assumption)",
-        "unit_usd": 0.081,
+        "per_call_usd": 0.04,
+        "cost_basis": "provider_published (verified on fal.ai/models/alibaba/qwen-image-3/edit 2026-12-16: $0.04 per generated image at 1K, $0.075 at 2K)",
+        "unit_usd": 0.04,
         "unit": "image",
         "min_quantity": 1,
         "default_quantity": 1,
-        "default_per_call_usd": 0.081
+        "default_per_call_usd": 0.04
       },
       "tiers": {
         "param": "image_size",
         "tiers": {
-          "2k": 0.1519047619
+          "2k": 0.075
         },
         "custom_size_tier": "2k"
       }

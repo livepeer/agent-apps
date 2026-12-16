@@ -4025,8 +4025,8 @@
   },
   "qwen-image-3-edit": {
    "unit": "image",
-   "basis": "provider_published (assumption)",
-   "catalogue_per_call_usd": 0.081,
+   "basis": "provider_published (verified on fal.ai/models/alibaba/qwen-image-3/edit 2026-12-16: $0.04 per generated image at 1K, $0.075 at 2K)",
+   "catalogue_per_call_usd": 0.04,
    "max_count": 1,
    "rule": {
     "kind": "count",
@@ -4036,15 +4036,15 @@
     "tier": {
      "param": "image_size",
      "rates": {
-      "square_hd": 0.081,
-      "square": 0.081,
-      "portrait_4_3": 0.081,
-      "portrait_16_9": 0.081,
-      "landscape_4_3": 0.081,
-      "landscape_16_9": 0.081
+      "square_hd": 0.04,
+      "square": 0.04,
+      "portrait_4_3": 0.04,
+      "portrait_16_9": 0.04,
+      "landscape_4_3": 0.04,
+      "landscape_16_9": 0.04
      },
-     "custom": 0.1519047619,
-     "absent": 0.1519047619
+     "custom": 0.075,
+     "absent": 0.075
     }
    },
    "defaults": {
@@ -4054,7 +4054,7 @@
    "max_why": "num_images above 1 has no traffic in 30 days; refused rather than priced at 2-4x for every job",
    "base": {
     "rule": "catalogue smallest call",
-    "price": 0.081
+    "price": 0.04
    },
    "apps": []
   },

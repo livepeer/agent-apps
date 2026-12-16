@@ -228,9 +228,9 @@ def test_every_base_price_is_mains():
 
 
 def test_an_omitted_absent_tier_is_priced():
-    """qwen-image-3-edit with no image_size: fal sizes to the input, priced at the custom-size rate ($0.152). The
+    """qwen-image-3-edit with no image_size: fal sizes to the input, priced at the custom-size rate ($0.075, fal's 2K price). The
     model has no rungs (fit under 256 runners, owner 2026-12-11), so the job runs on its base app, as on main."""
     e = MODELS["qwen-image-3-edit"]
     cost, quantity, reason = sv.request_cost(e["size"], {})
-    assert reason is None and cost == pytest.approx(0.152, abs=1e-3)
+    assert reason is None and cost == pytest.approx(0.075, abs=1e-3)
     assert sv.covering("qwen-image-3-edit", e, cost) == [] and not e["size"]["variants"]

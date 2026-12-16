@@ -238,7 +238,9 @@ def test_custom_image_size_is_offered_only_where_fals_openapi_shows_it_with_fals
     assert "anyOf" not in SCHEMAS["instant-id"]["input_schema"]["properties"]["image_size"]
     for cap in offered:
         obj = SCHEMAS[cap]["input_schema"]["properties"]["image_size"]["anyOf"][1]
-        assert obj["properties"]["width"] == {"type": "integer", "minimum": 1, "maximum": 14142}, cap
+        side = 2048 if cap.startswith("qwen-image-3") else 14142  # fal bills qwen-image-3 at most at 2K (2048x2048)
+        assert obj["properties"]["width"] == {"type": "integer", "minimum": 1, "maximum": side}, cap
+        assert obj["properties"]["height"] == {"type": "integer", "minimum": 1, "maximum": side}, cap
         assert MODELS[cap]["model_id"] == evidence[cap]["endpoint"], cap
 
 
