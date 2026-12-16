@@ -13,7 +13,7 @@ RUN apt-get update \
 COPY live-runner /src/live-runner
 RUN pip install --no-cache-dir /src/live-runner \
     "fal-client>=1.0.3,<2" \
-    "livepeer-gateway @ git+https://github.com/livepeer/livepeer-python-gateway@37514e796b2e7ed6d1c08d779bf5c2cc36c8d994"
+    "livepeer-gateway @ git+https://github.com/livepeer/livepeer-python-gateway@410d1f97f596e690c4f9a97e76db6ad86be6559e"
 
 RUN python -c "import livepeer_live_runner.routes; from livepeer_gateway.live_runner import register_runner, LiveRunnerRegistration; assert callable(LiveRunnerRegistration.stop_session); from livepeer_gateway.live_runner_apps import LiveRunnerAppGroup, LiveRunnerAppsUnsupported; assert callable(LiveRunnerAppGroup.handle); from fal_client import submit_async"
 

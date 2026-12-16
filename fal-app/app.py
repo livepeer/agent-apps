@@ -1644,6 +1644,9 @@ def create_app(args, catalog, override=None, *, lease_s=LEASE_S, register_runner
         try:
             await group.start()
         except LiveRunnerAppsUnsupported as exc:
+            # Release the group first: its state-file lock, and any runner it holds, must not outlive it.
+            with suppress(Exception):
+                await group.close()
             group = registered.group = None
             kept, dropped = order[:LEGACY_MAX_RUNNERS], order[LEGACY_MAX_RUNNERS:]
             log.error("orchestrator does not take multi-app runners (%s); registering one runner per app", exc)

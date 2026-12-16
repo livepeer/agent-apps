@@ -134,8 +134,14 @@ async def _cleanup(app):
         await cb(app)
 
 
-async def _crash():
-    """The process dies: its heartbeat tasks stop and nothing is unregistered."""
+async def _crash(app):
+    """The process dies: its heartbeat tasks stop, nothing is unregistered, and the OS drops its state-file lock."""
+    import os
+
+    group = app[fal_app.REGISTRATION_KEY].group
+    fd, group._state_lock, group._state_path = group._state_lock, None, None
+    if isinstance(fd, int):
+        os.close(fd)
     me = asyncio.current_task()
     for task in asyncio.all_tasks():
         if task is not me:
@@ -173,7 +179,7 @@ def _specs(catalog, capacity=4):
             for n, m in catalog.items()]
 
 
-@pytest.mark.parametrize(("per_runner", "runners"), [(512, 2), (1024, 1)])
+@pytest.mark.parametrize(("per_runner", "runners"), [(512, 2), (1024, 2)])
 def test_860_apps_need_the_expected_number_of_runners(per_runner, runners):
     batches = live_runner_apps.plan_runner_batches(_specs(_catalog(860)), max_apps_per_runner=per_runner)
     assert len(batches) == runners
@@ -181,17 +187,24 @@ def test_860_apps_need_the_expected_number_of_runners(per_runner, runners):
 
 
 def test_a_full_heartbeat_with_real_entries_stays_under_one_mib():
-    """Worst case: 1,024 apps in one runner, 128-byte node ids, every capacity slot holding a session id."""
-    specs = _specs(_catalog(1024), capacity=4)
-    reg = live_runner_apps.LiveRunnerAppsRegistration(orchestrator_url=ORCH, secret=SECRET, apps=specs)
-    reg.runner_id = "app-" + "r" * 120
-    for i, handle in enumerate(reg.apps.values()):
-        handle.app_id = f"app-{i:0124d}"
-        handle._active_sessions = {f"{i:08d}-{s}-" + "s" * 40: "t" for s in range(4)}
-    body = len(json.dumps(reg._payload(), separators=(",", ":")).encode())
-    assert body < NODE_MAX_CONTROL_BODY
-    # The planner's budget is the stricter one: what it packs into one runner is below its 768 KiB budget.
-    assert sum(live_runner_apps.app_entry_budget(s) for s in specs[:512]) < live_runner_apps.DEFAULT_MAX_HEARTBEAT_BYTES
+    """Worst case for each planned runner: 128-byte node ids, every capacity slot holding a 128-byte session id
+    (a paid session's id is the caller's manifest id), serialised exactly as the gateway sends it."""
+    from livepeer_gateway.http import _request_parts
+
+    from livepeer_gateway.live_runner import LiveRunnerPriceInfo
+
+    specs = [live_runner_apps.LiveRunnerApp(app=fal_app.APP_PREFIX + n, runner_url="http://fal-app:8990",
+                                            price_info=LiveRunnerPriceInfo(m.get("price") or 0, "usd", "fixed"),
+                                            capacity=fal_app.effective_capacity(n, m, 4, {}))
+             for n, m in _catalog(1024).items()]
+    for batch in live_runner_apps.plan_runner_batches(specs, max_apps_per_runner=1024):
+        reg = live_runner_apps.LiveRunnerAppsRegistration(orchestrator_url=ORCH, secret=SECRET, apps=batch)
+        reg.runner_id = "app-" + "r" * 124
+        for i, handle in enumerate(reg.apps.values()):
+            handle.app_id = f"app-{i:0124d}"
+            handle._active_sessions = {f"{i:08d}-{s}-" + "s" * 117: "t" for s in range(max(handle.spec.capacity, 1))}
+        _, _, body = _request_parts(ORCH, payload=reg._payload())
+        assert len(body) <= live_runner_apps.DEFAULT_MAX_HEARTBEAT_BYTES < NODE_MAX_CONTROL_BODY
 
 
 # --- startup, shutdown, restart ---------------------------------------------------------------------------------
@@ -241,7 +254,7 @@ async def test_crash_restart_reclaims_the_old_runners_and_registers_everything_a
         first = fal_app.create_app(_args(tmp_path), _catalog(860))
         await _start(first)
         old = set(node.runners)
-        await _crash()
+        await _crash(first)
         assert node.app_count == 860  # the old apps still count against the node's 1,024-app limit
         second = fal_app.create_app(_args(tmp_path), _catalog(860))
         with caplog.at_level(logging.WARNING, logger="fal-app"):
@@ -261,7 +274,7 @@ async def test_crash_restart_without_a_state_file_is_refused_then_retried(tmp_pa
     with node.patch():
         first = fal_app.create_app(args, _catalog(860))
         await _start(first)
-        await _crash()
+        await _crash(first)
         second = fal_app.create_app(args, _catalog(860))
         with caplog.at_level(logging.WARNING, logger="fal-app"), \
                 mock.patch.object(fal_app, "retry_pending_apps", mock.AsyncMock()) as retry:
@@ -311,3 +324,30 @@ async def test_a_smaller_per_runner_limit_splits_the_runner(tmp_path):
         assert node.app_count == 860
         assert all(len(r["apps"]) <= 300 for r in node.runners.values())
         await _cleanup(app)
+
+
+@pytest.mark.asyncio
+async def test_an_old_node_fallback_releases_the_group_and_its_state_file(tmp_path):
+    import fcntl
+    import os
+
+    node = FakeNode(legacy=True)
+
+    async def register_runner(*a, app, **kw):
+        return SimpleNamespace(runner_id=app, close=mock.AsyncMock())
+
+    def group(specs):
+        return live_runner_apps.LiveRunnerAppGroup(orchestrator_url=ORCH, secret=SECRET, apps=specs,
+                                                   state_path=tmp_path / "runners.json")
+
+    with node.patch():
+        app = fal_app.create_app(_args(tmp_path), _catalog(5), register_runner=register_runner, app_group=group)
+        await _start(app)
+    assert app[fal_app.REGISTRATION_KEY].group is None
+    # The abandoned group no longer holds the state file: a later process can take it.
+    fd = os.open(tmp_path / "runners.json.lock", os.O_RDWR)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    finally:
+        os.close(fd)
+    await _cleanup(app)
