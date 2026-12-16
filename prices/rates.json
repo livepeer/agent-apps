@@ -35,13 +35,13 @@
    "apps_per_host": 960,
    "fal_usd_30d": 6192.21,
    "jobs_30d": 43721,
-   "overpay_usd_30d": 13.01,
+   "overpay_usd_30d": 86.9,
    "rule": {
-    "met": 99,
+    "met": 101,
     "ratio": 1.25,
     "slack_usd": 0.02
    },
-   "rungs_added": 61
+   "rungs_added": 1
   }
  },
  "models": {
@@ -49,6 +49,7 @@
    "unit": "second",
    "basis": "provider_published",
    "catalogue_per_call_usd": 0.08,
+   "min_frames": 1,
    "rule": {
     "kind": "frames",
     "param": "num_frames",
@@ -101,6 +102,7 @@
    "unit": "second",
    "basis": "provider_published",
    "catalogue_per_call_usd": 0.08,
+   "min_frames": 1,
    "rule": {
     "kind": "frames",
     "param": "num_frames",
@@ -129,6 +131,7 @@
    "unit": "second",
    "basis": "provider_published",
    "catalogue_per_call_usd": 0.08,
+   "min_frames": 1,
    "rule": {
     "kind": "frames",
     "param": "num_frames",
@@ -153,6 +156,7 @@
    "unit": "second",
    "basis": "provider_published",
    "catalogue_per_call_usd": 0.085,
+   "min_frames": 1,
    "rule": {
     "kind": "frames",
     "param": "num_frames",
@@ -304,23 +308,23 @@
    },
    "apps": [
     {
-     "label": "1200c",
-     "quantity": 1.2,
+     "label": "1596c",
+     "quantity": 1.596,
      "args": {}
     },
     {
-     "label": "2100c",
-     "quantity": 2.1,
+     "label": "2397c",
+     "quantity": 2.397,
      "args": {}
     },
     {
-     "label": "3000c",
-     "quantity": 3.0,
+     "label": "3198c",
+     "quantity": 3.198,
      "args": {}
     },
     {
-     "label": "3900c",
-     "quantity": 3.9,
+     "label": "3999c",
+     "quantity": 3.999,
      "args": {}
     }
    ]
@@ -329,6 +333,7 @@
    "unit": "second",
    "basis": "provider_published",
    "catalogue_per_call_usd": 0.05,
+   "min_frames": 5,
    "rule": {
     "kind": "frames",
     "param": "num_frames",
@@ -350,33 +355,58 @@
    },
    "apps": [
     {
+     "label": "c3",
+     "quantity": 0.5833333333333334,
+     "args": {}
+    },
+    {
      "label": "1s",
      "quantity": 1.0,
      "args": {}
     },
     {
-     "label": "2s",
-     "quantity": 2.0,
+     "label": "c8",
+     "quantity": 1.4166666666666667,
      "args": {}
     },
     {
-     "label": "3s",
-     "quantity": 3.0,
+     "label": "c10",
+     "quantity": 1.8333333333333333,
      "args": {}
     },
     {
-     "label": "5s",
-     "quantity": 5.0,
+     "label": "c12",
+     "quantity": 2.3333333333333335,
      "args": {}
     },
     {
-     "label": "7s",
-     "quantity": 7.0,
+     "label": "c15",
+     "quantity": 2.9583333333333335,
      "args": {}
     },
     {
-     "label": "c40",
-     "quantity": 7.875,
+     "label": "c19",
+     "quantity": 3.75,
+     "args": {}
+    },
+    {
+     "label": "c24",
+     "quantity": 4.708333333333333,
+     "args": {}
+    },
+    {
+     "label": "c30",
+     "quantity": 5.916666666666667,
+     "args": {}
+    },
+    {
+     "label": "c38",
+     "quantity": 7.416666666666667,
+     "args": {}
+    },
+    {
+     "label": "c40r2",
+     "quantity": 7.958333333333333,
      "args": {}
     }
    ]
@@ -430,44 +460,48 @@
      "args": {}
     },
     {
-     "label": "700c",
-     "quantity": 0.7,
+     "label": "600c",
+     "quantity": 0.6,
      "args": {}
     },
     {
-     "label": "1000c",
-     "quantity": 1.0,
-     "args": {},
-     "phase1_max": 1.0
-    },
-    {
-     "label": "1200c",
-     "quantity": 1.2,
+     "label": "800c",
+     "quantity": 0.8,
      "args": {}
     },
     {
-     "label": "1600c",
-     "quantity": 1.6,
+     "label": "1047c",
+     "quantity": 1.047,
      "args": {}
     },
     {
-     "label": "2100c",
-     "quantity": 2.1,
+     "label": "1309c",
+     "quantity": 1.309,
      "args": {}
     },
     {
-     "label": "2700c",
-     "quantity": 2.7,
+     "label": "1637c",
+     "quantity": 1.637,
      "args": {}
     },
     {
-     "label": "3500c",
-     "quantity": 3.5,
+     "label": "2047c",
+     "quantity": 2.047,
      "args": {}
     },
     {
-     "label": "4500c",
-     "quantity": 4.5,
+     "label": "2560c",
+     "quantity": 2.56,
+     "args": {}
+    },
+    {
+     "label": "3201c",
+     "quantity": 3.201,
+     "args": {}
+    },
+    {
+     "label": "4002c",
+     "quantity": 4.002,
      "args": {}
     },
     {
@@ -503,33 +537,38 @@
    },
    "apps": [
     {
-     "label": "800c",
-     "quantity": 0.8,
+     "label": "701c",
+     "quantity": 0.701,
      "args": {}
     },
     {
-     "label": "1400c",
-     "quantity": 1.4,
+     "label": "1202c",
+     "quantity": 1.202,
      "args": {}
     },
     {
-     "label": "2000c",
-     "quantity": 2.0,
+     "label": "1703c",
+     "quantity": 1.703,
      "args": {}
     },
     {
-     "label": "2600c",
-     "quantity": 2.6,
+     "label": "2204c",
+     "quantity": 2.204,
      "args": {}
     },
     {
-     "label": "3300c",
-     "quantity": 3.3,
+     "label": "2756c",
+     "quantity": 2.756,
      "args": {}
     },
     {
-     "label": "4200c",
-     "quantity": 4.2,
+     "label": "3446c",
+     "quantity": 3.446,
+     "args": {}
+    },
+    {
+     "label": "4308c",
+     "quantity": 4.308,
      "args": {}
     },
     {
@@ -724,11 +763,6 @@
    },
    "apps": [
     {
-     "label": "5s",
-     "quantity": 5.0,
-     "args": {}
-    },
-    {
      "label": "6s",
      "quantity": 6.0,
      "args": {}
@@ -860,11 +894,6 @@
     "catalogue_price": 0.3
    },
    "apps": [
-    {
-     "label": "5s",
-     "quantity": 5.0,
-     "args": {}
-    },
     {
      "label": "6s",
      "quantity": 6.0,
@@ -1099,13 +1128,6 @@
     "catalogue_price": 0.85
    },
    "apps": [
-    {
-     "label": "720p5s",
-     "quantity": 5.0,
-     "args": {
-      "resolution": "720p"
-     }
-    },
     {
      "label": "720p6s",
      "quantity": 6.0,
@@ -1824,33 +1846,38 @@
      "args": {}
     },
     {
-     "label": "900c",
-     "quantity": 0.9,
+     "label": "712c",
+     "quantity": 0.712,
      "args": {}
     },
     {
-     "label": "1400c",
-     "quantity": 1.4,
+     "label": "1157c",
+     "quantity": 1.157,
      "args": {}
     },
     {
-     "label": "1900c",
-     "quantity": 1.9,
+     "label": "1602c",
+     "quantity": 1.602,
      "args": {}
     },
     {
-     "label": "2500c",
-     "quantity": 2.5,
+     "label": "2047c",
+     "quantity": 2.047,
      "args": {}
     },
     {
-     "label": "3200c",
-     "quantity": 3.2,
+     "label": "2560c",
+     "quantity": 2.56,
      "args": {}
     },
     {
-     "label": "4100c",
-     "quantity": 4.1,
+     "label": "3201c",
+     "quantity": 3.201,
+     "args": {}
+    },
+    {
+     "label": "4002c",
+     "quantity": 4.002,
      "args": {}
     },
     {
@@ -1886,88 +1913,93 @@
    },
    "apps": [
     {
-     "label": "200c",
-     "quantity": 0.2,
+     "label": "801c",
+     "quantity": 0.801,
      "args": {}
     },
     {
-     "label": "900c",
-     "quantity": 0.9,
+     "label": "1202c",
+     "quantity": 1.202,
      "args": {}
     },
     {
-     "label": "1400c",
-     "quantity": 1.4,
+     "label": "1603c",
+     "quantity": 1.603,
      "args": {}
     },
     {
-     "label": "1900c",
-     "quantity": 1.9,
+     "label": "2005c",
+     "quantity": 2.005,
      "args": {}
     },
     {
-     "label": "2500c",
-     "quantity": 2.5,
+     "label": "2507c",
+     "quantity": 2.507,
      "args": {}
     },
     {
-     "label": "3100c",
-     "quantity": 3.1,
+     "label": "2747c",
+     "quantity": 2.747,
      "args": {}
     },
     {
-     "label": "4000c",
-     "quantity": 4.0,
+     "label": "3435c",
+     "quantity": 3.435,
      "args": {}
     },
     {
-     "label": "5100c",
-     "quantity": 5.1,
+     "label": "4295c",
+     "quantity": 4.295,
      "args": {}
     },
     {
-     "label": "6500c",
-     "quantity": 6.5,
+     "label": "5370c",
+     "quantity": 5.37,
      "args": {}
     },
     {
-     "label": "8200c",
-     "quantity": 8.2,
+     "label": "6713c",
+     "quantity": 6.713,
      "args": {}
     },
     {
-     "label": "10300c",
-     "quantity": 10.3,
+     "label": "8392c",
+     "quantity": 8.392,
      "args": {}
     },
     {
-     "label": "13000c",
-     "quantity": 13.0,
+     "label": "10491c",
+     "quantity": 10.491,
      "args": {}
     },
     {
-     "label": "16300c",
-     "quantity": 16.3,
+     "label": "13115c",
+     "quantity": 13.115,
      "args": {}
     },
     {
-     "label": "20500c",
-     "quantity": 20.5,
+     "label": "16395c",
+     "quantity": 16.395,
      "args": {}
     },
     {
-     "label": "25700c",
-     "quantity": 25.7,
+     "label": "20495c",
+     "quantity": 20.495,
      "args": {}
     },
     {
-     "label": "32200c",
-     "quantity": 32.2,
+     "label": "25620c",
+     "quantity": 25.62,
      "args": {}
     },
     {
-     "label": "40300c",
-     "quantity": 40.3,
+     "label": "32026c",
+     "quantity": 32.026,
+     "args": {}
+    },
+    {
+     "label": "40033c",
+     "quantity": 40.033,
      "args": {}
     },
     {
@@ -2097,16 +2129,7 @@
     "price": 0.09,
     "catalogue_price": 0.07
    },
-   "apps": [
-    {
-     "label": "1k1x",
-     "quantity": 1.0,
-     "args": {
-      "num_images": 1,
-      "resolution": "1k"
-     }
-    }
-   ]
+   "apps": []
   },
   "grok-imagine-edit": {
    "unit": "image",
@@ -2185,13 +2208,6 @@
      "args": {}
     },
     {
-     "label": "720p6s",
-     "quantity": 6.0,
-     "args": {
-      "resolution": "720p"
-     }
-    },
-    {
      "label": "480p10s",
      "quantity": 10.0,
      "args": {
@@ -2199,22 +2215,8 @@
      }
     },
     {
-     "label": "720p7s",
-     "quantity": 7.0,
-     "args": {
-      "resolution": "720p"
-     }
-    },
-    {
      "label": "480p13s",
      "quantity": 13.0,
-     "args": {
-      "resolution": "480p"
-     }
-    },
-    {
-     "label": "c30",
-     "quantity": 15.0,
      "args": {
       "resolution": "480p"
      }
@@ -2664,43 +2666,43 @@
    },
    "apps": [
     {
-     "label": "400c",
-     "quantity": 0.4,
+     "label": "807c",
+     "quantity": 0.807,
      "args": {}
     },
     {
-     "label": "1800c",
-     "quantity": 1.8,
+     "label": "2141c",
+     "quantity": 2.141,
      "args": {}
     },
     {
-     "label": "3200c",
-     "quantity": 3.2,
+     "label": "3475c",
+     "quantity": 3.475,
      "args": {}
     },
     {
-     "label": "4600c",
-     "quantity": 4.6,
+     "label": "4809c",
+     "quantity": 4.809,
      "args": {}
     },
     {
-     "label": "6000c",
-     "quantity": 6.0,
+     "label": "6143c",
+     "quantity": 6.143,
      "args": {}
     },
     {
-     "label": "7600c",
-     "quantity": 7.6,
+     "label": "7680c",
+     "quantity": 7.68,
      "args": {}
     },
     {
-     "label": "9600c",
-     "quantity": 9.6,
+     "label": "9601c",
+     "quantity": 9.601,
      "args": {}
     },
     {
-     "label": "12100c",
-     "quantity": 12.1,
+     "label": "12002c",
+     "quantity": 12.002,
      "args": {}
     }
    ]
@@ -2846,13 +2848,6 @@
      "quantity": 7.0,
      "args": {
       "resolution": "480P"
-     }
-    },
-    {
-     "label": "768p5s",
-     "quantity": 5.0,
-     "args": {
-      "resolution": "768P"
      }
     },
     {
@@ -3702,33 +3697,33 @@
    },
    "apps": [
     {
-     "label": "80s",
-     "quantity": 80.0,
+     "label": "76s",
+     "quantity": 76.0,
      "args": {}
     },
     {
-     "label": "105s",
-     "quantity": 105.0,
+     "label": "96s",
+     "quantity": 96.0,
      "args": {}
     },
     {
-     "label": "135s",
-     "quantity": 135.0,
+     "label": "121s",
+     "quantity": 121.0,
      "args": {}
     },
     {
-     "label": "175s",
-     "quantity": 175.0,
+     "label": "152s",
+     "quantity": 152.0,
      "args": {}
     },
     {
-     "label": "225s",
-     "quantity": 225.0,
+     "label": "191s",
+     "quantity": 191.0,
      "args": {}
     },
     {
-     "label": "285s",
-     "quantity": 285.0,
+     "label": "240s",
+     "quantity": 240.0,
      "args": {}
     },
     {
@@ -4436,11 +4431,6 @@
    },
    "apps": [
     {
-     "label": "4s",
-     "quantity": 4.0,
-     "args": {}
-    },
-    {
      "label": "5s",
      "quantity": 5.0,
      "args": {},
@@ -4452,25 +4442,10 @@
      "args": {}
     },
     {
-     "label": "7s",
-     "quantity": 7.0,
-     "args": {}
-    },
-    {
      "label": "8s",
      "quantity": 8.0,
      "args": {},
      "phase1_max": 8.0
-    },
-    {
-     "label": "9s",
-     "quantity": 9.0,
-     "args": {}
-    },
-    {
-     "label": "10s",
-     "quantity": 10.0,
-     "args": {}
     },
     {
      "label": "11s",
@@ -4533,19 +4508,8 @@
      "args": {}
     },
     {
-     "label": "5s",
-     "quantity": 5.0,
-     "args": {},
-     "phase1_max": 5.0
-    },
-    {
      "label": "6s",
      "quantity": 6.0,
-     "args": {}
-    },
-    {
-     "label": "7s",
-     "quantity": 7.0,
      "args": {}
     },
     {
@@ -4557,11 +4521,6 @@
     {
      "label": "11s",
      "quantity": 11.0,
-     "args": {}
-    },
-    {
-     "label": "12s",
-     "quantity": 12.0,
      "args": {}
     },
     {
@@ -4615,20 +4574,10 @@
    },
    "apps": [
     {
-     "label": "4s",
-     "quantity": 4.0,
-     "args": {}
-    },
-    {
      "label": "5s",
      "quantity": 5.0,
      "args": {},
      "phase1_max": 5.0
-    },
-    {
-     "label": "6s",
-     "quantity": 6.0,
-     "args": {}
     },
     {
      "label": "7s",
@@ -4636,29 +4585,13 @@
      "args": {}
     },
     {
-     "label": "8s",
-     "quantity": 8.0,
-     "args": {},
-     "phase1_max": 8.0
-    },
-    {
      "label": "10s",
      "quantity": 10.0,
      "args": {}
     },
     {
-     "label": "12s",
-     "quantity": 12.0,
-     "args": {}
-    },
-    {
      "label": "13s",
      "quantity": 13.0,
-     "args": {}
-    },
-    {
-     "label": "14s",
-     "quantity": 14.0,
      "args": {}
     },
     {
@@ -4718,18 +4651,8 @@
      "args": {}
     },
     {
-     "label": "4s",
-     "quantity": 4.0,
-     "args": {}
-    },
-    {
      "label": "6s",
      "quantity": 6.0,
-     "args": {}
-    },
-    {
-     "label": "7s",
-     "quantity": 7.0,
      "args": {}
     },
     {
@@ -4739,23 +4662,8 @@
      "phase1_max": 8.0
     },
     {
-     "label": "9s",
-     "quantity": 9.0,
-     "args": {}
-    },
-    {
-     "label": "10s",
-     "quantity": 10.0,
-     "args": {}
-    },
-    {
      "label": "11s",
      "quantity": 11.0,
-     "args": {}
-    },
-    {
-     "label": "12s",
-     "quantity": 12.0,
      "args": {}
     },
     {
@@ -4808,11 +4716,6 @@
     "price": 0.42
    },
    "apps": [
-    {
-     "label": "4s",
-     "quantity": 4.0,
-     "args": {}
-    },
     {
      "label": "5s",
      "quantity": 5.0,
@@ -4953,18 +4856,8 @@
      "args": {}
     },
     {
-     "label": "7s",
-     "quantity": 7.0,
-     "args": {}
-    },
-    {
      "label": "8s",
      "quantity": 8.0,
-     "args": {}
-    },
-    {
-     "label": "10s",
-     "quantity": 10.0,
      "args": {}
     },
     {
@@ -5506,6 +5399,7 @@
    "unit": "second",
    "basis": "provider_published",
    "catalogue_per_call_usd": 0.053305,
+   "min_frames": 9,
    "rule": {
     "kind": "frames",
     "param": "num_frames",
@@ -5531,8 +5425,18 @@
    },
    "apps": [
     {
-     "label": "1s",
-     "quantity": 1.0,
+     "label": "c4",
+     "quantity": 0.75,
+     "args": {}
+    },
+    {
+     "label": "c7",
+     "quantity": 1.1666666666666667,
+     "args": {}
+    },
+    {
+     "label": "c9",
+     "quantity": 1.5833333333333333,
      "args": {}
     },
     {
@@ -5541,13 +5445,18 @@
      "args": {}
     },
     {
-     "label": "3s",
-     "quantity": 3.0,
+     "label": "c14",
+     "quantity": 2.5416666666666665,
      "args": {}
     },
     {
-     "label": "4s",
-     "quantity": 4.0,
+     "label": "c18",
+     "quantity": 3.2083333333333335,
+     "args": {}
+    },
+    {
+     "label": "c22",
+     "quantity": 4.041666666666667,
      "args": {}
     },
     {
@@ -5556,18 +5465,23 @@
      "args": {}
     },
     {
-     "label": "7s",
-     "quantity": 7.0,
+     "label": "c34",
+     "quantity": 6.333333333333333,
      "args": {}
     },
     {
-     "label": "9s",
-     "quantity": 9.0,
+     "label": "c43",
+     "quantity": 7.958333333333333,
      "args": {}
     },
     {
-     "label": "12s",
-     "quantity": 12.0,
+     "label": "c54",
+     "quantity": 9.958333333333334,
+     "args": {}
+    },
+    {
+     "label": "c67",
+     "quantity": 12.458333333333334,
      "args": {}
     },
     {
@@ -5581,6 +5495,7 @@
    "unit": "second",
    "basis": "provider_published",
    "catalogue_per_call_usd": 0.053305,
+   "min_frames": 9,
    "rule": {
     "kind": "frames",
     "param": "num_frames",
@@ -5609,6 +5524,7 @@
    "unit": "second",
    "basis": "provider_published",
    "catalogue_per_call_usd": 0.108831,
+   "min_frames": 9,
    "rule": {
     "kind": "frames",
     "param": "num_frames",
@@ -5630,8 +5546,18 @@
    },
    "apps": [
     {
-     "label": "1s",
-     "quantity": 1.0,
+     "label": "c4",
+     "quantity": 0.75,
+     "args": {}
+    },
+    {
+     "label": "c7",
+     "quantity": 1.1666666666666667,
+     "args": {}
+    },
+    {
+     "label": "c9",
+     "quantity": 1.5833333333333333,
      "args": {}
     },
     {
@@ -5640,33 +5566,43 @@
      "args": {}
     },
     {
-     "label": "3s",
-     "quantity": 3.0,
+     "label": "c14",
+     "quantity": 2.5416666666666665,
      "args": {}
     },
     {
-     "label": "4s",
-     "quantity": 4.0,
+     "label": "c18",
+     "quantity": 3.2083333333333335,
      "args": {}
     },
     {
-     "label": "c33",
-     "quantity": 6.041666666666667,
+     "label": "c22",
+     "quantity": 4.041666666666667,
      "args": {}
     },
     {
-     "label": "8s",
-     "quantity": 8.0,
+     "label": "c28",
+     "quantity": 5.083333333333333,
      "args": {}
     },
     {
-     "label": "11s",
-     "quantity": 11.0,
+     "label": "c33r2",
+     "quantity": 6.125,
      "args": {}
     },
     {
-     "label": "14s",
-     "quantity": 14.0,
+     "label": "c41",
+     "quantity": 7.666666666666667,
+     "args": {}
+    },
+    {
+     "label": "c52",
+     "quantity": 9.625,
+     "args": {}
+    },
+    {
+     "label": "c65",
+     "quantity": 12.041666666666666,
      "args": {}
     },
     {
@@ -5680,6 +5616,7 @@
    "unit": "second",
    "basis": "provider_published",
    "catalogue_per_call_usd": 0.059886,
+   "min_frames": 9,
    "rule": {
     "kind": "frames",
     "param": "num_frames",
@@ -5701,38 +5638,63 @@
    },
    "apps": [
     {
-     "label": "1s",
-     "quantity": 1.0,
+     "label": "c5",
+     "quantity": 0.7083333333333334,
      "args": {}
     },
     {
-     "label": "2s",
-     "quantity": 2.0,
+     "label": "c7",
+     "quantity": 1.0833333333333333,
      "args": {}
     },
     {
-     "label": "3s",
-     "quantity": 3.0,
+     "label": "c9",
+     "quantity": 1.4583333333333333,
      "args": {}
     },
     {
-     "label": "4s",
-     "quantity": 4.0,
+     "label": "c11",
+     "quantity": 1.8333333333333333,
      "args": {}
     },
     {
-     "label": "7s",
-     "quantity": 7.0,
+     "label": "c14",
+     "quantity": 2.3333333333333335,
      "args": {}
     },
     {
-     "label": "9s",
-     "quantity": 9.0,
+     "label": "c18",
+     "quantity": 2.9583333333333335,
      "args": {}
     },
     {
-     "label": "12s",
-     "quantity": 12.0,
+     "label": "c23",
+     "quantity": 3.7083333333333335,
+     "args": {}
+    },
+    {
+     "label": "c28",
+     "quantity": 4.666666666666667,
+     "args": {}
+    },
+    {
+     "label": "c38",
+     "quantity": 6.333333333333333,
+     "args": {}
+    },
+    {
+     "label": "c48",
+     "quantity": 7.958333333333333,
+     "args": {}
+    },
+    {
+     "label": "c60",
+     "quantity": 9.958333333333334,
+     "args": {}
+    },
+    {
+     "label": "c75",
+     "quantity": 12.458333333333334,
      "args": {}
     },
     {
@@ -5746,6 +5708,7 @@
    "unit": "second",
    "basis": "provider_published",
    "catalogue_per_call_usd": 0.059886,
+   "min_frames": 9,
    "rule": {
     "kind": "frames",
     "param": "num_frames",
@@ -5770,6 +5733,7 @@
    "unit": "second",
    "basis": "provider_published",
    "catalogue_per_call_usd": 0.053305,
+   "min_frames": 9,
    "rule": {
     "kind": "frames",
     "param": "num_frames",
@@ -5791,8 +5755,18 @@
    },
    "apps": [
     {
-     "label": "c6",
-     "quantity": 1.0416666666666667,
+     "label": "c4",
+     "quantity": 0.75,
+     "args": {}
+    },
+    {
+     "label": "c7",
+     "quantity": 1.1666666666666667,
+     "args": {}
+    },
+    {
+     "label": "c9",
+     "quantity": 1.5833333333333333,
      "args": {}
     },
     {
@@ -5801,8 +5775,13 @@
      "args": {}
     },
     {
-     "label": "c17",
-     "quantity": 3.0416666666666665,
+     "label": "c14",
+     "quantity": 2.5416666666666665,
+     "args": {}
+    },
+    {
+     "label": "c18",
+     "quantity": 3.2083333333333335,
      "args": {}
     },
     {
@@ -5816,8 +5795,13 @@
      "args": {}
     },
     {
-     "label": "8s",
-     "quantity": 8.0,
+     "label": "c41",
+     "quantity": 7.583333333333333,
+     "args": {}
+    },
+    {
+     "label": "c49",
+     "quantity": 9.041666666666666,
      "args": {}
     },
     {
@@ -5826,8 +5810,8 @@
      "args": {}
     },
     {
-     "label": "13s",
-     "quantity": 13.0,
+     "label": "c68",
+     "quantity": 12.583333333333334,
      "args": {}
     },
     {
@@ -5841,6 +5825,7 @@
    "unit": "second",
    "basis": "provider_published",
    "catalogue_per_call_usd": 0.053305,
+   "min_frames": 9,
    "rule": {
     "kind": "frames",
     "param": "num_frames",
@@ -5865,6 +5850,7 @@
    "unit": "second",
    "basis": "provider_published",
    "catalogue_per_call_usd": 0.053305,
+   "min_frames": 9,
    "rule": {
     "kind": "frames",
     "param": "num_frames",
@@ -5886,8 +5872,18 @@
    },
    "apps": [
     {
-     "label": "1s",
-     "quantity": 1.0,
+     "label": "c4",
+     "quantity": 0.75,
+     "args": {}
+    },
+    {
+     "label": "c7",
+     "quantity": 1.1666666666666667,
+     "args": {}
+    },
+    {
+     "label": "c9",
+     "quantity": 1.5833333333333333,
      "args": {}
     },
     {
@@ -5896,28 +5892,38 @@
      "args": {}
     },
     {
-     "label": "3s",
-     "quantity": 3.0,
+     "label": "c14",
+     "quantity": 2.5416666666666665,
      "args": {}
     },
     {
-     "label": "4s",
-     "quantity": 4.0,
+     "label": "c18",
+     "quantity": 3.2083333333333335,
      "args": {}
     },
     {
-     "label": "7s",
-     "quantity": 7.0,
+     "label": "c22",
+     "quantity": 4.041666666666667,
      "args": {}
     },
     {
-     "label": "9s",
-     "quantity": 9.0,
+     "label": "c34",
+     "quantity": 6.333333333333333,
      "args": {}
     },
     {
-     "label": "12s",
-     "quantity": 12.0,
+     "label": "c43",
+     "quantity": 7.958333333333333,
+     "args": {}
+    },
+    {
+     "label": "c54",
+     "quantity": 9.958333333333334,
+     "args": {}
+    },
+    {
+     "label": "c67",
+     "quantity": 12.458333333333334,
      "args": {}
     },
     {
@@ -5931,6 +5937,7 @@
    "unit": "second",
    "basis": "provider_published",
    "catalogue_per_call_usd": 0.053305,
+   "min_frames": 9,
    "rule": {
     "kind": "frames",
     "param": "num_frames",
@@ -5952,8 +5959,18 @@
    },
    "apps": [
     {
-     "label": "1s",
-     "quantity": 1.0,
+     "label": "c4",
+     "quantity": 0.75,
+     "args": {}
+    },
+    {
+     "label": "c7",
+     "quantity": 1.1666666666666667,
+     "args": {}
+    },
+    {
+     "label": "c9",
+     "quantity": 1.5833333333333333,
      "args": {}
     },
     {
@@ -5962,28 +5979,38 @@
      "args": {}
     },
     {
-     "label": "3s",
-     "quantity": 3.0,
+     "label": "c14",
+     "quantity": 2.5416666666666665,
      "args": {}
     },
     {
-     "label": "4s",
-     "quantity": 4.0,
+     "label": "c18",
+     "quantity": 3.2083333333333335,
      "args": {}
     },
     {
-     "label": "7s",
-     "quantity": 7.0,
+     "label": "c22",
+     "quantity": 4.041666666666667,
      "args": {}
     },
     {
-     "label": "9s",
-     "quantity": 9.0,
+     "label": "c34",
+     "quantity": 6.333333333333333,
      "args": {}
     },
     {
-     "label": "12s",
-     "quantity": 12.0,
+     "label": "c43",
+     "quantity": 7.958333333333333,
+     "args": {}
+    },
+    {
+     "label": "c54",
+     "quantity": 9.958333333333334,
+     "args": {}
+    },
+    {
+     "label": "c67",
+     "quantity": 12.458333333333334,
      "args": {}
     },
     {
@@ -5997,6 +6024,7 @@
    "unit": "second",
    "basis": "provider_published",
    "catalogue_per_call_usd": 0.053305,
+   "min_frames": 9,
    "rule": {
     "kind": "frames",
     "param": "num_frames",
@@ -6021,6 +6049,7 @@
    "unit": "second",
    "basis": "provider_published",
    "catalogue_per_call_usd": 0.053305,
+   "min_frames": 9,
    "rule": {
     "kind": "frames",
     "param": "num_frames",
@@ -6042,8 +6071,18 @@
    },
    "apps": [
     {
-     "label": "c6",
-     "quantity": 1.0416666666666667,
+     "label": "c4",
+     "quantity": 0.75,
+     "args": {}
+    },
+    {
+     "label": "c7",
+     "quantity": 1.1666666666666667,
+     "args": {}
+    },
+    {
+     "label": "c9",
+     "quantity": 1.5833333333333333,
      "args": {}
     },
     {
@@ -6052,8 +6091,13 @@
      "args": {}
     },
     {
-     "label": "c17",
-     "quantity": 3.0416666666666665,
+     "label": "c14",
+     "quantity": 2.5416666666666665,
+     "args": {}
+    },
+    {
+     "label": "c18",
+     "quantity": 3.2083333333333335,
      "args": {}
     },
     {
@@ -6067,6 +6111,11 @@
      "args": {}
     },
     {
+     "label": "c41",
+     "quantity": 7.583333333333333,
+     "args": {}
+    },
+    {
      "label": "c43",
      "quantity": 8.041666666666666,
      "args": {}
@@ -6077,8 +6126,8 @@
      "args": {}
     },
     {
-     "label": "13s",
-     "quantity": 13.0,
+     "label": "c68",
+     "quantity": 12.583333333333334,
      "args": {}
     },
     {
@@ -6092,6 +6141,7 @@
    "unit": "second",
    "basis": "provider_published",
    "catalogue_per_call_usd": 0.053305,
+   "min_frames": 9,
    "rule": {
     "kind": "frames",
     "param": "num_frames",
@@ -6218,13 +6268,18 @@
    },
    "apps": [
     {
-     "label": "c120",
+     "label": "c100",
      "quantity": 1.0,
      "args": {
-      "enable_animation": false,
-      "enable_rigging": false,
-      "should_texture": true,
-      "ultra_mode": false
+      "enable_rigging": true,
+      "should_texture": false
+     }
+    },
+    {
+     "label": "c132",
+     "quantity": 1.0,
+     "args": {
+      "enable_animation": true
      }
     }
    ]
@@ -6269,6 +6324,14 @@
     "catalogue_price": 0.8
    },
    "apps": [
+    {
+     "label": "c100",
+     "quantity": 1.0,
+     "args": {
+      "enable_rigging": true,
+      "should_texture": false
+     }
+    },
     {
      "label": "c152",
      "quantity": 1.0,
@@ -6423,66 +6486,111 @@
      }
     },
     {
-     "label": "2k1s",
+     "label": "c14",
      "quantity": 1.0,
+     "args": {
+      "reference_image_urls": [
+       "x",
+       "x",
+       "x",
+       "x",
+       "x",
+       "x"
+      ],
+      "resolution": "768P"
+     }
+    },
+    {
+     "label": "c22",
+     "quantity": 1.0,
+     "args": {
+      "reference_image_urls": [
+       "x",
+       "x",
+       "x",
+       "x",
+       "x",
+       "x",
+       "x"
+      ],
+      "resolution": "768P"
+     }
+    },
+    {
+     "label": "2k3s",
+     "quantity": 3.0,
      "args": {}
     },
     {
-     "label": "768p3s",
-     "quantity": 3.0,
+     "label": "c50",
+     "quantity": 2.0,
      "args": {
-      "resolution": "768P"
-     }
-    },
-    {
-     "label": "768p7s",
-     "quantity": 7.0,
-     "args": {
-      "resolution": "768P"
-     }
-    },
-    {
-     "label": "768p10s",
-     "quantity": 10.0,
-     "args": {
-      "resolution": "768P"
+      "reference_image_urls": [
+       "x",
+       "x",
+       "x",
+       "x",
+       "x",
+       "x",
+       "x",
+       "x"
+      ]
      }
     },
     {
      "label": "2k5s",
      "quantity": 5.0,
-     "args": {
-      "resolution": "2K"
-     }
+     "args": {}
     },
     {
-     "label": "768p12s",
-     "quantity": 12.0,
+     "label": "2k6s",
+     "quantity": 6.0,
+     "args": {}
+    },
+    {
+     "label": "c98",
+     "quantity": 11.0,
      "args": {
+      "reference_image_urls": [
+       "x",
+       "x",
+       "x",
+       "x",
+       "x",
+       "x",
+       "x",
+       "x",
+       "x"
+      ],
       "resolution": "768P"
      }
     },
     {
-     "label": "2k7s",
+     "label": "c123",
      "quantity": 7.0,
-     "args": {}
+     "args": {
+      "reference_image_urls": [
+       "x",
+       "x",
+       "x",
+       "x",
+       "x",
+       "x",
+       "x",
+       "x",
+       "x"
+      ]
+     }
     },
     {
-     "label": "2k10s",
-     "quantity": 10.0,
-     "args": {}
-    },
-    {
-     "label": "2k13s",
-     "quantity": 13.0,
+     "label": "2k12s",
+     "quantity": 12.0,
      "args": {}
     },
     {
      "label": "2k15s",
      "quantity": 15.0,
-     "args": {
-      "resolution": "2K"
-     }
+     "args": {}
     },
     {
      "label": "c227",
@@ -6627,8 +6735,13 @@
      "args": {}
     },
     {
-     "label": "25s",
-     "quantity": 25.0,
+     "label": "21s",
+     "quantity": 21.0,
+     "args": {}
+    },
+    {
+     "label": "32s",
+     "quantity": 32.0,
      "args": {}
     },
     {
@@ -6637,33 +6750,33 @@
      "args": {}
     },
     {
-     "label": "55s",
-     "quantity": 55.0,
+     "label": "51s",
+     "quantity": 51.0,
      "args": {}
     },
     {
-     "label": "80s",
-     "quantity": 80.0,
+     "label": "76s",
+     "quantity": 76.0,
      "args": {}
     },
     {
-     "label": "100s",
-     "quantity": 100.0,
+     "label": "96s",
+     "quantity": 96.0,
      "args": {}
     },
     {
-     "label": "130s",
-     "quantity": 130.0,
+     "label": "121s",
+     "quantity": 121.0,
      "args": {}
     },
     {
-     "label": "165s",
-     "quantity": 165.0,
+     "label": "152s",
+     "quantity": 152.0,
      "args": {}
     },
     {
-     "label": "210s",
-     "quantity": 210.0,
+     "label": "191s",
+     "quantity": 191.0,
      "args": {}
     },
     {
@@ -6706,29 +6819,13 @@
      "args": {}
     },
     {
-     "label": "3s",
-     "quantity": 3.0,
-     "args": {}
-    },
-    {
      "label": "4s",
      "quantity": 4.0,
      "args": {}
     },
     {
-     "label": "5s",
-     "quantity": 5.0,
-     "args": {},
-     "phase1_max": 5.0
-    },
-    {
      "label": "6s",
      "quantity": 6.0,
-     "args": {}
-    },
-    {
-     "label": "8s",
-     "quantity": 8.0,
      "args": {}
     },
     {
@@ -6739,11 +6836,6 @@
     {
      "label": "13s",
      "quantity": 13.0,
-     "args": {}
-    },
-    {
-     "label": "14s",
-     "quantity": 14.0,
      "args": {}
     },
     {
@@ -6962,11 +7054,6 @@
     {
      "label": "4s",
      "quantity": 4.0,
-     "args": {}
-    },
-    {
-     "label": "5s",
-     "quantity": 5.0,
      "args": {}
     },
     {
@@ -7989,22 +8076,8 @@
      }
     },
     {
-     "label": "480p6s",
-     "quantity": 6.0,
-     "args": {
-      "resolution": "480p"
-     }
-    },
-    {
      "label": "480p7s",
      "quantity": 7.0,
-     "args": {
-      "resolution": "480p"
-     }
-    },
-    {
-     "label": "480p8s",
-     "quantity": 8.0,
      "args": {
       "resolution": "480p"
      }
@@ -8024,39 +8097,10 @@
      }
     },
     {
-     "label": "10s",
-     "quantity": 10.0,
-     "args": {
-      "resolution": "480p"
-     },
-     "phase1_max": 10.0
-    },
-    {
-     "label": "720p5s",
-     "quantity": 5.0,
-     "args": {
-      "resolution": "720p"
-     }
-    },
-    {
      "label": "480p12s",
      "quantity": 12.0,
      "args": {
       "resolution": "480p"
-     }
-    },
-    {
-     "label": "720p6s",
-     "quantity": 6.0,
-     "args": {
-      "resolution": "720p"
-     }
-    },
-    {
-     "label": "720p7s",
-     "quantity": 7.0,
-     "args": {
-      "resolution": "720p"
      }
     },
     {
@@ -8067,32 +8111,10 @@
      }
     },
     {
-     "label": "720p8s",
-     "quantity": 8.0,
-     "args": {
-      "resolution": "720p"
-     }
-    },
-    {
-     "label": "720p9s",
-     "quantity": 9.0,
-     "args": {
-      "resolution": "720p"
-     }
-    },
-    {
-     "label": "20s",
+     "label": "c442",
      "quantity": 20.0,
      "args": {
       "resolution": "480p"
-     },
-     "phase1_max": 20.0
-    },
-    {
-     "label": "720p10s",
-     "quantity": 10.0,
-     "args": {
-      "resolution": "720p"
      }
     },
     {
@@ -8120,20 +8142,7 @@
      "quantity": 30.0,
      "args": {}
     }
-   ],
-   "phase1_rule": {
-    "kind": "duration",
-    "param": "duration",
-    "default": "auto",
-    "auto": 30.0,
-    "tier": {
-     "param": "resolution",
-     "allowed": [
-      "480p"
-     ],
-     "default": "480p"
-    }
-   }
+   ]
   },
   "seedance-25-ref2v": {
    "unit": "second",
@@ -8203,13 +8212,6 @@
     {
      "label": "480p4s",
      "quantity": 4.0,
-     "args": {
-      "resolution": "480p"
-     }
-    },
-    {
-     "label": "480p5s",
-     "quantity": 5.0,
      "args": {
       "resolution": "480p"
      }
@@ -8354,13 +8356,6 @@
      }
     },
     {
-     "label": "480p8s",
-     "quantity": 8.0,
-     "args": {
-      "resolution": "480p"
-     }
-    },
-    {
      "label": "720p5s",
      "quantity": 5.0,
      "args": {}
@@ -8370,13 +8365,6 @@
      "quantity": 13.0,
      "args": {
       "resolution": "480p"
-     }
-    },
-    {
-     "label": "720p7s",
-     "quantity": 7.0,
-     "args": {
-      "resolution": "720p"
      }
     },
     {
@@ -8603,11 +8591,6 @@
    },
    "apps": [
     {
-     "label": "4s",
-     "quantity": 4.0,
-     "args": {}
-    },
-    {
      "label": "c76",
      "quantity": 5.0,
      "args": {}
@@ -8619,18 +8602,8 @@
      "phase1_max": 8.0
     },
     {
-     "label": "10s",
-     "quantity": 10.0,
-     "args": {}
-    },
-    {
      "label": "11s",
      "quantity": 11.0,
-     "args": {}
-    },
-    {
-     "label": "12s",
-     "quantity": 12.0,
      "args": {}
     },
     {
@@ -8689,11 +8662,6 @@
     {
      "label": "4s",
      "quantity": 4.0,
-     "args": {}
-    },
-    {
-     "label": "5s",
-     "quantity": 5.0,
      "args": {}
     },
     {
@@ -8821,8 +8789,13 @@
      "args": {}
     },
     {
-     "label": "20s",
-     "quantity": 20.0,
+     "label": "22s",
+     "quantity": 22.0,
+     "args": {}
+    },
+    {
+     "label": "37s",
+     "quantity": 37.0,
      "args": {}
     },
     {
@@ -8831,18 +8804,18 @@
      "args": {}
     },
     {
-     "label": "50s",
-     "quantity": 50.0,
+     "label": "51s",
+     "quantity": 51.0,
      "args": {}
     },
     {
-     "label": "61s",
-     "quantity": 61.0,
+     "label": "64s",
+     "quantity": 64.0,
      "args": {}
     },
     {
-     "label": "80s",
-     "quantity": 80.0,
+     "label": "81s",
+     "quantity": 81.0,
      "args": {}
     },
     {
@@ -8856,33 +8829,33 @@
      "args": {}
     },
     {
-     "label": "160s",
-     "quantity": 160.0,
+     "label": "158s",
+     "quantity": 158.0,
      "args": {}
     },
     {
-     "label": "190s",
-     "quantity": 190.0,
+     "label": "196s",
+     "quantity": 196.0,
      "args": {}
     },
     {
-     "label": "240s",
-     "quantity": 240.0,
+     "label": "245s",
+     "quantity": 245.0,
      "args": {}
     },
     {
-     "label": "310s",
-     "quantity": 310.0,
+     "label": "307s",
+     "quantity": 307.0,
      "args": {}
     },
     {
-     "label": "390s",
-     "quantity": 390.0,
+     "label": "384s",
+     "quantity": 384.0,
      "args": {}
     },
     {
-     "label": "490s",
-     "quantity": 490.0,
+     "label": "481s",
+     "quantity": 481.0,
      "args": {}
     },
     {
@@ -8932,8 +8905,8 @@
      "args": {}
     },
     {
-     "label": "5s",
-     "quantity": 5.0,
+     "label": "7s",
+     "quantity": 7.0,
      "args": {}
     },
     {
@@ -8942,38 +8915,53 @@
      "args": {}
     },
     {
-     "label": "15s",
-     "quantity": 15.0,
+     "label": "13s",
+     "quantity": 13.0,
      "args": {}
     },
     {
-     "label": "25s",
-     "quantity": 25.0,
+     "label": "17s",
+     "quantity": 17.0,
      "args": {}
     },
     {
-     "label": "35s",
-     "quantity": 35.0,
+     "label": "22s",
+     "quantity": 22.0,
      "args": {}
     },
     {
-     "label": "50s",
-     "quantity": 50.0,
+     "label": "28s",
+     "quantity": 28.0,
      "args": {}
     },
     {
-     "label": "65s",
-     "quantity": 65.0,
+     "label": "36s",
+     "quantity": 36.0,
      "args": {}
     },
     {
-     "label": "85s",
-     "quantity": 85.0,
+     "label": "46s",
+     "quantity": 46.0,
      "args": {}
     },
     {
-     "label": "110s",
-     "quantity": 110.0,
+     "label": "58s",
+     "quantity": 58.0,
+     "args": {}
+    },
+    {
+     "label": "73s",
+     "quantity": 73.0,
+     "args": {}
+    },
+    {
+     "label": "92s",
+     "quantity": 92.0,
+     "args": {}
+    },
+    {
+     "label": "116s",
+     "quantity": 116.0,
      "args": {}
     },
     {
@@ -9407,63 +9395,68 @@
    },
    "apps": [
     {
-     "label": "1s",
-     "quantity": 1.0,
+     "label": "97s",
+     "quantity": 97.0,
      "args": {}
     },
     {
-     "label": "180s",
-     "quantity": 180.0,
+     "label": "193s",
+     "quantity": 193.0,
      "args": {}
     },
     {
-     "label": "300s",
-     "quantity": 300.0,
+     "label": "289s",
+     "quantity": 289.0,
      "args": {}
     },
     {
-     "label": "420s",
-     "quantity": 420.0,
+     "label": "385s",
+     "quantity": 385.0,
      "args": {}
     },
     {
-     "label": "540s",
-     "quantity": 540.0,
+     "label": "482s",
+     "quantity": 482.0,
      "args": {}
     },
     {
-     "label": "720s",
-     "quantity": 720.0,
+     "label": "603s",
+     "quantity": 603.0,
      "args": {}
     },
     {
-     "label": "960s",
-     "quantity": 960.0,
+     "label": "754s",
+     "quantity": 754.0,
      "args": {}
     },
     {
-     "label": "1260s",
-     "quantity": 1260.0,
+     "label": "943s",
+     "quantity": 943.0,
      "args": {}
     },
     {
-     "label": "1620s",
-     "quantity": 1620.0,
+     "label": "1179s",
+     "quantity": 1179.0,
      "args": {}
     },
     {
-     "label": "2040s",
-     "quantity": 2040.0,
+     "label": "1474s",
+     "quantity": 1474.0,
      "args": {}
     },
     {
-     "label": "2580s",
-     "quantity": 2580.0,
+     "label": "1843s",
+     "quantity": 1843.0,
      "args": {}
     },
     {
-     "label": "3240s",
-     "quantity": 3240.0,
+     "label": "2304s",
+     "quantity": 2304.0,
+     "args": {}
+    },
+    {
+     "label": "2881s",
+     "quantity": 2881.0,
      "args": {}
     }
    ]
@@ -9600,14 +9593,6 @@
      "args": {}
     },
     {
-     "label": "8s",
-     "quantity": 8.0,
-     "args": {
-      "resolution": "1080p"
-     },
-     "phase1_max": 8.0
-    },
-    {
      "label": "4k6s",
      "quantity": 6.0,
      "args": {
@@ -9621,20 +9606,7 @@
       "resolution": "4k"
      }
     }
-   ],
-   "phase1_rule": {
-    "kind": "duration",
-    "param": "duration",
-    "default": "8s",
-    "tier": {
-     "param": "resolution",
-     "allowed": [
-      "1080p",
-      "720p"
-     ],
-     "default": "1080p"
-    }
-   }
+   ]
   },
   "veo-t2v": {
    "unit": "second",
@@ -9678,14 +9650,6 @@
      "args": {}
     },
     {
-     "label": "8s",
-     "quantity": 8.0,
-     "args": {
-      "resolution": "1080p"
-     },
-     "phase1_max": 8.0
-    },
-    {
      "label": "4k4s",
      "quantity": 4.0,
      "args": {
@@ -9706,20 +9670,7 @@
       "resolution": "4k"
      }
     }
-   ],
-   "phase1_rule": {
-    "kind": "duration",
-    "param": "duration",
-    "default": "8s",
-    "tier": {
-     "param": "resolution",
-     "allowed": [
-      "1080p",
-      "720p"
-     ],
-     "default": "1080p"
-    }
-   }
+   ]
   },
   "veo-transition": {
    "unit": "second",
@@ -9762,14 +9713,6 @@
      "args": {}
     },
     {
-     "label": "8s",
-     "quantity": 8.0,
-     "args": {
-      "resolution": "1080p"
-     },
-     "phase1_max": 8.0
-    },
-    {
      "label": "4k6s",
      "quantity": 6.0,
      "args": {
@@ -9783,20 +9726,7 @@
       "resolution": "4k"
      }
     }
-   ],
-   "phase1_rule": {
-    "kind": "duration",
-    "param": "duration",
-    "default": "8s",
-    "tier": {
-     "param": "resolution",
-     "allowed": [
-      "1080p",
-      "720p"
-     ],
-     "default": "1080p"
-    }
-   }
+   ]
   },
   "void-inpaint": {
    "unit": "video",
@@ -9840,6 +9770,7 @@
    "unit": "second",
    "basis": "provider_published",
    "catalogue_per_call_usd": 0.1,
+   "min_frames": 17,
    "rule": {
     "kind": "frames",
     "param": "num_frames",
@@ -9861,28 +9792,43 @@
    },
    "apps": [
     {
-     "label": "1s",
-     "quantity": 1.0,
+     "label": "c14",
+     "quantity": 1.3125,
      "args": {}
     },
     {
-     "label": "2s",
-     "quantity": 2.0,
+     "label": "c17",
+     "quantity": 1.6875,
      "args": {}
     },
     {
-     "label": "3s",
-     "quantity": 3.0,
+     "label": "c22",
+     "quantity": 2.1875,
      "args": {}
     },
     {
-     "label": "5s",
-     "quantity": 5.0,
+     "label": "c29",
+     "quantity": 2.8125,
      "args": {}
     },
     {
-     "label": "7s",
-     "quantity": 7.0,
+     "label": "c36",
+     "quantity": 3.5625,
+     "args": {}
+    },
+    {
+     "label": "c45",
+     "quantity": 4.5,
+     "args": {}
+    },
+    {
+     "label": "c64",
+     "quantity": 6.375,
+     "args": {}
+    },
+    {
+     "label": "8s",
+     "quantity": 8.0,
      "args": {}
     },
     {
@@ -9896,6 +9842,7 @@
    "unit": "second",
    "basis": "provider_published",
    "catalogue_per_call_usd": 0.10625,
+   "min_frames": 17,
    "rule": {
     "kind": "frames",
     "param": "num_frames",
@@ -9917,28 +9864,43 @@
    },
    "apps": [
     {
-     "label": "1s",
-     "quantity": 1.0,
+     "label": "c14",
+     "quantity": 1.3125,
      "args": {}
     },
     {
-     "label": "2s",
-     "quantity": 2.0,
+     "label": "c17",
+     "quantity": 1.6875,
      "args": {}
     },
     {
-     "label": "3s",
-     "quantity": 3.0,
+     "label": "c22",
+     "quantity": 2.1875,
      "args": {}
     },
     {
-     "label": "5s",
-     "quantity": 5.0,
+     "label": "c29",
+     "quantity": 2.8125,
      "args": {}
     },
     {
-     "label": "7s",
-     "quantity": 7.0,
+     "label": "c36",
+     "quantity": 3.5625,
+     "args": {}
+    },
+    {
+     "label": "c45",
+     "quantity": 4.5,
+     "args": {}
+    },
+    {
+     "label": "c64",
+     "quantity": 6.375,
+     "args": {}
+    },
+    {
+     "label": "8s",
+     "quantity": 8.0,
      "args": {}
     },
     {

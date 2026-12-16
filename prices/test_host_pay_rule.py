@@ -45,11 +45,13 @@ def test_every_job_size_of_every_model_runs_within_the_rule(cap):
 
 
 def test_every_size_priced_offered_model_is_held_to_the_rule():
-    """99 models: every offered model whose cost depends on the job size, Nano Banana 3 aside; none is left over."""
-    assert len(RULED) == RUNGS["_placement"]["rule"]["met"] == 99
+    """101 models: every offered model whose cost depends on the job size or its options, Nano Banana 3 aside; none
+    is left over."""
+    assert len(RULED) == RUNGS["_placement"]["rule"]["met"] == 101
     assert "left_over" not in RUNGS["_placement"]["rule"]
     for cap in ("kling-45-t2v", "kling-45-i2v", "happywan-t2v", "happywan-i2v", "happywan-edit", "happywan-extend",
-                "happywan-ref2v", "seedance-25-i2v", "kling-o3-i2v", "minimax-music-3"):
+                "happywan-ref2v", "seedance-25-i2v", "kling-o3-i2v", "minimax-music-3", "meshy-v7-i3d",
+                "meshy-v7-mv3d"):
         assert cap in RULED, cap
 
 
@@ -110,3 +112,46 @@ def test_happywan_edit_480p_with_a_6_second_input_lands_on_a_480p_rung_near_its_
     assert reason is None and quantity == pytest.approx(12.16) and cost == pytest.approx(0.608)
     name, price = sv.covering("happywan-edit", e, cost)[0]
     assert name.startswith("happywan-edit--480p") and price <= br.rule_bound(cost)
+
+
+# Review 2026-12-16: the rule was held on a coarse grid (every 100 characters, every whole second of a frame model,
+# every 5/10/60 s above a minute, no options or extra items), and 2,000+ real job sizes broke it. Each case below broke
+# it on f760787; the brute-force walk that found them recomputes the cost from the cost block, not from rule_jobs.
+@pytest.mark.parametrize("cap,args,measured", [
+    ("chatterbox-tts", {"text": "x" * 1201}, None),          # paid $0.0525 for $0.030025
+    ("gemini-tts", {"prompt": "x" * 401}, None),
+    ("ltx-q-t2v", {"num_frames": 25}, None),                  # 25 frames (fal allows 9+): paid the 2 s app
+    ("wan-22-t2v-lora", {"num_frames": 17}, None),            # fal's minimum
+    ("wan-22-t2v-lora", {"num_frames": 18}, None),
+    ("cosmos-3-i2v", {"num_frames": 25}, None),
+    ("minimax-music-3", {"duration": 11}, None),              # between the 5 s grid points
+    ("sonilo-t2m", {"duration": 21}, None),
+    ("heygen-filler-removal", {"video_url": "u"}, {"video_url": 61}),
+    ("veed-clean-audio", {"audio_url": "u"}, {"audio_url": 61}),
+    ("meshy-v7-i3d", {"should_texture": False}, None),        # an option: $0.80 paid the $1.20 app
+    ("meshy-v7-i3d", {"enable_animation": True}, None),
+    ("meshy-v7-mv3d", {"should_texture": False}, None),
+    ("minimax-h3-ref2v", {"resolution": "768P", "duration": 1, "reference_image_urls": ["x"] * 6}, None),
+])
+def test_a_job_between_the_old_grid_points_or_with_an_option_runs_within_the_rule(cap, args, measured):
+    e = MODELS[cap]
+    cost, _, reason = sv.request_cost(e["size"], sv.fal_arguments(e, args), measured=measured)
+    assert reason is None, (cap, reason)
+    assert sv.covering(cap, e, cost)[0][1] <= br.rule_bound(cost) + 1e-9, (cap, cost, sv.covering(cap, e, cost)[0])
+
+
+@pytest.mark.parametrize("cap", sorted(c for c in RULED if PRICED[c]["rule"]["kind"] == "characters"))
+def test_every_character_count_of_a_tts_model_runs_within_the_rule(cap):
+    e = MODELS[cap]
+    param = PRICED[cap]["rule"]["param"]
+    for n in range(1, int(PRICED[cap]["max"] * 1000) + 1):
+        cost = sv.request_cost(e["size"], {param: "x" * n})[0]
+        assert sv.covering(cap, e, cost)[0][1] <= br.rule_bound(cost) + 1e-9, (cap, n)
+
+
+def test_frames_are_checked_from_fals_minimum_and_ltx_15s_is_covered():
+    assert PRICED["ltx-q-t2v"]["min_frames"] == 9 and PRICED["wan-22-t2v-lora"]["min_frames"] == 17
+    e = MODELS["ltx-q-t2v"]
+    cost, q, reason = sv.request_cost(e["size"], {"num_frames": 361})
+    assert reason is None and q == pytest.approx(361 / 24)
+    assert sv.covering("ltx-q-t2v", e, cost)[0][1] <= br.rule_bound(cost) + 1e-9
