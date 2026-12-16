@@ -192,3 +192,19 @@ async def test_without_a_catalog_the_shared_app_registers(monkeypatch):
         assert node.prices() == {fal_app.APP_ID: 0.5}
     finally:
         await client.close()
+
+
+@pytest.mark.asyncio
+async def test_a_stopped_o2r_reader_is_read_again_on_the_next_heartbeat(host, caplog):
+    """The gateway reader gives up after a few failed reads; every app's sessions come on this one channel."""
+    node, runner, sessions, *_ = host
+    (url, start), = node.opened
+    assert start == 0
+    node.last_reader.stopped = True
+    with caplog.at_level("WARNING", logger="fal-app"):
+        await runner.heartbeat()
+    assert node.opened == [(url, 0), (url, -2)] and "reading the channel again" in caplog.text
+    await runner.heartbeat()
+    assert len(node.opened) == 2  # a running reader is kept
+    await node.reserve(fal_app.APP_PREFIX + SIZE_APP, "after-blip")
+    assert "after-blip" in sessions.jobs

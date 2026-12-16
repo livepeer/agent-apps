@@ -133,9 +133,16 @@ class MultiAppRunner:
             self.ids[name] = app["id"]
         self._names = {app_id: name for name, app_id in self.ids.items()}
         url = (data.get("o2r") or {}).get("url")
-        if url and url != self._o2r_url:
+        if url and (url != self._o2r_url or not self._reader_running()):
+            # The gateway's reader ends for good after a few failed reads (a node blip). Every app's sessions arrive
+            # on this one channel, so a reader that stopped on the same channel reads it again from its latest
+            # event (-2; replaying a reserve or release is harmless) instead of leaving every app deaf.
+            same = url == self._o2r_url
+            if same:
+                log.warning("O2R reader of runner %s stopped; reading the channel again", self.runner_id)
             await self._close_reader()
-            self._o2r_url, self._reader = url, self._reader_factory(url, start_seq=0, on_event=self._on_o2r)
+            self._o2r_url = url
+            self._reader = self._reader_factory(url, start_seq=-2 if same else 0, on_event=self._on_o2r)
 
     async def _on_o2r(self, message: dict) -> None:
         event, sid, name = message.get("event"), message.get("session"), self._names.get(message.get("app_id"))
@@ -168,6 +175,10 @@ class MultiAppRunner:
         path = f"/runner/{quote(self.ids[name], safe='')}/session/{quote(session_id, safe='')}/stop"
         await self._post(path, {}, token, header="Livepeer-Session-Token")
         self._tokens.pop(session_id, None)
+
+    def _reader_running(self) -> bool:
+        task = self._reader.callback_task() if self._reader is not None else None
+        return task is not None and not task.done()
 
     async def _close_reader(self) -> None:
         reader, self._reader = self._reader, None

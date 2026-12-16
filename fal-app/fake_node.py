@@ -1,6 +1,7 @@
 """A fake livepeer/node v1.0.13 orchestrator for the runner tests: the heartbeat, O2R, stop and unregister parts
 multi_app_runner.py uses (orchestrator/registry.go Heartbeat, http.go heartbeat/runnerStop/unregister)."""
 import json
+from types import SimpleNamespace
 
 from livepeer_gateway.errors import LivepeerHTTPError
 
@@ -15,6 +16,7 @@ class FakeNode:
         self.runners = {}  # runner id -> {"credential", "confirmed", "apps": {id: entry}}
         self.heartbeats, self.stops, self.unregistered = [], [], []
         self.readers = {}  # O2R url -> on_event
+        self.opened = []  # (O2R url, start_seq) of each reader opened
         self.tokens = {}  # (app id, session id) -> token
         self._n = 0
 
@@ -85,13 +87,20 @@ class FakeNode:
 
     def reader(self, url, *, start_seq, on_event):
         self.readers[url] = on_event
+        self.opened.append((url, start_seq))
         node = self
 
         class Reader:
+            stopped = False  # True: the gateway reader gave up (its callback task is done)
+
+            def callback_task(self):
+                return SimpleNamespace(done=lambda: self.stopped)
+
             async def close(self, wait_callback=True):
                 node.readers.pop(url, None)
 
-        return Reader()
+        self.last_reader = Reader()
+        return self.last_reader
 
     async def emit(self, message):
         for on_event in list(self.readers.values()):
