@@ -5036,7 +5036,8 @@
      "start_image_url": {}
     },
     "required": [
-     "prompt"
+     "prompt",
+     "start_image_url"
     ],
     "type": "object",
     "x_endpoint": "alibaba/happy-wan/image-to-video"
@@ -6592,6 +6593,9 @@
      },
      "start_image_url": {}
     },
+    "required": [
+     "start_image_url"
+    ],
     "type": "object",
     "x_endpoint": "kling/v4.5-preview/image-to-video"
    },
