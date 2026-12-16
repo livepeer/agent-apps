@@ -10672,7 +10672,7 @@
        1
       ],
       "maximum": 1,
-      "type": "number"
+      "type": "integer"
      },
      "output_format": {
       "default": "png",
@@ -10688,7 +10688,8 @@
       "type": "string"
      },
      "prompt": {
-      "maxLength": 4000
+      "maxLength": 4000,
+      "type": "string"
      },
      "resolution": {
       "default": "1K",
@@ -10823,7 +10824,7 @@
        1
       ],
       "maximum": 1,
-      "type": "number"
+      "type": "integer"
      },
      "output_format": {
       "default": "png",
@@ -10839,7 +10840,8 @@
       "type": "string"
      },
      "prompt": {
-      "maxLength": 4000
+      "maxLength": 4000,
+      "type": "string"
      },
      "resolution": {
       "default": "1K",

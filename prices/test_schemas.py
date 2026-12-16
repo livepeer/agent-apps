@@ -149,8 +149,8 @@ def test_an_untyped_source_field_gets_no_string_type():
                if not f.get("type") and not f.get("enum") and f.get("default") is None and not name.endswith("_urls")]
     assert len(untyped) > 75
     for cap, name in untyped:
-        if SCHEMAS[cap]["input_schema"]["properties"][name].get("maxLength") == 0:
-            continue  # a parameter fal-app's guard refuses: only "" (a string) passes (apply_guard)
+        if (MODELS.get(cap) or {}).get("guard"):
+            continue  # fal-app's guard limits it as text (apply_guard): a string
         assert "type" not in SCHEMAS[cap]["input_schema"]["properties"][name], (cap, name)
     seeded = [cap for cap, row in SCHEMAS.items() if "seed" in (row.get("input_schema") or {}).get("properties", {})]
     for cap in ["bernini-r-edit", *seeded[:5]]:
@@ -337,8 +337,10 @@ def test_the_guards_refusals_are_in_the_schema_so_the_agent_refuses_before_charg
             assert props[name] == {"type": "string", "maxLength": 0}, (cap, name)
         jsonschema.validate({"prompt": "x" * 4000}, schema)
         jsonschema.validate({"prompt": "字" * 4000}, schema)  # characters, not bytes
+        jsonschema.validate({"prompt": "p", "num_images": 1.0}, schema)  # an integer to JSON Schema; the guard runs it
         for bad in ({"prompt": "x" * 4001}, {"prompt": "p", "system_prompt": "s"}, {"prompt": "p", "num_images": 2},
-                    {"prompt": "p", "video_url": "https://v"}, {"prompt": "p", "pdf_url": "https://d"}):
+                    {"prompt": "p", "video_url": "https://v"}, {"prompt": "p", "pdf_url": "https://d"},
+                    {"prompt": 123}, {"prompt": ["x"]}, {"prompt": "p", "num_images": 1.5}):
             with pytest.raises(jsonschema.ValidationError):
                 jsonschema.validate(bad, schema)
     edit = SCHEMAS["nano-banana-3-edit"]["input_schema"]["properties"]

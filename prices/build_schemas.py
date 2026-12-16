@@ -84,6 +84,8 @@ def apply_guard(cap: str, guard: dict, props: dict) -> None:
     max_text_chars       {params, max}: a limit on the params TOGETHER, which a per-field JSON Schema cannot say.
                          The first param named gets the whole limit as maxLength (characters, as the guard counts);
                          the others are forbidden, so any value the schema accepts is within the guard's limit.
+                         (nano-banana-3: system_prompt is forbidden; nano-banana-3-edit: mask_url is, which the guard
+                         allowed beside up to 3 references. Stricter than the guard, never looser.)
     max_items            {params, max}: the same, with maxItems on the first (a list); the others forbidden.
     A limit only tightens what fal's schema already says."""
     unknown = sorted(set(guard) - set(GUARD_NOT_REFUSING) - {"require", "reject", "max_text_chars", "max_items"})
@@ -97,6 +99,8 @@ def apply_guard(cap: str, guard: dict, props: dict) -> None:
 
     for name, want in (guard.get("require") or {}).items():
         prop(name)["enum"] = [want]
+        if isinstance(want, int) and not isinstance(want, bool):
+            prop(name)["type"] = "integer"
     for name in guard.get("reject") or []:
         # Listed even where fal's schema leaves it out (nano-banana-3 t2i: fal accepts video_url and pdf_url there
         # too), since a schema without additionalProperties: false accepts any unlisted parameter.
@@ -107,6 +111,8 @@ def apply_guard(cap: str, guard: dict, props: dict) -> None:
             continue
         first, *rest = limit["params"]
         _tighten(prop(first), size_key, limit["max"])
+        if size_key == "maxLength":
+            props[first]["type"] = "string"  # maxLength ignores a non-string; the guard refuses one ("must be text")
         if size_key == "maxItems" and props[first].get("type") != "array":
             raise SystemExit(f"{cap}: guard {key} counts {first} first, which is not a list")
         for name in rest:

@@ -585,7 +585,9 @@ def guard_refusal(meta: dict, payload: dict) -> dict | None:
     if why is None:
         for name, want in (guard.get("require") or {}).items():
             got = args.get(name, want)
-            if got != want or type(got) is not type(want):
+            # A JSON number equal to want passes (1.0 is the integer 1 to JSON Schema, which the schema checks too).
+            numeric = all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in (got, want))
+            if got != want or (type(got) is not type(want) and not numeric):
                 why = f"{name} must be {want!r}"
                 break
     limit = guard.get("max_text_chars")

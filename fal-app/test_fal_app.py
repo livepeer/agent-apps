@@ -935,9 +935,12 @@ def _schema_accepts(schema: dict, payload: dict) -> bool:
         prop = props.get(name)
         if prop is None or value in (None, "", []):
             continue
-        if "enum" in prop and value not in prop["enum"]:
+        if "enum" in prop and not any(value == e and isinstance(value, bool) == isinstance(e, bool) for e in prop["enum"]):
             return False
         if prop.get("type") == "string" and not isinstance(value, str):
+            return False
+        if prop.get("type") == "integer" and (isinstance(value, bool) or not isinstance(value, (int, float))
+                                              or value != int(value)):
             return False
         if isinstance(value, str) and len(value) > prop.get("maxLength", len(value)):
             return False
@@ -951,6 +954,8 @@ _GUARD_PROBES = [
     {"prompt": "字" * 4000}, {"prompt": "字" * 4001}, {"prompt": "😀" * 4000},
     {"prompt": "x" * 3999, "system_prompt": "y"}, {"prompt": "p", "system_prompt": ""},
     {"prompt": "p", "num_images": 1}, {"prompt": "p", "num_images": 2}, {"prompt": "p", "num_images": 0},
+    {"prompt": "p", "num_images": 1.0}, {"prompt": "p", "num_images": True}, {"prompt": "p", "num_images": "1"},
+    {"prompt": 123}, {"prompt": ["x" * 5000]},
     {"prompt": "p", "video_url": "https://v"}, {"prompt": "p", "pdf_url": "https://d"}, {"prompt": "p", "pdf_url": ""},
     {"prompt": "p", "video_url": ["https://v"]},
     {"prompt": "p", "image_urls": ["a", "b", "c", "d"]}, {"prompt": "p", "image_urls": ["a", "b", "c", "d", "e"]},
