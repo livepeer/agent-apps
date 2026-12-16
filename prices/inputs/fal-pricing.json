@@ -1,0 +1,5 @@
+{
+  "_what": "The price fal's pricing API last answered per endpoint (`seen`), written by prices/fal_sync.py: a change from it moves the cap by fal's ratio. `hold`: cap -> why its price is deliberately not fal's list price (reported, never rewritten).",
+  "hold": {},
+  "seen": {}
+}

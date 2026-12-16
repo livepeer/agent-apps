@@ -1,0 +1,125 @@
+name: fal price sync
+
+# Owner rule: never underpay a host, never overcharge a user. Daily, compare every active cap in caps.json with
+# fal's list price and request schema (prices/fal_sync.py) and, on drift, open or refresh ONE PR that rewrites the
+# costs and schemas and regenerates everything. Never auto-merged: a person reviews and merges; the fleet uses the
+# release only after the simple-infra lock bump (agent-apps-lock-bump.yaml), which deploys staging.
+#
+# Secrets (created by the owner; this workflow never prints them):
+#   FAL_KEY                      fal API key, any scope (the pricing API needs a key, not a permission)
+#   FLEET_BOT_TOKEN              fine-grained token: livepeer/agent-apps contents, pull requests, issues read/write
+#                                (a PR opened with the workflow's own GITHUB_TOKEN would run no CI)
+#   PRICE_SYNC_DISCORD_WEBHOOK   optional: a Discord webhook for the "host underpaid: urgent" alert
+
+on:
+  schedule:
+    - cron: "23 6 * * *" # 06:23 UTC daily
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Report only: write nothing, open nothing, alert nobody"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fal-price-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DRY_RUN: ${{ github.event_name == 'schedule' && 'false' || inputs.dry_run }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Check secrets
+        env:
+          FAL_KEY: ${{ secrets.FAL_KEY }}
+          FLEET_BOT_TOKEN: ${{ secrets.FLEET_BOT_TOKEN }}
+        run: |
+          if [[ -z $FAL_KEY ]]; then
+            if [[ $DRY_RUN == true ]]; then
+              echo "::warning::FAL_KEY is not set: prices are not checked, only schemas."
+            else
+              echo "::error::FAL_KEY is not set: the owner creates it (Settings > Secrets > Actions)."; exit 1
+            fi
+          fi
+          if [[ $DRY_RUN != true && -z $FLEET_BOT_TOKEN ]]; then
+            echo "::error::FLEET_BOT_TOKEN is not set: needed to open the PR."; exit 1
+          fi
+      - name: Compare with fal
+        env:
+          FAL_KEY: ${{ secrets.FAL_KEY }}
+        run: |
+          python -m pip install --quiet pytest jsonschema
+          args=(--report "$RUNNER_TEMP/report.md" --summary "$RUNNER_TEMP/summary.json")
+          [[ $DRY_RUN == true ]] && args+=(--dry-run)
+          python3 prices/fal_sync.py "${args[@]}"
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/summary.json"
+          python3 - "$RUNNER_TEMP/summary.json" >> "$GITHUB_ENV" <<'EOF'
+          import json, sys
+          s = json.load(open(sys.argv[1]))
+          print(f"CHANGED={'true' if s['changed'] else 'false'}")
+          print(f"FINGERPRINT={s['fingerprint']}")
+          print(f"URGENT={' '.join(s['urgent'])}")
+          print(f"PRICE_CHANGES={len(s['price_changes'])}")
+          print(f"SCHEMA_CHANGES={len(s['schema_changes'])}")
+          print(f"FILES={' '.join(s['files'])}")
+          EOF
+      - name: Open or refresh the sync PR
+        if: env.DRY_RUN != 'true' && env.CHANGED == 'true'
+        id: pr
+        env:
+          GH_TOKEN: ${{ secrets.FLEET_BOT_TOKEN }}
+        run: |
+          gh auth setup-git
+          labels=(--label fal-price-sync)
+          [[ -n $URGENT ]] && labels+=(--label "host underpaid: urgent")
+          title="prices: fal price sync ($PRICE_CHANGES price, $SCHEMA_CHANGES schema)"
+          [[ -n $URGENT ]] && title="URGENT host underpaid: $title"
+          paths=()
+          for f in $FILES; do paths+=(--path "$f"); done
+          python3 .github/scripts/bot_pr.py open --repo "$GITHUB_REPOSITORY" --checkout . \
+            --prefix bot/fal-price-sync --key "$FINGERPRINT" --title "$title" \
+            --body-file "$RUNNER_TEMP/report.md" "${labels[@]}" \
+            --message "prices: fal price sync ($PRICE_CHANGES price, $SCHEMA_CHANGES schema changes)" \
+            "${paths[@]}" | tee -a "$GITHUB_OUTPUT"
+      - name: No drift closes a stale sync PR
+        if: env.DRY_RUN != 'true' && env.CHANGED != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.FLEET_BOT_TOKEN }}
+        run: |
+          python3 .github/scripts/bot_pr.py close-stale --repo "$GITHUB_REPOSITORY" --prefix bot/fal-price-sync \
+            --label fal-price-sync --comment "fal no longer drifts from main: closing (run $GITHUB_RUN_ID)."
+      - name: Alert — host underpaid
+        if: env.DRY_RUN != 'true' && env.URGENT != ''
+        env:
+          GH_TOKEN: ${{ secrets.FLEET_BOT_TOKEN }}
+          WEBHOOK: ${{ secrets.PRICE_SYNC_DISCORD_WEBHOOK }}
+          PR_URL: ${{ steps.pr.outputs.pr }}
+        run: |
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          text="fal raised its price: these caps underpay hosts until the sync PR merges and reaches prod: $URGENT. PR: ${PR_URL:-see run}. Run: $run_url"
+          gh label create "host underpaid: urgent" -R "$GITHUB_REPOSITORY" --force --color b60205 || true
+          issue=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --label "host underpaid: urgent" --json number -q '.[0].number')
+          if [[ -n $issue ]]; then
+            gh issue comment "$issue" -R "$GITHUB_REPOSITORY" --body "$text"
+          else
+            gh issue create -R "$GITHUB_REPOSITORY" --title "host underpaid: fal raised prices ($URGENT)" \
+              --label "host underpaid: urgent" --body "$text"
+          fi
+          if [[ -n $WEBHOOK ]]; then
+            python3 -c 'import json,sys; print(json.dumps({"content": sys.argv[1][:1900]}))' "$text" \
+              | curl -fsS -X POST -H 'content-type: application/json' --data-binary @- "$WEBHOOK" >/dev/null
+          fi

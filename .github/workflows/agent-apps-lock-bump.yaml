@@ -1,0 +1,101 @@
+name: agent-apps lock bump
+
+# After each publish on agent-apps main, open (or refresh) ONE simple-infra PR that moves
+# agent-fleet/agent-apps.lock.json to that commit. Never auto-merged: merging it deploys staging (v2 · 0 rebuilds
+# fal-app, tool-app, tool-ffmpeg and sdk-service from the lock); prod moves only by v2 · 3.
+# simple-infra's own agent_apps_lock_bump.py does the bump (commit on main, ahead of the lock, every file's sha256
+# checked) and writes the PR body with the gate sections; scripts/gate/check_pr_body.py checks it before the push.
+#
+# Secret (created by the owner): FLEET_BOT_TOKEN, fine-grained token with livepeer/simple-infra contents and pull
+# requests read/write (the same token as fal-price-sync.yaml may cover both repositories).
+
+on:
+  workflow_run:
+    workflows: ["Publish agent apps"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "agent-apps commit to lock (40 hex); empty = main's head"
+        required: false
+      dry_run:
+        description: "Verify and show the PR body; push nothing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent-apps-lock-bump
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DRY_RUN: ${{ github.event_name == 'workflow_run' && 'false' || inputs.dry_run }}
+    steps:
+      - name: Resolve the commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+          INPUT_SHA: ${{ inputs.commit }}
+        run: |
+          commit=${RUN_SHA:-$INPUT_SHA}
+          [[ -n $commit ]] || commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" -q .sha)
+          [[ $commit =~ ^[0-9a-f]{40}$ ]] || { echo "::error::not a 40-hex commit: $commit"; exit 1; }
+          echo "COMMIT=$commit" >> "$GITHUB_ENV"
+      - name: Check secrets
+        env:
+          FLEET_BOT_TOKEN: ${{ secrets.FLEET_BOT_TOKEN }}
+        run: |
+          if [[ -z $FLEET_BOT_TOKEN ]]; then
+            echo "::error::FLEET_BOT_TOKEN is not set: the owner creates it (Settings > Secrets > Actions)."; exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: livepeer/simple-infra
+          ref: main
+          path: si
+          token: ${{ secrets.FLEET_BOT_TOKEN }}
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: aa
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Bump the lock
+        id: bump
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ ! -f si/agent-fleet/agent_apps_lock_bump.py ]]; then
+            echo "::notice::simple-infra main has no agent_apps_lock_bump.py yet (LPA-850 PRs 2/3 and the bump PR): nothing to do."
+            echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          args=(--commit "$COMMIT" --body "$RUNNER_TEMP/body.md" --github-output "$GITHUB_OUTPUT"
+                --simple-infra-main "$(git -C si rev-parse HEAD)")
+          [[ $DRY_RUN == true ]] && args+=(--dry-run)
+          python3 si/agent-fleet/agent_apps_lock_bump.py "${args[@]}"
+          if [[ -f $RUNNER_TEMP/body.md ]]; then
+            python3 si/scripts/gate/check_pr_body.py "$RUNNER_TEMP/body.md"
+            cat "$RUNNER_TEMP/body.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Open or refresh the lock-bump PR
+        if: env.DRY_RUN != 'true' && steps.bump.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.FLEET_BOT_TOKEN }}
+        run: |
+          gh auth setup-git
+          git -C si remote set-url origin https://github.com/livepeer/simple-infra.git
+          python3 aa/.github/scripts/bot_pr.py open --repo livepeer/simple-infra --checkout si \
+            --prefix bot/agent-apps-lock --key "$COMMIT" --label agent-apps-lock \
+            --title "agent-fleet: lock agent-apps ${COMMIT:0:8} (merging deploys staging)" \
+            --body-file "$RUNNER_TEMP/body.md" \
+            --message "agent-fleet: lock agent-apps ${COMMIT:0:8}" --path agent-fleet/agent-apps.lock.json
