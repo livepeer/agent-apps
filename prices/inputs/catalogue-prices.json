@@ -2072,24 +2072,24 @@
       "cost_source": "fal.ai/models/kling/v4.5-preview/text-to-video (2026-12-16): \"Each second of output costs $0.049 at 480p (Draft Mode) and $0.197 at 1080p.\""
     },
     "nano-banana-3": {
-      "per_call_usd": 0.065,
-      "cost_basis": "provider_published",
-      "unit_usd": 0.065,
+      "per_call_usd": 0.0416,
+      "cost_basis": "measured",
+      "unit_usd": 0.0416,
       "unit": "image",
       "min_quantity": 1,
       "default_quantity": 1,
-      "default_per_call_usd": 0.065,
-      "cost_source": "fal.ai/models/google/nano-banana-3 (2026-12-16): \"Input text and image tokens cost $1.764 per million tokens, output text and reasoning tokens cost $8.823 per million tokens, and output image tokens cost $35.294 per million tokens.\" fal publishes no per-image price: the per-resolution cost is the owner-approved PROVISIONAL bound of nano-banana-3-design.md (I(res) + 4,000-byte prompt + 2x text/reasoning at thinking_level minimal; edit adds 4 references), to be replaced by the staging measurement"
+      "default_per_call_usd": 0.0416,
+      "cost_source": "fal_job_cost logs on staging, 2026-12-16 (owner decision 2026-12-16: offer, measured price, 1K only): nano-banana-3 1K, 4 jobs, fal-reported cost 0.0416-0.0422; nano-banana-3-edit 1K with 1 reference, 0.0453. 0.0416 (the lowest measured) is used for BOTH models so the user is never charged above fal's actual cost. 2K/4K/8K are not measured and are refused before payment (tier_unpriced) until they are. Published rates for reference: fal.ai/models/google/nano-banana-3 input tokens $1.764/M, output text and reasoning $8.823/M, output image $35.294/M."
     },
     "nano-banana-3-edit": {
-      "per_call_usd": 0.077,
-      "cost_basis": "provider_published",
-      "unit_usd": 0.077,
+      "per_call_usd": 0.0416,
+      "cost_basis": "measured",
+      "unit_usd": 0.0416,
       "unit": "image",
       "min_quantity": 1,
       "default_quantity": 1,
-      "default_per_call_usd": 0.077,
-      "cost_source": "fal.ai/models/google/nano-banana-3 (2026-12-16): \"Input text and image tokens cost $1.764 per million tokens, output text and reasoning tokens cost $8.823 per million tokens, and output image tokens cost $35.294 per million tokens.\" fal publishes no per-image price: the per-resolution cost is the owner-approved PROVISIONAL bound of nano-banana-3-design.md (I(res) + 4,000-byte prompt + 2x text/reasoning at thinking_level minimal; edit adds 4 references), to be replaced by the staging measurement"
+      "default_per_call_usd": 0.0416,
+      "cost_source": "fal_job_cost logs on staging, 2026-12-16 (owner decision 2026-12-16: offer, measured price, 1K only): nano-banana-3 1K, 4 jobs, fal-reported cost 0.0416-0.0422; nano-banana-3-edit 1K with 1 reference, 0.0453. 0.0416 (the lowest measured) is used for BOTH models so the user is never charged above fal's actual cost. 2K/4K/8K are not measured and are refused before payment (tier_unpriced) until they are. Published rates for reference: fal.ai/models/google/nano-banana-3 input tokens $1.764/M, output text and reasoning $8.823/M, output image $35.294/M."
     }
   },
   "unpriced": {

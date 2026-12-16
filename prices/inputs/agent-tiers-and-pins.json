@@ -383,20 +383,14 @@
     "nano-banana-3": {
       "param": "resolution",
       "tiers": {
-        "1K": 0.065,
-        "2K": 0.084,
-        "4K": 0.159,
-        "8K": 0.425
+        "1K": 0.0416
       },
       "default_tier": "1K"
     },
     "nano-banana-3-edit": {
       "param": "resolution",
       "tiers": {
-        "1K": 0.077,
-        "2K": 0.097,
-        "4K": 0.171,
-        "8K": 0.438
+        "1K": 0.0416
       },
       "default_tier": "1K"
     }

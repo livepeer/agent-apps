@@ -142,8 +142,8 @@ NOT_OFFERED = {
     "wan-vace-outpaint": _COST_UNKNOWN,
     "whisper-word": _COST_UNKNOWN,
     "nemotron-omni": _TOKEN_BOUND,
-    "nano-banana-3": _TOKEN_BOUND,
-    "nano-banana-3-edit": _TOKEN_BOUND,
+    # nano-banana-3 and nano-banana-3-edit were here until owner 2026-12-16 ("offer, measured price"): offered at 1K
+    # only, at the fal cost measured on staging; 2K/4K/8K are unpriced and refused before payment.
 }
 
 # Largest quantity we allow where fal's schema sets none (in the model's unit). Each with its reason.

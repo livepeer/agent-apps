@@ -362,16 +362,23 @@ def test_new_duration_caps_are_covered_at_every_tier_and_length(cap):
             assert app is not None or cost > MAX_APP_USD, (cap, res, d)
 
 
-NANO_BANANA_3 = {"nano-banana-3": {"1K": 0.065, "2K": 0.084, "4K": 0.159, "8K": 0.425},
-                 "nano-banana-3-edit": {"1K": 0.077, "2K": 0.097, "4K": 0.171, "8K": 0.438}}
+# Offered at 1K only, at the lowest cost measured on staging (fal_job_cost, 2026-12-16; owner decision: measured
+# price). The base apps keep main's price ($0.065 / $0.077), which covers it; 2K, 4K and 8K are not rated.
+NANO_BANANA_3 = {"nano-banana-3": 0.0416, "nano-banana-3-edit": 0.0416}
+NANO_BANANA_3_BASE = {"nano-banana-3": 0.065, "nano-banana-3-edit": 0.077}
 
 
 @pytest.mark.parametrize("cap", sorted(NANO_BANANA_3))
-def test_nano_banana_3_is_priced_per_resolution_and_keeps_its_base_app_alone(cap):
-    """Not offered (LPA-819 v5 decision 3): its base app alone, at the 1K price; each resolution keeps its cost."""
+def test_nano_banana_3_is_offered_at_1k_at_the_measured_cost_and_refuses_the_rest(cap):
+    """Owner 2026-12-16: 1K only, charged at the measured cost; the base app (host pay) covers it; 2K+ are refused."""
     entry = MODELS[cap]
-    assert sv.ladder(cap, entry) == [(cap, NANO_BANANA_3[cap]["1K"])]
-    for res, price in NANO_BANANA_3[cap].items():
-        cost, _, why = sv.request_cost(entry["size"], {"prompt": "p", "resolution": res})
-        assert why is None and cost == pytest.approx(price)
-        assert sv.request_cost(entry["size"], {"prompt": "p", "resolution": res, "num_images": 2})[2] == sv.ABOVE_MAX
+    assert "offered" not in entry
+    assert sv.ladder(cap, entry) == [(cap, NANO_BANANA_3_BASE[cap])]
+    assert entry["size"]["defaults"]["resolution"] == "1K"
+    cost, _, why = sv.request_cost(entry["size"], {"prompt": "p", "resolution": "1K"})
+    assert why is None and cost == pytest.approx(NANO_BANANA_3[cap])
+    assert sv.covers(NANO_BANANA_3_BASE[cap], cost)
+    assert sv.request_cost(entry["size"], {"prompt": "p"})[0] == pytest.approx(NANO_BANANA_3[cap])  # default tier 1K
+    for res in ("2K", "4K", "8K"):
+        assert sv.request_cost(entry["size"], {"prompt": "p", "resolution": res})[2] == sv.UNPRICED, res
+    assert sv.request_cost(entry["size"], {"prompt": "p", "resolution": "1K", "num_images": 2})[2] == sv.ABOVE_MAX

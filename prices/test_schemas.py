@@ -89,7 +89,7 @@ def test_the_unrated_tiers_of_the_design_doc_are_not_offered(cap, unrated):
     assert not set(unrated) & set(bs.tier_enum(SCHEMAS[cap]["input_schema"]["properties"]["resolution"]))
 
 
-def test_seventeen_models_have_a_fal_tier_with_no_rate():
+def test_nineteen_models_have_a_fal_tier_with_no_rate():
     """Section 8.4 of the design: these tiers stop being offered once the Agent reads schemas.json (PR 4b)."""
     models = set()
     for cap, row in SCHEMAS.items():
@@ -98,7 +98,8 @@ def test_seventeen_models_have_a_fal_tier_with_no_rate():
             fal_enum = FAL_INPUT["caps"][cap]["fields"][size["tier_param"]].get("enum") or []
             if set(fal_enum) - set(size["offered_tiers"]):
                 models.add(cap)
-    assert len(models) == 17, sorted(models)
+    # 19: the 17 of the design doc, plus nano-banana-3 and -edit, offered at 1K only (owner 2026-12-16; 2K+ unmeasured).
+    assert len(models) == 19, sorted(models)
 
 
 def test_an_unrated_offer_is_reported():

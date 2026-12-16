@@ -10721,10 +10721,7 @@
      "resolution": {
       "default": "1K",
       "enum": [
-       "1K",
-       "2K",
-       "4K",
-       "8K"
+       "1K"
       ],
       "type": "string"
      },
@@ -10779,10 +10776,7 @@
     },
     "max": 1,
     "offered_tiers": [
-     "1K",
-     "2K",
-     "4K",
-     "8K"
+     "1K"
     ],
     "tier_param": "resolution"
    },
@@ -10873,10 +10867,7 @@
      "resolution": {
       "default": "1K",
       "enum": [
-       "1K",
-       "2K",
-       "4K",
-       "8K"
+       "1K"
       ],
       "type": "string"
      },
@@ -10931,10 +10922,7 @@
     },
     "max": 1,
     "offered_tiers": [
-     "1K",
-     "2K",
-     "4K",
-     "8K"
+     "1K"
     ],
     "tier_param": "resolution"
    },

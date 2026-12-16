@@ -23,8 +23,6 @@
    "flux-3-draft-enhance": "cost unknown before the job runs (no provable size)",
    "gemini-text": "cost unknown before the job runs (no provable size)",
    "marlin-video": "cost unknown before the job runs (no provable size)",
-   "nano-banana-3": "billed by tokens; the upper bound overcharges the user (until per-job pricing)",
-   "nano-banana-3-edit": "billed by tokens; the upper bound overcharges the user (until per-job pricing)",
    "nemotron-omni": "billed by tokens; the upper bound overcharges the user (until per-job pricing)",
    "nemotron-omni-audio": "cost unknown before the job runs (no provable size)",
    "nemotron-omni-video": "cost unknown before the job runs (no provable size)",
@@ -4196,8 +4194,8 @@
   },
   "nano-banana-3": {
    "unit": "image",
-   "basis": "provider_published",
-   "catalogue_per_call_usd": 0.065,
+   "basis": "measured",
+   "catalogue_per_call_usd": 0.0416,
    "max_count": 1,
    "rule": {
     "kind": "count",
@@ -4207,10 +4205,7 @@
     "tier": {
      "param": "resolution",
      "rates": {
-      "1K": 0.065,
-      "2K": 0.084,
-      "4K": 0.159,
-      "8K": 0.425
+      "1K": 0.0416
      }
     }
    },
@@ -4220,16 +4215,22 @@
    },
    "max": 1,
    "max_why": "num_images above 1 has no traffic in 30 days; refused rather than priced at 2-4x for every job",
+   "unpriced_tiers": [
+    "2K",
+    "4K",
+    "8K"
+   ],
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.065
+    "rule": "no traffic in 30 days: main's price (owner 2026-12-16: offered at 1K only, measured price; the base app covers the 1K cost)",
+    "price": 0.065,
+    "catalogue_price": 0.0416
    },
    "apps": []
   },
   "nano-banana-3-edit": {
    "unit": "image",
-   "basis": "provider_published",
-   "catalogue_per_call_usd": 0.077,
+   "basis": "measured",
+   "catalogue_per_call_usd": 0.0416,
    "max_count": 1,
    "rule": {
     "kind": "count",
@@ -4239,10 +4240,7 @@
     "tier": {
      "param": "resolution",
      "rates": {
-      "1K": 0.077,
-      "2K": 0.097,
-      "4K": 0.171,
-      "8K": 0.438
+      "1K": 0.0416
      }
     }
    },
@@ -4252,9 +4250,15 @@
    },
    "max": 1,
    "max_why": "num_images above 1 has no traffic in 30 days; refused rather than priced at 2-4x for every job",
+   "unpriced_tiers": [
+    "2K",
+    "4K",
+    "8K"
+   ],
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.077
+    "rule": "no traffic in 30 days: main's price (owner 2026-12-16: offered at 1K only, measured price; the base app covers the 1K cost)",
+    "price": 0.077,
+    "catalogue_price": 0.0416
    },
    "apps": []
   },
@@ -6056,6 +6060,12 @@
   "minimax-h3-ref2v resolution=4K": "no established rate for this tier value: requests for it are refused",
   "minimax-h3-t2v resolution=480P": "no established rate for this tier value: requests for it are refused",
   "minimax-h3-t2v resolution=4K": "no established rate for this tier value: requests for it are refused",
+  "nano-banana-3 resolution=2K": "no established rate for this tier value: requests for it are refused",
+  "nano-banana-3 resolution=4K": "no established rate for this tier value: requests for it are refused",
+  "nano-banana-3 resolution=8K": "no established rate for this tier value: requests for it are refused",
+  "nano-banana-3-edit resolution=2K": "no established rate for this tier value: requests for it are refused",
+  "nano-banana-3-edit resolution=4K": "no established rate for this tier value: requests for it are refused",
+  "nano-banana-3-edit resolution=8K": "no established rate for this tier value: requests for it are refused",
   "seedance-25-i2v resolution=1080p": "no established rate for this tier value: requests for it are refused",
   "seedance-25-i2v resolution=4k": "no established rate for this tier value: requests for it are refused",
   "seedance-25-ref2v resolution=1080p": "no established rate for this tier value: requests for it are refused",

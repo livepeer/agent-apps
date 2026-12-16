@@ -1880,60 +1880,12 @@
    "note": "rated tier 1K"
   },
   {
-   "capability": "nano-banana-3",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "resolution": "2K"
-   },
-   "note": "rated tier 2K"
-  },
-  {
-   "capability": "nano-banana-3",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "resolution": "4K"
-   },
-   "note": "rated tier 4K"
-  },
-  {
-   "capability": "nano-banana-3",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "resolution": "8K"
-   },
-   "note": "rated tier 8K"
-  },
-  {
    "capability": "nano-banana-3-edit",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "resolution": "1K"
    },
    "note": "rated tier 1K"
-  },
-  {
-   "capability": "nano-banana-3-edit",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "resolution": "2K"
-   },
-   "note": "rated tier 2K"
-  },
-  {
-   "capability": "nano-banana-3-edit",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "resolution": "4K"
-   },
-   "note": "rated tier 4K"
-  },
-  {
-   "capability": "nano-banana-3-edit",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "resolution": "8K"
-   },
-   "note": "rated tier 8K"
   },
   {
    "capability": "nemotron-omni",

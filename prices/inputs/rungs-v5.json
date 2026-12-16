@@ -90,6 +90,8 @@
   "mirelo-sfx-v2v": {"base": {"job": {"args": {}, "quantity": 30.0}, "price": 0.6, "why": "30-day placement: one app at the biggest allowed job (no rung cut more overpay)"}, "variants": []},
   "music": {"base": {"job": {"args": {}, "quantity": 1.0}, "price": 0.03, "why": "30-day placement: one app at the biggest allowed job (no rung cut more overpay)"}, "variants": []},
   "nano-banana": {"base": {"job": {"args": {"num_images": 1}, "quantity": 1.0}, "price": 0.08, "why": "30-day placement: one app at the biggest allowed job (no rung cut more overpay)"}, "variants": []},
+  "nano-banana-3": {"base": {"price": 0.065, "why": "no traffic in 30 days: main's price (owner 2026-12-16: offered at 1K only, measured price; the base app covers the 1K cost)"}, "variants": []},
+  "nano-banana-3-edit": {"base": {"price": 0.077, "why": "no traffic in 30 days: main's price (owner 2026-12-16: offered at 1K only, measured price; the base app covers the 1K cost)"}, "variants": []},
   "pixelcut-loop": {"base": {"job": {"args": {"resolution": "480p"}, "quantity": 5.0}, "price": 0.4, "why": "30-day placement: the cheapest rung"}, "variants": [{"args": {}, "label": "1080p13s", "price": 4.16, "quantity": 13.0}]},
   "pixelcut-product-photo": {"base": {"job": {"args": {}, "quantity": 1.0}, "price": 0.024, "why": "30-day placement: one app at the biggest allowed job (no rung cut more overpay)"}, "variants": []},
   "pixverse-i2v": {"base": {"job": {"args": {}, "quantity": 1.0}, "price": 0.065, "why": "30-day placement: the cheapest rung"}, "variants": [{"args": {}, "label": "15s", "price": 0.975, "quantity": 15.0}]},
