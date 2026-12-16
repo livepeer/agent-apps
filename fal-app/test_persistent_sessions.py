@@ -15,6 +15,7 @@ from aiohttp.test_utils import TestClient, TestServer
 
 from livepeer_live_runner import sessions as session_module
 
+from fake_node import BOOTSTRAP, FakeNode
 from test_fal_app import fal_app, _FalHTTPErr
 
 
@@ -83,15 +84,14 @@ async def setup(monkeypatch, tmp_path, session_mode):
         reg.runner_id = "node-route-model"
         app = entry.create_app()
     else:
-        async def register_runner(*args, app, **kwargs):
-            if app == fal_app.APP_PREFIX + "model":
-                reg.reserve = kwargs["on_session_reserve"]
-                reg.release = kwargs["on_session_release"]
-                return reg
-            return SimpleNamespace(runner_id="other-r", close=AsyncMock())
-
-        args = SimpleNamespace(orchestrator="unused", orchSecret="unused", runner_url="unused", price=0, capacity=1)
-        app = fal_app.create_app(args, catalog, lease_s=.2, register_runner=register_runner)
+        node = FakeNode(ids={fal_app.APP_PREFIX + "model": reg.runner_id})
+        args = SimpleNamespace(orchestrator="http://unused", orchSecret=BOOTSTRAP, runner_url="unused", price=0, capacity=1)
+        app = fal_app.create_app(args, catalog, lease_s=.2, runner_options=node.options())
+        # The app's session callbacks, as the runner dispatches its O2R events, and its stop as a mock.
+        runner = app[fal_app.RUNNER_KEY]
+        callbacks = runner.callbacks[fal_app.APP_PREFIX + "model"]
+        reg.reserve, reg.release = callbacks["on_session_reserve"], callbacks["on_session_release"]
+        runner.stop_session = lambda name, sid: reg.stop_session(sid)
 
     sessions = app[fal_app.SESSIONS_KEY]
     client = SessionClient(TestServer(app), headers={"Livepeer-Session-Id": "s", "Livepeer-Runner-Route": reg.runner_id})
@@ -284,6 +284,7 @@ async def test_shutdown_bounds_provider_cleanup(setup, monkeypatch, caplog, stag
         finish_cancellation.set()
 
     await asyncio.wait_for(asyncio.gather(pending, return_exceptions=True), 1)
+    await asyncio.sleep(0)  # the finished task's done callbacks (they leave _deferred) run on the next loop turn
     assert not sessions.cleanups and not sessions._deferred
     assert job.backend.submission.cancelled() == (stage == "submitting")
     assert provider.cancel.await_count == (0 if stage == "submitting" else 1)

@@ -1,6 +1,7 @@
 **
 !fal-app/Dockerfile
 !fal-app/app.py
+!fal-app/multi_app_runner.py
 !fal-app/models.json
 !fal-app/lcc-main-sizes.json
 !prices/size_variants.py

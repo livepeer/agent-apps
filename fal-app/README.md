@@ -1,8 +1,10 @@
 # Fal runner
 
 This app registers each model in [models.json](models.json) as a fixed-price
-persistent Livepeer runner. It uses the Fal API for inference and supports
-reservation, submission, heartbeat, result collection, and release.
+persistent Livepeer app, all on one runner (one heartbeat with an `apps[]` entry
+per app; [multi_app_runner.py](multi_app_runner.py)), so it needs livepeer/node
+v1.0.13 or later. It uses the Fal API for inference and supports reservation,
+submission, heartbeat, result collection, and release.
 
 The runner includes an ordered `outputs` list of `{"url": "…"}` objects for
 recognized batches, even if only one asset survives moderation. `url` remains
@@ -39,9 +41,11 @@ size set by an input file's length is admitted only when the app's price covers
 the longest length allowed), or `size_unpriced` for an unrated tier. Models
 whose cost cannot be proven (a size `exception`) keep running, logged.
 
-Run the tests from this directory. They use provider and registration doubles.
+Run the tests from this directory. They use a provider double and a fake node
+([fake_node.py](fake_node.py)).
 
 ```sh
-python -m pip install ../live-runner 'fal-client>=1.0.3,<2' pytest pytest-asyncio
+python -m pip install ../live-runner 'fal-client>=1.0.3,<2' pytest pytest-asyncio \
+  'livepeer-gateway @ git+https://github.com/livepeer/livepeer-python-gateway@61061410ce760eee4e680f3447cc6982cae667d7'
 python -m pytest -q
 ```
