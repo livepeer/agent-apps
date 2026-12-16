@@ -338,7 +338,8 @@
     "kind": "frames",
     "param": "num_frames",
     "default": 189,
-    "fps": 24
+    "fps": 24,
+    "fal_min": 5
    },
    "cost": {
     "unit_usd": 0.05
@@ -659,7 +660,25 @@
     "param": "duration",
     "default": 5,
     "default_why": "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)",
-    "fal_default": "auto"
+    "fal_default": "auto",
+    "fal_values": [
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     11.0,
+     12.0,
+     13.0,
+     14.0,
+     15.0,
+     16.0,
+     17.0,
+     18.0,
+     19.0,
+     20.0
+    ]
    },
    "cost": {
     "unit_usd": 0.12
@@ -728,7 +747,25 @@
     "param": "duration",
     "default": 5,
     "default_why": "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)",
-    "fal_default": "auto"
+    "fal_default": "auto",
+    "fal_values": [
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     11.0,
+     12.0,
+     13.0,
+     14.0,
+     15.0,
+     16.0,
+     17.0,
+     18.0,
+     19.0,
+     20.0
+    ]
    },
    "cost": {
     "unit_usd": 0.06
@@ -791,7 +828,25 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": 5
+    "default": 5,
+    "fal_values": [
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     11.0,
+     12.0,
+     13.0,
+     14.0,
+     15.0,
+     16.0,
+     17.0,
+     18.0,
+     19.0,
+     20.0
+    ]
    },
    "cost": {
     "unit_usd": 0.06
@@ -860,7 +915,25 @@
     "param": "duration",
     "default": 5,
     "default_why": "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)",
-    "fal_default": "auto"
+    "fal_default": "auto",
+    "fal_values": [
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     11.0,
+     12.0,
+     13.0,
+     14.0,
+     15.0,
+     16.0,
+     17.0,
+     18.0,
+     19.0,
+     20.0
+    ]
    },
    "cost": {
     "unit_usd": 0.06
@@ -923,7 +996,25 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": 5
+    "default": 5,
+    "fal_values": [
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     11.0,
+     12.0,
+     13.0,
+     14.0,
+     15.0,
+     16.0,
+     17.0,
+     18.0,
+     19.0,
+     20.0
+    ]
    },
    "cost": {
     "unit_usd": 0.06
@@ -992,7 +1083,25 @@
     "param": "duration",
     "default": 5,
     "default_why": "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)",
-    "fal_default": "auto"
+    "fal_default": "auto",
+    "fal_values": [
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     11.0,
+     12.0,
+     13.0,
+     14.0,
+     15.0,
+     16.0,
+     17.0,
+     18.0,
+     19.0,
+     20.0
+    ]
    },
    "cost": {
     "tier": {
@@ -1083,7 +1192,25 @@
     "param": "duration",
     "default": 5,
     "default_why": "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)",
-    "fal_default": "auto"
+    "fal_default": "auto",
+    "fal_values": [
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     11.0,
+     12.0,
+     13.0,
+     14.0,
+     15.0,
+     16.0,
+     17.0,
+     18.0,
+     19.0,
+     20.0
+    ]
    },
    "cost": {
     "tier": {
@@ -1242,7 +1369,25 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": 5
+    "default": 5,
+    "fal_values": [
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     11.0,
+     12.0,
+     13.0,
+     14.0,
+     15.0,
+     16.0,
+     17.0,
+     18.0,
+     19.0,
+     20.0
+    ]
    },
    "cost": {
     "tier": {
@@ -1346,7 +1491,25 @@
     "param": "duration",
     "default": 5,
     "default_why": "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)",
-    "fal_default": "auto"
+    "fal_default": "auto",
+    "fal_values": [
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     11.0,
+     12.0,
+     13.0,
+     14.0,
+     15.0,
+     16.0,
+     17.0,
+     18.0,
+     19.0,
+     20.0
+    ]
    },
    "cost": {
     "tier": {
@@ -1441,7 +1604,25 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": 5
+    "default": 5,
+    "fal_values": [
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     11.0,
+     12.0,
+     13.0,
+     14.0,
+     15.0,
+     16.0,
+     17.0,
+     18.0,
+     19.0,
+     20.0
+    ]
    },
    "cost": {
     "tier": {
@@ -4400,7 +4581,22 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": "5"
+    "default": "5",
+    "fal_values": [
+     3.0,
+     4.0,
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     11.0,
+     12.0,
+     13.0,
+     14.0,
+     15.0
+    ]
    },
    "cost": {
     "unit_usd": 0.112
@@ -4472,7 +4668,22 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": "5"
+    "default": "5",
+    "fal_values": [
+     3.0,
+     4.0,
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     11.0,
+     12.0,
+     13.0,
+     14.0,
+     15.0
+    ]
    },
    "cost": {
     "unit_usd": 0.112
@@ -4543,7 +4754,22 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": "5"
+    "default": "5",
+    "fal_values": [
+     3.0,
+     4.0,
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     11.0,
+     12.0,
+     13.0,
+     14.0,
+     15.0
+    ]
    },
    "cost": {
     "unit_usd": 0.112
@@ -4614,7 +4840,22 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": "5"
+    "default": "5",
+    "fal_values": [
+     3.0,
+     4.0,
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     11.0,
+     12.0,
+     13.0,
+     14.0,
+     15.0
+    ]
    },
    "cost": {
     "unit_usd": 0.112
@@ -4686,7 +4927,22 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": "5"
+    "default": "5",
+    "fal_values": [
+     3.0,
+     4.0,
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     11.0,
+     12.0,
+     13.0,
+     14.0,
+     15.0
+    ]
    },
    "cost": {
     "unit_usd": 0.14
@@ -4750,7 +5006,22 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": "5"
+    "default": "5",
+    "fal_values": [
+     3.0,
+     4.0,
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     11.0,
+     12.0,
+     13.0,
+     14.0,
+     15.0
+    ]
    },
    "cost": {
     "unit_usd": 0.14
@@ -4815,7 +5086,22 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": "5"
+    "default": "5",
+    "fal_values": [
+     3.0,
+     4.0,
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     11.0,
+     12.0,
+     13.0,
+     14.0,
+     15.0
+    ]
    },
    "cost": {
     "unit_usd": 0.112
@@ -5183,7 +5469,17 @@
     "param": "duration",
     "default": 6,
     "default_why": "fal's default is auto (no cost) and 5 s is not offered; 6 s, fal's shortest (LPA-819 v5)",
-    "fal_default": "auto"
+    "fal_default": "auto",
+    "fal_values": [
+     6.0,
+     8.0,
+     10.0,
+     12.0,
+     14.0,
+     16.0,
+     18.0,
+     20.0
+    ]
    },
    "cost": {
     "tier": {
@@ -5227,7 +5523,12 @@
     "param": "duration",
     "default": 6,
     "default_why": "fal's default is auto (no cost) and 5 s is not offered; 6 s, fal's shortest (LPA-819 v5)",
-    "fal_default": "auto"
+    "fal_default": "auto",
+    "fal_values": [
+     6.0,
+     8.0,
+     10.0
+    ]
    },
    "cost": {
     "tier": {
@@ -5264,7 +5565,17 @@
     "param": "duration",
     "default": 6,
     "default_why": "fal's default is auto (no cost) and 5 s is not offered; 6 s, fal's shortest (LPA-819 v5)",
-    "fal_default": "auto"
+    "fal_default": "auto",
+    "fal_values": [
+     6.0,
+     8.0,
+     10.0,
+     12.0,
+     14.0,
+     16.0,
+     18.0,
+     20.0
+    ]
    },
    "cost": {
     "tier": {
@@ -5308,7 +5619,12 @@
     "param": "duration",
     "default": 6,
     "default_why": "fal's default is auto (no cost) and 5 s is not offered; 6 s, fal's shortest (LPA-819 v5)",
-    "fal_default": "auto"
+    "fal_default": "auto",
+    "fal_values": [
+     6.0,
+     8.0,
+     10.0
+    ]
    },
    "cost": {
     "tier": {
@@ -5366,7 +5682,12 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": 6
+    "default": 6,
+    "fal_values": [
+     6.0,
+     8.0,
+     10.0
+    ]
    },
    "cost": {
     "tier": {
@@ -5405,6 +5726,7 @@
     "param": "num_frames",
     "default": 121,
     "fps": 24,
+    "fal_min": 9,
     "inputs": [
      "audio_url"
     ],
@@ -5501,6 +5823,7 @@
     "param": "num_frames",
     "default": 121,
     "fps": 24,
+    "fal_min": 9,
     "inputs": [
      "audio_url"
     ],
@@ -5529,7 +5852,8 @@
     "kind": "frames",
     "param": "num_frames",
     "default": 121,
-    "fps": 24
+    "fps": 24,
+    "fal_min": 9
    },
    "cost": {
     "unit_usd": 0.0533047619
@@ -5621,7 +5945,8 @@
     "kind": "frames",
     "param": "num_frames",
     "default": 121,
-    "fps": 24
+    "fps": 24,
+    "fal_min": 9
    },
    "cost": {
     "unit_usd": 0.0598857143
@@ -5713,7 +6038,8 @@
     "kind": "frames",
     "param": "num_frames",
     "default": 121,
-    "fps": 24
+    "fps": 24,
+    "fal_min": 9
    },
    "cost": {
     "unit_usd": 0.0598857143
@@ -5738,7 +6064,8 @@
     "kind": "frames",
     "param": "num_frames",
     "default": 121,
-    "fps": 24
+    "fps": 24,
+    "fal_min": 9
    },
    "cost": {
     "unit_usd": 0.0533047619
@@ -5830,7 +6157,8 @@
     "kind": "frames",
     "param": "num_frames",
     "default": 121,
-    "fps": 24
+    "fps": 24,
+    "fal_min": 9
    },
    "cost": {
     "unit_usd": 0.0533047619
@@ -5855,7 +6183,8 @@
     "kind": "frames",
     "param": "num_frames",
     "default": 121,
-    "fps": 24
+    "fps": 24,
+    "fal_min": 9
    },
    "cost": {
     "unit_usd": 0.0533047619
@@ -5942,7 +6271,8 @@
     "kind": "frames",
     "param": "num_frames",
     "default": 121,
-    "fps": 24
+    "fps": 24,
+    "fal_min": 9
    },
    "cost": {
     "unit_usd": 0.0533047619
@@ -6029,7 +6359,8 @@
     "kind": "frames",
     "param": "num_frames",
     "default": 121,
-    "fps": 24
+    "fps": 24,
+    "fal_min": 9
    },
    "cost": {
     "unit_usd": 0.0533047619
@@ -6054,7 +6385,8 @@
     "kind": "frames",
     "param": "num_frames",
     "default": 121,
-    "fps": 24
+    "fps": 24,
+    "fal_min": 9
    },
    "cost": {
     "unit_usd": 0.0533047619
@@ -6146,7 +6478,8 @@
     "kind": "frames",
     "param": "num_frames",
     "default": 121,
-    "fps": 24
+    "fps": 24,
+    "fal_min": 9
    },
    "cost": {
     "unit_usd": 0.0533047619
@@ -6169,7 +6502,12 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": 6
+    "default": 6,
+    "fal_values": [
+     6.0,
+     8.0,
+     10.0
+    ]
    },
    "cost": {
     "tier": {
@@ -7784,7 +8122,11 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": "5s"
+    "default": "5s",
+    "fal_values": [
+     5.0,
+     10.0
+    ]
    },
    "cost": {
     "unit_usd": 0.06
@@ -7818,6 +8160,10 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
+    "fal_values": [
+     5.0,
+     10.0
+    ],
     "inputs": [
      "video_url"
     ],
@@ -7881,7 +8227,11 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": "5s"
+    "default": "5s",
+    "fal_values": [
+     5.0,
+     10.0
+    ]
    },
    "cost": {
     "unit_usd": 0.06
@@ -8012,7 +8362,36 @@
     "param": "duration",
     "default": "5",
     "default_why": "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)",
-    "fal_default": "auto"
+    "fal_default": "auto",
+    "fal_values": [
+     4.0,
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     11.0,
+     12.0,
+     13.0,
+     14.0,
+     15.0,
+     16.0,
+     17.0,
+     18.0,
+     19.0,
+     20.0,
+     21.0,
+     22.0,
+     23.0,
+     24.0,
+     25.0,
+     26.0,
+     27.0,
+     28.0,
+     29.0,
+     30.0
+    ]
    },
    "cost": {
     "tier": {
@@ -8153,7 +8532,36 @@
     "param": "duration",
     "default": "5",
     "default_why": "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)",
-    "fal_default": "auto"
+    "fal_default": "auto",
+    "fal_values": [
+     4.0,
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     11.0,
+     12.0,
+     13.0,
+     14.0,
+     15.0,
+     16.0,
+     17.0,
+     18.0,
+     19.0,
+     20.0,
+     21.0,
+     22.0,
+     23.0,
+     24.0,
+     25.0,
+     26.0,
+     27.0,
+     28.0,
+     29.0,
+     30.0
+    ]
    },
    "cost": {
     "tier": {
@@ -8285,7 +8693,36 @@
     "param": "duration",
     "default": "5",
     "default_why": "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)",
-    "fal_default": "auto"
+    "fal_default": "auto",
+    "fal_values": [
+     4.0,
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     11.0,
+     12.0,
+     13.0,
+     14.0,
+     15.0,
+     16.0,
+     17.0,
+     18.0,
+     19.0,
+     20.0,
+     21.0,
+     22.0,
+     23.0,
+     24.0,
+     25.0,
+     26.0,
+     27.0,
+     28.0,
+     29.0,
+     30.0
+    ]
    },
    "cost": {
     "tier": {
@@ -8415,7 +8852,21 @@
     "param": "duration",
     "default": "5",
     "default_why": "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)",
-    "fal_default": "auto"
+    "fal_default": "auto",
+    "fal_values": [
+     4.0,
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     11.0,
+     12.0,
+     13.0,
+     14.0,
+     15.0
+    ]
    },
    "cost": {
     "unit_usd": 0.3024
@@ -8454,7 +8905,21 @@
     "param": "duration",
     "default": "5",
     "default_why": "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)",
-    "fal_default": "auto"
+    "fal_default": "auto",
+    "fal_values": [
+     4.0,
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     11.0,
+     12.0,
+     13.0,
+     14.0,
+     15.0
+    ]
    },
    "cost": {
     "unit_usd": 0.2419047619
@@ -8494,7 +8959,21 @@
     "param": "duration",
     "default": "5",
     "default_why": "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)",
-    "fal_default": "auto"
+    "fal_default": "auto",
+    "fal_values": [
+     4.0,
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     11.0,
+     12.0,
+     13.0,
+     14.0,
+     15.0
+    ]
    },
    "cost": {
     "unit_usd": 0.1547047619
@@ -8560,7 +9039,21 @@
     "param": "duration",
     "default": "5",
     "default_why": "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)",
-    "fal_default": "auto"
+    "fal_default": "auto",
+    "fal_values": [
+     4.0,
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     11.0,
+     12.0,
+     13.0,
+     14.0,
+     15.0
+    ]
    },
    "cost": {
     "unit_usd": 0.1512
@@ -8629,7 +9122,21 @@
     "param": "duration",
     "default": "5",
     "default_why": "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)",
-    "fal_default": "auto"
+    "fal_default": "auto",
+    "fal_values": [
+     4.0,
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     11.0,
+     12.0,
+     13.0,
+     14.0,
+     15.0
+    ]
    },
    "cost": {
     "unit_usd": 0.1547047619
@@ -9559,7 +10066,12 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": "8s"
+    "default": "8s",
+    "fal_values": [
+     4.0,
+     6.0,
+     8.0
+    ]
    },
    "cost": {
     "tier": {
@@ -9615,7 +10127,12 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": "8s"
+    "default": "8s",
+    "fal_values": [
+     4.0,
+     6.0,
+     8.0
+    ]
    },
    "cost": {
     "tier": {
@@ -9679,7 +10196,12 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": "8s"
+    "default": "8s",
+    "fal_values": [
+     4.0,
+     6.0,
+     8.0
+    ]
    },
    "cost": {
     "tier": {
@@ -9775,7 +10297,8 @@
     "kind": "frames",
     "param": "num_frames",
     "default": 81,
-    "fps": 16
+    "fps": 16,
+    "fal_min": 17
    },
    "cost": {
     "unit_usd": 0.1
@@ -9847,7 +10370,8 @@
     "kind": "frames",
     "param": "num_frames",
     "default": 81,
-    "fps": 16
+    "fps": 16,
+    "fal_min": 17
    },
    "cost": {
     "unit_usd": 0.1

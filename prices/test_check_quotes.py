@@ -368,8 +368,12 @@ def test_charge_below_cost_is_reported_not_asserted():
 
 def test_a_rung_below_the_base_app_wins_over_the_base_app():
     """simple-infra#1669: the cheapest covering app, not the base app because it covers the job."""
+    got = _quote("seedance-25-i2v", {"prompt": "p", "image_url": "u", "resolution": "480p", "duration": 4})
+    assert _fields(got) == ("storyboard/fal-seedance-25-i2v--480p4s", 0.88202) and got["cost_usd"] <= 0.88202
+    # 3 s is below fal's shortest length (4 s): fal refuses it, so it has no price (LPA-819 v5 R2; it was sold on
+    # the 4 s app at 1.33x its 3 s cost).
     got = _quote("seedance-25-i2v", {"prompt": "p", "image_url": "u", "resolution": "480p", "duration": 3})
-    assert _fields(got) == ("storyboard/fal-seedance-25-i2v--480p4s", 0.88202) and got["cost_usd"] < 0.88202
+    assert got["offered"] is False and got["detail"] == "size_below_min"
 
 
 def test_a_model_outside_size_variants_charges_the_base_app():

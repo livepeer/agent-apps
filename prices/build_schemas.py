@@ -378,6 +378,12 @@ def build(models: dict, fal_input: dict, tool_input: dict, tools: list, custom: 
                 default = (size.get("defaults") or {}).get(name) if sized else None
                 if default is not None and default in props[name].get("enum", [default]):
                     props[name]["default"] = default  # the release's concrete default (no "auto", LPA-819 v5)
+        low = rule.get("fal_min")
+        if low is not None and rule.get("param") in props:
+            # fal's smallest value of the size parameter (num_frames): the cost function refuses fewer (no price, no
+            # host paid), so the schema states it and the Agent refuses fewer at plan time (LPA-819 v5 R2).
+            prop = props[rule["param"]]
+            prop["minimum"] = max(low, prop.get("minimum", low))
         extra = REQUIRED_EXTRA.get(cap)
         if extra:
             schema_out = row.get("input_schema") or {}

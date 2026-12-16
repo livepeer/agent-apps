@@ -47,6 +47,15 @@ Any rule may also name ``inputs``: media parameters whose measured length also b
 wins). A missing parameter uses the rule's ``default``. A request whose size cannot be worked out has an unknown
 cost: callers treat it as unknown, never as 0.
 
+A duration or frames rule may also say which values of its parameter fal accepts (fal refuses any other, unbilled,
+so no host may be paid to run it, and it has no price): ``fal_values``, fal's enum of lengths (duration), and
+``fal_min``, fal's smallest value (num_frames). A request whose parameter is below fal's smallest value, or between
+two lengths fal lists, is refused, ``size_below_min`` or ``size_not_accepted``, whatever the limits (above fal's
+longest length it stays ``size_above_max``, our max's refusal) (LPA-819 v5 R2: a 1 s veo or a 1-frame ltx job was
+priced at its own tiny cost and routed to the minimum-size app, paid many times that cost). A value that
+cannot be read as a number (e.g. "auto") is left to the size rule. An sdk-service or fal-app whose size_variants.py
+predates these keys prices such a request as before.
+
 PURE: no network, no gateway imports. This file is byte-identical in fal-app and sdk-service.
 """
 
@@ -80,6 +89,8 @@ UNKNOWN = "size_unknown"  # the size cannot be read from the request
 ABOVE_MAX = "size_above_max"  # above the largest quantity (or num_images, or items) we allow
 UNPRICED = "size_unpriced"  # a tier value whose fal rate is not established (refused: fail closed)
 EXCEPTION = "size_exception"  # a model whose cost cannot be proven at all: it keeps today's base app (no refusal)
+BELOW_MIN = "size_below_min"  # the rule's parameter is below the smallest value fal accepts (fal refuses it)
+NOT_ACCEPTED = "size_not_accepted"  # a length fal's enum does not list (fal refuses it)
 
 
 def _number(value: Any) -> float | None:
@@ -301,6 +312,26 @@ def request_quantity(rule: dict, payload: Any, measured: dict | None = None) -> 
     return max([own, *lengths])
 
 
+def fal_refusal(rule: dict, args: dict) -> str | None:
+    """BELOW_MIN or NOT_ACCEPTED when fal itself refuses the rule's parameter as sent (``fal_min``, ``fal_values``),
+    else None. Only the parameter is checked, not the quantity: a measured input may make a job longer than its
+    parameter, and fal validates the parameter."""
+    low, values = rule.get("fal_min"), rule.get("fal_values")
+    if low is None and not values:
+        return None
+    sent = _number(_param(args, rule))
+    if sent is None or sent <= 0:
+        return None  # "auto", unreadable or not positive: the size rule decides (unknown, or the auto length)
+    floor = min([float(v) for v in values or []] + ([float(low)] if low is not None else []))
+    if sent < floor - EPSILON:
+        return BELOW_MIN
+    # Above fal's longest length is our max's to refuse (ABOVE_MAX, as before): only a gap inside the enum is here.
+    if values and sent <= max(float(v) for v in values) + EPSILON and not any(
+            abs(sent - float(v)) <= EPSILON for v in values):
+        return NOT_ACCEPTED
+    return None
+
+
 def inject_defaults(size: dict, args: dict) -> dict:
     """`args` with fal's default filled in for every priced parameter the request leaves out (None counts as out).
 
@@ -374,7 +405,8 @@ def request_cost(
     per-item charges; for a count rule, the per-image cost x num_images. `quantity` replaces the read quantity
     (bound_cost: the largest we allow, for an input that could not be measured). `limits=False` prices a request
     above our chosen limits (max, max_count, per-item max) instead of answering ABOVE_MAX: routing uses it, so a
-    job that runs today is paid by its cost, never refused for a limit that only shapes the ladder."""
+    job that runs today is paid by its cost, never refused for a limit that only shapes the ladder. A parameter fal
+    refuses (fal_refusal: BELOW_MIN, NOT_ACCEPTED) is refused with or without limits: such a job never runs."""
     if not isinstance(size, dict) or not isinstance(args, dict):
         return None, None, UNKNOWN
     if size.get("exception"):
@@ -387,6 +419,9 @@ def request_cost(
     rate = _tier_rate(tier, args.get(tier.get("param"))) if tier else _number(cost.get("unit_usd"))
     if rate is None:
         return None, None, UNPRICED
+    refused = fal_refusal(rule, args)
+    if refused:
+        return None, None, refused  # fal refuses it, whatever our limits or inputs: no price, no host paid
     if rule.get("kind") in ("count", "megapixels") or rule.get("per_count"):
         count = _count(args, rule)
         if count is None:

@@ -217,7 +217,9 @@ CHOSEN_MAX = {
     "wan-vace-outpaint": (15, "one shot is 3-15 s (creative rule)"),
 }
 # fal's smallest num_frames (the `minimum` of num_frames in each endpoint's OpenAPI schema, read 2026-12-16; the
-# committed schema copy keeps no minimums). The host-pay rule checks every frame count from here up: fal refuses fewer.
+# committed schema copy keeps no minimums). The host-pay rule checks every frame count from here up: fal refuses fewer,
+# and so do the cost function (rule `fal_min`: sdk-service refuses fewer before payment) and the published schema
+# (`minimum`, so the Agent refuses fewer at plan time; LPA-819 v5 R2).
 FRAMES_MIN = {
     "cosmos-3-i2v": 5,
     **{cap: 9 for cap in ("ltx-q-a2v", "ltx-q-a2v-lora", "ltx-q-extend", "ltx-q-hdr", "ltx-q-hdr-lora", "ltx-q-i2v",
@@ -324,6 +326,8 @@ def _duration_rule(cap: str, fields: dict, row: dict):
             rule["fal_default"] = f["default"]
     if numbers:
         # "auto" lets fal pick the length: its size is unknown (sdk-service routes it to the largest payable app).
+        # fal refuses any other length (unbilled), so the cost function refuses it too (LPA-819 v5 R2).
+        rule["fal_values"] = sorted(set(numbers))
         return rule, max(numbers), "fal's largest duration"
     if cap not in CHOSEN_MAX:
         raise Unverified(f"{param} has no maximum in fal's schema and none is chosen here")
@@ -369,6 +373,8 @@ def _model(cap: str, entry: dict, row: dict, agent: dict, schema: dict) -> dict:
             defaults["num_frames"] = fields["num_frames"]["default"]
             limit, why = CHOSEN_MAX.get(cap, FRAMES_MAX_DEFAULT)
             out["min_frames"] = FRAMES_MIN.get(cap, 1)
+            if cap in FRAMES_MIN:
+                rule["fal_min"] = FRAMES_MIN[cap]  # fal refuses fewer frames: so does the cost function (R2)
         else:
             raise Unverified("billed per second, but no duration, frame count or input decides the length")
         if cap in ALSO_INPUT:
