@@ -12,17 +12,21 @@ RUN apt-get update \
 COPY live-runner /src/live-runner
 RUN pip install --no-cache-dir /src/live-runner \
     "fal-client>=1.0.3,<2" \
+    "Pillow>=10" \
     "livepeer-gateway @ git+https://github.com/livepeer/livepeer-python-gateway@61061410ce760eee4e680f3447cc6982cae667d7"
 
 # The gateway names multi_app_runner.py uses (test_multi_app_runner.py checks the same list).
 RUN python -c "import livepeer_live_runner.routes; from livepeer_gateway.channel_reader import ChannelReader; from livepeer_gateway.errors import LivepeerHTTPError; from livepeer_gateway.http import post_json; from livepeer_gateway.live_runner import LiveRunnerSessionEvent; from fal_client import submit_async"
+# media_probe reads an image's megapixels with Pillow (the price guard, LPA-819 S37).
+RUN python -c "from PIL import Image"
 
 WORKDIR /app
 COPY fal-app/app.py ./
 # One runner carries every app (LPA-819; livepeer/node >= v1.0.13).
 COPY fal-app/multi_app_runner.py ./
 # The price guard reads an input file's length from its header (LPA-819 S37): sdk-service's reader and SSRF guard,
-# byte-identical copies (test_price_guard.py pins their sha256). Pure Python, no new package or binary.
+# byte-identical copies (test_price_guard.py pins their sha256). No binary; media_probe reads an image's megapixels
+# with Pillow, installed above at sdk-service's pin ("Pillow>=10").
 COPY fal-app/media_probe.py fal-app/net_guard.py ./
 # The cost function (LPA-819 phase 2), from prices/: the same files sdk-service is built with (LPA-850).
 # size_variants imports size_phase1 for phase-1 app names.

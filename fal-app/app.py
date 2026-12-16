@@ -18,6 +18,9 @@ import math
 import os
 import pathlib
 import re
+import socket
+import threading
+import time
 from typing import Any
 
 import fal_client
@@ -27,6 +30,7 @@ from livepeer_live_runner.routes import SESSIONS_KEY, add_routes, submit_request
 from livepeer_live_runner.sessions import Result, Sessions
 
 import media_probe
+import net_guard
 import size_variants
 
 APP_ID = "storyboard/fal-app"
@@ -1307,8 +1311,21 @@ _WARNED_GUARD_VALUES: set[str] = set()
 # net_guard.py are byte-identical copies of sdk-service's), so it admits the job on that app. Probes run on their own
 # small pool, off the event loop, under one wall-clock budget per job; an input not measured in time is unknown, and
 # the guard bounds it at the longest input allowed (the top app), as before.
+#
+# The budget is a hard deadline on the probe thread itself, not only on the wait for it (LPA-819 S37 review). urllib's
+# timeout bounds each socket operation, so a server dripping its headers a byte at a time, a chain of redirects or a
+# slow DNS answer could otherwise hold a probe thread for minutes after the job gave up waiting, and with every thread
+# held each other job's probe would time out and fall back to the old rule. So the guard does its own fetch (the same
+# request media_probe.fetch_range makes, through net_guard's checks): a timer shuts every socket of the probe at the
+# deadline, no connection, redirect hop or read starts after it, and each DNS lookup runs on a helper thread the probe
+# stops waiting for at the deadline. Probes never queue: with no probe thread free the job is not measured (unknown).
 GUARD_PROBE_BUDGET_S = 5.0
+GUARD_PROBE_THREADS = 4
+GUARD_PROBE_DNS_THREADS = 8  # DNS lookups past their deadline still running (getaddrinfo cannot be interrupted)
+GUARD_PROBE_GRACE_S = 0.25  # the wait for a probe outlasts its deadline by this much, so a clean stop is collected
 _GUARD_PROBE_POOL = None
+_GUARD_PROBE_SLOTS = threading.BoundedSemaphore(GUARD_PROBE_THREADS)
+_GUARD_DNS_SLOTS = threading.BoundedSemaphore(GUARD_PROBE_DNS_THREADS)
 _GUARD_MEASURED: contextvars.ContextVar = contextvars.ContextVar("fal_guard_measured", default=None)
 
 
@@ -1328,8 +1345,177 @@ def _guard_probe_pool():
     if _GUARD_PROBE_POOL is None:
         from concurrent.futures import ThreadPoolExecutor
 
-        _GUARD_PROBE_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="guard-probe")
+        _GUARD_PROBE_POOL = ThreadPoolExecutor(max_workers=GUARD_PROBE_THREADS, thread_name_prefix="guard-probe")
     return _GUARD_PROBE_POOL
+
+
+class ProbeDeadline:
+    """One job's probe deadline (time.monotonic() `stop_at`), enforced on the probe thread: at the deadline a timer
+    shuts down every socket the probe opened (a blocked read or handshake returns at once), and nothing new starts
+    after it. Use as a context manager: leaving it cancels the timer and closes what is left."""
+
+    def __init__(self, stop_at: float):
+        self.stop_at = stop_at
+        self.expired = False
+        self._lock = threading.Lock()
+        self._socks: set = set()
+        self._timer = threading.Timer(max(0.0, stop_at - time.monotonic()), self.expire)
+        self._timer.daemon = True
+
+    def __enter__(self):
+        self._timer.start()
+        return self
+
+    def __exit__(self, *exc):
+        self._timer.cancel()
+        self._close_all()
+        return False
+
+    def left(self) -> float:
+        """Seconds to the deadline; TimeoutError once it has passed."""
+        rest = self.stop_at - time.monotonic()
+        if self.expired or rest <= 0:
+            raise TimeoutError("guard probe budget spent")
+        return rest
+
+    def expire(self) -> None:
+        with self._lock:
+            self.expired = True
+        self._close_all()
+
+    def _close_all(self) -> None:
+        with self._lock:
+            socks, self._socks = list(self._socks), set()
+        for sock in socks:
+            _shut(sock)
+
+    def track(self, sock) -> None:
+        with self._lock:
+            if not self.expired:
+                self._socks.add(sock)
+                return
+        _shut(sock)
+        raise TimeoutError("guard probe budget spent")
+
+    def resolve(self, host, port, *args, **kwargs):
+        """socket.getaddrinfo, waited for until the deadline only: the lookup runs on a helper thread (at most
+        GUARD_PROBE_DNS_THREADS at once), so a slow resolver never holds the probe thread past it."""
+        left = self.left()
+        if not _GUARD_DNS_SLOTS.acquire(blocking=False):
+            raise TimeoutError("too many guard probe DNS lookups in flight")
+        box: dict = {}
+
+        def lookup():
+            try:
+                box["infos"] = socket.getaddrinfo(host, port, *args, **kwargs)
+            except BaseException as error:  # noqa: BLE001 - handed to the probe thread
+                box["error"] = error
+            finally:
+                _GUARD_DNS_SLOTS.release()
+
+        helper = threading.Thread(target=lookup, name="guard-dns", daemon=True)
+        helper.start()
+        helper.join(left)
+        if helper.is_alive() or self.expired:
+            raise TimeoutError(f"DNS lookup of {host!r} outlasted the guard probe budget")
+        if "error" in box:
+            raise box["error"]
+        return box["infos"]
+
+
+def _shut(sock) -> None:
+    try:
+        sock.shutdown(socket.SHUT_RDWR)
+    except OSError:
+        pass
+    try:
+        sock.close()
+    except OSError:
+        pass
+
+
+def _probe_connection(base, deadline: ProbeDeadline):
+    """`base` (http.client.HTTPConnection or HTTPSConnection) whose socket resolves through the deadline's bounded
+    DNS and is shut by the deadline."""
+
+    class Connection(base):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            self._create_connection = self._deadline_connection
+
+        def _deadline_connection(self, address, timeout=None, source_address=None, **_):
+            host, port = address
+            error: OSError = OSError(f"no address for {host!r}")
+            for family, kind, proto, _canon, sockaddr in deadline.resolve(host, port, 0, socket.SOCK_STREAM):
+                sock = socket.socket(family, kind, proto)
+                try:
+                    deadline.track(sock)
+                    sock.settimeout(min(timeout, deadline.left()) if timeout else deadline.left())
+                    if source_address:
+                        sock.bind(source_address)
+                    sock.connect(sockaddr)
+                    return sock
+                except TimeoutError:
+                    _shut(sock)
+                    raise
+                except OSError as exc:
+                    _shut(sock)
+                    error = exc
+            raise error
+
+    return Connection
+
+
+def _probe_opener(deadline: ProbeDeadline):
+    import http.client
+    import urllib.request
+
+    class Redirect(urllib.request.HTTPRedirectHandler):
+        """net_guard's redirect check (every hop public), with the bounded DNS; no hop starts after the deadline."""
+
+        def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: ANN001
+            deadline.left()
+            net_guard.check_public_http_url(newurl, resolve=deadline.resolve)
+            return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+    class HTTP(urllib.request.HTTPHandler):
+        def http_open(self, req):
+            return self.do_open(_probe_connection(http.client.HTTPConnection, deadline), req)
+
+    class HTTPS(urllib.request.HTTPSHandler):
+        def https_open(self, req):
+            return self.do_open(_probe_connection(http.client.HTTPSConnection, deadline), req, context=self._context)
+
+    return urllib.request.build_opener(Redirect, HTTP, HTTPS)
+
+
+def probe_fetch_range(url: str, start: int, length: int, deadline: ProbeDeadline) -> tuple[bytes, int | None]:
+    """media_probe.fetch_range's request and answer (bytes from `start`, the file's total size when the server says
+    it), through net_guard's checks, held to `deadline` on this thread (ProbeDeadline)."""
+    import urllib.request
+
+    net_guard.check_public_http_url(url, resolve=deadline.resolve)
+    request = urllib.request.Request(url, headers={"Range": f"bytes={start}-{start + length - 1}"})
+    r = _probe_opener(deadline).open(request, timeout=min(media_probe.TIMEOUT_S, deadline.left()))  # noqa: S310
+    with r:
+        status = getattr(r, "status", 200)
+        total = None
+        content_range = r.headers.get("Content-Range") or ""
+        if "/" in content_range and content_range.rsplit("/", 1)[1].strip().isdigit():
+            total = int(content_range.rsplit("/", 1)[1])
+        elif status == 200 and (r.headers.get("Content-Length") or "").isdigit():
+            total = int(r.headers["Content-Length"])
+        if status == 200 and start > 0:
+            raise ValueError("the server ignored the Range header")
+        chunks, got = [], 0
+        while got < length:
+            deadline.left()
+            chunk = r.read(min(media_probe.CHUNK_BYTES, length - got))
+            if not chunk:
+                break
+            chunks.append(chunk)
+            got += len(chunk)
+        return b"".join(chunks), total
 
 
 def _input_url(value: Any) -> str | None:
@@ -1339,37 +1525,35 @@ def _input_url(value: Any) -> str | None:
 
 
 def measure_inputs(args: dict, names: list, unit: str, stop_at: float | None = None) -> dict:
-    """{input name: (url, length in `unit`)} for each input of `names` media_probe could read (through net_guard:
-    public hosts only). Blocking: run it on the probe pool. `stop_at` (time.monotonic()) ends the probing: no read
-    starts after it, and each read's timeout ends at it. Mirrors sdk-service's _size_measure."""
-    import time
-
-    out = {}
-    for name in names:
-        left = None if stop_at is None else stop_at - time.monotonic()
-        if left is not None and left <= 0:
-            break
-        url = _input_url(args.get(name))
-        if url is None:
-            continue
-
-        def fetch(u, start, length):
-            rest = media_probe.TIMEOUT_S if stop_at is None else stop_at - time.monotonic()
-            if rest <= 0:
-                raise TimeoutError("guard probe budget spent")
-            return media_probe.fetch_range(u, start, length, timeout=min(media_probe.TIMEOUT_S, rest))
-
-        length = media_probe.measure(url, unit, fetch)
-        if length is not None:
-            out[name] = (url, length)
+    """{input name: (url, length in `unit`)} for each input of `names` media_probe could read (probe_fetch_range:
+    net_guard's public hosts only). Blocking: run it on the probe pool. `stop_at` (time.monotonic(); default
+    media_probe.TIMEOUT_S from now) is a hard deadline for the whole call (ProbeDeadline). Mirrors sdk-service's
+    _size_measure."""
+    out: dict = {}
+    with ProbeDeadline(time.monotonic() + media_probe.TIMEOUT_S if stop_at is None else stop_at) as deadline:
+        for name in names:
+            if deadline.expired or time.monotonic() >= deadline.stop_at:
+                break
+            url = _input_url(args.get(name))
+            if url is None:
+                continue
+            length = media_probe.measure(url, unit, lambda u, start, n: probe_fetch_range(u, start, n, deadline))
+            if length is not None:
+                out[name] = (url, length)
     return out
+
+
+def _measure_in_slot(*args) -> dict:
+    try:
+        return measure_inputs(*args)
+    finally:
+        _GUARD_PROBE_SLOTS.release()
 
 
 async def guard_measure(meta: dict, payload: dict, budget_s: float | None = None) -> dict | None:
     """The input lengths the price guard prices `payload` by on `meta`'s app ({name: (url, length)}), or None when
-    the job has no input to measure. Never raises: an input that cannot be read is left out (unknown)."""
-    import time
-
+    the job has no input to measure. Never raises: an input that cannot be read is left out (unknown). Never waits
+    for a probe thread: with all GUARD_PROBE_THREADS busy it answers {} at once (unknown: the old rule)."""
     size = meta.get("size") if isinstance(meta, dict) else None
     if not isinstance(size, dict) or size.get("exception") or not isinstance(payload, dict):
         return None
@@ -1384,12 +1568,20 @@ async def guard_measure(meta: dict, payload: dict, budget_s: float | None = None
     budget = guard_probe_budget() if budget_s is None else budget_s
     if budget <= 0:
         return {}
+    if not _GUARD_PROBE_SLOTS.acquire(blocking=False):
+        log.warning("price guard probe skipped model=%s inputs=%s: all %d probe threads busy", meta.get("model_id"),
+                    ",".join(names), GUARD_PROBE_THREADS)
+        return {}
     unit = (size.get("rule") or {}).get("input_unit", "seconds")
     loop = asyncio.get_running_loop()
     stop_at = time.monotonic() + budget
     try:
-        return await asyncio.wait_for(
-            loop.run_in_executor(_guard_probe_pool(), measure_inputs, args, names, unit, stop_at), timeout=budget)
+        future = loop.run_in_executor(_guard_probe_pool(), _measure_in_slot, args, names, unit, stop_at)
+    except BaseException:
+        _GUARD_PROBE_SLOTS.release()
+        raise
+    try:
+        return await asyncio.wait_for(future, timeout=budget + GUARD_PROBE_GRACE_S)
     except asyncio.TimeoutError:
         log.warning("price guard probe timeout model=%s inputs=%s budget=%.1fs", meta.get("model_id"),
                     ",".join(names), budget)
@@ -1492,25 +1684,34 @@ def add_fal_routes(app, sessions, route=None):
             raise SizeAboveVariant(text=json.dumps(refusal), content_type="application/json")
 
     async def measure(request):
-        """The guard's input lengths for this request (guard_measure), read off the event loop before validate,
-        which is synchronous. Anything that fails here fails again, with its own answer, in submit_request."""
+        """(job, payload key, the guard's input lengths for this request): guard_measure, read off the event loop
+        before validate, which is synchronous. A retry of the payload the job already admitted reuses the lengths it
+        was admitted with (no second probe, which could miss its budget and refuse what is already running).
+        Anything that fails here fails again, with its own answer, in submit_request."""
         try:
             job = await sessions.lookup(request, route)
             payload = await request.json()
+            key = json.dumps(payload, sort_keys=True)
         except Exception:  # noqa: BLE001
-            return None
-        return await guard_measure(job.backend.meta, payload)
+            return None, None, None
+        admitted = getattr(job, "guard_measured", None)
+        if admitted is not None and job.payload_key == key and admitted[0] == key:
+            return job, key, admitted[1]
+        return job, key, await guard_measure(job.backend.meta, payload)
 
     async def generate(request):
-        measured = await measure(request) if price_guard_mode() == "refuse" else None
+        job, key, measured = await measure(request) if price_guard_mode() == "refuse" else (None, None, None)
         token = _GUARD_MEASURED.set(measured)
         try:
-            return await submit_request(
+            response = await submit_request(
                 request, sessions, route=route, validate=validate,
                 conflict="session already has different generation parameters",
             )
         finally:
             _GUARD_MEASURED.reset(token)
+        if job is not None and job.payload_key == key and getattr(job, "guard_measured", None) is None:
+            job.guard_measured = (key, measured)  # the lengths this payload was admitted with
+        return response
 
     app.router.add_post((route.path if route else "") + "/generate", generate)
 

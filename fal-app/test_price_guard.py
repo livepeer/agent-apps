@@ -239,6 +239,9 @@ async def test_over_http_an_lcc_base_app_refuses_before_fal(monkeypatch):
 
 import hashlib  # noqa: E402
 import struct  # noqa: E402
+import socket  # noqa: E402
+import threading  # noqa: E402
+import time  # noqa: E402
 
 import media_probe  # noqa: E402
 
@@ -264,18 +267,19 @@ def _mp4(seconds: float, timescale: int = 24000) -> bytes:
 
 @pytest.fixture
 def served(monkeypatch):
-    """media_probe reads `files` ({url: bytes}) instead of the network; any other URL fails as unreachable."""
+    """The guard's fetch (probe_fetch_range, which media_probe reads through) serves `files` ({url: bytes}) instead
+    of the network; any other URL fails as unreachable."""
     files: dict = {}
     reads: list = []
 
-    def fetch_range(url, start, length, timeout=10.0):
+    def fetch_range(url, start, length, deadline):
         reads.append(url)
         if url not in files:
             raise OSError("unreachable")
         data = files[url]
         return data[start:start + length], len(data)
 
-    monkeypatch.setattr(media_probe, "fetch_range", fetch_range)
+    monkeypatch.setattr(fal_app, "probe_fetch_range", fetch_range)
     return files, reads
 
 
@@ -288,6 +292,9 @@ def test_the_probe_files_are_sdk_services_copies():
         assert hashlib.sha256((HERE / name).read_bytes()).hexdigest() == digest, name
     dockerfile = (HERE / "Dockerfile").read_text()
     assert "COPY fal-app/media_probe.py fal-app/net_guard.py ./" in dockerfile
+    allowed = (HERE.parent / ".dockerignore").read_text().splitlines()  # the build context is an allowlist
+    assert "!fal-app/media_probe.py" in allowed and "!fal-app/net_guard.py" in allowed
+    assert '"Pillow>=10"' in dockerfile and "'Pillow>=10'" in (HERE.parent / "runtime-app" / "Dockerfile").read_text()
     prepare = (HERE.parent / "runtime-app" / "prepare.py").read_text()
     assert '"media_probe.py": repo / "fal-app/media_probe.py"' in prepare
     assert '"net_guard.py": repo / "fal-app/net_guard.py"' in prepare
@@ -360,11 +367,11 @@ async def test_guard_measure_skips_jobs_with_no_input_and_a_zero_budget(served):
 async def test_guard_measure_gives_up_at_its_budget(monkeypatch):
     import time
 
-    def slow(url, start, length, timeout=10.0):
+    def slow(url, start, length, deadline):
         time.sleep(1.0)
         raise OSError("slow")
 
-    monkeypatch.setattr(media_probe, "fetch_range", slow)
+    monkeypatch.setattr(fal_app, "probe_fetch_range", slow)
     started = time.monotonic()
     assert await fal_app.guard_measure(_at(EDIT, 0.40), _edit(), budget_s=0.2) == {}
     assert time.monotonic() - started < 0.9
@@ -374,6 +381,8 @@ def test_the_real_reader_never_fetches_an_internal_address():
     """net_guard refuses the metadata server before any connection: the length is unknown, never read."""
     assert media_probe.measure("http://169.254.169.254/computeMetadata/v1/", "seconds") is None
     assert media_probe.measure("http://localhost:8990/health", "seconds") is None
+    assert fal_app.measure_inputs({"video_url": "http://169.254.169.254/computeMetadata/v1/"}, ["video_url"],
+                                  "seconds", time.monotonic() + 2.0) == {}
 
 
 @pytest.mark.parametrize("raw,budget", [("", 5.0), ("2.5", 2.5), ("0", 0.0), ("-1", 0.0), ("99", 30.0),
@@ -403,5 +412,166 @@ async def test_over_http_the_s37_job_runs_on_the_1080p2s_app_once_measured(monke
             assert (await resp.json())["code"] == "size_unknown"
         await asyncio.sleep(0.05)
         assert provider.calls == calls
+    finally:
+        await client.close()
+
+
+# --- a hard deadline on the probe thread, and no queue (LPA-819 S37 review) ------------------------------------
+
+
+@pytest.fixture
+def drip_server(monkeypatch):
+    """A local server that drips its response headers one byte every 0.2 s (so each recv returns well inside the
+    socket timeout), let through net_guard for the test. Yields its URL."""
+    import net_guard
+
+    monkeypatch.setattr(net_guard, "check_public_http_url", lambda url, resolve=None: None)
+    srv = socket.socket()
+    srv.bind(("127.0.0.1", 0))
+    srv.listen(8)
+    srv.settimeout(0.2)
+    stop = threading.Event()
+
+    def drip(conn):
+        try:
+            conn.recv(4096)
+            for ch in b"HTTP/1.1 206 OK\r\nX-Pad: " + b"a" * 200:
+                if stop.is_set():
+                    break
+                conn.send(bytes([ch]))
+                time.sleep(0.2)
+        except OSError:
+            pass
+        finally:
+            conn.close()
+
+    def serve():
+        while not stop.is_set():
+            try:
+                conn, _ = srv.accept()
+            except OSError:
+                continue
+            threading.Thread(target=drip, args=(conn,), daemon=True).start()
+
+    threading.Thread(target=serve, daemon=True).start()
+    yield f"http://127.0.0.1:{srv.getsockname()[1]}/v.mp4"
+    stop.set()
+    srv.close()
+
+
+def test_a_dripping_server_frees_the_probe_thread_at_the_deadline(drip_server):
+    """urllib's timeout bounds each recv, not the request: the deadline shuts the socket, so the thread is back at
+    once (the dripped headers alone would take 40 s)."""
+    started = time.monotonic()
+    assert fal_app.measure_inputs({"video_url": drip_server}, ["video_url"], "seconds", started + 0.6) == {}
+    assert time.monotonic() - started < 1.2
+
+
+@pytest.mark.asyncio
+async def test_after_a_dripping_server_every_probe_slot_is_free_again(drip_server):
+    started = time.monotonic()
+    assert await fal_app.guard_measure(_at(EDIT, 0.40), _edit(drip_server), budget_s=0.6) == {}
+    # The wait gives up at the budget (plus its grace); the worker thread itself has stopped by then or just after.
+    for _ in range(50):
+        if fal_app._GUARD_PROBE_SLOTS._value == fal_app.GUARD_PROBE_THREADS:
+            break
+        await asyncio.sleep(0.02)
+    assert fal_app._GUARD_PROBE_SLOTS._value == fal_app.GUARD_PROBE_THREADS
+    assert time.monotonic() - started < 1.8
+
+
+def test_a_slow_dns_answer_never_holds_the_probe_thread(monkeypatch):
+    real = socket.getaddrinfo
+    asked = []
+
+    def slow(host, *args, **kwargs):
+        if host == "slow-dns.example":
+            asked.append(host)
+            time.sleep(3.0)
+        return real(host, *args, **kwargs)
+
+    monkeypatch.setattr(socket, "getaddrinfo", slow)
+    started = time.monotonic()
+    url = "https://slow-dns.example/v.mp4"
+    assert fal_app.measure_inputs({"video_url": url}, ["video_url"], "seconds", started + 0.5) == {}
+    assert time.monotonic() - started < 1.0 and asked == ["slow-dns.example"]
+
+
+@pytest.mark.asyncio
+async def test_a_busy_pool_answers_unknown_at_once_and_never_queues(served, monkeypatch):
+    files, reads = served
+    files[SOURCE] = _mp4(SOURCE_S)
+    busy = threading.BoundedSemaphore(fal_app.GUARD_PROBE_THREADS)
+    for _ in range(fal_app.GUARD_PROBE_THREADS):
+        busy.acquire()
+    monkeypatch.setattr(fal_app, "_GUARD_PROBE_SLOTS", busy)
+    started = time.monotonic()
+    assert await fal_app.guard_measure(_at(EDIT, 0.40), _edit(), budget_s=5.0) == {}
+    assert time.monotonic() - started < 0.1 and reads == []
+    busy.release()  # one thread frees up: the next job is measured, and gives its slot back
+    assert await fal_app.guard_measure(_at(EDIT, 0.40), _edit(), budget_s=5.0) == {
+        "video_url": (SOURCE, pytest.approx(SOURCE_S))}
+    assert busy._value == 1
+
+
+# --- megapixels (Pillow) -----------------------------------------------------------------------------------------
+
+FILL = "flux-fill"
+IMAGE = "https://storage.googleapis.com/b/source.png?sig=x"
+
+
+def _png(width: int, height: int) -> bytes:
+    import io
+
+    from PIL import Image
+
+    out = io.BytesIO()
+    Image.new("RGB", (width, height), (200, 30, 30)).save(out, format="PNG")
+    return out.getvalue()
+
+
+@pytest.mark.asyncio
+async def test_a_measured_image_is_admitted_on_flux_fill_1mp(refuse, served):
+    """media_probe reads megapixels with Pillow (in the image since S37's review): a 0.75 MP image runs on the 1 MP
+    app; unmeasured it would be bounded at 4 MP and refused there."""
+    files, reads = served
+    files[IMAGE] = _png(1024, 768)
+    catalog = fal_app.with_variants({FILL: MODELS[FILL]})
+    meta = catalog[sv.variant_name(FILL, "1mp")]
+    payload = {"model_id": MODELS[FILL]["model_id"], "prompt": "p", "image_url": IMAGE,
+               "mask_url": "https://storage.googleapis.com/b/mask.png"}
+    measured = await fal_app.guard_measure(meta, payload, budget_s=2.0)
+    assert measured == {"image_url": (IMAGE, pytest.approx(0.75))} and reads == [IMAGE]
+    assert fal_app.size_check(meta, payload, measured) is None
+    assert fal_app.size_check(meta, payload)["code"] == "size_unknown"
+    files[IMAGE] = _png(2048, 1024)  # 2 MP: above the 1 MP app's price
+    assert fal_app.size_check(meta, payload, await fal_app.guard_measure(meta, payload, budget_s=2.0))["code"] == (
+        "size_above_price")
+
+
+# --- a retried submit reuses the admitted measurement ----------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_a_retried_submit_reuses_the_lengths_it_was_admitted_with(monkeypatch, served):
+    """Sessions.submit validates before its same-payload check: a retry of the admitted payload must not probe
+    again (a second probe could miss its budget and answer 413 while the first job runs)."""
+    files, reads = served
+    files[SOURCE] = _mp4(SOURCE_S)
+    monkeypatch.setenv("FAL_PRICE_GUARD", "refuse")
+    monkeypatch.setenv("FAL_SIZE_VARIANTS", "1")
+    provider = Provider()
+    monkeypatch.setattr(fal_app.fal_client, "submit_async", provider.submit, raising=False)
+    client, _ = await _client(fal_app.with_variants({EDIT: MODELS[EDIT]}), sv.variant_name(EDIT, "1080p2s"))
+    try:
+        assert (await client.post("/generate", json=_edit())).status == 202
+        files[SOURCE] = b"junk" * 64  # a second probe would now read nothing and refuse size_unknown
+        resp = await client.post("/generate", json=_edit())
+        assert resp.status == 202, await resp.text()
+        assert reads == [SOURCE]
+        other = await client.post("/generate", json={**_edit(), "prompt": "q"})  # a different payload: conflict
+        assert other.status in (409, 413)
+        await asyncio.sleep(0.05)
+        assert provider.calls == 1
     finally:
         await client.close()

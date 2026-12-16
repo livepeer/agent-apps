@@ -55,7 +55,7 @@ jobs:
       - name: Verify standalone and managed session contracts
         run: |
           # fal-app/multi_app_runner.py imports the gateway: the same pin as fal-app/Dockerfile (test_multi_app_runner.py).
-          python -m pip install ./live-runner './tool-app[test]' ./tool-ffmpeg/tool-sdk ./tool-ffmpeg 'fal-client>=1.0.3,<2' httpx \
+          python -m pip install ./live-runner './tool-app[test]' ./tool-ffmpeg/tool-sdk ./tool-ffmpeg 'fal-client>=1.0.3,<2' 'Pillow>=10' httpx \
             'livepeer-gateway @ git+https://github.com/livepeer/livepeer-python-gateway@61061410ce760eee4e680f3447cc6982cae667d7'
           python -m pytest fal-app tool-app/tests -q
           python -m pytest tool-ffmpeg/tool-sdk/tests -q
