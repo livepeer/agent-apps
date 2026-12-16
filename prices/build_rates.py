@@ -63,14 +63,14 @@ MAX_APPS_PER_HOST = 250
 # also gets a TOP rung at its largest job we can pay (MAX_APP_USD), added by _ladder, so a wider step only ever
 # overpays: a job goes to the cheapest app that covers it, and a job above the top goes to the top (or the base).
 # A rung at the job a phase-1 app name prices keeps that name (and its phase-1 rule).
-LADDERS: dict[str, list[tuple[float, str | None]]] = {
+LADDERS: dict[str, list[tuple]] = {
     "seedance-25-i2v": [(5, "480p"), (4, "720p"), (5, "720p"), (6, "720p")],
-    "kling-o3-i2v": [(5, None), (6, None), (8, None), (10, None)],
+    "kling-o3-i2v": [(5, None), (8, None), (10, None)],  # 6 s rung ($0.672) given up for the two qwen-image-3 rungs (250-app cap): a 6 s job runs on the 8 s app
     "seedance-25-t2v": [(4, "720p"), (6, "720p")],
     "veo-i2v": [(4, "4k")],  # $2.40: also covers 1080p 6 s, which main's phase-1 6s rule (720p/1080p only) would split
     "kling-o3-t2v": [(6, None), (10, None)],
     "seedance-25-ref2v": [(5, "480p")],
-    "kling-v3-turbo-i2v": [(5, None), (6, None), (10, None)],
+    "kling-v3-turbo-i2v": [(5, None), (10, None)],  # 6 s rung ($0.672) given up for the two qwen-image-3 rungs (250-app cap): a 6 s job runs on the 10 s app
     "lipsync": [(6, None)],  # input seconds (the longer input); 30-day jobs 5.05 s
     "minimax-h3-ref2v": [(5, "768P"), (15, "768P")],
     "kling-v3-turbo-t2v": [(6, None), (10, None)],
@@ -88,7 +88,15 @@ LADDERS: dict[str, list[tuple[float, str | None]]] = {
     "ltx-q-i2v": [(145, None)],  # frames: 6.04 s at 24 fps
     "pixverse-transition": [(4, None)],
     "talking-head": [(6, None)],  # input seconds (the audio); 30-day jobs 5.1 s
+    # fal bills a custom image_size and (edit) an omitted one at $0.075 (2K) and the 1K presets at $0.04 (never under
+    # pay a host, never over charge a user; owner decision A on #15). A tier of "custom" is a {width, height} size; the
+    # optional third item names the rung. The omitted size on edit has the same rate, so the same rung covers it.
+    "qwen-image-3-edit": [(1, "custom", "2k")],
+    "qwen-image-3-t2i": [(1, "custom", "2k")],
 }
+
+# A custom image_size, as a priced job (any width x height is one rate).
+CUSTOM_SIZE = {"width": 1024, "height": 1024}
 
 # Models billed per second of an INPUT file (sdk-service measures it before routing): the media parameters whose
 # length the output follows. Lip sync follows the longer of its two inputs as an upper bound.
@@ -455,6 +463,8 @@ def _jobs(rec: dict):
     cost = rec["cost"]
     tier = cost.get("tier")
     tier_values = [None] + list(tier["rates"]) if tier else [None]
+    if tier and isinstance(tier.get("custom"), (int, float)):
+        tier_values.append(dict(CUSTOM_SIZE))  # a custom image_size {width, height} has its own rate
     options = cost.get("options") or []
     option_sets = list(itertools.product(*[[None, o["when"]] for o in options])) or [()]
     item = cost.get("per_item")
@@ -511,8 +521,10 @@ def _job_name(rec: dict, q: float, args: dict) -> str:
     return prefix
 
 
-def _rung(cap: str, rec: dict, quantity: float, tier) -> dict:
+def _rung(cap: str, rec: dict, quantity: float, tier, label: str | None = None) -> dict:
     """A LADDERS entry as a priced rung. A frames model's entry is a frame count, priced at the model's fps."""
+    if tier == "custom":
+        tier = dict(CUSTOM_SIZE)
     args = {rec["cost"]["tier"]["param"]: tier} if tier is not None else {}
     q = float(quantity)
     if rec["rule"]["kind"] == "frames":
@@ -522,14 +534,14 @@ def _rung(cap: str, rec: dict, quantity: float, tier) -> dict:
         raise SystemExit(f"{cap}: rung {quantity} {tier} cannot be priced ({reason})")
     if c > MAX_APP_USD + sv.EPSILON:
         raise SystemExit(f"{cap}: rung {quantity} {tier} costs ${c:.4f}, above the ${MAX_APP_USD} we can pay")
-    return {"_price": _price(c), "quantity": q, "args": args}
+    return {"_price": _price(c), "quantity": q, "args": args, **({"label": label} if label else {})}
 
 
 def _ladder(cap: str, rec: dict, jobs: list, base: float, kept: list[dict]) -> list[dict]:
     """The model's rungs above its base: its LADDERS entries plus a top rung at its largest payable job. A rung
     priced exactly as a phase-1 app name keeps that name and its phase-1 max; other phase-1 names are dropped (a
     host that no longer advertises one is skipped by every sdk-service, which then uses the base app)."""
-    out = [_rung(cap, rec, q, t) for q, t in LADDERS[cap]]
+    out = [_rung(cap, rec, *entry) for entry in LADDERS[cap]]
     payable = [j for j in jobs if j[0] <= MAX_APP_USD + sv.EPSILON]
     if payable:
         c, q, args = max(payable, key=lambda j: (j[0], -len(j[2]), j[1]))
@@ -624,7 +636,7 @@ def build(models: dict, catalogue: dict, agent: dict, schema: dict, phase1: dict
         "_policy": {
             "max_app_usd": MAX_APP_USD,
             "max_apps_per_host": MAX_APPS_PER_HOST,
-            "ladders": {k: [[q, t] for q, t in v] for k, v in sorted(LADDERS.items())},
+            "ladders": {k: [list(e) for e in v] for k, v in sorted(LADDERS.items())},
         },
         "models": out_models,
         "unverified": dict(sorted(unverified.items())),

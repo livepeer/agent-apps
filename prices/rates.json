@@ -29,10 +29,6 @@
      null
     ],
     [
-     6,
-     null
-    ],
-    [
      8,
      null
     ],
@@ -60,10 +56,6 @@
    "kling-v3-turbo-i2v": [
     [
      5,
-     null
-    ],
-    [
-     6,
      null
     ],
     [
@@ -149,6 +141,20 @@
     [
      4,
      null
+    ]
+   ],
+   "qwen-image-3-edit": [
+    [
+     1,
+     "custom",
+     "2k"
+    ]
+   ],
+   "qwen-image-3-t2i": [
+    [
+     1,
+     "custom",
+     "2k"
     ]
    ],
    "seedance-25-i2v": [
@@ -2132,11 +2138,6 @@
      "phase1_max": 5.0
     },
     {
-     "label": "6s",
-     "quantity": 6.0,
-     "args": {}
-    },
-    {
      "label": "8s",
      "quantity": 8.0,
      "args": {},
@@ -2317,11 +2318,6 @@
      "quantity": 5.0,
      "args": {},
      "phase1_max": 5.0
-    },
-    {
-     "label": "6s",
-     "quantity": 6.0,
-     "args": {}
     },
     {
      "label": "10s",
@@ -4056,7 +4052,18 @@
     "rule": "catalogue smallest call",
     "price": 0.04
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "2k",
+     "quantity": 1.0,
+     "args": {
+      "image_size": {
+       "width": 1024,
+       "height": 1024
+      }
+     }
+    }
+   ]
   },
   "qwen-image-3-t2i": {
    "unit": "image",
@@ -4091,7 +4098,18 @@
     "rule": "catalogue smallest call",
     "price": 0.04
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "2k",
+     "quantity": 1.0,
+     "args": {
+      "image_size": {
+       "width": 1024,
+       "height": 1024
+      }
+     }
+    }
+   ]
   },
   "ray-32-i2v": {
    "unit": "second",

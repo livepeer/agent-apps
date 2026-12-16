@@ -102,11 +102,11 @@ def test_an_lcc_top_rung_refuses_above_its_max():
 
 
 def test_a_new_lcc_variant_refuses_what_its_price_does_not_cover_and_an_unrated_tier():
-    meta = MANAGED["kling-o3-i2v--6s"]
-    ok = {"model_id": meta["model_id"], "prompt": "p", "image_url": "https://x/a.png", "duration": "6"}
+    meta = MANAGED["kling-o3-i2v--10s"]
+    ok = {"model_id": meta["model_id"], "prompt": "p", "image_url": "https://x/a.png", "duration": "10"}
     assert _lcc_refusal(meta, ok) is None
-    body = _lcc_refusal(meta, {**ok, "duration": "8"})
-    assert body["quantity"] == 8 and body["max"] == pytest.approx(6)
+    body = _lcc_refusal(meta, {**ok, "duration": "15"})
+    assert body["quantity"] == 15 and body["max"] == pytest.approx(10)
     tiered = MANAGED["minimax-h3-t2v--768p6s"]
     body = _lcc_refusal(tiered, {"model_id": tiered["model_id"], "prompt": "p", "resolution": "4K", "duration": 6})
     assert body["quantity"] is None and "resolution must be one of" in body["error"]

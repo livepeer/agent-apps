@@ -228,9 +228,64 @@ def test_every_base_price_is_mains():
 
 
 def test_an_omitted_absent_tier_is_priced():
-    """qwen-image-3-edit with no image_size: fal sizes to the input, priced at the custom-size rate ($0.075, fal's 2K price). The
-    model has no rungs (fit under 256 runners, owner 2026-12-11), so the job runs on its base app, as on main."""
+    """qwen-image-3-edit with no image_size: fal sizes to the input, priced at the custom-size rate ($0.075, fal's 2K
+    price), so it runs on the 2k rung, never on the $0.04 base app (never under pay a host)."""
     e = MODELS["qwen-image-3-edit"]
     cost, quantity, reason = sv.request_cost(e["size"], {})
     assert reason is None and cost == pytest.approx(0.075, abs=1e-3)
-    assert sv.covering("qwen-image-3-edit", e, cost) == [] and not e["size"]["variants"]
+    assert sv.covering("qwen-image-3-edit", e, cost)[0] == ("qwen-image-3-edit--2k", 0.075)
+
+
+QWEN = {"qwen-image-3-t2i": {}, "qwen-image-3-edit": {"image_urls": ["https://x/a.png"]}}
+
+
+def _routed(cap: str, params: dict) -> tuple[float, str, float]:
+    """(fal cost, the cheapest app that covers it, that app's price) for a request, as sdk-service routes it."""
+    e = MODELS[cap]
+    args = sv.inject_defaults(e["size"], sv.fal_arguments(e, {**QWEN[cap], **params}))
+    cost, _, reason = sv.request_cost(e["size"], args, limits=False)
+    assert reason is None, (cap, params, reason)
+    name, price = sv.covering(cap, e, cost)[0]
+    assert price >= cost - sv.EPSILON  # never under pay the host
+    return cost, name, price
+
+
+@pytest.mark.parametrize("cap", QWEN)
+def test_qwen_image_3_has_a_2k_rung_at_fals_2k_price(cap):
+    assert MODELS[cap]["price"] == 0.04
+    assert [(v["name"], v["price"]) for v in sv.variants_of(cap, MODELS[cap])] == [(f"{cap}--2k", 0.075)]
+
+
+@pytest.mark.parametrize("cap", QWEN)
+@pytest.mark.parametrize("preset", ["square_hd", "square", "portrait_4_3", "portrait_16_9", "landscape_4_3",
+                                    "landscape_16_9"])
+def test_qwen_image_3_1k_presets_stay_on_the_base_app(cap, preset):
+    cost, name, price = _routed(cap, {"image_size": preset})
+    assert name == cap and cost == pytest.approx(0.04)
+
+
+@pytest.mark.parametrize("cap", QWEN)
+def test_qwen_image_3_a_custom_size_runs_on_the_2k_rung(cap):
+    for size in ({"width": 1024, "height": 768}, {"width": 2048, "height": 2048}, {"width": 512, "height": 512}):
+        cost, name, price = _routed(cap, {"image_size": size})
+        assert (name, price) == (f"{cap}--2k", 0.075) and cost == pytest.approx(0.075)
+
+
+def test_qwen_image_3_edit_with_no_size_runs_on_the_2k_rung():
+    cost, name, price = _routed("qwen-image-3-edit", {})
+    assert (name, price) == ("qwen-image-3-edit--2k", 0.075) and cost == pytest.approx(0.075)
+
+
+def test_qwen_image_3_t2i_with_no_size_is_fals_default_1k_on_the_base_app():
+    """fal's default image_size for text-to-image is square_hd (1K): $0.04, the base app."""
+    cost, name, price = _routed("qwen-image-3-t2i", {})
+    assert (name, price) == ("qwen-image-3-t2i", 0.04) and cost == pytest.approx(0.04)
+
+
+@pytest.mark.parametrize("cap", QWEN)
+def test_qwen_image_3_no_job_costs_more_than_the_app_it_routes_to(cap):
+    sizes = [None, {}, *[{"image_size": p} for p in MODELS[cap]["size"]["cost"]["tier"]["rates"]],
+             {"image_size": {"width": 640, "height": 480}}]
+    for params in sizes:
+        cost, name, price = _routed(cap, params or {})
+        assert cost <= price + sv.EPSILON

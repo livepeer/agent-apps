@@ -304,6 +304,9 @@ def _base_params(schema: dict) -> dict:
     return {name: _placeholder(name, fields.get(name) or {}) for name in schema.get("required") or []}
 
 
+CUSTOM_SIZE = {"width": 1024, "height": 768}
+
+
 def _tiers(entry: dict, schema: dict) -> list:
     tier = (entry["size"].get("cost") or {}).get("tier")
     if not tier:
@@ -362,9 +365,12 @@ def _rung_items(cap: str, entry: dict, schema: dict, base: dict) -> list[dict]:
     param, values = _quantities(entry, schema)
     ladder = sv.ladder(cap, entry)
     best: dict = {}
-    for tier in _tiers(entry, schema):
+    tiers = _tiers(entry, schema)
+    if tier_param and isinstance((size["cost"]["tier"]).get("custom"), (int, float)):
+        tiers = [*tiers, CUSTOM_SIZE]  # a custom size has its own rate, so its own rung (qwen-image-3: 2K)
+    for tier in tiers:
         for value in values:
-            params = {**base, param: value, **({tier_param: tier} if tier_param else {})}
+            params = {**base, **({param: value} if param else {}), **({tier_param: tier} if tier_param else {})}
             args = sv.inject_defaults(size, sv.fal_arguments(entry, params))
             cost, _, reason = sv.request_cost(size, args)
             if reason is not None:
@@ -398,9 +404,11 @@ def generate_sample(models=MODELS, table=TABLE, fal_input=FAL_INPUT) -> dict:
                 items.append({"capability": cap, "params": _complete(entry, schema, {**base, tier_param: tier}),
                               "note": f"rated tier {tier}"})
             if isinstance(size["cost"]["tier"].get("custom"), (int, float)):
-                custom = {"width": 1024, "height": 768}
-                items.append({"capability": cap, "params": _complete(entry, schema, {**base, tier_param: custom}),
+                items.append({"capability": cap, "params": _complete(entry, schema, {**base, tier_param: CUSTOM_SIZE}),
                               "note": "rated custom size"})
+            if isinstance(size["cost"]["tier"].get("absent"), (int, float)):
+                items.append({"capability": cap, "params": _complete(
+                    entry, schema, {k: v for k, v in base.items() if k != tier_param}), "note": "rated absent size"})
         if size.get("variants") and size["rule"]["kind"] != "input":
             items.extend(_rung_items(cap, entry, schema, base))
         elif not tier_param:

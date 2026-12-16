@@ -47,14 +47,18 @@ def test_the_sample_covers_the_scorecard_set():
     assert all(cq.local_quote(i, TABLES)["offered"] for i in custom)  # the table rates a custom size
     for item in SAMPLE["items"]:
         tier = (((TABLES["sized"].get(item["capability"]) or {}).get("size") or {}).get("cost") or {}).get("tier")
-        if tier and item.get("expect") != "unoffered" and not isinstance(item["params"].get(tier["param"]), dict):
-            assert item["params"][tier["param"]] in tier["rates"], item  # every tiered item is at a rated tier
+        sent = item["params"].get(tier["param"]) if tier else None
+        if tier and item.get("expect") != "unoffered" and not isinstance(sent, dict):
+            if sent is None:
+                assert tier.get("absent"), item  # an omitted size is sent only where the table rates it
+            else:
+                assert sent in tier["rates"], item  # every tiered item is at a rated tier
     for cap in ("flux-3-image-t2i", "flux-3-image-edit", "grok-imagine-lite-t2v", "ideogram-v45",
                 "ideogram-v45-edit", "h3-max-extend", "qwen-image-3-t2i"):
         tier = TABLES["sized"][cap]["size"]["cost"]["tier"]
         sent = {i["params"][tier["param"]] for i in SAMPLE["items"]
                 if i["capability"] == cap and i.get("expect") != "unoffered"
-                and not isinstance(i["params"][tier["param"]], dict)}
+                and not isinstance(i["params"].get(tier["param"]), dict | None)}
         assert sent == set(tier["rates"]), cap  # each rated tier once
 
 
@@ -376,7 +380,7 @@ def test_offline_passes_on_every_item_under_all_and_the_prod_list(selection):
     out = io.StringIO()
     tables = cq.load_tables(size_variants=cq.parse_size_variants(selection))
     assert cq.run(SAMPLE, tables, None, out=out) == 0, out.getvalue()
-    assert "offline: 323 items, 0 failed" in out.getvalue()
+    assert "offline: 326 items, 0 failed" in out.getvalue()
     assert cq.main(["--offline", "--size-variants", selection]) == 0
     rows = _rows(out.getvalue())
     assert all(r["local"]["charge_usd"] > 0 and r["local"]["app"] for r in rows if r["local"]["offered"])

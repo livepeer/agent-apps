@@ -1,7 +1,7 @@
 {
  "_what": "Every /apps/oN number ever given, per kind, and the high-water `next` (append only; LPA-850). route_table.py --check fails if routes.json drops, changes or swaps one of these, or lowers next. Only route_table.py --pin writes it, after a new app got its number.",
  "next": {
-  "fal": 286,
+  "fal": 288,
   "tools": 18,
   "daydream": 1,
   "daydream-livepeer": 1
@@ -292,7 +292,9 @@
   "storyboard/fal-veo-i2v--4k4s": 282,
   "storyboard/fal-veo-i2v--4k6s": 283,
   "storyboard/fal-veo-t2v--4k8s": 284,
-  "storyboard/fal-veo-transition--4k6s": 285
+  "storyboard/fal-veo-transition--4k6s": 285,
+  "storyboard/fal-qwen-image-3-edit--2k": 286,
+  "storyboard/fal-qwen-image-3-t2i--2k": 287
  },
  "tools": {
   "ffmpeg-audio-arrange": 0,

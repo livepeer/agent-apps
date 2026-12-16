@@ -304,7 +304,7 @@ async def test_the_size_check_uses_the_overridden_price_that_is_advertised_and_p
     monkeypatch.setattr(fal_app.fal_client, "submit_async", provider.submit, raising=False)
     monkeypatch.setenv("FAL_SIZE_VARIANTS", "1")
     catalog = fal_app.with_variants({"kling-o3-i2v": MODELS["kling-o3-i2v"]})
-    name = sv.variant_name("kling-o3-i2v", "6s")
+    name = sv.variant_name("kling-o3-i2v", "10s")
     reg = SimpleNamespace(runner_id="r", stop_session=AsyncMock(), close=AsyncMock())
     registered = {}
 
@@ -322,8 +322,8 @@ async def test_the_size_check_uses_the_overridden_price_that_is_advertised_and_p
     try:
         reg.reserve(SimpleNamespace(session_id="s"))
         assert registered[fal_app.APP_PREFIX + name] == 5.0
-        # 8 s costs $0.896: above the 6 s variant's catalog price ($0.672), within the $5 override.
-        resp = await client.post("/generate", json={"model_id": MODEL_ID, "prompt": "p", "duration": "8"})
+        # 15 s costs $1.68: above the 10 s variant's catalog price ($1.12), within the $5 override.
+        resp = await client.post("/generate", json={"model_id": MODEL_ID, "prompt": "p", "duration": "15"})
         assert resp.status == 202
         await asyncio.sleep(0.05)
         assert provider.calls == 1

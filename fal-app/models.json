@@ -1584,10 +1584,6 @@
             "phase1_max": 5.0
           },
           {
-            "label": "6s",
-            "price": 0.672
-          },
-          {
             "label": "8s",
             "price": 0.896,
             "phase1_max": 8.0
@@ -1708,10 +1704,6 @@
             "label": "5s",
             "price": 0.56,
             "phase1_max": 5.0
-          },
-          {
-            "label": "6s",
-            "price": 0.672
           },
           {
             "label": "10s",
@@ -3218,7 +3210,12 @@
         "max": 1,
         "max_count": 1,
         "base_max": 1.0,
-        "variants": []
+        "variants": [
+          {
+            "label": "2k",
+            "price": 0.075
+          }
+        ]
       }
     },
     "qwen-image-3-t2i": {
@@ -3251,7 +3248,12 @@
         "max": 1,
         "max_count": 1,
         "base_max": 1.0,
-        "variants": []
+        "variants": [
+          {
+            "label": "2k",
+            "price": 0.075
+          }
+        ]
       }
     },
     "ray-32-i2v": {
