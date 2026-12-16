@@ -25,25 +25,24 @@ list from this release (LPA-850 PR 3), the SDK's tool prices come from its own c
 compared, but its tier still is.
 --offline prints the local costs only (no network), and still fails on a stale sample.
 
-Each offered answer carries five things, all compared (within 1e-6 for the prices):
-  cost_usd            fal's cost of the job (request_cost / bound_cost), or a tool's listed (release) price.
-  charge_expected_usd the price of `app`: the cheapest app of the model's ladder (prices/size_variants.py ladder and
-                      covering) whose price covers cost_usd and that the phase-1 check accepts; the top app when the
-                      size is unknown, bound or above max, or when none covers; the base app when the model is not
-                      sized on the stack or has no ladder.
-  app                 that app's id (storyboard/fal-<name>, or the capability name for a tool).
-  charge_usd          the ceiling: the price of `app_max`. What dispatch may pay at most.
-  app_max             the dearest app dispatch may fall back to before the base app: the last of the covering apps
-                      the phase-1 check accepts (the top app when bound or unknown). Equal to app when only one
-                      qualifies.
-  The Agent charges charge_usd x (1 + markup). For a base-app, exception, tool or external capability all of
-  charge_usd, charge_expected_usd are the one listed (live) price and app = app_max.
+Each offered answer carries these, all compared (within 1e-6 for the prices):
+  cost_usd   fal's cost of the job (request_cost / bound_cost), or a tool's listed (release) price.
+  charge_usd the price of `app`, the first app dispatch picks with every app advertised: the cheapest app of the
+             model's ladder (prices/size_variants.py ladder and covering) whose price covers cost_usd and that the
+             phase-1 check accepts; the top app when the size is unknown, or above max, or when none covers; the base
+             app when the model is not sized on the stack or has no ladder.
+  app        that app's id (storyboard/fal-<name>, or the capability name for a tool).
+  charge_expected_usd and app_max no longer exist (an SDK that still answers them fails the check).
+  A request whose size cannot be read (a duration left to fal, `auto`, or an input this script cannot measure and
+  the SDK cannot either) is OFFERED at the bound price (how: bound, the largest job allowed) on the top app; it is
+  not invalid_params. charge_usd may be below cost_usd (selling unchanged): that is not asserted, and the run
+  reports how many items are priced so, as information.
   A tool's charge_usd is the price of the live SDK row (the host is paid what it advertises) while its cost_usd is
-  the release's listed price, so for a tool the charges may differ from this release: that is a warning
-  (--strict-listed: a failure), and app / app_max must be the tool's own name.
+  the release's listed price, so for a tool the charge may differ from this release: that is a warning
+  (--strict-listed: a failure), and app must be the tool's own name.
 --size-variants all|<a,b,c>|@file mirrors the stack's LR_SIZE_VARIANTS ("all" is the default): a model outside the
 list is not size-routed there, so it charges the base app. The staging run passes staging's list.
-An SDK that answers an offered item without charge_usd, charge_expected_usd, app or app_max fails the check.
+An SDK that answers an offered item without charge_usd or app fails the check.
 
 --generate-sample writes the sample from the table: every rated tier of every tiered model, one item per rung of
 every laddered model (the largest request that rung covers), one item for every other sized model, every
@@ -99,18 +98,19 @@ def load_tables(table=TABLE, models=MODELS, tools=TOOLS, size_variants=True) -> 
     return {"sized": sized, "listed": listed, "fal": set(load(models)["models"]), "size_variants": size_variants}
 
 
-def routed_apps(cap: str, entry: dict, cost: float | None, above_max: bool, unknown: bool, raw: dict,
-                size_variants) -> tuple[str, float, str, float]:
-    """(app, expected price, app_max, ceiling price) of the apps dispatch may route this job to, as sdk-service
-    `_quote_charge` decides it (assuming every app is advertised): the first and the last of the covering apps the
-    phase-1 check accepts. The ladder, covering and phase-1 check are size_variants.py's."""
+def routed_app(cap: str, entry: dict, cost: float | None, above_max: bool, unknown: bool, raw: dict,
+               size_variants) -> tuple[str, float]:
+    """(app, its price): the app dispatch picks first when every app is advertised, as sdk-service `_quote_charge`
+    decides it: the base app when the model is not sized on the stack or its base app covers the job; else the first
+    covering app the phase-1 check accepts (the cheapest covering app; the top app for an unknown size or a job
+    above max or above the top). The ladder, covering and phase-1 check are size_variants.py's."""
     prices = dict(sv.ladder(cap, entry))
     base = f"storyboard/fal-{cap}"
-    base_only = (base, prices[cap], base, prices[cap])
+    base_only = (base, prices[cap])
     if size_variants is not True and cap not in size_variants:
         return base_only
     ladder = sv.ladder(cap, entry)
-    if unknown or cost is None or above_max:  # an unreadable or above-max size goes to the top app only
+    if unknown or cost is None or above_max:
         covering = ladder[-1:]
     else:
         covering = sv.covering(cap, entry, cost) or ladder[-1:]
@@ -119,9 +119,7 @@ def routed_apps(cap: str, entry: dict, cost: float | None, above_max: bool, unkn
     variants = {v["name"]: v for v in sv.variants_of(cap, entry)}
     apps = [(f"storyboard/fal-{name}", price) for name, price in covering
             if sv.phase1_accepts(entry["size"], variants.get(name), raw)]
-    if not apps:
-        return base_only
-    return apps[0][0], apps[0][1], apps[-1][0], apps[-1][1]
+    return apps[0] if apps else base_only
 
 
 def local_quote(item: dict, tables: dict) -> dict:
@@ -136,8 +134,7 @@ def local_quote(item: dict, tables: dict) -> dict:
         price = tables["listed"][cap]
         app_name = f"storyboard/fal-{cap}" if cap in tables["fal"] else cap
         return {"capability": cap, "offered": True, "cost_usd": price, "charge_usd": price,
-                "charge_expected_usd": price, "app": app_name, "app_max": app_name, "quantity": None,
-                "tier": None, "how": "listed"}
+                "app": app_name, "quantity": None, "tier": None, "how": "listed"}
     if not isinstance(params, dict):
         return {"capability": cap, "offered": False, "reason": "invalid_params"}
     size = entry["size"]
@@ -152,31 +149,35 @@ def local_quote(item: dict, tables: dict) -> dict:
         return {"capability": cap, "offered": False, "reason": "tier_unpriced"}
     how = "read"
     above_max = False
-    if reason == sv.UNKNOWN and names:
+    unknown = False  # the size cannot be read: dispatch sends the job to the top app
+    if reason == sv.UNKNOWN and names:  # an input this script does not measure: the SDK bounds it when it cannot
         cost, quantity, reason, how = sv.bound_cost(size, args), size.get("max"), None, "bound"
         if cost is None:
             reason = sv.UNKNOWN
     elif reason is None:
         above_max = sv.request_cost(size, args, None)[2] == sv.ABOVE_MAX
     if reason is not None:
-        return {"capability": cap, "offered": False, "reason": "invalid_params", "detail": reason}
-    app, expected, app_max, ceiling = routed_apps(cap, entry, cost, above_max, False, raw,
-                                                  tables.get("size_variants", True))
-    return {"capability": cap, "offered": True, "cost_usd": cost, "charge_usd": ceiling,
-            "charge_expected_usd": expected, "app": app, "app_max": app_max,
+        # e.g. a duration left to fal ("auto"): offered at the largest job allowed, on the top app.
+        cost = sv.bound_cost(size, args)
+        if cost is None:
+            return {"capability": cap, "offered": False, "reason": "invalid_params", "detail": reason}
+        quantity, how, unknown = size.get("max"), "bound", True
+    app, charge = routed_app(cap, entry, cost, above_max, unknown, raw, tables.get("size_variants", True))
+    return {"capability": cap, "offered": True, "cost_usd": cost, "charge_usd": charge, "app": app,
             "quantity": quantity, "tier": None if tier is None else str(tier), "how": how}
 
 
 def _missing_charges(cap: str, remote: dict) -> list[str]:
-    """Failures for an offered answer whose charges or apps are absent or unusable."""
+    """Failures for an offered answer whose charge or app is absent or unusable."""
     out = []
-    for field in ("charge_usd", "charge_expected_usd"):
-        value = remote.get(field)
-        if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(value) or not value > 0:
-            out.append(f"{cap}: the SDK answers an offered item without a usable {field} ({value!r})")
-    for field in ("app", "app_max"):
-        if not isinstance(remote.get(field), str) or not remote[field]:
-            out.append(f"{cap}: the SDK answers an offered item without {field} ({remote.get(field)!r})")
+    value = remote.get("charge_usd")
+    if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(value) or not value > 0:
+        out.append(f"{cap}: the SDK answers an offered item without a usable charge_usd ({value!r})")
+    if not isinstance(remote.get("app"), str) or not remote["app"]:
+        out.append(f"{cap}: the SDK answers an offered item without app ({remote.get('app')!r})")
+    for field in ("charge_expected_usd", "app_max"):
+        if field in remote:
+            out.append(f"{cap}: the SDK still answers {field}, which the final /quote contract no longer has")
     return out
 
 
@@ -222,14 +223,12 @@ def compare(item: dict, local: dict, remote: dict | None, *, strict_listed: bool
         missing = _missing_charges(cap, remote)
         failures.extend(missing)
         if not missing:
-            for field in ("charge_usd", "charge_expected_usd"):
-                if not abs(remote[field] - local[field]) <= TOLERANCE_USD:
-                    message = (f"{cap}: the SDK says {field} ${remote[field]:.6f}, this release "
-                               f"${local[field]:.6f} (app {local['app']}, app_max {local['app_max']})")
-                    (warnings if tool and not strict_listed else failures).append(message)
-            for field in ("app", "app_max"):
-                if remote[field] != local[field]:
-                    failures.append(f"{cap}: the SDK says {field} {remote[field]!r}, this release {local[field]!r}")
+            if not abs(remote["charge_usd"] - local["charge_usd"]) <= TOLERANCE_USD:
+                message = (f"{cap}: the SDK says charge_usd ${remote['charge_usd']:.6f}, this release "
+                           f"${local['charge_usd']:.6f} (app {local['app']})")
+                (warnings if tool and not strict_listed else failures).append(message)
+            if remote["app"] != local["app"]:
+                failures.append(f"{cap}: the SDK says app {remote['app']!r}, this release {local['app']!r}")
     return failures, warnings
 
 
@@ -442,6 +441,8 @@ def run(sample: dict, tables: dict, remote: list[dict] | None, *, strict_listed:
     for message in failures:
         print(f"FAIL {message}", file=out)
     mode = "offline" if remote is None else "online"
+    below = sum(1 for item in items if (q := local_quote(item, tables))["offered"] and q["charge_usd"] < q["cost_usd"] - 1e-9)
+    print(f"info: {below} offered items have charge_usd below cost_usd (selling unchanged)", file=out)
     print(f"{mode}: {len(items)} items, {len(failures)} failed, {len(warnings)} warnings", file=out)
     return 1 if failures else 0
 

@@ -227,8 +227,8 @@ def test_three_lora_trainers_are_offered_at_their_listed_price():
     listed = {"qwen-2512-lora-training": 1.9, "wan-22-i2v-lora-training": 2.0, "wan-22-t2v-lora-training": 1.6}
     for cap, price in listed.items():
         got = cq.local_quote({"capability": cap, "params": {}}, TABLES)
-        assert got["offered"] and got["cost_usd"] == got["charge_usd"] == got["charge_expected_usd"] == price, cap
-        assert got["app"] == got["app_max"] == f"storyboard/fal-{cap}"
+        assert got["offered"] and got["cost_usd"] == got["charge_usd"] == price, cap
+        assert got["app"] == f"storyboard/fal-{cap}"
         assert any(i["capability"] == cap and i.get("expect") is None for i in SAMPLE["items"]), cap
 
 
@@ -286,60 +286,82 @@ def _quote(cap, params, tables=TABLES):
 
 
 def _fields(q):
-    return (q["charge_expected_usd"], q["app"], q["charge_usd"], q["app_max"])
+    return (q["app"], q["charge_usd"])
 
 
-def test_expected_and_ceiling_of_the_three_pr_examples():
+def test_charge_and_app_of_the_three_pr_examples():
     p = "storyboard/fal-"
     got = _quote("minimax-h3-t2v", {"prompt": "p", "resolution": "2K", "duration": 5})
     assert got["cost_usd"] == pytest.approx(0.65)
-    assert _fields(got) == (1.95, p + "minimax-h3-t2v--2k15s", 1.95, p + "minimax-h3-t2v--2k15s")  # one app covers
+    assert _fields(got) == (p + "minimax-h3-t2v--2k15s", 1.95)  # one app covers
     got = _quote("veo-t2v", {"prompt": "p", "resolution": "720p", "duration": 8})
-    assert got["cost_usd"] == 1.2 and _fields(got) == (2.8, p + "veo-t2v--4k8s", 2.8, p + "veo-t2v--4k8s")
+    assert got["cost_usd"] == 1.2 and _fields(got) == (p + "veo-t2v--4k8s", 2.8)
     got = _quote("seedance-25-i2v", {"prompt": "p", "image_url": "u", "resolution": "480p", "duration": 4})
     assert got["cost_usd"] == pytest.approx(0.882019, abs=1e-6)
-    # the cheapest covering app is expected; dispatch may fall back up to the dearest covering app
-    assert _fields(got) == (1.102524, p + "seedance-25-i2v--5s", 4.189591, p + "seedance-25-i2v--480p19s")
+    assert _fields(got) == (p + "seedance-25-i2v--5s", 1.102524)  # the cheapest covering app
+    assert "charge_expected_usd" not in got and "app_max" not in got
 
 
-def test_the_ceiling_is_the_dearest_covering_app_and_never_below_the_expected_charge():
+def test_the_charge_is_the_cheapest_covering_app():
     got = _quote("veo-t2v", {"prompt": "p", "resolution": "720p", "duration": 6})
-    assert _fields(got) == (0.9, "storyboard/fal-veo-t2v--6s", 2.8, "storyboard/fal-veo-t2v--4k8s")
-    for item in SAMPLE["items"]:
-        q = cq.local_quote(item, TABLES)
-        if q["offered"]:
-            assert q["charge_usd"] >= q["charge_expected_usd"] - 1e-9, item["capability"]
+    assert _fields(got) == ("storyboard/fal-veo-t2v--6s", 0.9)
+
+
+def test_a_missing_duration_is_offered_at_the_bound_on_the_top_app():
+    """fal's default duration is `auto`: the size cannot be read, so the item is offered (not invalid_params) at
+    the largest job allowed, on the top app of the ladder."""
+    for cap, params in (("seedance-25-t2v", {"prompt": "p", "resolution": "720p"}),
+                        ("seedance-25-t2v", {"prompt": "p", "resolution": "480p"}),
+                        ("ltx-25-t2v-fast", {"prompt": "p", "resolution": "1080p"})):
+        entry = TABLES["sized"][cap]
+        size = entry["size"]
+        args = sv.inject_defaults(size, sv.fal_arguments(entry, params))
+        assert sv.request_cost(size, args, None, limits=False)[2] == sv.UNKNOWN  # nothing to read
+        got = _quote(cap, params)
+        top, price = sv.ladder(cap, entry)[-1]
+        assert got["offered"] and got["how"] == "bound" and got["quantity"] == size["max"], cap
+        assert got["cost_usd"] == sv.bound_cost(size, args) and got["cost_usd"] > 0
+        assert _fields(got) == (f"storyboard/fal-{top}", price), cap
+    tables = cq.load_tables(size_variants=cq.parse_size_variants("flux-schnell"))  # not sized here: the base app
+    got = _quote("seedance-25-t2v", {"prompt": "p", "resolution": "720p"}, tables)
+    assert got["how"] == "bound" and got["app"] == "storyboard/fal-seedance-25-t2v"
+
+
+def test_charge_below_cost_is_reported_not_asserted():
+    out = io.StringIO()
+    assert cq.run(SAMPLE, TABLES, None, out=out) == 0
+    line = next(l for l in out.getvalue().splitlines() if l.startswith("info: "))
+    count = sum(1 for i in SAMPLE["items"] if (q := cq.local_quote(i, TABLES))["offered"]
+                and q["charge_usd"] < q["cost_usd"] - 1e-9)
+    assert line.startswith(f"info: {count} offered items have charge_usd below cost_usd")
 
 
 def test_a_job_the_base_app_covers_charges_the_base_app():
     got = _quote("seedance-25-i2v", {"prompt": "p", "image_url": "u", "resolution": "480p", "duration": 3})
-    base = "storyboard/fal-seedance-25-i2v"
-    assert _fields(got) == (0.882019, base, 0.882019, base) and got["cost_usd"] < 0.882019
+    assert _fields(got) == ("storyboard/fal-seedance-25-i2v", 0.882019) and got["cost_usd"] < 0.882019
 
 
 def test_a_model_outside_size_variants_charges_the_base_app():
     params = {"prompt": "p", "resolution": "2K", "duration": 5}
     tables = cq.load_tables(size_variants=cq.parse_size_variants("veo-t2v"))
     got = _quote("minimax-h3-t2v", params, tables)
-    base = "storyboard/fal-minimax-h3-t2v"  # not sized here: expected, ceiling and base price all equal
-    assert _fields(got) == (0.06, base, 0.06, base)
+    assert _fields(got) == ("storyboard/fal-minimax-h3-t2v", 0.06)  # not sized here: the base app, the base price
     assert got["cost_usd"] == pytest.approx(0.65)  # fal's cost does not depend on the stack's list
     got = _quote("veo-t2v", {"prompt": "p", "resolution": "720p", "duration": 8}, tables)
-    assert (got["charge_expected_usd"], got["charge_usd"]) == (2.8, 2.8)
+    assert got["charge_usd"] == 2.8
 
 
 def test_a_tool_charges_its_own_name_and_the_live_row_may_differ():
     got = _quote("ffmpeg-trim", {})
-    assert got["app"] == got["app_max"] == "ffmpeg-trim"
-    assert got["charge_usd"] == got["charge_expected_usd"] == got["cost_usd"] == TABLES["listed"]["ffmpeg-trim"]
+    assert got["app"] == "ffmpeg-trim"
+    assert got["charge_usd"] == got["cost_usd"] == TABLES["listed"]["ffmpeg-trim"]
     item = {"capability": "ffmpeg-trim", "params": {}}
-    live = {**got, "charge_usd": got["charge_usd"] * 2, "charge_expected_usd": got["charge_usd"] * 2}  # the live host re-priced: cost stays the release's
+    live = {**got, "charge_usd": got["charge_usd"] * 2}  # the live host re-priced: cost stays the release's
     assert cq.compare(item, got, live, strict_listed=False, fal=TABLES["fal"])[0] == []
     assert cq.compare(item, got, live, strict_listed=False, fal=TABLES["fal"])[1]
     assert cq.compare(item, got, live, strict_listed=True, fal=TABLES["fal"])[0]
-    for field in ("app", "app_max"):
-        wrong = {**got, field: "ffmpeg-other"}
-        assert cq.compare(item, got, wrong, strict_listed=False, fal=TABLES["fal"])[0]
+    wrong = {**got, "app": "ffmpeg-other"}
+    assert cq.compare(item, got, wrong, strict_listed=False, fal=TABLES["fal"])[0]
 
 
 def test_parse_size_variants(tmp_path):
@@ -359,27 +381,26 @@ def test_offline_passes_on_every_item_under_all_and_the_prod_list(selection):
     assert "offline: 323 items, 0 failed" in out.getvalue()
     assert cq.main(["--offline", "--size-variants", selection]) == 0
     rows = _rows(out.getvalue())
-    assert all(r["local"]["charge_usd"] > 0 and r["local"]["charge_expected_usd"] > 0 and r["local"]["app"]
-               and r["local"]["app_max"] for r in rows if r["local"]["offered"])
+    assert all(r["local"]["charge_usd"] > 0 and r["local"]["app"] for r in rows if r["local"]["offered"])
     if selection != "all":  # outside the list: base app, at the base price
         outside = [r for r in rows if r["local"]["offered"] and r["capability"] in TABLES["sized"]
                    and r["capability"] not in cq.parse_size_variants(selection)]
         assert outside and all(r["local"]["app"] == f"storyboard/fal-{r['capability']}" for r in outside)
 
 
-def test_online_fails_without_the_charges_and_apps_or_on_a_difference():
+def test_online_fails_without_the_charge_and_app_or_on_a_difference():
     items = SAMPLE["items"]
     n = next(k for k, i in enumerate(items) if i["capability"] == "veo-t2v"
-             and cq.local_quote(i, TABLES)["app"] != cq.local_quote(i, TABLES)["app_max"])
+             and cq.local_quote(i, TABLES)["app"] != "storyboard/fal-veo-t2v")
     remote = _answers()
-    ceiling, expected = remote[n]["charge_usd"], remote[n]["charge_expected_usd"]
-    for change in ({"charge_usd": None}, {"charge_usd": float("nan")}, {"charge_usd": ceiling + 2e-6},
-                   {"charge_expected_usd": None}, {"charge_expected_usd": expected + 2e-6},
-                   {"app": None}, {"app": remote[n]["app_max"]}, {"app_max": None}, {"app_max": remote[n]["app"]}):
+    charge = remote[n]["charge_usd"]
+    for change in ({"charge_usd": None}, {"charge_usd": float("nan")}, {"charge_usd": charge + 2e-6},
+                   {"app": None}, {"app": "storyboard/fal-veo-t2v"}, {"app_max": remote[n]["app"]},
+                   {"charge_expected_usd": charge}):  # the old fields no longer exist
         bad = list(remote)
         bad[n] = _remote(remote[n], **change)
         assert cq.run(SAMPLE, TABLES, bad, out=io.StringIO()) == 1, change
-    for field in ("charge_usd", "charge_expected_usd", "app", "app_max"):
+    for field in ("charge_usd", "app"):
         bad = list(remote)
         bad[n] = {k: v for k, v in remote[n].items() if k != field}
         out = io.StringIO()
