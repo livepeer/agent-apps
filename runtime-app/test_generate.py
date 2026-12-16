@@ -45,7 +45,7 @@ class DefinitionTests(unittest.TestCase):
             | {f"storyboard/fal-{name}--{variant['label']}": variant["price"]
                for name, row in enabled.items() for variant in row.get("size", {}).get("variants", [])
                # A new input-length variant never runs on a managed host, so it is not listed (LPA-850).
-               if row["size"].get("rule", {}).get("kind") != "input" or "phase1_max" in variant},
+               if row["size"].get("rule", {}).get("kind") not in ("input", "sum") or "phase1_max" in variant},
         )
         self.assertEqual(
             {app["name"]: Decimal(app["price"]["amount"]) for app in tools["apps"]},

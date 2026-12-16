@@ -153,20 +153,22 @@ def test_the_generated_sample_covers_every_model_tier_and_rung():
     assert not set(TABLES["retired"]) & caps
     unreached = set()
     for cap, entry in TABLES["sized"].items():
+        if cap in TABLES["retired"]:
+            continue  # not sold: no item
         size = entry["size"]
         tier = (size.get("cost") or {}).get("tier")
         if tier:
             sent = {i["params"].get(tier["param"]) for i in items if i["capability"] == cap and i.get("expect") is None
                     and not isinstance(i["params"].get(tier["param"]), dict)}
             assert {str(v).lower() for v in tier["rates"]} <= {str(v).lower() for v in sent}, cap
-        if size.get("variants") and size["rule"]["kind"] != "input":
+        if size.get("variants") and size["rule"]["kind"] not in ("input", "sum"):
             rungs = {i["note"].rsplit(" ", 1)[-1] for i in items if i["capability"] == cap and "rung" in i["note"]}
             # every variant rung; the base rung too unless no request fal accepts lands on it. ltx-25-t2v-fast: its
             # shortest duration, 720p 6 s, costs more than the base price. seedance-25-t2v/i2v/ref2v: 480p 4 s costs
             # $0.8820190476 and the base price is rounded to $0.882019 (pre-existing in simple-infra; a follow-up).
             assert {name for name, _ in sv.ladder(cap, entry) if name != cap} <= rungs, cap
             unreached.update({cap} - rungs)
-    assert unreached == {"ltx-25-t2v-fast", "seedance-25-i2v", "seedance-25-t2v", "seedance-25-ref2v"}
+    assert unreached == {"seedance-25-i2v", "seedance-25-t2v", "seedance-25-ref2v"}  # ltx-25-t2v-fast: retired (M4)
 
 
 def _answers():
@@ -241,18 +243,20 @@ def test_a_capability_with_no_listed_price_is_refused_not_quoted_at_zero():
     for cap in ("fal-free", "tool-free"):
         assert cq.local_quote({"capability": cap}, tables) == {"capability": cap, "offered": False, "reason": "unpriced"}
     assert cq.local_quote({"capability": "tool-ok"}, tables)["offered"]
-    assert cq.local_quote({"capability": "wizper", "params": {}}, TABLES)["reason"] == "unpriced"
+    assert cq.local_quote({"capability": "whisper-word", "params": {}}, TABLES)["reason"] == "unpriced"
 
 
-def test_three_lora_trainers_stay_unpriced_because_fals_endpoints_are_gone():
+def test_three_lora_trainers_are_retired_because_fals_endpoints_are_gone():
+    """LPA-855 M4 (D9): fal answers 404 for these trainers, so they are retired (not sold, no sample item)."""
     for cap in ("qwen-2512-lora-training", "wan-22-i2v-lora-training", "wan-22-t2v-lora-training"):
         got = cq.local_quote({"capability": cap, "params": {}}, TABLES)
-        assert not got["offered"] and got["reason"] == "unpriced", cap
-        assert any(i["capability"] == cap and i.get("expect") == "refused" for i in SAMPLE["items"]), cap
+        assert not got["offered"], cap
+        assert cap in TABLES["retired"], cap
+        assert not any(i["capability"] == cap for i in SAMPLE["items"]), cap
 
 
 def test_an_expect_refused_item_passes_only_when_the_sdk_refuses():
-    item = {"capability": "wizper", "params": {}, "expect": "refused"}
+    item = {"capability": "whisper-word", "params": {}, "expect": "refused"}
     local = cq.local_quote(item, TABLES)
     assert cq.compare(item, local, None, strict_listed=False) == ([], [])
     refused = {"capability": item["capability"], "offered": False, "reason": "unpriced"}
@@ -262,8 +266,8 @@ def test_an_expect_refused_item_passes_only_when_the_sdk_refuses():
 
 
 def test_the_sample_marks_every_unpriced_cap_refused():
-    unpriced = {c for c, p in TABLES["listed"].items() if not p > 0}
-    assert unpriced >= {"flux-2-lora-training", "flux-portrait-lora-training", "wizper", "whisper-word"}
+    unpriced = {c for c, p in TABLES["listed"].items() if not p > 0} - set(TABLES["retired"])
+    assert unpriced == {"whisper-word"}  # LPA-855 M4: the trainers and wizper are retired (not sold, no item)
     marked = {i["capability"] for i in SAMPLE["items"] if i.get("expect") == "refused"}
     assert marked == unpriced
 
@@ -330,8 +334,7 @@ def test_a_missing_duration_is_offered_at_the_bound_on_the_top_app():
     """fal's default duration is `auto`: the size cannot be read, so the item is offered (not invalid_params) at
     the largest job allowed, on the top app of the ladder."""
     for cap, params in (("seedance-25-t2v", {"prompt": "p", "resolution": "720p"}),
-                        ("seedance-25-t2v", {"prompt": "p", "resolution": "480p"}),
-                        ("ltx-25-t2v-fast", {"prompt": "p", "resolution": "1080p"})):
+                        ("seedance-25-t2v", {"prompt": "p", "resolution": "480p"})):
         entry = TABLES["sized"][cap]
         size = entry["size"]
         args = sv.inject_defaults(size, sv.fal_arguments(entry, params))
@@ -397,7 +400,7 @@ def test_offline_passes_on_every_item_under_all_and_the_prod_list(selection):
     out = io.StringIO()
     tables = cq.load_tables(size_variants=cq.parse_size_variants(selection))
     assert cq.run(SAMPLE, tables, None, out=out) == 0, out.getvalue()
-    assert "offline: 326 items, 0 failed" in out.getvalue()
+    assert "offline: 318 items, 0 failed" in out.getvalue()
     assert cq.main(["--offline", "--size-variants", selection]) == 0
     rows = _rows(out.getvalue())
     assert all(r["local"]["charge_usd"] > 0 and r["local"]["app"] for r in rows if r["local"]["offered"])

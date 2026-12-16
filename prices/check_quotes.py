@@ -344,8 +344,8 @@ def _complete(entry: dict, schema: dict, params: dict) -> dict:
     size, rule = entry["size"], entry["size"]["rule"]
     params = dict(params)
     fields = schema.get("fields") or {}
-    if rule["kind"] == "input":
-        for name in rule.get("inputs") or []:
+    if rule["kind"] in ("input", "sum"):
+        for name in [*(rule.get("inputs") or []), *([rule["output_follows"]] if rule.get("output_follows") else [])]:
             params.setdefault(name, _placeholder(name, fields.get(name) or {}))
     names = rule.get("param")
     first = names[0] if isinstance(names, list) else names
@@ -420,10 +420,10 @@ def generate_sample(models=MODELS, table=TABLE, fal_input=FAL_INPUT) -> dict:
             if isinstance(size["cost"]["tier"].get("absent"), (int, float)):
                 items.append({"capability": cap, "params": _complete(
                     entry, schema, {k: v for k, v in base.items() if k != tier_param}), "note": "rated absent size"})
-        if size.get("variants") and size["rule"]["kind"] != "input":
+        if size.get("variants") and size["rule"]["kind"] not in ("input", "sum"):
             items.extend(_rung_items(cap, entry, schema, base))
         elif not tier_param:
-            note = "sized; an input length the quote cannot measure is bounded" if size["rule"]["kind"] == "input" \
+            note = "sized; an input length the quote cannot measure is bounded" if size["rule"]["kind"] in ("input", "sum") \
                 else f"sized ({size['rule']['kind']})"
             items.append({"capability": cap, "params": _complete(entry, schema, base), "note": note})
     tools = load(TOOLS)

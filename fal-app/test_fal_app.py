@@ -378,8 +378,8 @@ def test_gemini_capabilities_are_catalogued_via_fal():
     app = fal_app
     cat = app._load_models(str(app._MODELS_DEFAULT))
 
-    img = cat.get("gemini-image")
-    assert img and img["model_id"] == "fal-ai/gemini-25-flash-image"
+    # LPA-855 M4: gemini-image (Nano Banana 1) is retired for nano-banana: capacity 0, so it is not served.
+    assert "gemini-image" not in cat and cat.get("nano-banana")
 
     txt = cat.get("gemini-text")
     assert txt and txt["model_id"] == "fal-ai/any-llm"
@@ -389,10 +389,15 @@ def test_gemini_capabilities_are_catalogued_via_fal():
 def test_catalog_reaches_parity_with_what_the_retired_transport_served():
     """173 is the count in the committed export. Dropping below it means a
     capability the network used to serve has become unroutable — the failure
-    that produced the gemini-image 502."""
+    that produced the gemini-image 502. A cap retired on purpose (caps.json
+    status "retired", naming its replacement; LPA-855) is not served and
+    does not count as a regression."""
     app = fal_app
     cat = app._load_models(str(app._MODELS_DEFAULT))
-    assert len(cat) >= 173, f"catalog regressed to {len(cat)} models"
+    caps = json.loads((Path(__file__).resolve().parent.parent / "caps.json").read_text())["caps"]
+    retired = {name for name, row in caps.items() if row["status"] == "retired"}
+    assert not retired & set(cat), "a retired cap is still served"
+    assert len(cat) + len(retired) >= 173, f"catalog regressed to {len(cat)} models (+{len(retired)} retired)"
 
 
 def test_default_args_are_overridable_by_the_caller():
@@ -873,3 +878,130 @@ def test_rejected_input_kind_splits_content_policy_from_validation():
     assert bad["kind"] == "validation"
     assert bad["error"].startswith("provider_rejected_input: m refused the input (validation): ")
     assert bad["retryable"] is False
+
+
+# --- LPA-855 M4: guards on caps whose cost the arguments alone do not bound -------------------------------------
+
+def _guarded(name):
+    cat = fal_app.with_variants(fal_app._load_models(str(fal_app._MODELS_DEFAULT)), True)
+    return {**cat[name], "price": cat[name]["price"]}
+
+
+@pytest.mark.parametrize("name,tier", [("nano-banana-3", "1K"), ("nano-banana-3--2k", "2K"),
+                                       ("nano-banana-3--4k", "4K"), ("nano-banana-3--8k", "8K"),
+                                       ("nano-banana-3-edit--4k", "4K")])
+def test_nano_banana_3_runs_at_its_apps_resolution_with_every_lock(name, tier):
+    meta = _guarded(name)
+    args = fal_app.fal_input({"model_id": meta["model_id"], "prompt": "p", "resolution": "8K"}, meta)
+    assert args["resolution"] == tier  # the app's own, never the caller's
+    assert args["num_images"] == 1 and args["limit_generations"] is True and args["thinking_level"] == "minimal"
+    assert args["enable_web_search"] is False and args["enable_image_search"] is False
+    # a caller cannot turn a lock back on
+    args = fal_app.fal_input({"model_id": meta["model_id"], "prompt": "p", "thinking_level": "high",
+                              "enable_web_search": True}, meta)
+    assert args["thinking_level"] == "minimal" and args["enable_web_search"] is False
+
+
+@pytest.mark.parametrize("payload,ok", [
+    ({"prompt": "p"}, True),
+    ({"prompt": "p", "num_images": 1}, True),
+    ({"prompt": "p", "num_images": 2}, False),
+    ({"prompt": "x" * 4000}, True),
+    ({"prompt": "x" * 4001}, False),
+    ({"prompt": "é" * 2001}, False),  # 4,002 UTF-8 bytes
+    ({"prompt": "x" * 3000, "system_prompt": "y" * 1001}, False),
+    ({"prompt": "p", "video_url": "https://v"}, False),
+    ({"prompt": "p", "pdf_url": "https://d"}, False),
+    ({"prompt": "p", "image_urls": ["a", "b", "c", "d"]}, True),
+    ({"prompt": "p", "image_urls": ["a", "b", "c"], "mask_url": "m"}, True),
+    ({"prompt": "p", "image_urls": ["a", "b", "c", "d"], "mask_url": "m"}, False),
+    ({"prompt": "p", "image_urls": ["a", "b", "c", "d", "e"]}, False),
+])
+def test_nano_banana_3_edit_refuses_what_its_price_does_not_cover(payload, ok):
+    meta = _guarded("nano-banana-3-edit")
+    refusal = fal_app.guard_refusal(meta, {"model_id": meta["model_id"], **payload})
+    assert (refusal is None) == ok, refusal
+    if refusal:
+        assert refusal["code"] == "guard_refused"
+
+
+@pytest.mark.parametrize("cap", ["happywan-edit", "happywan-extend", "happywan-ref2v"])
+def test_happywan_refuses_extra_reference_videos_the_price_does_not_cover(cap):
+    meta = _guarded(cap)
+    base = {"model_id": meta["model_id"], "prompt": "p", "source_url": "https://v.mp4"}
+    assert fal_app.guard_refusal(meta, base) is None
+    assert fal_app.guard_refusal(meta, {**base, "reference_video_urls": ["https://r.mp4"]})["code"] == "guard_refused"
+
+
+def test_source_url_reaches_the_parameter_each_new_cap_reads():
+    cat = fal_app._load_models(str(fal_app._MODELS_DEFAULT))
+    for cap, key in (("happywan-edit", "video_url"), ("happywan-extend", "video_url"),
+                     ("happywan-i2v", "start_image_url"), ("kling-45-i2v", "start_image_url")):
+        args = fal_app.build_input({"model_id": cat[cap]["model_id"], "prompt": "p", "source_url": "u"}, cat[cap])
+        assert args[key] == "u", cap
+    args = fal_app.build_input({"model_id": "m", "prompt": "p", "source_url": "u"}, cat["nano-banana-3-edit"])
+    assert args["image_urls"] == ["u"]
+
+
+def test_the_per_job_cost_line_alerts_above_eight_tenths_of_the_price(caplog):
+    meta = _guarded("nano-banana-3")  # $0.065
+    guard = meta["guard"]
+    # 1,000 input + 1,000 text + 1,000 image tokens: $0.001764 + $0.008823 + $0.035294
+    usage = {"input_tokens": 1000, "output_text_tokens": 1000, "output_image_tokens": 1000, "output_tokens": 2000}
+    assert fal_app.guarded_cost(guard, {"usage": usage}) == pytest.approx(0.045881)
+    assert fal_app.guarded_cost(guard, {"cost_usd": 0.07}) == 0.07
+    assert fal_app.guarded_cost(guard, {"images": [{}]}) is None
+    caplog.set_level("INFO")
+    fal_app.log_guarded_job(meta, "m", "r1", {"images": [{"url": "u"}], "usage": usage})
+    assert '"event": "fal_job_cost"' in caplog.text and "fal_cost_alert" not in caplog.text
+    fal_app.log_guarded_job(meta, "m", "r2", {"images": [{"url": "u"}], "cost_usd": 0.06})
+    assert "fal_cost_alert" in caplog.text
+    fal_app.log_guarded_job(meta, "m", "r3", {"images": [{"url": "u"}, {"url": "v"}], "cost_usd": 0.01})
+    assert "fal_guard_output_count" in caplog.text
+    fal_app.log_guarded_job(meta, "m", "r4", {"images": [{"url": "u"}]})
+    assert "fal_job_cost_unknown" in caplog.text
+
+
+def test_an_unguarded_cap_is_untouched():
+    cat = fal_app._load_models(str(fal_app._MODELS_DEFAULT))
+    meta = cat["flux-dev"]
+    payload = {"model_id": meta["model_id"], "prompt": "p", "num_images": 3}
+    assert fal_app.guard_refusal(meta, payload) is None
+    assert fal_app.fal_input(payload, meta) == fal_app.build_input(payload, meta)
+
+
+class _SlowHandle:
+    """A fal request that outlives the client deadline, then finishes."""
+    request_id = "req-1"
+
+    def __init__(self):
+        self.gets = 0
+
+    async def iter_events(self, **_):
+        await asyncio.sleep(10)
+        yield None
+
+    async def get(self, **_):
+        self.gets += 1
+        await asyncio.sleep(0.02)
+        return {"images": [{"url": "https://fal.test/x.png"}], "cost_usd": 0.01}
+
+
+@pytest.mark.parametrize("guarded", [True, False])
+def test_after_the_client_deadline_a_guarded_job_polls_the_same_request(monkeypatch, guarded):
+    handle, submits = _SlowHandle(), []
+
+    async def submit(*args, **kwargs):
+        submits.append(args)
+        return handle
+
+    monkeypatch.setattr(fal_app.fal_client, "submit_async", submit, raising=False)
+    monkeypatch.setattr(fal_app, "CLIENT_TIMEOUT_S", 0.05)
+    meta = _guarded("nano-banana-3") if guarded else {"model_id": "m"}
+    job = fal_app.FalJob("s", meta)
+    result = asyncio.run(job.run({"model_id": meta["model_id"], "prompt": "p"}, lambda _: None))
+    assert len(submits) == 1  # never resubmitted
+    if guarded:
+        assert result.status == 200 and handle.gets == 1
+    else:
+        assert result.status == 502 and handle.gets == 0

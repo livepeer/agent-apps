@@ -318,6 +318,87 @@
         "720p": 0.08
       },
       "default_tier": "480p"
+    },
+    "happywan-edit": {
+      "param": "resolution",
+      "tiers": {
+        "480p": 0.05,
+        "720p": 0.1,
+        "1080p": 0.2
+      },
+      "default_tier": "480p"
+    },
+    "happywan-extend": {
+      "param": "resolution",
+      "tiers": {
+        "480p": 0.05,
+        "720p": 0.1,
+        "1080p": 0.2
+      },
+      "default_tier": "480p"
+    },
+    "happywan-i2v": {
+      "param": "resolution",
+      "tiers": {
+        "480p": 0.05,
+        "720p": 0.1,
+        "1080p": 0.2
+      },
+      "default_tier": "480p"
+    },
+    "happywan-ref2v": {
+      "param": "resolution",
+      "tiers": {
+        "480p": 0.05,
+        "720p": 0.1,
+        "1080p": 0.2
+      },
+      "default_tier": "480p"
+    },
+    "happywan-t2v": {
+      "param": "resolution",
+      "tiers": {
+        "480p": 0.05,
+        "720p": 0.1,
+        "1080p": 0.2
+      },
+      "default_tier": "480p"
+    },
+    "kling-45-i2v": {
+      "param": "resolution",
+      "tiers": {
+        "480p": 0.049,
+        "1080p": 0.197
+      },
+      "default_tier": "480p"
+    },
+    "kling-45-t2v": {
+      "param": "resolution",
+      "tiers": {
+        "480p": 0.049,
+        "1080p": 0.197
+      },
+      "default_tier": "480p"
+    },
+    "nano-banana-3": {
+      "param": "resolution",
+      "tiers": {
+        "1K": 0.065,
+        "2K": 0.084,
+        "4K": 0.159,
+        "8K": 0.425
+      },
+      "default_tier": "1K"
+    },
+    "nano-banana-3-edit": {
+      "param": "resolution",
+      "tiers": {
+        "1K": 0.077,
+        "2K": 0.097,
+        "4K": 0.171,
+        "8K": 0.438
+      },
+      "default_tier": "1K"
     }
   },
   "option_surcharges": {
@@ -419,7 +500,16 @@
     "seedance-25-i2v": "480p",
     "seedance-25-ref2v": "480p",
     "seedance-25-t2v": "480p",
-    "wan-vace-outpaint": "480p"
+    "wan-vace-outpaint": "480p",
+    "happywan-edit": "480p",
+    "happywan-extend": "480p",
+    "happywan-i2v": "480p",
+    "happywan-ref2v": "480p",
+    "happywan-t2v": "480p",
+    "kling-45-i2v": "480p",
+    "kling-45-t2v": "480p",
+    "nano-banana-3": "1K",
+    "nano-banana-3-edit": "1K"
   },
   "tier_pins": {
     "ideogram-v45": {

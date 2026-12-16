@@ -33,6 +33,11 @@ Rules (``size["rule"]["kind"]``) give a request's quantity in the billing unit, 
     count       num_images (per-image models)
     fixed       one call / mesh / track
     input       the length of an input file, measured by the caller (sdk-service probes it: ``measured``)
+    sum         fal bills the input files' seconds AND the output's (HappyWan edit and extend): the rule's own
+                duration (``param``, when it names one) plus every measured input, plus the input named by
+                ``output_follows`` once more (an edit's output is as long as its source). An sdk-service whose
+                size_variants.py predates this kind reads the size as unknown: it bounds the job at the max
+                (the top app, or a refusal), never below cost
 
 Any rule may also name ``inputs``: media parameters whose measured length also bounds the quantity (the larger
 wins). A missing parameter uses the rule's ``default``. A request whose size cannot be worked out has an unknown
@@ -227,6 +232,7 @@ _RULES = {
     "count": _count,
     "fixed": _one,
     "input": lambda _p, _r: None,
+    "sum": lambda _p, _r: None,
 }
 RULE_KINDS = frozenset(_RULES)
 # Media an `input` rule can measure: seconds of audio or video, or megapixels of an image.
@@ -255,6 +261,24 @@ def request_quantity(rule: dict, payload: Any, measured: dict | None = None) -> 
         if rule.get("input_unit") == "megapixels":
             value = float(math.ceil(value - EPSILON))
         lengths.append(value)
+    if rule.get("kind") == "sum":
+        if not lengths:
+            return None  # the billed source is required: without it the size is unknown
+        own = 0.0
+        if rule.get("param"):
+            own = _duration(payload, rule)
+            if own is None:
+                return None
+        follows = rule.get("output_follows")
+        if follows:
+            if not _present(payload, follows):
+                return None
+            value = _number((measured or {}).get(follows))
+            if value is None or value <= 0:
+                return None
+            own += value
+        total = own + sum(lengths)
+        return total if math.isfinite(total) else None
     if rule.get("kind") == "input":
         if not lengths:
             return None

@@ -289,3 +289,73 @@ def test_qwen_image_3_no_job_costs_more_than_the_app_it_routes_to(cap):
     for params in sizes:
         cost, name, price = _routed(cap, params or {})
         assert cost <= price + sv.EPSILON
+
+
+# --- LPA-855 M4: new caps never under pay a host (cost <= the routed app's price at every job) ------------------
+
+HAPPYWAN_RATES = {"480p": 0.05, "720p": 0.10, "1080p": 0.20}  # fal list, per billed second
+
+
+def _cheapest_cover(cap, cost):
+    apps = sv.covering(cap, MODELS[cap], cost)
+    return apps[0] if apps else None
+
+
+@pytest.mark.parametrize("cap", ["happywan-edit", "happywan-extend"])
+def test_happywan_edit_and_extend_bill_the_source_plus_the_output(cap):
+    size = MODELS[cap]["size"]
+    assert size["rule"]["kind"] == "sum" and size["max"] == 30
+    for res, rate in HAPPYWAN_RATES.items():
+        for source in range(2, 16):  # every source up to the 15 s the max allows (30 billed seconds)
+            for out in ([source] if cap == "happywan-edit" else range(2, 16)):
+                args = {"prompt": "p", "video_url": "v", "resolution": res}
+                if cap == "happywan-extend":
+                    args["duration"] = out
+                if source + out > size["max"]:
+                    continue
+                cost, q, why = sv.request_cost(size, args, measured={"video_url": source})
+                assert why is None and q == source + out, (cap, res, source, out)
+                assert cost == pytest.approx(rate * (source + out))  # fal: output + source, at the output tier
+                app = _cheapest_cover(cap, cost)
+                if cost <= MAX_APP_USD:
+                    assert app is not None and sv.covers(app[1], cost), (cap, res, source, out)
+                else:
+                    assert app is None  # above every app: refused, never run below cost
+
+
+def test_a_sum_rule_without_the_measured_source_is_unknown_and_bounded_at_the_max():
+    size = MODELS["happywan-extend"]["size"]
+    args = {"prompt": "p", "video_url": "v", "resolution": "480p", "duration": 5}
+    assert sv.request_cost(size, args)[2] == sv.UNKNOWN
+    assert sv.needs_measuring(size, args) == ["video_url"]
+    assert sv.bound_cost(size, args) == pytest.approx(0.05 * 30)
+    edit = MODELS["happywan-edit"]["size"]
+    assert sv.request_quantity(edit["rule"], {"video_url": "v"}, {"video_url": 7}) == 14  # output follows the source
+
+
+@pytest.mark.parametrize("cap", ["happywan-ref2v", "kling-45-t2v", "kling-45-i2v", "happywan-t2v", "happywan-i2v"])
+def test_new_duration_caps_are_covered_at_every_tier_and_length(cap):
+    size = MODELS[cap]["size"]
+    for res, rate in size["cost"]["tier"]["rates"].items():
+        for d in range(2, int(size["max"]) + 1):
+            cost, _, why = sv.request_cost(size, {"prompt": "p", "resolution": res, "duration": d})
+            if why is not None:
+                continue
+            assert cost == pytest.approx(rate * d)
+            app = _cheapest_cover(cap, cost)
+            assert app is not None or cost > MAX_APP_USD, (cap, res, d)
+
+
+NANO_BANANA_3 = {"nano-banana-3": {"1K": 0.065, "2K": 0.084, "4K": 0.159, "8K": 0.425},
+                 "nano-banana-3-edit": {"1K": 0.077, "2K": 0.097, "4K": 0.171, "8K": 0.438}}
+
+
+@pytest.mark.parametrize("cap", sorted(NANO_BANANA_3))
+def test_nano_banana_3_has_one_app_per_resolution_at_the_provisional_price(cap):
+    entry = MODELS[cap]
+    assert [p for _, p in sv.ladder(cap, entry)] == list(NANO_BANANA_3[cap].values())
+    assert [n for n, _ in sv.ladder(cap, entry)] == [cap, f"{cap}--2k", f"{cap}--4k", f"{cap}--8k"]
+    for res, price in NANO_BANANA_3[cap].items():
+        cost, _, why = sv.request_cost(entry["size"], {"prompt": "p", "resolution": res})
+        assert why is None and cost == pytest.approx(price)
+        assert sv.request_cost(entry["size"], {"prompt": "p", "resolution": res, "num_images": 2})[2] == sv.ABOVE_MAX
