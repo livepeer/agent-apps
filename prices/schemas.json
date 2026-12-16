@@ -3322,13 +3322,14 @@
    },
    "modality": "vto",
    "output_kind": "image",
+   "replacement": "fashn-tryon",
    "size": {
     "defaults": {},
     "max": 1,
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "image"
   },
   "gemini-38-flash-lite-tts": {
@@ -13131,13 +13132,14 @@
    },
    "modality": "i3d",
    "output_kind": "3d",
+   "replacement": "meshy-v7-mv3d",
    "size": {
     "defaults": {},
     "max": 1,
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "mesh"
   },
   "tripo-p1-i3d": {

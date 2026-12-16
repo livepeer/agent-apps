@@ -374,15 +374,6 @@
    "note": "sized (megapixels)"
   },
   {
-   "capability": "flux-vto",
-   "params": {
-    "garment_image_url": "https://example.invalid/lpa-850/input.png",
-    "human_image_url": "https://example.invalid/lpa-850/input.png",
-    "prompt": "A short sample request for the LPA-850 price scorecard."
-   },
-   "note": "sized (fixed)"
-  },
-  {
    "capability": "gemini-38-flash-lite-tts",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard."
@@ -834,6 +825,14 @@
    "capability": "kling-o3-i2v",
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
+    "duration": "6"
+   },
+   "note": "laddered, the top of rung kling-o3-i2v--6s"
+  },
+  {
+   "capability": "kling-o3-i2v",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
     "duration": "8"
    },
    "note": "laddered, the top of rung kling-o3-i2v--8s"
@@ -918,6 +917,14 @@
     "duration": "5"
    },
    "note": "laddered, the top of rung kling-v3-turbo-i2v--5s"
+  },
+  {
+   "capability": "kling-v3-turbo-i2v",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "duration": "6"
+   },
+   "note": "laddered, the top of rung kling-v3-turbo-i2v--6s"
   },
   {
    "capability": "kling-v3-turbo-i2v",
@@ -2364,15 +2371,6 @@
    "capability": "tripo-i3d",
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png"
-   },
-   "note": "sized (fixed)"
-  },
-  {
-   "capability": "tripo-mv3d",
-   "params": {
-    "image_urls": [
-     "https://example.invalid/lpa-850/input.png"
-    ]
    },
    "note": "sized (fixed)"
   },

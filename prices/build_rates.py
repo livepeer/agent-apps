@@ -65,12 +65,12 @@ MAX_APPS_PER_HOST = 250
 # A rung at the job a phase-1 app name prices keeps that name (and its phase-1 rule).
 LADDERS: dict[str, list[tuple]] = {
     "seedance-25-i2v": [(5, "480p"), (4, "720p"), (5, "720p"), (6, "720p")],
-    "kling-o3-i2v": [(5, None), (8, None), (10, None)],  # 6 s rung ($0.672) given up for the two qwen-image-3 rungs (250-app cap): a 6 s job runs on the 8 s app
+    "kling-o3-i2v": [(5, None), (6, None), (8, None), (10, None)],
     "seedance-25-t2v": [(4, "720p"), (6, "720p")],
     "veo-i2v": [(4, "4k")],  # $2.40: also covers 1080p 6 s, which main's phase-1 6s rule (720p/1080p only) would split
     "kling-o3-t2v": [(6, None), (10, None)],
     "seedance-25-ref2v": [(5, "480p")],
-    "kling-v3-turbo-i2v": [(5, None), (10, None)],  # 6 s rung ($0.672) given up for the two qwen-image-3 rungs (250-app cap): a 6 s job runs on the 10 s app
+    "kling-v3-turbo-i2v": [(5, None), (6, None), (10, None)],
     "lipsync": [(6, None)],  # input seconds (the longer input); 30-day jobs 5.05 s
     "minimax-h3-ref2v": [(5, "768P"), (15, "768P")],
     "kling-v3-turbo-t2v": [(6, None), (10, None)],

@@ -777,7 +777,7 @@
     "flux-vto": {
       "model_id": "fal-ai/flux-pro/v1/vto",
       "price": 0.037505,
-      "capacity": 2,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "fixed"
@@ -1584,6 +1584,10 @@
             "phase1_max": 5.0
           },
           {
+            "label": "6s",
+            "price": 0.672
+          },
+          {
             "label": "8s",
             "price": 0.896,
             "phase1_max": 8.0
@@ -1704,6 +1708,10 @@
             "label": "5s",
             "price": 0.56,
             "phase1_max": 5.0
+          },
+          {
+            "label": "6s",
+            "price": 0.672
           },
           {
             "label": "10s",
@@ -3913,7 +3921,7 @@
     "tripo-mv3d": {
       "model_id": "tripo3d/h3.1/multiview-to-3d",
       "price": 0.3,
-      "capacity": 2,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "fixed"

@@ -121,6 +121,13 @@ def test_a_listed_price_difference_warns_unless_strict():
     assert cq.run(SAMPLE, TABLES, remote, strict_listed=True, out=io.StringIO()) == 1
 
 
+def test_a_retired_cap_is_quoted_as_retired_with_its_replacement():
+    for cap, replacement in (("tripo-mv3d", "meshy-v7-mv3d"), ("flux-vto", "fashn-tryon")):
+        got = cq.local_quote({"capability": cap, "params": {}}, TABLES)
+        assert got == {"capability": cap, "offered": False, "reason": "retired", "replacement": replacement}
+        assert not TABLES["retired"] or TABLES["retired"][cap] == replacement
+
+
 def test_a_stale_sample_fails_offline():
     stale = {"items": [{"capability": "flux-3-image-edit", "params": {"prompt": "p", "resolution": "4k"}}]}
     assert cq.run(stale, TABLES, None, out=io.StringIO()) == 1
@@ -133,7 +140,9 @@ def test_the_committed_sample_is_what_the_table_generates():
 def test_the_generated_sample_covers_every_model_tier_and_rung():
     items = SAMPLE["items"]
     caps = {i["capability"] for i in items}
-    assert set(json.loads((HERE.parent / "fal-app" / "models.json").read_text())["models"]) <= caps
+    # a retired cap is not sold: it has no item (the SDK answers retired and names its replacement)
+    assert set(json.loads((HERE.parent / "fal-app" / "models.json").read_text())["models"]) - set(TABLES["retired"]) <= caps
+    assert not set(TABLES["retired"]) & caps
     unreached = set()
     for cap, entry in TABLES["sized"].items():
         size = entry["size"]

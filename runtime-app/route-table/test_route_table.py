@@ -53,10 +53,10 @@ def test_the_prepared_config_serves_every_shared_app_on_mains_path(tmp_path):
                 assert paths[name] == f"/apps/o{number}", (kind, name)
         assert len(set(paths.values())) == len(paths)
     fal = {r["name"] for r in config["fal"]["routes"]}
-    # 44 new apps listed (the two qwen-image-3 2K rungs added, the two 6 s kling rungs given up: 250-app cap); the 6 new input-length variants keep their numbers but are not listed (never on LCC).
-    assert len(fal & set(MAIN["fal"])) == 193 and len(fal - set(MAIN["fal"])) == 44
+    # 46 new apps listed (44 plus the two qwen-image-3 2K rungs, o286 and o287); tripo-mv3d and flux-vto are retired (not listed, numbers kept); the 6 new input-length variants keep their numbers but are not listed (never on LCC).
+    assert len(fal & set(MAIN["fal"])) == 191 and len(fal - set(MAIN["fal"])) == 46
     reserved = set(TABLE["fal"]) - fal - set(MAIN["fal"])
-    assert {TABLE["fal"][n] for n in reserved} == {236, 237, 238, 243, 248, 249, 280, 281}
+    assert {TABLE["fal"][n] for n in reserved} == {236, 237, 248, 249, 280, 281}
 
 
 def test_an_app_without_a_number_fails_instead_of_shifting_others():

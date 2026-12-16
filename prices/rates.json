@@ -29,6 +29,10 @@
      null
     ],
     [
+     6,
+     null
+    ],
+    [
      8,
      null
     ],
@@ -56,6 +60,10 @@
    "kling-v3-turbo-i2v": [
     [
      5,
+     null
+    ],
+    [
+     6,
      null
     ],
     [
@@ -2138,6 +2146,11 @@
      "phase1_max": 5.0
     },
     {
+     "label": "6s",
+     "quantity": 6.0,
+     "args": {}
+    },
+    {
      "label": "8s",
      "quantity": 8.0,
      "args": {},
@@ -2318,6 +2331,11 @@
      "quantity": 5.0,
      "args": {},
      "phase1_max": 5.0
+    },
+    {
+     "label": "6s",
+     "quantity": 6.0,
+     "args": {}
     },
     {
      "label": "10s",

@@ -1085,7 +1085,7 @@
     "flux-vto": {
       "output_kind": "image",
       "modality": "vto",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/flux-pro/v1/vto",
         "capacity": 2
@@ -1098,7 +1098,8 @@
         "min_quantity": 1,
         "default_quantity": 1,
         "default_per_call_usd": 0.037505
-      }
+      },
+      "replacement": "fashn-tryon"
     },
     "gemini-38-flash-lite-tts": {
       "output_kind": "audio",
@@ -3971,7 +3972,7 @@
     "tripo-mv3d": {
       "output_kind": "3d",
       "modality": "i3d",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "tripo3d/h3.1/multiview-to-3d",
         "capacity": 2
@@ -3984,7 +3985,8 @@
         "min_quantity": 1,
         "default_quantity": 1,
         "default_per_call_usd": 0.3
-      }
+      },
+      "replacement": "meshy-v7-mv3d"
     },
     "tripo-p1-i3d": {
       "output_kind": "3d",

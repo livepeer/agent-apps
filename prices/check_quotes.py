@@ -68,6 +68,7 @@ TABLE = HERE / "size_variants.json"
 SAMPLE = HERE / "inputs" / "scorecard-sample.json"
 FAL_INPUT = HERE / "inputs" / "fal-input-schemas.json"
 MODELS = HERE.parent / "fal-app" / "models.json"
+SCHEMAS = HERE / "schemas.json"
 TOOLS = HERE.parent / "tool-app" / "capabilities.ffmpeg.json"
 TOLERANCE_USD = 1e-6
 UNPRICED_REASON = "unpriced"  # sdk-service /quote must answer offered: false with this reason
@@ -86,8 +87,9 @@ def parse_size_variants(value: str | None):
     return {c.strip() for c in value.split(",") if c.strip()}
 
 
-def load_tables(table=TABLE, models=MODELS, tools=TOOLS, size_variants=True) -> dict:
+def load_tables(table=TABLE, models=MODELS, tools=TOOLS, size_variants=True, schemas=SCHEMAS) -> dict:
     load = lambda p: json.loads(pathlib.Path(p).read_text())  # noqa: E731
+    retired = {c: r.get("replacement") for c, r in load(schemas)["caps"].items() if r.get("status") == "retired"}
     listed = {cap: float(e.get("price") or 0.0) for cap, e in load(models)["models"].items()}
     for row in load(tools):
         if row.get("kind", "tool") == "tool":
@@ -95,7 +97,7 @@ def load_tables(table=TABLE, models=MODELS, tools=TOOLS, size_variants=True) -> 
     sized = load(table)["models"]
     if size_variants is not True and (unknown := sorted(set(size_variants) - set(sized))):
         print(f"WARN --size-variants names no sized model, ignored: {', '.join(unknown)}", file=sys.stderr)
-    return {"sized": sized, "listed": listed, "fal": set(load(models)["models"]), "size_variants": size_variants}
+    return {"sized": sized, "retired": retired, "listed": listed, "fal": set(load(models)["models"]), "size_variants": size_variants}
 
 
 def routed_app(cap: str, entry: dict, cost: float | None, above_max: bool, unknown: bool, raw: dict,
@@ -126,6 +128,8 @@ def local_quote(item: dict, tables: dict) -> dict:
     """One /quote answer for `item`, worked out here: the same fields the SDK returns."""
     cap, params = item.get("capability"), item.get("params") or {}
     entry = tables["sized"].get(cap)
+    if cap in (tables.get("retired") or {}):  # a retired cap is not sold: sdk-service /quote names its replacement
+        return {"capability": cap, "offered": False, "reason": "retired", "replacement": tables["retired"][cap]}
     if entry is None or entry["size"].get("exception"):
         if cap not in tables["listed"]:
             return {"capability": cap, "offered": False, "reason": "unknown_capability"}
@@ -386,8 +390,11 @@ def generate_sample(models=MODELS, table=TABLE, fal_input=FAL_INPUT) -> dict:
     load = lambda p: json.loads(pathlib.Path(p).read_text())  # noqa: E731
     sized, schemas = load(table)["models"], load(fal_input)["caps"]
     names = load(models)["models"]
+    retired = {c for c, r in load(SCHEMAS)["caps"].items() if r.get("status") == "retired"}
     items: list[dict] = []
     for cap in sorted(names):
+        if cap in retired:
+            continue  # not sold: no item (sdk-service answers retired and names the replacement)
         entry, schema = sized.get(cap), schemas.get(cap) or {}
         base = _base_params(schema)
         if entry is None or entry["size"].get("exception"):
