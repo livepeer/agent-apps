@@ -229,14 +229,19 @@ def test_a_job_above_the_ceiling_has_no_app():
 # rule (2026-12-16) makes 14 more phase-1 names rungs again, each at its phase-1 job (a kept name must accept every job
 # it is the cheapest covering app for: place_rungs renames by price one that would not, e.g. grok-imagine-lite-i2v).
 KEPT_PHASE1 = {
-    "eleven-v4-tts--1000c", "eleven-v4-tts--5000c", "eleven-v4-turbo-tts--5000c", "flux-dev--16mp",
+    "eleven-v4-tts--5000c", "eleven-v4-turbo-tts--5000c", "flux-dev--16mp",
     "flux-schnell--16mp", "gemini-38-flash-tts--5000c",
-    "kling-o3-i2v--5s", "kling-o3-i2v--8s", "kling-o3-i2v--15s", "kling-o3-ref2v--5s", "kling-o3-ref2v--8s",
-    "kling-o3-ref2v--15s", "kling-o3-t2v--5s", "kling-o3-t2v--8s", "kling-o3-t2v--15s",
-    "kling-v3-turbo-i2v--8s", "kling-v3-turbo-i2v--15s", "mirelo-sfx--5s", "mirelo-sfx--60s",
-    "pixverse-transition--8s", "pixverse-transition--15s", "seedance-25-i2v--10s", "seedance-mini-ref2v--8s",
-    "seedance-25-i2v--20s", "seedance-mini-ref2v--15s", "sonilo-t2m--600s", "veo-i2v--8s", "veo-t2v--8s",
-    "veo-transition--8s",
+    "kling-o3-i2v--5s", "kling-o3-i2v--8s", "kling-o3-i2v--15s", "kling-o3-ref2v--8s",
+    "kling-o3-ref2v--15s", "kling-o3-t2v--5s", "kling-o3-t2v--15s",
+    "kling-v3-turbo-i2v--8s", "kling-v3-turbo-i2v--15s", "mirelo-sfx--60s",
+    "pixverse-transition--8s", "pixverse-transition--15s", "seedance-mini-ref2v--8s",
+    "seedance-mini-ref2v--15s", "sonilo-t2m--600s",
+}
+# Phase-1 names that were 30-day overpay rungs and gave way to the rungs the host-pay rule needs at every character,
+# frame, second and option (review, 2026-12-16). Dropped, never reused for another job.
+DROPPED_FOR_RULE = {
+    "eleven-v4-tts--1000c", "kling-o3-ref2v--5s", "kling-o3-t2v--8s", "mirelo-sfx--5s", "seedance-25-i2v--10s",
+    "seedance-25-i2v--20s", "veo-i2v--8s", "veo-t2v--8s", "veo-transition--8s",
 }
 
 
@@ -245,6 +250,7 @@ def test_the_phase1_app_names_kept_are_rungs_at_their_phase1_job():
     rows = {sv.variant_name(cap, v["label"]): (cap, v) for cap, vs in phase1["models"].items() for v in vs}
     now = {v["name"]: v for cap, e in MODELS.items() for v in sv.variants_of(cap, e)}
     assert set(rows) & set(now) == KEPT_PHASE1
+    assert not DROPPED_FOR_RULE & set(now) and not DROPPED_FOR_RULE & KEPT_PHASE1
     for name in KEPT_PHASE1:
         cap, row = rows[name]
         size = MODELS[cap]["size"]
@@ -339,11 +345,13 @@ def test_the_placement_fills_the_host_and_covers_every_offered_model():
     """LPA-819 v5: every offered, priced model is placed (build_rates.py refuses a rungs file that misses one); the
     host-pay rule's rungs (2026-12-16) come first, then place_rungs.py adds overpay rungs until the host registers
     960 apps (node >= v1.0.13: 1,024 apps per orchestrator, less the 0 other apps there and 64 headroom). The
-    30-day overpay fell from main's $217.35 (3.5% of fal's bill) to $13.01 (0.21%); it stays under 0.25%."""
+    30-day overpay fell from main's $217.35 (3.5% of fal's bill) to $13.01 (0.21%) on a coarse rule grid; holding the
+    rule for every character, frame (from fal's minimum), second and option (review, 2026-12-16) takes all but one of
+    those overpay slots: $86.90 (1.4%), still well under main's."""
     assert RATES["_policy"]["apps_per_host"] == RUNGS["_placement"]["apps_per_host"] == br.MAX_APPS_PER_HOST == 960
     assert br.MAX_APPS_PER_HOST == br.NODE_MAX_APPS - br.NON_FAL_APPS_ON_ORCHESTRATOR - br.APP_HEADROOM
     assert set(RUNGS["models"]) == set(OFFERED)
-    assert RUNGS["_placement"]["overpay_usd_30d"] < RUNGS["_placement"]["fal_usd_30d"] * 0.0025
+    assert RUNGS["_placement"]["overpay_usd_30d"] < RUNGS["_placement"]["fal_usd_30d"] * 0.015
 
 
 def test_the_30_day_commonest_jobs_route_to_a_rung_priced_at_them():

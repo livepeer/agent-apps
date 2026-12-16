@@ -216,6 +216,16 @@ CHOSEN_MAX = {
     "wan-22-t2v-lora": (10, "10 s"),
     "wan-vace-outpaint": (15, "one shot is 3-15 s (creative rule)"),
 }
+# fal's smallest num_frames (the `minimum` of num_frames in each endpoint's OpenAPI schema, read 2026-12-16; the
+# committed schema copy keeps no minimums). The host-pay rule checks every frame count from here up: fal refuses fewer.
+FRAMES_MIN = {
+    "cosmos-3-i2v": 5,
+    **{cap: 9 for cap in ("ltx-q-a2v", "ltx-q-a2v-lora", "ltx-q-extend", "ltx-q-hdr", "ltx-q-hdr-lora", "ltx-q-i2v",
+                          "ltx-q-i2v-lora", "ltx-q-ingredient", "ltx-q-ref2v", "ltx-q-ref2v-lora", "ltx-q-t2v",
+                          "ltx-q-t2v-lora")},
+    "wan-22-i2v-lora": 17,
+    "wan-22-t2v-lora": 17,
+}
 FRAMES_MAX_DEFAULT = (361 / 24, "one 15 s shot: 361 frames (24 x 15 + 1) at 24 fps, 15.04 s (30-day max 361 frames)")
 CHARACTERS_MAX_DEFAULT = (5.0, "5,000 characters (30-day max 4,373)")
 TOKENS_MAX = {"nemotron-omni": (16.0, "16,000 tokens in and out (30-day max 5,200)")}
@@ -358,6 +368,7 @@ def _model(cap: str, entry: dict, row: dict, agent: dict, schema: dict) -> dict:
                     "fps": fields["frames_per_second"]["default"]}
             defaults["num_frames"] = fields["num_frames"]["default"]
             limit, why = CHOSEN_MAX.get(cap, FRAMES_MAX_DEFAULT)
+            out["min_frames"] = FRAMES_MIN.get(cap, 1)
         else:
             raise Unverified("billed per second, but no duration, frame count or input decides the length")
         if cap in ALSO_INPUT:
@@ -544,7 +555,8 @@ def _price(c: float) -> float:
 
 # The host-pay rule (owner, LPA-819 v5, 2026-12-16): for every job size of an offered, size-priced model, the cheapest
 # app whose price covers the job is paid at most max(RULE_RATIO x its cost, its cost + RULE_SLACK_USD). A job size is
-# every tier value x every allowed quantity (fal's enum, or the quantity grid up to the max), fal's defaults otherwise.
+# every tier value x every quantity a job can have (fal's enum, else each second, character or frame up to the max) x
+# every priced option and item count, fal's defaults otherwise.
 # place_rungs.py adds the fewest rungs that meet it for every model (refusing to build past MAX_APPS_PER_HOST).
 RULE_RATIO = 1.25
 RULE_SLACK_USD = 0.02
@@ -557,28 +569,63 @@ def rule_bound(cost: float) -> float:
     return max(RULE_RATIO * cost, cost + RULE_SLACK_USD)
 
 
+def _rule_quantities(rec: dict) -> list[float]:
+    """Every quantity a job can have, as fine as fal bills it (the rule holds for each job, not for a grid of them):
+    each character (characters), each frame at the priced frame rate (frames), each whole second (duration with no
+    enum, input and sum: every second, where _quantities steps by 5, 10 or 60 above a minute). Other kinds keep
+    _quantities (fal's enum, whole tokens / megapixels / images)."""
+    rule, limit = rec["rule"], float(rec["max"])
+    kind = rule["kind"]
+    if kind == "characters":
+        return [n / 1000 for n in range(1, int(round(limit * 1000)) + 1)]
+    if kind == "frames" and _number_or_none(rule.get("fps")):
+        fps = float(rule["fps"])
+        first = int(rec.get("min_frames", 1))
+        return [n / fps for n in range(first, int(math.floor(limit * fps + sv.EPSILON)) + 1)]
+    if rule.get("input_unit") == "megapixels":
+        return _quantities(rec)
+    if kind in ("input", "sum") or (kind == "duration" and not (rule.get("param") and rec.get("quantities"))):
+        values = [float(n) for n in range(1, int(math.floor(limit + sv.EPSILON)) + 1)]
+        return sorted(set(values) | {limit})
+    return _quantities(rec)
+
+
+def _number_or_none(value) -> float | None:
+    return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) and value > 0 else None
+
+
 def rule_jobs(rec: dict) -> list[tuple[float, float, dict]]:
     """Every job size the rule checks, as (cost, quantity, args), cheapest first, one per distinct cost (the
-    simplest job at it): every tier value (and a custom size) x every allowed quantity, fal's defaults otherwise."""
+    simplest job at it): every tier value (and a custom size) x every quantity a job can have (_rule_quantities) x
+    every option set and item count the cost block prices, fal's defaults otherwise."""
     size = _size(rec)
-    tier = rec["cost"].get("tier")
+    cost = rec["cost"]
+    tier = cost.get("tier")
     values = [None] + (list(tier["rates"]) if tier else [])
     if tier and isinstance(tier.get("custom"), (int, float)):
         values.append(dict(CUSTOM_SIZE))
+    options = cost.get("options") or []
+    option_sets = list(itertools.product(*[[None, o["when"]] for o in options])) or [()]
+    item = cost.get("per_item")
+    items = range(0, int(item["max"]) + 1) if item else [None]
     out: dict[float, tuple[float, float, dict]] = {}
-    for q in _quantities(rec):
-        for t in values:
-            args: dict = {}
-            if t is not None:
-                args[tier["param"]] = t
-            if rec["rule"]["kind"] == "count":
-                args["num_images"] = int(q)
-            c, _, reason = sv.request_cost(size, args, quantity=q)
-            if reason is not None:
-                continue
-            key = round(c, 9)
-            if key not in out or (len(args), q) < (len(out[key][2]), out[key][1]):
-                out[key] = (c, q, args)
+    for q, t, opts, n in itertools.product(_rule_quantities(rec), values, option_sets, items):
+        args: dict = {}
+        if t is not None:
+            args[tier["param"]] = t
+        for o, value in zip(options, opts):
+            if value is not None:
+                args[o["param"]] = value
+        if n:
+            args[item["param"]] = ["x"] * n
+        if rec["rule"]["kind"] == "count":
+            args["num_images"] = int(q)
+        c, _, reason = sv.request_cost(size, args, quantity=q)
+        if reason is not None:
+            continue
+        key = round(c, 9)
+        if key not in out or (len(args), q) < (len(out[key][2]), out[key][1]):
+            out[key] = (c, q, args)
     return sorted(out.values(), key=lambda j: (j[0], j[1]))
 
 

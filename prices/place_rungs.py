@@ -209,7 +209,9 @@ def _rule_rungs(rec: dict, fixed: list[float], x: "Model | None" = None) -> dict
         if i <= first_fixed and ok(None, prices[i]):  # the cheapest app never sits above a fixed one
             best[i] = (0 if is_fixed[i] else 1, over(-math.inf, prices[i]))
         for j in range(i - 1, -1, -1):
-            if best[j] != inf and ok(prices[j], prices[i]):
+            if not ok(prices[j], prices[i]):
+                break  # a lower `lo` only adds cheaper jobs, which `hi` overpays more: no app further down fits either
+            if best[j] != inf:
                 cand = (best[j][0] + (0 if is_fixed[i] else 1), best[j][1] + over(prices[j], prices[i]))
                 if cand < best[i]:
                     best[i], back[i] = cand, j

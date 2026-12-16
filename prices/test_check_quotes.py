@@ -331,7 +331,9 @@ def test_charge_and_app_of_the_three_pr_examples():
     # The host-pay rule (2026-12-16): the 2K 6 s rung serves it at 1.2x its cost (was the $1.95 top app, 3x)
     assert _fields(got) == (p + "minimax-h3-t2v--2k6s", 0.78)
     got = _quote("veo-t2v", {"prompt": "p", "resolution": "720p", "duration": 8})
-    assert got["cost_usd"] == 1.2 and _fields(got) == (p + "veo-t2v--8s", 1.2)  # was the $2.80 4k8s app
+    # was the $2.80 4k8s app. Its own 8s rung gave way to the rungs every job size needs (review, 2026-12-16): the
+    # 4K 4 s app serves it within the rule (1.4 <= 1.25 x 1.2)
+    assert got["cost_usd"] == 1.2 and _fields(got) == (p + "veo-t2v--4k4s", 1.4)
     got = _quote("seedance-25-i2v", {"prompt": "p", "image_url": "u", "resolution": "480p", "duration": 4})
     assert got["cost_usd"] == pytest.approx(0.882019, abs=1e-6)
     assert _fields(got) == (p + "seedance-25-i2v--480p4s", 0.88202)  # its own rung, below the $1.10 base app
@@ -377,7 +379,7 @@ def test_a_model_outside_size_variants_charges_the_base_app():
     assert _fields(got) == ("storyboard/fal-minimax-h3-t2v", 0.36)  # not sized here: the base app, the base price
     assert got["cost_usd"] == pytest.approx(0.65)  # fal's cost does not depend on the stack's list
     got = _quote("veo-t2v", {"prompt": "p", "resolution": "720p", "duration": 8}, tables)
-    assert got["charge_usd"] == 1.2
+    assert got["charge_usd"] == 1.4
 
 
 def test_a_tool_charges_its_own_name_and_the_live_row_may_differ():
@@ -407,7 +409,7 @@ def test_offline_passes_on_every_item_under_all_and_the_prod_list(selection):
     out = io.StringIO()
     tables = cq.load_tables(size_variants=cq.parse_size_variants(selection))
     assert cq.run(SAMPLE, tables, None, out=out) == 0, out.getvalue()
-    assert "offline: 870 items, 0 failed" in out.getvalue()
+    assert "offline: 861 items, 0 failed" in out.getvalue()
     assert cq.main(["--offline", "--size-variants", selection]) == 0
     rows = _rows(out.getvalue())
     assert all(r["local"]["charge_usd"] > 0 and r["local"]["app"] for r in rows if r["local"]["offered"])
