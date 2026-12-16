@@ -103,9 +103,10 @@ def load_tables(table=TABLE, models=MODELS, tools=TOOLS, size_variants=True, sch
 def routed_app(cap: str, entry: dict, cost: float | None, above_max: bool, unknown: bool, raw: dict,
                size_variants) -> tuple[str, float]:
     """(app, its price): the app dispatch picks first when every app is advertised, as sdk-service `_quote_charge`
-    decides it: the base app when the model is not sized on the stack or its base app covers the job; else the first
-    covering app the phase-1 check accepts (the cheapest covering app; the top app for an unknown size or a job
-    above max or above the top). The ladder, covering and phase-1 check are size_variants.py's."""
+    decides it (simple-infra#1669): the base app when the model is not sized on the stack; else the cheapest covering
+    app the phase-1 check accepts, the base app included (a rung may sit below the base app; prices never tie); the
+    top app for an unknown size or a job above max or above the top. The ladder, covering and phase-1 check are
+    size_variants.py's."""
     prices = dict(sv.ladder(cap, entry))
     base = f"storyboard/fal-{cap}"
     base_only = (base, prices[cap])
@@ -116,8 +117,6 @@ def routed_app(cap: str, entry: dict, cost: float | None, above_max: bool, unkno
         covering = ladder[-1:]
     else:
         covering = sv.covering(cap, entry, cost) or ladder[-1:]
-    if any(name == cap for name, _ in covering):
-        return base_only
     variants = {v["name"]: v for v in sv.variants_of(cap, entry)}
     apps = [(f"storyboard/fal-{name}", price) for name, price in covering
             if sv.phase1_accepts(entry["size"], variants.get(name), raw)]

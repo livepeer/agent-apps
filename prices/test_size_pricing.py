@@ -21,8 +21,8 @@ import size_variants as sv  # noqa: E402
 MODELS = json.loads((HERE.parent / "fal-app" / "models.json").read_text())["models"]
 SIZED = {cap: e for cap, e in MODELS.items() if "size" in e}
 
-# No app is priced above this: one call carries at most 100 tickets (0.003 ETH, $4.01 at $1,338), less 5%.
-MAX_APP_USD = 3.80
+# No app is priced above this: the most one call can carry (the signer's $16, the tickets' 0.015 ETH on node v1.0.13).
+MAX_APP_USD = 15.00
 
 
 # --- size blocks in models.json --------------------------------------------------------------------------------
@@ -330,7 +330,7 @@ def test_happywan_edit_and_extend_bill_the_source_plus_the_output(cap):
                     args["duration"] = out
                 if source + out > size["max"]:
                     continue
-                if source + out > sv.tier_limit(size, args):  # 1080p stops at 19 billed seconds ($3.80 a payment)
+                if source + out > sv.tier_limit(size, args):  # a job above the model's max is not offered
                     assert sv.request_cost(size, args, measured={"video_url": source})[2] == sv.ABOVE_MAX
                     continue
                 cost, q, why = sv.request_cost(size, args, measured={"video_url": source})

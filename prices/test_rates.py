@@ -24,8 +24,8 @@ SCHEMA = build_schemas.trimmed(json.loads((HERE / "inputs" / "fal-input-schemas.
 CATALOGUE = json.loads((HERE / "inputs" / "catalogue-prices.json").read_text())
 PRICED = RATES["models"]
 
-# One call carries at most 100 tickets x 3e13 wei = 0.003 ETH, $4.01 at ETH $1,338; less a 5% margin (2026-12-16).
-MAX_APP_USD = 3.80
+# The most one call can carry: the signer's $16 and 0.015 ETH of tickets ($15 at ETH >= $1,000) on node v1.0.13.
+MAX_APP_USD = 15.00
 
 
 def _jobs(cap):
@@ -211,10 +211,13 @@ def test_the_apps_are_the_placed_rungs_and_a_model_not_offered_keeps_its_base_ap
 
 
 def test_a_job_above_the_ceiling_has_no_app():
-    """A job above one payment is not allowed (LPA-819 v5: seedance-25 720p stops at 8 s), and no app covers it."""
+    """At $15 an app every model keeps fal's own max (no max is lowered to fit one payment); a job above the max is
+    refused, and a cost above one payment has no covering app."""
+    assert "max_lowered_from" not in json.dumps(RATES)
     size = MODELS["seedance-25-i2v"]["size"]
-    assert sv.request_cost(size, {"duration": "15", "resolution": "720p"})[2] == sv.ABOVE_MAX
-    cost, _, _ = sv.request_cost(size, {"duration": "15", "resolution": "720p"}, limits=False)
+    assert size["max"] == 30 and sv.request_cost(size, {"duration": "30", "resolution": "720p"})[2] is None
+    assert sv.request_cost(size, {"duration": "31", "resolution": "720p"})[2] == sv.ABOVE_MAX
+    cost, _, _ = sv.request_cost(size, {"duration": "40", "resolution": "720p"}, limits=False)
     assert cost > MAX_APP_USD and sv.covering("seedance-25-i2v", MODELS["seedance-25-i2v"], cost) == []
 
 
@@ -232,7 +235,7 @@ KEPT_PHASE1 = {
     "kling-o3-ref2v--15s", "kling-o3-t2v--5s", "kling-o3-t2v--8s", "kling-o3-t2v--15s",
     "kling-v3-turbo-i2v--8s", "kling-v3-turbo-i2v--15s", "mirelo-sfx--5s", "mirelo-sfx--60s",
     "pixverse-transition--8s", "pixverse-transition--15s", "seedance-25-i2v--10s", "seedance-mini-ref2v--8s",
-    "seedance-mini-ref2v--15s", "sonilo-t2m--10s", "sonilo-t2m--600s", "veo-i2v--8s", "veo-t2v--8s",
+    "seedance-25-i2v--20s", "seedance-mini-ref2v--15s", "sonilo-t2m--600s", "veo-i2v--8s", "veo-t2v--8s",
     "veo-transition--8s",
 }
 
@@ -335,10 +338,10 @@ def test_a_bad_quantity_is_unknown(value):
 def test_the_placement_fills_the_host_and_covers_every_offered_model():
     """LPA-819 v5: every offered, priced model is placed (build_rates.py refuses a rungs file that misses one); the
     host-pay rule's rungs (2026-12-16) come first, then place_rungs.py adds overpay rungs until the host registers
-    920 apps (node >= v1.0.13: 1,024 apps per orchestrator, ~100 left for draining sessions). The 30-day overpay
-    fell from main's $217.35 (3.5% of fal's bill) to $11.10 (0.18%); it stays under 0.25%."""
-    assert RATES["_policy"]["apps_per_host"] == RUNGS["_placement"]["apps_per_host"] == br.MAX_APPS_PER_HOST == 920
-    assert br.MAX_APPS_PER_HOST <= br.NODE_MAX_APPS - 100
+    960 apps (node >= v1.0.13: 1,024 apps per orchestrator, less the 0 other apps there and 64 headroom). The
+    30-day overpay fell from main's $217.35 (3.5% of fal's bill) to $13.01 (0.21%); it stays under 0.25%."""
+    assert RATES["_policy"]["apps_per_host"] == RUNGS["_placement"]["apps_per_host"] == br.MAX_APPS_PER_HOST == 960
+    assert br.MAX_APPS_PER_HOST == br.NODE_MAX_APPS - br.NON_FAL_APPS_ON_ORCHESTRATOR - br.APP_HEADROOM
     assert set(RUNGS["models"]) == set(OFFERED)
     assert RUNGS["_placement"]["overpay_usd_30d"] < RUNGS["_placement"]["fal_usd_30d"] * 0.0025
 

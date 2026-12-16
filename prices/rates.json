@@ -15,9 +15,9 @@
   "rungs": "prices/inputs/rungs-v5.json"
  },
  "_policy": {
-  "max_app_usd": 3.8,
-  "max_apps_per_host": 920,
-  "apps_per_host": 920,
+  "max_app_usd": 15.0,
+  "max_apps_per_host": 960,
+  "apps_per_host": 960,
   "not_offered": {
    "bria-video-bg-remove-rt": "cost unknown before the job runs (no provable size)",
    "flux-3-draft-enhance": "cost unknown before the job runs (no provable size)",
@@ -32,16 +32,16 @@
    "whisper-word": "cost unknown before the job runs (no provable size)"
   },
   "placement": {
-   "apps_per_host": 920,
+   "apps_per_host": 960,
    "fal_usd_30d": 6192.21,
    "jobs_30d": 43721,
-   "overpay_usd_30d": 11.1,
+   "overpay_usd_30d": 13.01,
    "rule": {
     "met": 99,
     "ratio": 1.25,
     "slack_usd": 0.02
    },
-   "rungs_added": 76
+   "rungs_added": 61
   }
  },
  "models": {
@@ -303,11 +303,6 @@
     "catalogue_price": 0.025
    },
    "apps": [
-    {
-     "label": "200c",
-     "quantity": 0.2,
-     "args": {}
-    },
     {
      "label": "1200c",
      "quantity": 1.2,
@@ -983,8 +978,8 @@
     "duration": 5,
     "resolution": "720p"
    },
-   "max": 9.0,
-   "max_why": "fal's largest duration; lowered from 20 so the biggest job fits one payment ($3.8, LPA-819 v5)",
+   "max": 20.0,
+   "max_why": "fal's largest duration",
    "unpriced_tiers": [
     "1440p",
     "2160p"
@@ -1007,10 +1002,6 @@
     19.0,
     20.0
    ],
-   "max_lowered_from": 20.0,
-   "tier_max": {
-    "1080p": 7.0
-   },
    "base": {
     "rule": "no traffic in 30 days: main's price",
     "price": 2.05
@@ -1024,6 +1015,30 @@
     {
      "label": "1080p7s",
      "quantity": 7.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
+     "label": "720p12s",
+     "quantity": 12.0,
+     "args": {}
+    },
+    {
+     "label": "720p16s",
+     "quantity": 16.0,
+     "args": {}
+    },
+    {
+     "label": "1080p16s",
+     "quantity": 16.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
+     "label": "1080p20s",
+     "quantity": 20.0,
      "args": {
       "resolution": "1080p"
      }
@@ -1055,7 +1070,7 @@
     "resolution": "720p"
    },
    "max": 20.0,
-   "max_why": "fal's largest duration; lowered from 20 so the biggest job fits one payment ($3.8, LPA-819 v5)",
+   "max_why": "fal's largest duration",
    "unpriced_tiers": [
     "1440p",
     "2160p"
@@ -1078,10 +1093,6 @@
     19.0,
     20.0
    ],
-   "max_lowered_from": 20.0,
-   "tier_max": {
-    "1080p": 13.0
-   },
    "base": {
     "rule": "30-day placement: the cheapest rung",
     "price": 1.45,
@@ -1118,6 +1129,20 @@
     {
      "label": "1080p13s",
      "quantity": 13.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
+     "label": "1080p17s",
+     "quantity": 17.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
+     "label": "1080p20s",
+     "quantity": 20.0,
      "args": {
       "resolution": "1080p"
      }
@@ -1211,7 +1236,7 @@
     "resolution": "720p"
    },
    "max": 20.0,
-   "max_why": "fal's largest duration; lowered from 20 so the biggest job fits one payment ($3.8, LPA-819 v5)",
+   "max_why": "fal's largest duration",
    "unpriced_tiers": [
     "1440p",
     "2160p"
@@ -1234,13 +1259,9 @@
     19.0,
     20.0
    ],
-   "max_lowered_from": 20.0,
-   "tier_max": {
-    "1080p": 13.0
-   },
    "base": {
-    "rule": "the biggest allowed job (the base, $4.06, is above one payment, $3.8)",
-    "price": 3.77,
+    "rule": "30-day placement: one app at the biggest allowed job (no rung cut more overpay)",
+    "price": 4.06,
     "catalogue_price": 0.85
    },
    "apps": [
@@ -1270,6 +1291,27 @@
      "label": "720p18s",
      "quantity": 18.0,
      "args": {}
+    },
+    {
+     "label": "1080p13s",
+     "quantity": 13.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
+     "label": "1080p18s",
+     "quantity": 18.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
+     "label": "1080p20s",
+     "quantity": 20.0,
+     "args": {
+      "resolution": "1080p"
+     }
     }
    ]
   },
@@ -1298,7 +1340,7 @@
     "resolution": "720p"
    },
    "max": 20.0,
-   "max_why": "fal's largest duration; lowered from 20 so the biggest job fits one payment ($3.8, LPA-819 v5)",
+   "max_why": "fal's largest duration",
    "unpriced_tiers": [
     "1440p",
     "2160p"
@@ -1321,10 +1363,6 @@
     19.0,
     20.0
    ],
-   "max_lowered_from": 20.0,
-   "tier_max": {
-    "1080p": 13.0
-   },
    "base": {
     "rule": "30-day placement: the cheapest rung",
     "price": 1.45,
@@ -1357,6 +1395,20 @@
      "args": {
       "resolution": "1080p"
      }
+    },
+    {
+     "label": "1080p17s",
+     "quantity": 17.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
+     "label": "1080p20s",
+     "quantity": 20.0,
+     "args": {
+      "resolution": "1080p"
+     }
     }
    ]
   },
@@ -1383,7 +1435,7 @@
     "resolution": "720p"
    },
    "max": 20.0,
-   "max_why": "fal's largest duration; lowered from 20 so the biggest job fits one payment ($3.8, LPA-819 v5)",
+   "max_why": "fal's largest duration",
    "unpriced_tiers": [
     "1440p",
     "2160p"
@@ -1406,10 +1458,6 @@
     19.0,
     20.0
    ],
-   "max_lowered_from": 20.0,
-   "tier_max": {
-    "1080p": 13.0
-   },
    "base": {
     "rule": "30-day placement: the cheapest rung",
     "price": 1.45,
@@ -1439,6 +1487,20 @@
     {
      "label": "1080p13s",
      "quantity": 13.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
+     "label": "1080p17s",
+     "quantity": 17.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
+     "label": "1080p20s",
+     "quantity": 20.0,
      "args": {
       "resolution": "1080p"
      }
@@ -2144,24 +2206,10 @@
      }
     },
     {
-     "label": "480p12s",
-     "quantity": 12.0,
-     "args": {
-      "resolution": "480p"
-     }
-    },
-    {
      "label": "480p13s",
      "quantity": 13.0,
      "args": {
       "resolution": "480p"
-     }
-    },
-    {
-     "label": "720p9s",
-     "quantity": 9.0,
-     "args": {
-      "resolution": "720p"
      }
     },
     {
@@ -2760,11 +2808,7 @@
     "resolution": "768P"
    },
    "max": 15,
-   "max_why": "one shot is 3-15 s (creative rule); lowered from 15 so the biggest job fits one payment ($3.8, LPA-819 v5)",
-   "max_lowered_from": 15,
-   "tier_max": {
-    "2K": 11.0
-   },
+   "max_why": "one shot is 3-15 s (creative rule)",
    "base": {
     "rule": "30-day placement: the cheapest rung",
     "price": 0.8,
@@ -2859,8 +2903,15 @@
      }
     },
     {
-     "label": "2k11s",
-     "quantity": 11.0,
+     "label": "2k13s",
+     "quantity": 13.0,
+     "args": {
+      "resolution": "2K"
+     }
+    },
+    {
+     "label": "2k15s",
+     "quantity": 15.0,
      "args": {
       "resolution": "2K"
      }
@@ -2968,15 +3019,11 @@
    "defaults": {
     "resolution": "1080P"
    },
-   "max": 12,
-   "max_why": "one shot is 3-15 s (creative rule); 30-day max 15 s; lowered from 15 so the biggest job fits one payment ($3.8, LPA-819 v5)",
-   "max_lowered_from": 15,
-   "tier_max": {
-    "1080P": 8.0
-   },
+   "max": 15,
+   "max_why": "one shot is 3-15 s (creative rule); 30-day max 15 s",
    "base": {
-    "rule": "the biggest allowed job (the base, $4.2, is above one payment, $3.8)",
-    "price": 3.6,
+    "rule": "30-day placement: one app at the biggest allowed job (no rung cut more overpay)",
+    "price": 4.2,
     "catalogue_price": 0.3
    },
    "apps": [
@@ -3020,6 +3067,21 @@
      "label": "1080p6s",
      "quantity": 6.0,
      "args": {}
+    },
+    {
+     "label": "1080p8s",
+     "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "1080p12s",
+     "quantity": 12.0,
+     "args": {}
+    },
+    {
+     "label": "1080p15s",
+     "quantity": 15.0,
+     "args": {}
     }
    ]
   },
@@ -3049,11 +3111,7 @@
     "resolution": "1080p"
    },
    "max": 30,
-   "max_why": "a 15 s source (one shot, creative rule) and its 15 s edit; fal allows 45 s of input; lowered from 30 so the biggest job fits one payment ($3.8, LPA-819 v5)",
-   "max_lowered_from": 30,
-   "tier_max": {
-    "1080p": 19.0
-   },
+   "max_why": "a 15 s source (one shot, creative rule) and its 15 s edit; fal allows 45 s of input",
    "base": {
     "rule": "no traffic in 30 days: main's price",
     "price": 0.2
@@ -3143,8 +3201,18 @@
      "args": {}
     },
     {
-     "label": "1080p19s",
-     "quantity": 19.0,
+     "label": "1080p22s",
+     "quantity": 22.0,
+     "args": {}
+    },
+    {
+     "label": "1080p28s",
+     "quantity": 28.0,
+     "args": {}
+    },
+    {
+     "label": "1080p30s",
+     "quantity": 30.0,
      "args": {}
     }
    ]
@@ -3177,11 +3245,7 @@
     "resolution": "1080p"
    },
    "max": 30,
-   "max_why": "a 15 s source plus a 15 s new segment (one shot each, creative rule); lowered from 30 so the biggest job fits one payment ($3.8, LPA-819 v5)",
-   "max_lowered_from": 30,
-   "tier_max": {
-    "1080p": 19.0
-   },
+   "max_why": "a 15 s source plus a 15 s new segment (one shot each, creative rule)",
    "base": {
     "rule": "no traffic in 30 days: main's price",
     "price": 0.2
@@ -3271,8 +3335,18 @@
      "args": {}
     },
     {
-     "label": "1080p19s",
-     "quantity": 19.0,
+     "label": "1080p22s",
+     "quantity": 22.0,
+     "args": {}
+    },
+    {
+     "label": "1080p28s",
+     "quantity": 28.0,
+     "args": {}
+    },
+    {
+     "label": "1080p30s",
+     "quantity": 30.0,
      "args": {}
     }
    ]
@@ -3679,9 +3753,8 @@
     "unit_usd": 0.1
    },
    "defaults": {},
-   "max": 38,
-   "max_why": "a one-minute clip; lowered from 60 so the biggest job fits one payment ($3.8, LPA-819 v5)",
-   "max_lowered_from": 60,
+   "max": 60,
+   "max_why": "a one-minute clip",
    "base": {
     "rule": "catalogue smallest call",
     "price": 0.1
@@ -3792,9 +3865,8 @@
     "unit_usd": 0.1
    },
    "defaults": {},
-   "max": 38,
-   "max_why": "a one-minute clip; lowered from 60 so the biggest job fits one payment ($3.8, LPA-819 v5)",
-   "max_lowered_from": 60,
+   "max": 60,
+   "max_why": "a one-minute clip",
    "base": {
     "rule": "30-day placement: the cheapest rung",
     "price": 0.5,
@@ -3852,8 +3924,18 @@
      "args": {}
     },
     {
-     "label": "38s",
-     "quantity": 38.0,
+     "label": "46s",
+     "quantity": 46.0,
+     "args": {}
+    },
+    {
+     "label": "58s",
+     "quantity": 58.0,
+     "args": {}
+    },
+    {
+     "label": "60s",
+     "quantity": 60.0,
      "args": {}
     }
    ]
@@ -4565,11 +4647,6 @@
      "args": {}
     },
     {
-     "label": "11s",
-     "quantity": 11.0,
-     "args": {}
-    },
-    {
      "label": "12s",
      "quantity": 12.0,
      "args": {}
@@ -4866,11 +4943,6 @@
    },
    "apps": [
     {
-     "label": "4s",
-     "quantity": 4.0,
-     "args": {}
-    },
-    {
      "label": "5s",
      "quantity": 5.0,
      "args": {}
@@ -5088,9 +5160,8 @@
     "unit_usd": 0.1333333333
    },
    "defaults": {},
-   "max": 28,
-   "max_why": "a one-minute clip; 30-day max 5 s; lowered from 60 so the biggest job fits one payment ($3.8, LPA-819 v5)",
-   "max_lowered_from": 60,
+   "max": 60,
+   "max_why": "a one-minute clip; 30-day max 5 s",
    "base": {
     "rule": "30-day placement: the cheapest rung",
     "price": 0.8,
@@ -5115,11 +5186,6 @@
     {
      "label": "4s",
      "quantity": 4.0,
-     "args": {}
-    },
-    {
-     "label": "5s",
-     "quantity": 5.0,
      "args": {}
     },
     {
@@ -5148,8 +5214,23 @@
      "args": {}
     },
     {
-     "label": "28s",
-     "quantity": 28.0,
+     "label": "31s",
+     "quantity": 31.0,
+     "args": {}
+    },
+    {
+     "label": "39s",
+     "quantity": 39.0,
+     "args": {}
+    },
+    {
+     "label": "49s",
+     "quantity": 49.0,
+     "args": {}
+    },
+    {
+     "label": "60s",
+     "quantity": 60.0,
      "args": {}
     }
    ]
@@ -5169,9 +5250,8 @@
     "unit_usd": 0.13
    },
    "defaults": {},
-   "max": 29,
-   "max_why": "a 30 s clip; lowered from 30 so the biggest job fits one payment ($3.8, LPA-819 v5)",
-   "max_lowered_from": 30,
+   "max": 30,
+   "max_why": "a 30 s clip",
    "base": {
     "rule": "catalogue smallest call",
     "price": 0.13
@@ -5193,9 +5273,8 @@
     "unit_usd": 0.17
    },
    "defaults": {},
-   "max": 22,
-   "max_why": "a 30 s clip; lowered from 30 so the biggest job fits one payment ($3.8, LPA-819 v5)",
-   "max_lowered_from": 30,
+   "max": 30,
+   "max_why": "a 30 s clip",
    "base": {
     "rule": "catalogue smallest call",
     "price": 0.17
@@ -5229,7 +5308,7 @@
     "resolution": "1080p"
    },
    "max": 20.0,
-   "max_why": "fal's largest duration; lowered from 20 so the biggest job fits one payment ($3.8, LPA-819 v5)",
+   "max_why": "fal's largest duration",
    "quantities": [
     6.0,
     8.0,
@@ -5240,10 +5319,6 @@
     18.0,
     20.0
    ],
-   "max_lowered_from": 20.0,
-   "tier_max": {
-    "2160p": 12.0
-   },
    "base": {
     "rule": "catalogue smallest call",
     "price": 0.45
@@ -5314,7 +5389,7 @@
     "resolution": "1080p"
    },
    "max": 20.0,
-   "max_why": "fal's largest duration; lowered from 20 so the biggest job fits one payment ($3.8, LPA-819 v5)",
+   "max_why": "fal's largest duration",
    "quantities": [
     6.0,
     8.0,
@@ -5325,10 +5400,6 @@
     18.0,
     20.0
    ],
-   "max_lowered_from": 20.0,
-   "tier_max": {
-    "2160p": 12.0
-   },
    "base": {
     "rule": "catalogue smallest call",
     "price": 0.45
@@ -5451,8 +5522,8 @@
    "defaults": {
     "num_frames": 121
    },
-   "max": 15,
-   "max_why": "one shot is 3-15 s (creative rule); 30-day max 361 frames (15 s at 24 fps)",
+   "max": 15.041666666666666,
+   "max_why": "one 15 s shot: 361 frames (24 x 15 + 1) at 24 fps, 15.04 s (30-day max 361 frames)",
    "base": {
     "rule": "30-day placement: one app at the biggest allowed job (no rung cut more overpay)",
     "price": 0.799572,
@@ -5498,6 +5569,11 @@
      "label": "12s",
      "quantity": 12.0,
      "args": {}
+    },
+    {
+     "label": "c81",
+     "quantity": 15.041666666666666,
+     "args": {}
     }
    ]
   },
@@ -5521,8 +5597,8 @@
    "defaults": {
     "num_frames": 121
    },
-   "max": 15,
-   "max_why": "one shot is 3-15 s (creative rule); 30-day max 361 frames (15 s at 24 fps)",
+   "max": 15.041666666666666,
+   "max_why": "one 15 s shot: 361 frames (24 x 15 + 1) at 24 fps, 15.04 s (30-day max 361 frames)",
    "base": {
     "rule": "catalogue smallest call",
     "price": 0.053305
@@ -5545,8 +5621,8 @@
    "defaults": {
     "num_frames": 121
    },
-   "max": 15,
-   "max_why": "one shot is 3-15 s (creative rule); 30-day max 361 frames (15 s at 24 fps)",
+   "max": 15.041666666666666,
+   "max_why": "one 15 s shot: 361 frames (24 x 15 + 1) at 24 fps, 15.04 s (30-day max 361 frames)",
    "base": {
     "rule": "30-day placement: one app at the biggest allowed job (no rung cut more overpay)",
     "price": 0.799572,
@@ -5592,6 +5668,11 @@
      "label": "14s",
      "quantity": 14.0,
      "args": {}
+    },
+    {
+     "label": "c81",
+     "quantity": 15.041666666666666,
+     "args": {}
     }
    ]
   },
@@ -5611,8 +5692,8 @@
    "defaults": {
     "num_frames": 121
    },
-   "max": 15,
-   "max_why": "one shot is 3-15 s (creative rule); 30-day max 361 frames (15 s at 24 fps)",
+   "max": 15.041666666666666,
+   "max_why": "one 15 s shot: 361 frames (24 x 15 + 1) at 24 fps, 15.04 s (30-day max 361 frames)",
    "base": {
     "rule": "no traffic in 30 days: the default request (main's price does not cover it)",
     "price": 0.301924,
@@ -5655,8 +5736,8 @@
      "args": {}
     },
     {
-     "label": "15s",
-     "quantity": 15.0,
+     "label": "c91",
+     "quantity": 15.041666666666666,
      "args": {}
     }
    ]
@@ -5677,8 +5758,8 @@
    "defaults": {
     "num_frames": 121
    },
-   "max": 15,
-   "max_why": "one shot is 3-15 s (creative rule); 30-day max 361 frames (15 s at 24 fps)",
+   "max": 15.041666666666666,
+   "max_why": "one 15 s shot: 361 frames (24 x 15 + 1) at 24 fps, 15.04 s (30-day max 361 frames)",
    "base": {
     "rule": "catalogue smallest call",
     "price": 0.059886
@@ -5701,8 +5782,8 @@
    "defaults": {
     "num_frames": 121
    },
-   "max": 15,
-   "max_why": "one shot is 3-15 s (creative rule); 30-day max 361 frames (15 s at 24 fps)",
+   "max": 15.041666666666666,
+   "max_why": "one 15 s shot: 361 frames (24 x 15 + 1) at 24 fps, 15.04 s (30-day max 361 frames)",
    "base": {
     "rule": "30-day placement: the cheapest rung",
     "price": 0.32205,
@@ -5740,11 +5821,6 @@
      "args": {}
     },
     {
-     "label": "c49",
-     "quantity": 9.041666666666666,
-     "args": {}
-    },
-    {
      "label": "c54",
      "quantity": 10.041666666666666,
      "args": {}
@@ -5755,8 +5831,8 @@
      "args": {}
     },
     {
-     "label": "15s",
-     "quantity": 15.0,
+     "label": "c81",
+     "quantity": 15.041666666666666,
      "args": {}
     }
    ]
@@ -5777,8 +5853,8 @@
    "defaults": {
     "num_frames": 121
    },
-   "max": 15,
-   "max_why": "one shot is 3-15 s (creative rule); 30-day max 361 frames (15 s at 24 fps)",
+   "max": 15.041666666666666,
+   "max_why": "one 15 s shot: 361 frames (24 x 15 + 1) at 24 fps, 15.04 s (30-day max 361 frames)",
    "base": {
     "rule": "catalogue smallest call",
     "price": 0.053305
@@ -5801,8 +5877,8 @@
    "defaults": {
     "num_frames": 121
    },
-   "max": 15,
-   "max_why": "one shot is 3-15 s (creative rule); 30-day max 361 frames (15 s at 24 fps)",
+   "max": 15.041666666666666,
+   "max_why": "one 15 s shot: 361 frames (24 x 15 + 1) at 24 fps, 15.04 s (30-day max 361 frames)",
    "base": {
     "rule": "no traffic in 30 days: the default request (main's price does not cover it)",
     "price": 0.268745,
@@ -5845,8 +5921,8 @@
      "args": {}
     },
     {
-     "label": "15s",
-     "quantity": 15.0,
+     "label": "c81",
+     "quantity": 15.041666666666666,
      "args": {}
     }
    ]
@@ -5867,8 +5943,8 @@
    "defaults": {
     "num_frames": 121
    },
-   "max": 15,
-   "max_why": "one shot is 3-15 s (creative rule); 30-day max 361 frames (15 s at 24 fps)",
+   "max": 15.041666666666666,
+   "max_why": "one 15 s shot: 361 frames (24 x 15 + 1) at 24 fps, 15.04 s (30-day max 361 frames)",
    "base": {
     "rule": "no traffic in 30 days: the default request (main's price does not cover it)",
     "price": 0.268745,
@@ -5911,8 +5987,8 @@
      "args": {}
     },
     {
-     "label": "15s",
-     "quantity": 15.0,
+     "label": "c81",
+     "quantity": 15.041666666666666,
      "args": {}
     }
    ]
@@ -5933,8 +6009,8 @@
    "defaults": {
     "num_frames": 121
    },
-   "max": 15,
-   "max_why": "one shot is 3-15 s (creative rule); 30-day max 361 frames (15 s at 24 fps)",
+   "max": 15.041666666666666,
+   "max_why": "one 15 s shot: 361 frames (24 x 15 + 1) at 24 fps, 15.04 s (30-day max 361 frames)",
    "base": {
     "rule": "catalogue smallest call",
     "price": 0.053305
@@ -5957,8 +6033,8 @@
    "defaults": {
     "num_frames": 121
    },
-   "max": 15,
-   "max_why": "one shot is 3-15 s (creative rule); 30-day max 361 frames (15 s at 24 fps)",
+   "max": 15.041666666666666,
+   "max_why": "one 15 s shot: 361 frames (24 x 15 + 1) at 24 fps, 15.04 s (30-day max 361 frames)",
    "base": {
     "rule": "30-day placement: the cheapest rung",
     "price": 0.32205,
@@ -6006,8 +6082,8 @@
      "args": {}
     },
     {
-     "label": "15s",
-     "quantity": 15.0,
+     "label": "c81",
+     "quantity": 15.041666666666666,
      "args": {}
     }
    ]
@@ -6028,8 +6104,8 @@
    "defaults": {
     "num_frames": 121
    },
-   "max": 15,
-   "max_why": "one shot is 3-15 s (creative rule); 30-day max 361 frames (15 s at 24 fps)",
+   "max": 15.041666666666666,
+   "max_why": "one 15 s shot: 361 frames (24 x 15 + 1) at 24 fps, 15.04 s (30-day max 361 frames)",
    "base": {
     "rule": "catalogue smallest call",
     "price": 0.053305
@@ -6271,13 +6347,6 @@
      }
     },
     {
-     "label": "768p8s",
-     "quantity": 8.0,
-     "args": {
-      "resolution": "768P"
-     }
-    },
-    {
      "label": "768p10s",
      "quantity": 10.0,
      "args": {
@@ -6293,13 +6362,6 @@
      "label": "2k8s",
      "quantity": 8.0,
      "args": {}
-    },
-    {
-     "label": "2k10s",
-     "quantity": 10.0,
-     "args": {
-      "resolution": "2K"
-     }
     },
     {
      "label": "2k11s",
@@ -6401,13 +6463,6 @@
      }
     },
     {
-     "label": "768p15s",
-     "quantity": 15.0,
-     "args": {
-      "resolution": "768P"
-     }
-    },
-    {
      "label": "2k7s",
      "quantity": 7.0,
      "args": {}
@@ -6504,13 +6559,6 @@
     {
      "label": "768p5s",
      "quantity": 5.0,
-     "args": {
-      "resolution": "768P"
-     }
-    },
-    {
-     "label": "768p7s",
-     "quantity": 7.0,
      "args": {
       "resolution": "768P"
      }
@@ -6684,18 +6732,8 @@
      "args": {}
     },
     {
-     "label": "9s",
-     "quantity": 9.0,
-     "args": {}
-    },
-    {
      "label": "10s",
      "quantity": 10.0,
-     "args": {}
-    },
-    {
-     "label": "12s",
-     "quantity": 12.0,
      "args": {}
     },
     {
@@ -6714,11 +6752,6 @@
      "args": {}
     },
     {
-     "label": "18s",
-     "quantity": 18.0,
-     "args": {}
-    },
-    {
      "label": "20s",
      "quantity": 20.0,
      "args": {}
@@ -6731,11 +6764,6 @@
     {
      "label": "31s",
      "quantity": 31.0,
-     "args": {}
-    },
-    {
-     "label": "35s",
-     "quantity": 35.0,
      "args": {}
     },
     {
@@ -7155,11 +7183,7 @@
     "resolution": "1080p"
    },
    "max": 15,
-   "max_why": "one shot is 3-15 s (creative rule); lowered from 15 so the biggest job fits one payment ($3.8, LPA-819 v5)",
-   "max_lowered_from": 15,
-   "tier_max": {
-    "1080p": 11.0
-   },
+   "max_why": "one shot is 3-15 s (creative rule)",
    "base": {
     "rule": "30-day placement: the cheapest rung",
     "price": 0.4,
@@ -7233,8 +7257,13 @@
      "args": {}
     },
     {
-     "label": "1080p11s",
-     "quantity": 11.0,
+     "label": "1080p13s",
+     "quantity": 13.0,
+     "args": {}
+    },
+    {
+     "label": "1080p15s",
+     "quantity": 15.0,
      "args": {}
     }
    ]
@@ -7911,8 +7940,8 @@
     "duration": "5",
     "resolution": "720p"
    },
-   "max": 17.0,
-   "max_why": "fal's largest duration; lowered from 30 so the biggest job fits one payment ($3.8, LPA-819 v5)",
+   "max": 30.0,
+   "max_why": "fal's largest duration",
    "unpriced_tiers": [
     "1080p",
     "4k"
@@ -7946,10 +7975,6 @@
     29.0,
     30.0
    ],
-   "max_lowered_from": 30.0,
-   "tier_max": {
-    "720p": 8.0
-   },
    "base": {
     "rule": "30-day placement: the cheapest rung",
     "price": 1.102524,
@@ -7987,7 +8012,9 @@
     {
      "label": "720p4s",
      "quantity": 4.0,
-     "args": {}
+     "args": {
+      "resolution": "720p"
+     }
     },
     {
      "label": "480p9s",
@@ -8007,20 +8034,22 @@
     {
      "label": "720p5s",
      "quantity": 5.0,
-     "args": {}
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "480p12s",
+     "quantity": 12.0,
+     "args": {
+      "resolution": "480p"
+     }
     },
     {
      "label": "720p6s",
      "quantity": 6.0,
      "args": {
       "resolution": "720p"
-     }
-    },
-    {
-     "label": "480p13s",
-     "quantity": 13.0,
-     "args": {
-      "resolution": "480p"
      }
     },
     {
@@ -8031,8 +8060,64 @@
      }
     },
     {
+     "label": "480p16s",
+     "quantity": 16.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
      "label": "720p8s",
      "quantity": 8.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "720p9s",
+     "quantity": 9.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "20s",
+     "quantity": 20.0,
+     "args": {
+      "resolution": "480p"
+     },
+     "phase1_max": 20.0
+    },
+    {
+     "label": "720p10s",
+     "quantity": 10.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "720p12s",
+     "quantity": 12.0,
+     "args": {}
+    },
+    {
+     "label": "720p15s",
+     "quantity": 15.0,
+     "args": {}
+    },
+    {
+     "label": "720p20s",
+     "quantity": 20.0,
+     "args": {}
+    },
+    {
+     "label": "720p26s",
+     "quantity": 26.0,
+     "args": {}
+    },
+    {
+     "label": "720p30s",
+     "quantity": 30.0,
      "args": {}
     }
    ],
@@ -8074,8 +8159,8 @@
     "duration": "5",
     "resolution": "720p"
    },
-   "max": 17.0,
-   "max_why": "fal's largest duration; lowered from 30 so the biggest job fits one payment ($3.8, LPA-819 v5)",
+   "max": 30.0,
+   "max_why": "fal's largest duration",
    "unpriced_tiers": [
     "1080p",
     "4k"
@@ -8109,10 +8194,6 @@
     29.0,
     30.0
    ],
-   "max_lowered_from": 30.0,
-   "tier_max": {
-    "720p": 8.0
-   },
    "base": {
     "rule": "30-day placement: the cheapest rung",
     "price": 1.323029,
@@ -8153,8 +8234,42 @@
      }
     },
     {
-     "label": "720p8s",
-     "quantity": 8.0,
+     "label": "480p18s",
+     "quantity": 18.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "720p11s",
+     "quantity": 11.0,
+     "args": {}
+    },
+    {
+     "label": "480p29s",
+     "quantity": 29.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "720p15s",
+     "quantity": 15.0,
+     "args": {}
+    },
+    {
+     "label": "720p20s",
+     "quantity": 20.0,
+     "args": {}
+    },
+    {
+     "label": "720p26s",
+     "quantity": 26.0,
+     "args": {}
+    },
+    {
+     "label": "720p30s",
+     "quantity": 30.0,
      "args": {}
     }
    ]
@@ -8183,8 +8298,8 @@
     "duration": "5",
     "resolution": "720p"
    },
-   "max": 17.0,
-   "max_why": "fal's largest duration; lowered from 30 so the biggest job fits one payment ($3.8, LPA-819 v5)",
+   "max": 30.0,
+   "max_why": "fal's largest duration",
    "unpriced_tiers": [
     "1080p",
     "4k"
@@ -8218,10 +8333,6 @@
     29.0,
     30.0
    ],
-   "max_lowered_from": 30.0,
-   "tier_max": {
-    "720p": 8.0
-   },
    "base": {
     "rule": "30-day placement: the cheapest rung",
     "price": 1.892,
@@ -8272,6 +8383,38 @@
      "label": "720p8s",
      "quantity": 8.0,
      "args": {}
+    },
+    {
+     "label": "720p10s",
+     "quantity": 10.0,
+     "args": {}
+    },
+    {
+     "label": "480p27s",
+     "quantity": 27.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "720p15s",
+     "quantity": 15.0,
+     "args": {}
+    },
+    {
+     "label": "720p20s",
+     "quantity": 20.0,
+     "args": {}
+    },
+    {
+     "label": "720p26s",
+     "quantity": 26.0,
+     "args": {}
+    },
+    {
+     "label": "720p30s",
+     "quantity": 30.0,
+     "args": {}
     }
    ]
   },
@@ -8292,8 +8435,8 @@
    "defaults": {
     "duration": "5"
    },
-   "max": 12.0,
-   "max_why": "fal's largest duration; lowered from 15 so the biggest job fits one payment ($3.8, LPA-819 v5)",
+   "max": 15.0,
+   "max_why": "fal's largest duration",
    "quantities": [
     4.0,
     5.0,
@@ -8308,7 +8451,6 @@
     14.0,
     15.0
    ],
-   "max_lowered_from": 15.0,
    "base": {
     "rule": "catalogue smallest call",
     "price": 1.2096
@@ -8674,12 +8816,6 @@
      "args": {}
     },
     {
-     "label": "10s",
-     "quantity": 10.0,
-     "args": {},
-     "phase1_max": 10.0
-    },
-    {
      "label": "15s",
      "quantity": 15.0,
      "args": {}
@@ -8687,11 +8823,6 @@
     {
      "label": "20s",
      "quantity": 20.0,
-     "args": {}
-    },
-    {
-     "label": "40s",
-     "quantity": 40.0,
      "args": {}
     },
     {
@@ -8715,11 +8846,6 @@
      "args": {}
     },
     {
-     "label": "90s",
-     "quantity": 90.0,
-     "args": {}
-    },
-    {
      "label": "102s",
      "quantity": 102.0,
      "args": {}
@@ -8737,11 +8863,6 @@
     {
      "label": "190s",
      "quantity": 190.0,
-     "args": {}
-    },
-    {
-     "label": "210s",
-     "quantity": 210.0,
      "args": {}
     },
     {
@@ -8877,9 +8998,8 @@
     "unit_usd": 0.1333047619
    },
    "defaults": {},
-   "max": 28,
-   "max_why": "a one-minute clip; lowered from 60 so the biggest job fits one payment ($3.8, LPA-819 v5)",
-   "max_lowered_from": 60,
+   "max": 60,
+   "max_why": "a one-minute clip",
    "base": {
     "rule": "30-day placement: the cheapest rung",
     "price": 0.666524,
@@ -8937,8 +9057,23 @@
      "args": {}
     },
     {
-     "label": "28s",
-     "quantity": 28.0,
+     "label": "34s",
+     "quantity": 34.0,
+     "args": {}
+    },
+    {
+     "label": "43s",
+     "quantity": 43.0,
+     "args": {}
+    },
+    {
+     "label": "54s",
+     "quantity": 54.0,
+     "args": {}
+    },
+    {
+     "label": "60s",
+     "quantity": 60.0,
      "args": {}
     }
    ]
@@ -8958,9 +9093,8 @@
     "unit_usd": 0.16
    },
    "defaults": {},
-   "max": 23,
-   "max_why": "a one-minute clip; lowered from 60 so the biggest job fits one payment ($3.8, LPA-819 v5)",
-   "max_lowered_from": 60,
+   "max": 60,
+   "max_why": "a one-minute clip",
    "base": {
     "rule": "30-day placement: the cheapest rung",
     "price": 0.96,
@@ -9008,8 +9142,28 @@
      "args": {}
     },
     {
-     "label": "23s",
-     "quantity": 23.0,
+     "label": "26s",
+     "quantity": 26.0,
+     "args": {}
+    },
+    {
+     "label": "33s",
+     "quantity": 33.0,
+     "args": {}
+    },
+    {
+     "label": "42s",
+     "quantity": 42.0,
+     "args": {}
+    },
+    {
+     "label": "53s",
+     "quantity": 53.0,
+     "args": {}
+    },
+    {
+     "label": "60s",
+     "quantity": 60.0,
      "args": {}
     }
    ]
@@ -9330,9 +9484,8 @@
     "unit_usd": 0.07
    },
    "defaults": {},
-   "max": 54,
-   "max_why": "a one-minute clip; lowered from 60 so the biggest job fits one payment ($3.8, LPA-819 v5)",
-   "max_lowered_from": 60,
+   "max": 60,
+   "max_why": "a one-minute clip",
    "base": {
     "rule": "30-day placement: the cheapest rung",
     "price": 0.42,
@@ -9400,8 +9553,8 @@
      "args": {}
     },
     {
-     "label": "54s",
-     "quantity": 54.0,
+     "label": "60s",
+     "quantity": 60.0,
      "args": {}
     }
    ]
@@ -9430,16 +9583,12 @@
     "resolution": "720p"
    },
    "max": 8.0,
-   "max_why": "fal's largest duration; lowered from 8 so the biggest job fits one payment ($3.8, LPA-819 v5)",
+   "max_why": "fal's largest duration",
    "quantities": [
     4.0,
     6.0,
     8.0
    ],
-   "max_lowered_from": 8.0,
-   "tier_max": {
-    "4k": 6.0
-   },
    "base": {
     "rule": "30-day placement: the cheapest rung",
     "price": 1.6
@@ -9461,6 +9610,13 @@
     {
      "label": "4k6s",
      "quantity": 6.0,
+     "args": {
+      "resolution": "4k"
+     }
+    },
+    {
+     "label": "4k8s",
+     "quantity": 8.0,
      "args": {
       "resolution": "4k"
      }
@@ -9589,16 +9745,12 @@
     "resolution": "720p"
    },
    "max": 8.0,
-   "max_why": "fal's largest duration; lowered from 8 so the biggest job fits one payment ($3.8, LPA-819 v5)",
+   "max_why": "fal's largest duration",
    "quantities": [
     4.0,
     6.0,
     8.0
    ],
-   "max_lowered_from": 8.0,
-   "tier_max": {
-    "4k": 6.0
-   },
    "base": {
     "rule": "30-day placement: the cheapest rung",
     "price": 1.6
@@ -9620,6 +9772,13 @@
     {
      "label": "4k6s",
      "quantity": 6.0,
+     "args": {
+      "resolution": "4k"
+     }
+    },
+    {
+     "label": "4k8s",
+     "quantity": 8.0,
      "args": {
       "resolution": "4k"
      }

@@ -49,19 +49,20 @@ SCHEMA = INPUTS / "fal-input-schemas.json"
 PHASE1 = INPUTS / "phase1-variants.json"
 RATES = HERE / "rates.json"
 
-# Every app's price stays at or under this: one paid call carries at most 100 tickets x 3e13 wei = 0.003 ETH, which is
-# $4.01 at ETH $1,338 (Chainlink ETH/USD on Arbitrum, 2026-12-16); 3.80 is that less a 5% margin for ETH moving. An
-# app priced above what one call can carry is refused by every orchestrator ("quote cannot be paid within ticket EV
-# and funding limits": staging, happywan-edit--1080p21s at $4.20). A job that costs more than this is above max (the
-# Agent repairs it down); no app is priced above it (plan section 3, decision D2 (a): no ceiling raise).
-MAX_APP_USD = 3.80
+# Every app's price stays at or under this, the most one paid call can carry: the signer pays up to $16 a call
+# (simple-infra agent-fleet/render/signer.py MAX_FIXED_PRICE), and on node v1.0.13 the ticket ceilings pay 0.015 ETH
+# a call ($15 at ETH >= $1,000). A job that costs more is above max (the Agent repairs it down).
+MAX_APP_USD = 15.00
 # livepeer/node's orchestrator registry (orchestrator/registry.go) holds at most 256 RUNNERS (`maxRunners`) and, since
-# node#132 (v1.0.13), at most 1,024 APPS per orchestrator and 1,024 per runner. A fal host registers many apps per
-# runner (lpa-819/multi-app-register), so the app cap is what bounds the ladder: NODE_MAX_APPS. The build limit
-# leaves about 100 apps of headroom for sessions still draining on the old apps during a deploy (owner, 2026-12-16);
-# test_rates checks it the way fal-app registers them (with_variants). Needs node >= v1.0.13.
+# node#132 (v1.0.13), at most 1,024 APPS per orchestrator and 1,024 per runner; a fal host registers many apps per
+# runner (agent-apps#25). The 1,024 also count every other app on the same orchestrator and apps still draining after
+# a deploy. On simple-infra origin/main (agent-fleet/fleet_hosts.py, ORCHESTRATOR_RUNNERS = ("fal-app",)) the
+# orchestrator and orchestrator-2 VMs register fal-app alone (tool-app and tool-ffmpeg run on the tool VMs, which
+# register with their own node), so 0 non-fal apps: 1,024 - 0 - 64 headroom = 960. Needs node >= v1.0.13.
 NODE_MAX_APPS = 1024
-MAX_APPS_PER_HOST = 920
+NON_FAL_APPS_ON_ORCHESTRATOR = 0
+APP_HEADROOM = 64
+MAX_APPS_PER_HOST = NODE_MAX_APPS - NON_FAL_APPS_ON_ORCHESTRATOR - APP_HEADROOM  # 960
 # Each model's apps (LPA-819 plan v5, design item 7), chosen by prices/place_rungs.py and written to
 # inputs/rungs-v5.json, which this builder reads (the 30-day job history itself is not committed). Every offered,
 # priced model keeps its base price and gets one app at its biggest allowed job; then the fewest rungs that meet the
@@ -215,7 +216,7 @@ CHOSEN_MAX = {
     "wan-22-t2v-lora": (10, "10 s"),
     "wan-vace-outpaint": (15, "one shot is 3-15 s (creative rule)"),
 }
-FRAMES_MAX_DEFAULT = (15, "one shot is 3-15 s (creative rule); 30-day max 361 frames (15 s at 24 fps)")
+FRAMES_MAX_DEFAULT = (361 / 24, "one 15 s shot: 361 frames (24 x 15 + 1) at 24 fps, 15.04 s (30-day max 361 frames)")
 CHARACTERS_MAX_DEFAULT = (5.0, "5,000 characters (30-day max 4,373)")
 TOKENS_MAX = {"nemotron-omni": (16.0, "16,000 tokens in and out (30-day max 5,200)")}
 MEGAPIXELS_MAX = {"flux-dev": 16.0, "flux-schnell": 16.0}

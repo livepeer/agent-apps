@@ -224,8 +224,8 @@ def test_no_duration_offers_auto_or_a_length_above_the_max():
             if size.get("max") is not None and prop.get("enum") and MODELS[cap]["size"]["rule"].get("param") == name:
                 assert all(sv._number(v) <= size["max"] for v in prop["enum"]), (cap, name)
     seedance = SCHEMAS["seedance-25-i2v"]
-    assert seedance["size"]["max"] == 17 and seedance["size"]["tier_max"] == {"720p": 8}  # $3.80 a payment
-    assert seedance["input_schema"]["properties"]["duration"]["enum"][-1] == "17"
+    assert seedance["size"]["max"] == 30 and not seedance["size"].get("tier_max")  # 720p 30 s is $14.19, under $15
+    assert seedance["input_schema"]["properties"]["duration"]["enum"][-1] == "30"
 
 
 @pytest.mark.parametrize("cap", ["flux-dev", "flux-schnell", "krea-2-os"])

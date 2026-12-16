@@ -294,9 +294,7 @@ def place(models: dict, recs: dict, traffic: list, existing: dict, pinned: dict,
     # 30-day overpay). A placement that cannot fit them all under MAX_APPS_PER_HOST is an error, not a left-over.
     # Base prices do not move (owner): a stack that does not size a model sends every job to its base app, so the base
     # stays at or above the catalogue's smallest call (test_catalogue_prices). A rung may therefore sit below the base
-    # app; size_variants.ladder sorts them, and sdk-service must route a job to the cheapest covering app (not to the
-    # base app whenever the base covers it, as `_quote_charge` and check_quotes.routed_app do today) for those rungs
-    # to be used. Until then such a job runs on the base app, overpaid as before, never underpaid.
+    # app; sdk-service routes a job to the cheapest covering app (simple-infra#1669; check_quotes.routed_app).
     met = sorted(cap for cap in m if br.rule_applies(cap, recs[cap]))
     for cap in met:
         rungs = _rule_rungs(recs[cap], m[cap].prices, m[cap])

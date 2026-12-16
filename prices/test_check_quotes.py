@@ -322,13 +322,13 @@ def test_charge_and_app_of_the_three_pr_examples():
     assert got["cost_usd"] == 1.2 and _fields(got) == (p + "veo-t2v--8s", 1.2)  # was the $2.80 4k8s app
     got = _quote("seedance-25-i2v", {"prompt": "p", "image_url": "u", "resolution": "480p", "duration": 4})
     assert got["cost_usd"] == pytest.approx(0.882019, abs=1e-6)
-    assert _fields(got) == (p + "seedance-25-i2v", 1.102524)  # the base: the cheapest placed rung
+    assert _fields(got) == (p + "seedance-25-i2v--480p4s", 0.88202)  # its own rung, below the $1.10 base app
     assert "charge_expected_usd" not in got and "app_max" not in got
 
 
 def test_the_charge_is_the_cheapest_covering_app():
     got = _quote("veo-t2v", {"prompt": "p", "resolution": "720p", "duration": 6})
-    assert _fields(got) == ("storyboard/fal-veo-t2v", 0.9)  # the base app covers it (veo-t2v--6s was dropped)
+    assert _fields(got) == ("storyboard/fal-veo-t2v", 0.9)  # the base app is its cheapest covering app
 
 
 def test_a_missing_duration_is_priced_at_the_default_length():
@@ -352,9 +352,10 @@ def test_charge_below_cost_is_reported_not_asserted():
     assert line.startswith(f"info: {count} offered items have charge_usd below cost_usd")
 
 
-def test_a_job_the_base_app_covers_charges_the_base_app():
+def test_a_rung_below_the_base_app_wins_over_the_base_app():
+    """simple-infra#1669: the cheapest covering app, not the base app because it covers the job."""
     got = _quote("seedance-25-i2v", {"prompt": "p", "image_url": "u", "resolution": "480p", "duration": 3})
-    assert _fields(got) == ("storyboard/fal-seedance-25-i2v", 1.102524) and got["cost_usd"] < 1.102524
+    assert _fields(got) == ("storyboard/fal-seedance-25-i2v--480p4s", 0.88202) and got["cost_usd"] < 0.88202
 
 
 def test_a_model_outside_size_variants_charges_the_base_app():
@@ -394,7 +395,7 @@ def test_offline_passes_on_every_item_under_all_and_the_prod_list(selection):
     out = io.StringIO()
     tables = cq.load_tables(size_variants=cq.parse_size_variants(selection))
     assert cq.run(SAMPLE, tables, None, out=out) == 0, out.getvalue()
-    assert "offline: 849 items, 0 failed" in out.getvalue()
+    assert "offline: 870 items, 0 failed" in out.getvalue()
     assert cq.main(["--offline", "--size-variants", selection]) == 0
     rows = _rows(out.getvalue())
     assert all(r["local"]["charge_usd"] > 0 and r["local"]["app"] for r in rows if r["local"]["offered"])

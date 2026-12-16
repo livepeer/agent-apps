@@ -89,9 +89,9 @@ def test_the_rule_ladder_meets_the_rule_with_the_fewest_rungs(cap):
 
 
 def test_no_app_is_priced_above_one_payment():
-    """MAX_APP_USD = $3.80: 0.003 ETH (100 tickets x 3e13 wei) is $4.01 at ETH $1,338, less 5%. An app priced above
-    what one call carries is refused by every orchestrator (staging, 2026-12-16: happywan-edit--1080p21s at $4.20)."""
-    assert br.MAX_APP_USD == 3.80
+    """MAX_APP_USD = $15: the signer pays up to $16 a call and node v1.0.13's ticket ceilings 0.015 ETH ($15 at ETH
+    >= $1,000). An app priced above what one call carries is refused by every orchestrator."""
+    assert br.MAX_APP_USD == 15.00
     for cap, e in MODELS.items():
         if "price" in e:
             assert e["price"] <= br.MAX_APP_USD + 1e-9, cap
@@ -102,8 +102,8 @@ def test_no_app_is_priced_above_one_payment():
 
 
 def test_happywan_edit_480p_with_a_6_second_input_lands_on_a_480p_rung_near_its_cost():
-    """The staging job that was strict-routed to the $4.20 1080p21s app (refused by both orchestrators): a 6.08 s
-    input at 480p is 12.16 billed seconds (input plus output), $0.608; it runs on a 480p rung within the rule."""
+    """The staging job that was strict-routed to the 1080p21s app: a 6.08 s input at 480p is 12.16 billed seconds
+    (input plus output), $0.608; it runs on a 480p rung within the rule."""
     e = MODELS["happywan-edit"]
     cost, quantity, reason = sv.request_cost(e["size"], {"resolution": "480p", "video_url": "u"},
                                              measured={"video_url": 6.08})

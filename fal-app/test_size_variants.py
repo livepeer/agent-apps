@@ -115,7 +115,7 @@ def test_the_top_variant_runs_a_job_of_unknown_size_or_above_every_price(caplog)
     assert meta[top]["variant_top"] and not meta[lower]["variant_top"]
     with caplog.at_level("WARNING", logger="fal-app"):
         assert fal_app.size_refusal(meta[top], {"model_id": "m", "duration": "auto"}) is None
-        assert fal_app.size_refusal(meta[top], {"model_id": "m", "duration": "30", "resolution": "720p"}) is None
+        assert fal_app.size_refusal(meta[top], {"model_id": "m", "duration": "40", "resolution": "720p"}) is None
     assert sum("size over top" in r.getMessage() for r in caplog.records) == 2
     assert fal_app.size_refusal(meta[lower], {"model_id": "m", "duration": "auto"})["code"] == "size_above_variant"
     assert fal_app.size_refusal(meta[top], {"model_id": "m", "duration": "5", "resolution": "1080p"})
@@ -425,12 +425,13 @@ def test_the_runtime_context_carries_the_sizing_module():
 
 def test_a_fal_host_registers_at_most_the_build_limit_of_apps():
     """livepeer/node >= v1.0.13 (node#132) holds at most 1,024 apps per orchestrator (and 256 runners: a fal host
-    registers many apps per runner, lpa-819/multi-app-register). The base apps plus every rung stay at or under 920,
-    leaving ~100 for sessions draining during a deploy (owner, 2026-12-16). A Control Center runtime host (fal.toml)
-    lists the same apps less the zero-capacity and unpriced ones."""
+    registers many apps per runner, lpa-819/multi-app-register). The base apps plus every rung stay at or under 960:
+    1,024 less the other apps on the orchestrator VMs (0: they register fal-app alone) and 64 headroom for sessions
+    draining during a deploy. A Control Center runtime host (fal.toml) lists the same apps less the zero-capacity and
+    unpriced ones."""
     import build_rates as br
 
-    assert br.MAX_APPS_PER_HOST == 920 and br.MAX_APPS_PER_HOST <= NODE_MAX_APPS - 100
+    assert br.MAX_APPS_PER_HOST == 960 == NODE_MAX_APPS - br.NON_FAL_APPS_ON_ORCHESTRATOR - br.APP_HEADROOM
     everything = fal_app.with_variants(fal_app._load_models(str(HERE / "models.json")), True)
     assert len(everything) <= br.MAX_APPS_PER_HOST
     assert len(everything) == len(ACTIVE) + sum(
