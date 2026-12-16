@@ -4,6 +4,8 @@
 !fal-app/multi_app_runner.py
 !fal-app/models.json
 !fal-app/lcc-main-sizes.json
+!fal-app/media_probe.py
+!fal-app/net_guard.py
 !prices/size_variants.py
 !prices/size_phase1.py
 !live-runner/README.md
