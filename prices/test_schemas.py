@@ -379,3 +379,23 @@ def test_a_guard_rule_without_a_schema_rule_stops_the_build():
     bs.apply_guard("x", {"max_text_chars": {"params": ["prompt"], "max": 100},
                          "max_items": {"params": ["image_urls"], "max": 4}}, props)
     assert props["prompt"]["maxLength"] == 50 and props["image_urls"]["maxItems"] == 2  # only ever tightens
+
+
+def test_image_to_video_caps_require_their_image():
+    """A plan for an image-to-video model with no image is refused at plan time (REQUIRED_EXTRA), not priced and run."""
+    assert bs.REQUIRED_EXTRA == {"kling-45-i2v": ("start_image_url",), "happywan-i2v": ("start_image_url",)}
+    for cap, names in bs.REQUIRED_EXTRA.items():
+        schema = SCHEMAS[cap]["input_schema"]
+        for name in names:
+            assert name in schema["required"], cap
+            assert name in schema["properties"], cap
+        # fal's own required inputs are kept.
+        for name in FAL_INPUT["caps"][cap].get("required") or []:
+            assert name in schema["required"], cap
+
+
+def test_a_required_extra_naming_an_unknown_field_stops_the_build(monkeypatch):
+    monkeypatch.setattr(bs, "REQUIRED_EXTRA", {"kling-45-i2v": ("no_such_field",)})
+    models = {"models": {"kling-45-i2v": MODELS["kling-45-i2v"]}}
+    with pytest.raises(SystemExit, match="no_such_field"):
+        bs.build(models, FAL_INPUT, {"caps": {}}, [])

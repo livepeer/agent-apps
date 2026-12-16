@@ -43,6 +43,15 @@ sys.path.insert(0, str(HERE))
 import size_variants as sv  # noqa: E402
 from size_variants import IMAGE_SIZE_PRESETS  # noqa: E402
 INPUTS = HERE / "inputs"
+
+# Inputs a cap cannot run without although fal's OpenAPI does not mark them required (fal lists start_image_url as
+# optional on these image-to-video endpoints). Marking them required here makes the Agent refuse a plan that has no
+# image (invalid_step_input) instead of opening a priced plan that cannot make what the model is for. Policy, added to
+# fal's own `required`; inputs/fal-input-schemas.json stays generated and untouched.
+REQUIRED_EXTRA = {
+    "kling-45-i2v": ("start_image_url",),
+    "happywan-i2v": ("start_image_url",),
+}
 FAL_INPUT = INPUTS / "fal-input-schemas.json"
 TOOL_INPUT = INPUTS / "tool-input-schemas.json"
 FAL_CUSTOM = INPUTS / "fal-custom-image-size.json"
@@ -369,6 +378,13 @@ def build(models: dict, fal_input: dict, tool_input: dict, tools: list, custom: 
                 default = (size.get("defaults") or {}).get(name) if sized else None
                 if default is not None and default in props[name].get("enum", [default]):
                     props[name]["default"] = default  # the release's concrete default (no "auto", LPA-819 v5)
+        extra = REQUIRED_EXTRA.get(cap)
+        if extra:
+            schema_out = row.get("input_schema") or {}
+            missing = [n for n in extra if n not in schema_out.get("properties", {})]
+            if missing:
+                raise SystemExit(f"{cap}: REQUIRED_EXTRA names {', '.join(missing)}, which fal's schema does not list")
+            schema_out["required"] = list(schema_out.get("required") or []) + [n for n in extra if n not in (schema_out.get("required") or [])]
         bound = COUNT_BOUND.get(cap)
         if bound is not None:
             count = ((row.get("input_schema") or {}).get("properties") or {}).get("num_images")
