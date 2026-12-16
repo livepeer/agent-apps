@@ -1,7 +1,7 @@
 {
  "_what": "routes.json maps each kind (fal, tools, daydream, daydream-livepeer) to {app name: N}, served at /apps/oN, and keeps in `next` the lowest number not yet given per kind (a high-water mark: no number below it is ever given again). It was seeded with agent-apps origin/main 6e8f523's numbers (main-6e8f523.json). A number is never changed or reused: an app that is no longer in a catalog keeps its entry, unused; a new app gets `next`. pinned.json is the committed record of every number already given (append only): --check fails if routes.json drops, changes or swaps one of them, gives a number twice, or lowers `next`. runtime-app/prepare.py reads it and fails on an app without a number.",
  "next": {
-  "fal": 316,
+  "fal": 331,
   "tools": 18,
   "daydream": 1,
   "daydream-livepeer": 1
@@ -322,7 +322,22 @@
   "storyboard/fal-nano-banana-3-edit": 312,
   "storyboard/fal-nano-banana-3-edit--2k": 313,
   "storyboard/fal-nano-banana-3-edit--4k": 314,
-  "storyboard/fal-nano-banana-3-edit--8k": 315
+  "storyboard/fal-nano-banana-3-edit--8k": 315,
+  "storyboard/fal-flux-3-draft-keyframes--20s": 316,
+  "storyboard/fal-flux-3-draft-transition--20s": 317,
+  "storyboard/fal-flux-3-keyframes--1080p14s": 318,
+  "storyboard/fal-flux-3-transition--1080p14s": 319,
+  "storyboard/fal-grok-image-2--2k1x": 320,
+  "storyboard/fal-grok-image-2-edit--2k1x": 321,
+  "storyboard/fal-happywan-i2v--1080p5s": 322,
+  "storyboard/fal-happywan-ref2v--1080p5s": 323,
+  "storyboard/fal-happywan-t2v--1080p5s": 324,
+  "storyboard/fal-minimax-h3-i2v--2k5s": 325,
+  "storyboard/fal-minimax-h3-t2v--2k5s": 326,
+  "storyboard/fal-minimax-music-3--240s": 327,
+  "storyboard/fal-ray-32-i2v--10s": 328,
+  "storyboard/fal-ray-32-t2v--10s": 329,
+  "storyboard/fal-veo-t2v--720p8s": 330
  },
  "tools": {
   "ffmpeg-audio-arrange": 0,

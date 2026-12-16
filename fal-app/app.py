@@ -1319,9 +1319,75 @@ def fal_sessions(catalog, lease_s=None, **options):
     )
 
 
+PRICE_GUARD_MODES = ("log", "refuse")
+
+
+def price_guard_mode(raw: str | None = None) -> str:
+    """FAL_PRICE_GUARD (LPA-819 plan v5, design item 6): `log` (the default: today's behaviour, a job its app's price
+    does not cover runs and is logged) or `refuse` (every registration refuses it before fal is called). Any other
+    value is warned about and read as `log`, the behaviour of every image before this flag."""
+    value = (os.getenv("FAL_PRICE_GUARD", "") if raw is None else raw).strip().lower()
+    if value in ("", "log"):
+        return "log"
+    if value == "refuse":
+        return "refuse"
+    if value not in _WARNED_GUARD_VALUES:
+        _WARNED_GUARD_VALUES.add(value)
+        log.warning("FAL_PRICE_GUARD=%r is not one of %s; using log", value, "|".join(PRICE_GUARD_MODES))
+    return "log"
+
+
+_WARNED_GUARD_VALUES: set[str] = set()
+
+
+def price_guard_refusal(meta: dict, payload: dict) -> dict | None:
+    """With FAL_PRICE_GUARD=refuse: None when this registration's price covers fal's cost of the request, else the
+    413 body. It holds on every registration, the base app and each variant, on fleet and LCC hosts alike, so no
+    host is paid less than fal charges for the job it runs (LPA-819 rule 2).
+
+    The cost is size_variants.request_cost on the arguments fal will receive (build_input), with our size limits
+    off: the guard asks only whether the price covers the job. Refused:
+      size_above_price  the cost is above the price;
+      size_unknown      the size cannot be read from the request, or it follows an input file's length (which only
+                        sdk-service measures) and even the longest length allowed costs more than the price;
+      size_unpriced     a tier value with no established rate.
+    A model whose cost cannot be proven at all (a size `exception`, not offered) runs, logged, as today; so does a
+    catalog entry with no size block."""
+    size = meta.get("size")
+    if not isinstance(size, dict) or size.get("exception"):
+        if isinstance(size, dict):
+            log.info("price guard model=%s skipped: %s", meta.get("model_id"), size["exception"])
+        return None
+    price = float(meta.get("price") or 0.0)
+    try:
+        args = build_input(payload, meta)
+        cost, quantity, reason = size_variants.request_cost(size, args, limits=False)
+        if reason == size_variants.UNKNOWN and size_variants.needs_measuring(size, args):
+            bound = size_variants.bound_cost(size, args)  # the longest input allowed: covered whatever its length
+            if bound is not None and size_variants.covers(price, bound):
+                log.info("price guard model=%s price=%g bound=%g input_unmeasured fits=True", meta.get("model_id"),
+                         price, bound)
+                return None
+    except Exception:  # noqa: BLE001 - a guard that cannot work out the cost never admits the job
+        log.exception("price guard of %s could not work out the cost", meta.get("model_id"))
+        cost, quantity, reason = None, None, size_variants.UNKNOWN
+    if reason is None and size_variants.covers(price, cost):
+        return None
+    code = {None: "size_above_price", size_variants.UNPRICED: "size_unpriced"}.get(reason, "size_unknown")
+    log.warning("price guard refused model=%s app_price=%g cost=%s quantity=%s code=%s", meta.get("model_id"), price,
+                _fmt(cost), _fmt(quantity), code)
+    error = ("request costs more at fal than this offering pays" if code == "size_above_price"
+             else "the request's cost at fal cannot be worked out, so this offering cannot run it")
+    return {"error": error, "code": code, "model_id": meta.get("model_id"), "price": price, "cost": cost,
+            "quantity": quantity, **({"variant": meta["variant"]["name"]} if meta.get("variant") else {})}
+
+
 def size_check(meta: dict, payload: dict) -> dict | None:
-    """The size check of one job: the fleet's phase-2 check (size_refusal) when size_checked, else, on an LCC host,
-    main's (managed_size_refusal for a variant, main's base log line for a base app). None, or the 413 body."""
+    """The size check of one job: with FAL_PRICE_GUARD=refuse, first the price guard (price_guard_refusal) on every
+    registration; then the fleet's phase-2 check (size_refusal) when size_checked, else, on an LCC host, main's
+    (managed_size_refusal for a variant, main's base log line for a base app). None, or the 413 body."""
+    if price_guard_mode() == "refuse" and (refusal := price_guard_refusal(meta, payload)) is not None:
+        return refusal
     if size_checked(meta):
         return size_refusal(meta, payload)
     if meta.get("managed_variant"):

@@ -200,8 +200,29 @@ def test_an_enum_mixing_json_types_gives_no_type():
     p = out["properties"]
     assert p["duration"] == {"enum": [6, 8, "auto"], "default": "auto"}
     assert p["mode"]["type"] == "string" and p["flag"]["type"] == "boolean"
+    # LPA-819 v5: the published schemas drop "auto", so the remaining lengths share one type.
     for cap in ("ltx-25-i2v-fast", "ltx-25-i2v-pro", "ltx-25-t2v-fast", "ltx-25-t2v-pro"):
-        assert "type" not in SCHEMAS[cap]["input_schema"]["properties"]["duration"], cap
+        prop = SCHEMAS[cap]["input_schema"]["properties"]["duration"]
+        assert "auto" not in prop["enum"] and prop["type"] == "number" and "default" not in prop, cap
+
+
+def test_no_duration_offers_auto_or_a_length_above_the_max():
+    """LPA-819 v5: "auto" is billed at the longest length and the Agent always sends one, so no released schema
+    offers it; a duration enum stops at the model's max (lowered so its biggest job fits one payment)."""
+    for cap, row in SCHEMAS.items():
+        props = (row.get("input_schema") or {}).get("properties") or {}
+        for name in bs.DURATION_PARAMS:
+            prop = props.get(name)
+            if not prop:
+                continue
+            assert "auto" not in [str(v).lower() for v in prop.get("enum") or []], (cap, name)
+            assert str(prop.get("default", "")).lower() != "auto", (cap, name)
+            size = row.get("size") or {}
+            if size.get("max") is not None and prop.get("enum") and MODELS[cap]["size"]["rule"].get("param") == name:
+                assert all(sv._number(v) <= size["max"] for v in prop["enum"]), (cap, name)
+    seedance = SCHEMAS["seedance-25-i2v"]
+    assert seedance["size"]["max"] == 19 and seedance["size"]["tier_max"] == {"720p": 8}
+    assert seedance["input_schema"]["properties"]["duration"]["enum"][-1] == "19"
 
 
 @pytest.mark.parametrize("cap", ["flux-dev", "flux-schnell", "krea-2-os"])

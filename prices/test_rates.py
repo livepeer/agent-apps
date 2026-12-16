@@ -182,11 +182,12 @@ def test_every_payable_job_of_a_laddered_model_has_an_app_whose_price_covers_it(
 
 
 def test_a_model_without_rungs_keeps_its_base_app_alone():
-    """Fit under 256 runners (owner, 2026-12-11): only LADDERS models have rungs; every other model registers its
-    base app alone at main's price, as on main."""
+    """Fit under 256 runners (owner, 2026-12-11): only LADDERS models, and a model given a top app of its own
+    (LPA-819 v5 option (a)), have rungs; every other model registers its base app alone."""
     for cap, rec in PRICED.items():
-        assert bool(rec["apps"]) == (cap in br.LADDERS), cap
-        assert bool(MODELS[cap]["size"]["variants"]) == (cap in br.LADDERS), cap
+        laddered = cap in br.LADDERS or rec.get("top_app") == "a"
+        assert bool(rec["apps"]) == laddered, cap
+        assert bool(MODELS[cap]["size"]["variants"]) == laddered, cap
 
 
 def test_a_wider_step_only_overpays_the_app_a_job_routes_to_fits_the_console_allocation():
@@ -204,8 +205,10 @@ def test_a_wider_step_only_overpays_the_app_a_job_routes_to_fits_the_console_all
 
 
 def test_a_job_above_the_ceiling_has_no_app():
+    """A job above one payment is not allowed (LPA-819 v5: seedance-25 720p stops at 8 s), and no app covers it."""
     size = MODELS["seedance-25-i2v"]["size"]
-    cost, _, _ = sv.request_cost(size, {"duration": "15", "resolution": "720p"})
+    assert sv.request_cost(size, {"duration": "15", "resolution": "720p"})[2] == sv.ABOVE_MAX
+    cost, _, _ = sv.request_cost(size, {"duration": "15", "resolution": "720p"}, limits=False)
     assert cost > MAX_APP_USD and sv.covering("seedance-25-i2v", MODELS["seedance-25-i2v"], cost) == []
 
 

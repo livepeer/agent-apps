@@ -109,6 +109,22 @@ LADDERS: dict[str, list[tuple]] = {
     "qwen-image-3-t2i": [(1, "custom", "2k")],
 }
 
+# Rungs at a model's DEFAULT request, placed only while the host stays at or under MAX_APPS_PER_HOST once every
+# model has its top app (LPA-819 plan v5, design item 7: the LPA-850 over-bar sweep found these defaults paying the
+# host the next rung up). In this order, the largest overpay per default job first: veo-t2v 720p 8 s ($1.20 paid
+# $2.80), HappyWan 1080p 5 s ($1.00 paid $2.40), MiniMax H3 2K 5 s ($0.65 paid $1.95), PixVerse transition 5 s
+# ($0.325 paid $0.975), Sonilo 90 s ($0.225 paid $0.451). Each is (model, quantity, tier value or None).
+DEFAULT_RUNGS: list[tuple] = [
+    ("veo-t2v", 8, "720p"),
+    ("happywan-t2v", 5, "1080p"),
+    ("happywan-i2v", 5, "1080p"),
+    ("happywan-ref2v", 5, "1080p"),
+    ("minimax-h3-t2v", 5, "2K"),
+    ("minimax-h3-i2v", 5, "2K"),
+    ("pixverse-transition", 5, None),
+    ("sonilo-t2m", 90, None),
+]
+
 # A custom image_size, as a priced job (any width x height is one rate).
 CUSTOM_SIZE = {"width": 1024, "height": 1024}
 
@@ -166,6 +182,28 @@ UNVERIFIED_MODELS = {
     "marlin-video": "billed per 1000 tokens including the input video's tokens, which a request cannot bound",
     "seed-audio": "billed per second of generated speech, whose length follows the text and cannot be read from "
     "the request",
+}
+
+# Usage-billed models not offered until per-job pricing (LPA-819 plan v5, owner decision 3): fal bills them by usage
+# a request cannot bound, so a fixed charge either overcharges the user or underpays the host. They stay registered
+# (hosts on older images advertise them), and sync_prices.py marks each `"offered": false` in size_variants.json,
+# which sdk-service reads to refuse them before any payment.
+_COST_UNKNOWN = "cost unknown before the job runs (no provable size)"
+_TOKEN_BOUND = "billed by tokens; the upper bound overcharges the user (until per-job pricing)"
+NOT_OFFERED = {
+    "bria-video-bg-remove-rt": _COST_UNKNOWN,
+    "flux-3-draft-enhance": _COST_UNKNOWN,
+    "gemini-text": _COST_UNKNOWN,
+    "marlin-video": _COST_UNKNOWN,
+    "nemotron-omni-audio": _COST_UNKNOWN,
+    "nemotron-omni-video": _COST_UNKNOWN,
+    "nemotron-omni-vision": _COST_UNKNOWN,
+    "seed-audio": _COST_UNKNOWN,
+    "wan-vace-outpaint": _COST_UNKNOWN,
+    "whisper-word": _COST_UNKNOWN,
+    "nemotron-omni": _TOKEN_BOUND,
+    "nano-banana-3": _TOKEN_BOUND,
+    "nano-banana-3-edit": _TOKEN_BOUND,
 }
 
 # Largest quantity we allow where fal's schema sets none (in the model's unit). Each with its reason.
@@ -469,7 +507,7 @@ def _model(cap: str, entry: dict, row: dict, agent: dict, schema: dict) -> dict:
 
 def _size(rec: dict) -> dict:
     """The size block request_cost reads, from a rates.json model record."""
-    size = {k: rec[k] for k in ("rule", "cost", "defaults", "max") if k in rec}
+    size = {k: rec[k] for k in ("rule", "cost", "defaults", "max", "tier_max") if k in rec}
     if "max_count" in rec:
         size["max_count"] = rec["max_count"]
     return size
@@ -614,16 +652,174 @@ def _kept(cap: str, phase1: list, rec: dict) -> list[dict]:
         q = float(v["max"])
         if rec["rule"]["kind"] == "count":
             args["num_images"] = int(q)
-        c, _, reason = sv.request_cost(_size(rec), args, quantity=q)
+        # Priced with our limits off: a phase-1 name above today's max (seedance-25 20 s) matches no rung and is
+        # dropped by _ladder, as any phase-1 name whose job no rung prices.
+        c, _, reason = sv.request_cost(_size(rec), args, quantity=q, limits=False)
         if reason:
             raise SystemExit(f"{cap}--{v['label']}: the kept variant cannot be priced ({reason})")
         out.append({"label": v["label"], "quantity": q, "args": args, "_price": _price(c), "phase1_max": q})
     return out
 
 
+def _tier_jobs(rec: dict, tier_value) -> dict[float, float]:
+    """{quantity: the most expensive job at it} at one tier value (None: fal's default tier), over every option and
+    item count, with our limits off (the max being chosen is what is in question)."""
+    size = {k: v for k, v in _size(rec).items() if k not in ("tier_max",)}
+    cost = rec["cost"]
+    options = cost.get("options") or []
+    option_sets = list(itertools.product(*[[None, o["when"]] for o in options])) or [()]
+    item = cost.get("per_item")
+    items = range(0, int(item["max"]) + 1) if item else [None]
+    tier = cost.get("tier")
+    out: dict[float, float] = {}
+    for q, opts, n in itertools.product(_quantities(rec), option_sets, items):
+        args: dict = {}
+        if tier_value is not None:
+            args[tier["param"]] = tier_value
+        for o, value in zip(options, opts):
+            if value is not None:
+                args[o["param"]] = value
+        if n is not None:
+            args[item["param"]] = ["x"] * n
+        if rec["rule"]["kind"] == "count":
+            args["num_images"] = int(q)
+        c, _, reason = sv.request_cost(size, args, quantity=q)
+        if reason is None:
+            out[q] = max(out.get(q, 0.0), c)
+    return out
+
+
+def _fit_payment(cap: str, rec: dict) -> None:
+    """Lower the model's `max` (and, where only some tiers are too dear, set `tier_max`) so its biggest allowed job
+    costs at most MAX_APP_USD, the most one payment carries (LPA-819 plan v5, design item 5). The largest allowed
+    quantity at each tier is the largest on the model's grid (fal's enum, or whole units) whose every job there, and
+    below, fits. A tier where not even the smallest job fits is an error: no such tier exists today."""
+    tier = rec["cost"].get("tier")
+    values = list(tier["rates"]) if tier else [None]
+    if tier and isinstance(tier.get("custom"), (int, float)):
+        values.append(dict(CUSTOM_SIZE))
+    limit = float(rec["max"])
+    fits: dict = {}
+    for value in values:
+        jobs = _tier_jobs(rec, value)
+        best = None
+        for q in sorted(jobs):
+            if jobs[q] > MAX_APP_USD + sv.EPSILON:
+                break
+            best = q
+        if best is None:
+            raise SystemExit(f"{cap}: no job at {value!r} fits one payment (${MAX_APP_USD})")
+        fits[json.dumps(value)] = (value, best)
+    if all(best >= limit - sv.EPSILON for _, best in fits.values()):
+        return
+    new_max = max(best for _, best in fits.values())
+    rec["max_lowered_from"] = rec["max"]
+    rec["max"] = int(new_max) if float(new_max).is_integer() and isinstance(rec["max"], int) else new_max
+    rec["max_why"] = (f"{rec['max_why']}; lowered from {rec['max_lowered_from']:g} so the biggest job fits one "
+                      f"payment (${MAX_APP_USD}, LPA-819 v5)")
+    tier_max = {str(value): best for value, best in fits.values()
+                if isinstance(value, str) and best < new_max - sv.EPSILON}
+    if any(not isinstance(value, str) and best < new_max - sv.EPSILON for value, best in fits.values()):
+        raise SystemExit(f"{cap}: a custom or default-only tier needs a lower max than the others")
+    if tier_max:
+        rec["tier_max"] = dict(sorted(tier_max.items()))
+
+
+def _biggest_job(rec: dict) -> tuple[float, float, dict]:
+    """(cost, quantity, args) of the most expensive job the model allows."""
+    return max(_jobs(rec), key=lambda j: (j[0], -len(j[2]), j[1]))
+
+
+def _top_rung(cap: str, rec: dict) -> dict:
+    """A variant at the model's biggest allowed job (option (a)), labelled by the job, else by its price."""
+    c, q, args = _biggest_job(rec)
+    label = _job_label(rec, q, args) or f"c{math.ceil(_price(c) * 100 - 1e-9)}"
+    return {"label": label, "quantity": q, "args": args}
+
+
+def active_app_count(models: dict, recs: dict) -> int:
+    """The apps a fal host registers, counted as fal-app's with_variants counts them: one base app per active model
+    (capacity not 0) and one per rung of each active, priced model."""
+    n = 0
+    for cap, entry in models["models"].items():
+        if entry.get("capacity") == 0:
+            continue
+        n += 1 + len((recs.get(cap) or {}).get("apps") or [])
+    return n
+
+
+def _place_top_apps(models: dict, recs: dict, not_offered: set) -> None:
+    """Give every priced model an app whose price covers its biggest allowed job (LPA-819 plan v5, design item 7).
+
+    A model with rungs already has a top rung at its largest payable job (_ladder). A model with its base app alone
+    whose base price is below that job gets either (a) a new top variant, while the host stays at or under
+    MAX_APPS_PER_HOST apps, or else (c) a base price raised to that job's cost (small jobs then overpay). The (a)
+    slots go first to offered models, by how much (c) would overpay the default request: the gap between the top
+    price and the base price, when the base covers the default request (when it does not, (a) and (c) pay the same,
+    so a slot buys nothing). Existing app names never change: only new names are added."""
+    need = []
+    for cap, rec in recs.items():
+        if models["models"][cap].get("capacity") == 0:
+            continue
+        top_cost = _biggest_job(rec)[0]
+        if rec["apps"]:
+            rec["top_app"] = "ladder"
+            continue
+        base = float(rec["base"]["price"])
+        if sv.covers(base, top_cost):
+            rec["top_app"] = "base"
+            continue
+        default_cost, _, reason = sv.request_cost(_size(rec), {})
+        covers_default = reason is None and sv.covers(base, default_cost)
+        gap = (_price(top_cost) - base) if covers_default else 0.0
+        need.append((cap not in not_offered, gap, cap, top_cost))
+    slots = MAX_APPS_PER_HOST - active_app_count(models, recs)
+    for offered, gap, cap, top_cost in sorted(need, key=lambda n: (not n[0], -n[1], n[2])):
+        rec = recs[cap]
+        if slots > 0 and gap > 0:
+            rec["apps"] = [_top_rung(cap, rec)]
+            rec["top_app"] = "a"
+            slots -= 1
+        else:
+            rec["base"] = {"rule": "the biggest allowed job (no app slot left for a top variant)",
+                           "price": _price(top_cost),
+                           "catalogue_price": rec["base"].get("catalogue_price", rec["base"]["price"])}
+            rec["top_app"] = "c"
+
+
+def _place_default_rungs(models: dict, recs: dict) -> None:
+    """Add DEFAULT_RUNGS, in order, while a slot is left under MAX_APPS_PER_HOST. A rung priced as one the model
+    already has, or not above its base, is skipped (it would pay the same app)."""
+    for cap, quantity, tier in DEFAULT_RUNGS:
+        if active_app_count(models, recs) >= MAX_APPS_PER_HOST:
+            return
+        rec = recs[cap]
+        r = _rung(cap, rec, quantity, tier)
+        prices = {round(_job_cost(rec, a), 6) for a in rec["apps"]} | {round(float(rec["base"]["price"]), 6)}
+        if round(r["_price"], 6) in prices or r["_price"] <= float(rec["base"]["price"]) + sv.EPSILON:
+            continue
+        labels = {a["label"] for a in rec["apps"]}
+        label = _job_label(rec, r["quantity"], r["args"])
+        if not label or label in labels:
+            label = f"{label}c{math.ceil(r['_price'] * 100 - 1e-9)}"
+        rec["apps"].append({"label": label, "quantity": r["quantity"], "args": r["args"]})
+        rec["apps"].sort(key=lambda a: _job_cost(rec, a))
+        rec.setdefault("default_rungs", []).append(label)
+
+
+def _job_cost(rec: dict, app: dict) -> float:
+    c, _, reason = sv.request_cost(_size(rec), dict(app["args"]), quantity=float(app["quantity"]))
+    if reason:
+        raise SystemExit(f"a rung cannot be priced ({reason}): {app}")
+    return _price(c)
+
+
 def build(models: dict, catalogue: dict, agent: dict, schema: dict, phase1: dict) -> dict:
     """rates.json from the inputs."""
     prices, unpriced = catalogue["prices"], catalogue["unpriced"]
+    missing = sorted(set(NOT_OFFERED) - set(models["models"]))
+    if missing:
+        raise SystemExit(f"NOT_OFFERED names capabilities the catalog lacks: {missing}")
     out_models: dict = {}
     unverified: dict = {}  # tier values with no rate: refused
     exceptions: dict = {}  # whole models with no provable cost: today's base app, logged
@@ -648,6 +844,7 @@ def build(models: dict, catalogue: dict, agent: dict, schema: dict, phase1: dict
         f = schema["caps"][cap]["fields"]
         if rec["rule"]["kind"] == "duration" and f.get(rec["rule"]["param"], {}).get("enum"):
             rec["quantities"] = [sv._number(v) for v in f[rec["rule"]["param"]]["enum"] if sv._number(v) is not None]
+        _fit_payment(cap, rec)
         for value in rec.get("unpriced_tiers", []):
             unverified[f"{cap} {rec['cost']['tier']['param']}={value}"] = (
                 "no established rate for this tier value: requests for it are refused")
@@ -658,13 +855,21 @@ def build(models: dict, catalogue: dict, agent: dict, schema: dict, phase1: dict
         catalogue_base = prices[cap]["per_call_usd"]
         kept = _kept(cap, phase1["models"].get(cap, []), rec)
         # Every base app keeps today's price, the catalogue's smallest call (no regression, owner 2026-12-11):
-        # larger jobs are covered by rungs only.
-        rec["base"] = {"rule": "catalogue smallest call", "price": catalogue_base}
+        # larger jobs are covered by rungs only. A catalogue price that is a cost rounded DOWN to the micro-dollar
+        # (illusion-diffusion: $0.038095 for $0.0380952) is rounded up instead, so it covers that call.
+        smallest = min(j[0] for j in jobs)
+        if catalogue_base < _price(smallest) and smallest <= catalogue_base + 1e-6:
+            rec["base"] = {"rule": "catalogue smallest call, rounded up to the micro-dollar",
+                           "price": _price(smallest), "catalogue_price": catalogue_base}
+        else:
+            rec["base"] = {"rule": "catalogue smallest call", "price": catalogue_base}
         rec["apps"] = _ladder(cap, rec, jobs, catalogue_base, kept) if cap in LADDERS else []
         if cap in phase1.get("rules", {}) and any("phase1_max" in a for a in rec["apps"]):
             # Main's phase-1 rule: its app names take only jobs main's check accepts, and accept all of them.
             rec["phase1_rule"] = phase1["rules"][cap]
         out_models[cap] = rec
+    _place_top_apps(models, out_models, set(NOT_OFFERED))
+    _place_default_rungs(models, out_models)
     return {
         "_what": "The fal rate table the fleet prices its fal apps from (LPA-819 phase 2). Costs are fal's, "
         "WITHOUT the Agent's margin. Generated by build_rates.py; sync_prices.py turns it into models.json "
@@ -677,6 +882,8 @@ def build(models: dict, catalogue: dict, agent: dict, schema: dict, phase1: dict
         "_policy": {
             "max_app_usd": MAX_APP_USD,
             "max_apps_per_host": MAX_APPS_PER_HOST,
+            "apps_per_host": active_app_count(models, out_models),
+            "not_offered": dict(sorted(NOT_OFFERED.items())),
             "ladders": {k: [list(e) for e in v] for k, v in sorted(LADDERS.items())},
         },
         "models": out_models,

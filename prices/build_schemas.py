@@ -21,7 +21,11 @@ schemas.json is {"caps": {<capability>: {"input_schema": <JSON Schema>, "size": 
                 schema is known for the capability (gemini-image, gemini-text, wizper today).
   size          for a size-priced fal model (not an exception): {"tier_param": the priced tier parameter or null,
                 "offered_tiers": the rated tiers in fal's order, or null, "defaults": fal's defaults the runner
-                injects, "max": the largest quantity allowed, or null}.
+                injects, "max": the largest quantity allowed, or null, and "tier_max": {tier: max} where a tier
+                allows less (LPA-819 v5: every job fits one payment)}.
+  duration      a `duration` (or `append_duration`) enum never offers "auto" (billed at the longest length; the
+                Agent sends an explicit length), nor a length above the model's max; a default of "auto" is
+                dropped (LPA-819 v5).
 sdk-service serves both on /capabilities, so the Agent offers exactly what the table prices (offered = rated).
 """
 
@@ -232,8 +236,37 @@ def offered_size(size: dict, fields: dict) -> dict:
         enum = (fields.get(param) or {}).get("enum")
         # fal's own values and order where its schema lists them, else the table's.
         offered = [v for v in enum if str(v).strip().lower() in rates] if enum else sorted(rates.values())
-    return {"tier_param": param, "offered_tiers": offered, "defaults": size.get("defaults") or {},
-            "max": size.get("max")}
+    out = {"tier_param": param, "offered_tiers": offered, "defaults": size.get("defaults") or {},
+           "max": size.get("max")}
+    if size.get("tier_max"):
+        out["tier_max"] = dict(size["tier_max"])
+    return out
+
+
+DURATION_PARAMS = ("duration", "append_duration")
+
+
+def without_auto(prop: dict, limit=None) -> dict:
+    """A duration property that offers no "auto" (LPA-819 v5: "auto" is billed at the longest length, and the Agent
+    always sends an explicit duration) and, when `limit` is set, no length above it (the model's max, lowered so
+    its biggest job fits one payment). A default of "auto" is dropped: the caller names the length."""
+    enum = prop.get("enum")
+    if not enum:
+        return prop
+    out = dict(prop)
+    keep = [v for v in enum if not (isinstance(v, str) and v.strip().lower() == "auto")]
+    if limit is not None:
+        keep = [v for v in keep if (n := sv._number(v)) is None or n <= float(limit) + sv.EPSILON]
+    out["enum"] = keep
+    if isinstance(out.get("default"), str) and out["default"].strip().lower() == "auto":
+        del out["default"]
+    elif "default" in out and out["default"] not in keep:
+        del out["default"]
+    if "type" not in out:
+        types = {_json_type(v) for v in keep}
+        if len(types) == 1 and (t := types.pop()) is not None:
+            out["type"] = t
+    return out
 
 
 def build(models: dict, fal_input: dict, tool_input: dict, tools: list, custom: dict | None = None,
@@ -262,6 +295,12 @@ def build(models: dict, fal_input: dict, tool_input: dict, tools: list, custom: 
             props = (row.get("input_schema") or {}).get("properties") or {}
             if param != "image_size" and cap in custom and prices_custom_size(size, props.get("image_size")):
                 props["image_size"] = custom_size_property(props["image_size"], props["image_size"]["enum"], custom[cap])
+        props = (row.get("input_schema") or {}).get("properties") or {}
+        rule = (size.get("rule") or {}) if sized else {}
+        for name in DURATION_PARAMS:
+            if name in props:
+                limit = size.get("max") if sized and rule.get("kind") == "duration" and rule.get("param") == name else None
+                props[name] = without_auto(props[name], limit)
         bound = COUNT_BOUND.get(cap)
         if bound is not None:
             count = ((row.get("input_schema") or {}).get("properties") or {}).get("num_images")

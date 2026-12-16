@@ -163,12 +163,11 @@ def test_the_generated_sample_covers_every_model_tier_and_rung():
             assert {str(v).lower() for v in tier["rates"]} <= {str(v).lower() for v in sent}, cap
         if size.get("variants") and size["rule"]["kind"] not in ("input", "sum"):
             rungs = {i["note"].rsplit(" ", 1)[-1] for i in items if i["capability"] == cap and "rung" in i["note"]}
-            # every variant rung; the base rung too unless no request fal accepts lands on it. ltx-25-t2v-fast: its
-            # shortest duration, 720p 6 s, costs more than the base price. seedance-25-t2v/i2v/ref2v: 480p 4 s costs
-            # $0.8820190476 and the base price is rounded to $0.882019 (pre-existing in simple-infra; a follow-up).
+            # every variant rung, and the base rung too. seedance-25-t2v/i2v/ref2v's base ($0.882019, a cost rounded
+            # down) covered no request until LPA-819 v5 rounded it up to $0.882020 (ltx-25-t2v-fast: retired, M4).
             assert {name for name, _ in sv.ladder(cap, entry) if name != cap} <= rungs, cap
             unreached.update({cap} - rungs)
-    assert unreached == {"seedance-25-i2v", "seedance-25-t2v", "seedance-25-ref2v"}  # ltx-25-t2v-fast: retired (M4)
+    assert unreached == set()
 
 
 def _answers():
@@ -316,12 +315,12 @@ def test_charge_and_app_of_the_three_pr_examples():
     p = "storyboard/fal-"
     got = _quote("minimax-h3-t2v", {"prompt": "p", "resolution": "2K", "duration": 5})
     assert got["cost_usd"] == pytest.approx(0.65)
-    assert _fields(got) == (p + "minimax-h3-t2v--2k15s", 1.95)  # one app covers
+    assert _fields(got) == (p + "minimax-h3-t2v--2k5s", 0.65)  # LPA-819 v5: a rung at the default request
     got = _quote("veo-t2v", {"prompt": "p", "resolution": "720p", "duration": 8})
-    assert got["cost_usd"] == 1.2 and _fields(got) == (p + "veo-t2v--4k8s", 2.8)
+    assert got["cost_usd"] == 1.2 and _fields(got) == (p + "veo-t2v--720p8s", 1.2)
     got = _quote("seedance-25-i2v", {"prompt": "p", "image_url": "u", "resolution": "480p", "duration": 4})
     assert got["cost_usd"] == pytest.approx(0.882019, abs=1e-6)
-    assert _fields(got) == (p + "seedance-25-i2v--5s", 1.102524)  # the cheapest covering app
+    assert _fields(got) == (p + "seedance-25-i2v", 0.88202)  # the base, its price now rounded up (LPA-819 v5)
     assert "charge_expected_usd" not in got and "app_max" not in got
 
 
@@ -360,7 +359,7 @@ def test_charge_below_cost_is_reported_not_asserted():
 
 def test_a_job_the_base_app_covers_charges_the_base_app():
     got = _quote("seedance-25-i2v", {"prompt": "p", "image_url": "u", "resolution": "480p", "duration": 3})
-    assert _fields(got) == ("storyboard/fal-seedance-25-i2v", 0.882019) and got["cost_usd"] < 0.882019
+    assert _fields(got) == ("storyboard/fal-seedance-25-i2v", 0.88202) and got["cost_usd"] < 0.88202
 
 
 def test_a_model_outside_size_variants_charges_the_base_app():
@@ -370,7 +369,7 @@ def test_a_model_outside_size_variants_charges_the_base_app():
     assert _fields(got) == ("storyboard/fal-minimax-h3-t2v", 0.06)  # not sized here: the base app, the base price
     assert got["cost_usd"] == pytest.approx(0.65)  # fal's cost does not depend on the stack's list
     got = _quote("veo-t2v", {"prompt": "p", "resolution": "720p", "duration": 8}, tables)
-    assert got["charge_usd"] == 2.8
+    assert got["charge_usd"] == 1.2
 
 
 def test_a_tool_charges_its_own_name_and_the_live_row_may_differ():
@@ -400,7 +399,7 @@ def test_offline_passes_on_every_item_under_all_and_the_prod_list(selection):
     out = io.StringIO()
     tables = cq.load_tables(size_variants=cq.parse_size_variants(selection))
     assert cq.run(SAMPLE, tables, None, out=out) == 0, out.getvalue()
-    assert "offline: 318 items, 0 failed" in out.getvalue()
+    assert "offline: 340 items, 0 failed" in out.getvalue()
     assert cq.main(["--offline", "--size-variants", selection]) == 0
     rows = _rows(out.getvalue())
     assert all(r["local"]["charge_usd"] > 0 and r["local"]["app"] for r in rows if r["local"]["offered"])

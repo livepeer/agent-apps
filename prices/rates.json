@@ -16,6 +16,22 @@
  "_policy": {
   "max_app_usd": 4.25,
   "max_apps_per_host": 250,
+  "apps_per_host": 250,
+  "not_offered": {
+   "bria-video-bg-remove-rt": "cost unknown before the job runs (no provable size)",
+   "flux-3-draft-enhance": "cost unknown before the job runs (no provable size)",
+   "gemini-text": "cost unknown before the job runs (no provable size)",
+   "marlin-video": "cost unknown before the job runs (no provable size)",
+   "nano-banana-3": "billed by tokens; the upper bound overcharges the user (until per-job pricing)",
+   "nano-banana-3-edit": "billed by tokens; the upper bound overcharges the user (until per-job pricing)",
+   "nemotron-omni": "billed by tokens; the upper bound overcharges the user (until per-job pricing)",
+   "nemotron-omni-audio": "cost unknown before the job runs (no provable size)",
+   "nemotron-omni-video": "cost unknown before the job runs (no provable size)",
+   "nemotron-omni-vision": "cost unknown before the job runs (no provable size)",
+   "seed-audio": "cost unknown before the job runs (no provable size)",
+   "wan-vace-outpaint": "cost unknown before the job runs (no provable size)",
+   "whisper-word": "cost unknown before the job runs (no provable size)"
+  },
   "ladders": {
    "h3-max-recast": [
     [
@@ -482,7 +498,8 @@
     "rule": "catalogue smallest call",
     "price": 0.001
    },
-   "apps": []
+   "apps": [],
+   "top_app": "base"
   },
   "bria-video-bg-remove": {
    "unit": "second",
@@ -502,10 +519,12 @@
    "max": 60,
    "max_why": "a one-minute clip",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.05
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 3.0,
+    "catalogue_price": 0.05
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "chatterbox-tts": {
    "unit": "1000_characters",
@@ -523,10 +542,12 @@
    "max": 5.0,
    "max_why": "5,000 characters (30-day max 4,373)",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.025
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 0.125,
+    "catalogue_price": 0.025
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "cosmos-3-i2v": {
    "unit": "second",
@@ -547,10 +568,12 @@
    "max": 10,
    "max_why": "10 s (30-day max 8 s)",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.05
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 0.5,
+    "catalogue_price": 0.05
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "cosmos-3-image": {
    "unit": "image",
@@ -590,10 +613,12 @@
    "max": 5.0,
    "max_why": "fal's maxLength",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 8e-05
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 0.4,
+    "catalogue_price": 8e-05
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "eleven-v4-turbo-tts": {
    "unit": "1000_characters",
@@ -610,10 +635,12 @@
    "max": 5.0,
    "max_why": "fal's maxLength",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 4e-05
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 0.2,
+    "catalogue_price": 4e-05
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "fashn-tryon": {
    "unit": "image",
@@ -637,7 +664,8 @@
     "rule": "catalogue smallest call",
     "price": 0.075
    },
-   "apps": []
+   "apps": [],
+   "top_app": "base"
   },
   "flux-2-lora": {
    "unit": "megapixel",
@@ -660,10 +688,12 @@
    "max": 4.0,
    "max_why": "4 megapixels in all (e.g. one 2048x2048 image, or four 1-megapixel images)",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.00525
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 0.084,
+    "catalogue_price": 0.00525
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "flux-3-draft-extend": {
    "unit": "second",
@@ -701,10 +731,12 @@
     20.0
    ],
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.6
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 2.4,
+    "catalogue_price": 0.6
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "flux-3-draft-i2v": {
    "unit": "second",
@@ -742,10 +774,12 @@
     20.0
    ],
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.3
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 1.2,
+    "catalogue_price": 0.3
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "flux-3-draft-keyframes": {
    "unit": "second",
@@ -786,7 +820,14 @@
     "rule": "catalogue smallest call",
     "price": 0.3
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "20s",
+     "quantity": 20.0,
+     "args": {}
+    }
+   ],
+   "top_app": "a"
   },
   "flux-3-draft-t2v": {
    "unit": "second",
@@ -824,10 +865,12 @@
     20.0
    ],
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.3
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 1.2,
+    "catalogue_price": 0.3
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "flux-3-draft-transition": {
    "unit": "second",
@@ -868,7 +911,14 @@
     "rule": "catalogue smallest call",
     "price": 0.3
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "20s",
+     "quantity": 20.0,
+     "args": {}
+    }
+   ],
+   "top_app": "a"
   },
   "flux-3-extend": {
    "unit": "second",
@@ -892,8 +942,8 @@
     "duration": "auto",
     "resolution": "720p"
    },
-   "max": 20.0,
-   "max_why": "fal's largest duration",
+   "max": 10.0,
+   "max_why": "fal's largest duration; lowered from 20 so the biggest job fits one payment ($4.25, LPA-819 v5)",
    "unpriced_tiers": [
     "1440p",
     "2160p"
@@ -916,11 +966,17 @@
     19.0,
     20.0
    ],
-   "base": {
-    "rule": "catalogue smallest call",
-    "price": 2.05
+   "max_lowered_from": 20.0,
+   "tier_max": {
+    "1080p": 8.0
    },
-   "apps": []
+   "base": {
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 4.24,
+    "catalogue_price": 2.05
+   },
+   "apps": [],
+   "top_app": "c"
   },
   "flux-3-i2v": {
    "unit": "second",
@@ -945,7 +1001,7 @@
     "resolution": "720p"
    },
    "max": 20.0,
-   "max_why": "fal's largest duration",
+   "max_why": "fal's largest duration; lowered from 20 so the biggest job fits one payment ($4.25, LPA-819 v5)",
    "unpriced_tiers": [
     "1440p",
     "2160p"
@@ -968,11 +1024,17 @@
     19.0,
     20.0
    ],
-   "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.85
+   "max_lowered_from": 20.0,
+   "tier_max": {
+    "1080p": 14.0
    },
-   "apps": []
+   "base": {
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 4.06,
+    "catalogue_price": 0.85
+   },
+   "apps": [],
+   "top_app": "c"
   },
   "flux-3-image-edit": {
    "unit": "image",
@@ -1004,7 +1066,8 @@
     "rule": "catalogue smallest call",
     "price": 0.048
    },
-   "apps": []
+   "apps": [],
+   "top_app": "base"
   },
   "flux-3-image-t2i": {
    "unit": "image",
@@ -1036,7 +1099,8 @@
     "rule": "catalogue smallest call",
     "price": 0.048
    },
-   "apps": []
+   "apps": [],
+   "top_app": "base"
   },
   "flux-3-keyframes": {
    "unit": "second",
@@ -1061,7 +1125,7 @@
     "resolution": "720p"
    },
    "max": 20.0,
-   "max_why": "fal's largest duration",
+   "max_why": "fal's largest duration; lowered from 20 so the biggest job fits one payment ($4.25, LPA-819 v5)",
    "unpriced_tiers": [
     "1440p",
     "2160p"
@@ -1084,11 +1148,24 @@
     19.0,
     20.0
    ],
+   "max_lowered_from": 20.0,
+   "tier_max": {
+    "1080p": 14.0
+   },
    "base": {
     "rule": "catalogue smallest call",
     "price": 0.85
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "1080p14s",
+     "quantity": 14.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    }
+   ],
+   "top_app": "a"
   },
   "flux-3-t2v": {
    "unit": "second",
@@ -1113,7 +1190,7 @@
     "resolution": "720p"
    },
    "max": 20.0,
-   "max_why": "fal's largest duration",
+   "max_why": "fal's largest duration; lowered from 20 so the biggest job fits one payment ($4.25, LPA-819 v5)",
    "unpriced_tiers": [
     "1440p",
     "2160p"
@@ -1136,11 +1213,17 @@
     19.0,
     20.0
    ],
-   "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.85
+   "max_lowered_from": 20.0,
+   "tier_max": {
+    "1080p": 14.0
    },
-   "apps": []
+   "base": {
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 4.06,
+    "catalogue_price": 0.85
+   },
+   "apps": [],
+   "top_app": "c"
   },
   "flux-3-transition": {
    "unit": "second",
@@ -1165,7 +1248,7 @@
     "resolution": "720p"
    },
    "max": 20.0,
-   "max_why": "fal's largest duration",
+   "max_why": "fal's largest duration; lowered from 20 so the biggest job fits one payment ($4.25, LPA-819 v5)",
    "unpriced_tiers": [
     "1440p",
     "2160p"
@@ -1188,11 +1271,24 @@
     19.0,
     20.0
    ],
+   "max_lowered_from": 20.0,
+   "tier_max": {
+    "1080p": 14.0
+   },
    "base": {
     "rule": "catalogue smallest call",
     "price": 0.85
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "1080p14s",
+     "quantity": 14.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    }
+   ],
+   "top_app": "a"
   },
   "flux-dev": {
    "unit": "megapixel",
@@ -1215,10 +1311,12 @@
    "max": 16.0,
    "max_why": "16 megapixels (the phase-1 --16mp variant)",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.00625
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 0.4,
+    "catalogue_price": 0.00625
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "flux-erase": {
    "unit": "image",
@@ -1237,7 +1335,8 @@
     "rule": "catalogue smallest call",
     "price": 0.03
    },
-   "apps": []
+   "apps": [],
+   "top_app": "base"
   },
   "flux-fill": {
    "unit": "megapixel",
@@ -1263,10 +1362,12 @@
    "max": 4.0,
    "max_why": "4 megapixels in all (e.g. one 2048x2048 image, or four 1-megapixel images)",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.0125
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 0.2,
+    "catalogue_price": 0.0125
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "flux-flex": {
    "unit": "megapixel",
@@ -1331,7 +1432,8 @@
     "rule": "catalogue smallest call",
     "price": 0.06
    },
-   "apps": []
+   "apps": [],
+   "top_app": "base"
   },
   "flux-schnell": {
    "unit": "megapixel",
@@ -1354,10 +1456,12 @@
    "max": 16.0,
    "max_why": "16 megapixels (the phase-1 --16mp variant)",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.00075
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 0.048,
+    "catalogue_price": 0.00075
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "flux-vto": {
    "unit": "image",
@@ -1413,10 +1517,12 @@
    "max": 5.0,
    "max_why": "5,000 characters (30-day max 4,373)",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 4.5e-05
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 0.225,
+    "catalogue_price": 4.5e-05
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "gemini-tts": {
    "unit": "1000_characters",
@@ -1433,10 +1539,12 @@
    "max": 50.0,
    "max_why": "fal's maxLength",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 5e-05
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 2.5,
+    "catalogue_price": 5e-05
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "gpt-image": {
    "unit": "image",
@@ -1459,7 +1567,8 @@
     "rule": "catalogue smallest call",
     "price": 0.211
    },
-   "apps": []
+   "apps": [],
+   "top_app": "base"
   },
   "gpt-image-edit": {
    "unit": "image",
@@ -1482,7 +1591,8 @@
     "rule": "catalogue smallest call",
     "price": 0.219
    },
-   "apps": []
+   "apps": [],
+   "top_app": "base"
   },
   "grok-image-2": {
    "unit": "image",
@@ -1515,7 +1625,17 @@
     "rule": "catalogue smallest call",
     "price": 0.06
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "2k1x",
+     "quantity": 1.0,
+     "args": {
+      "resolution": "2k",
+      "num_images": 1
+     }
+    }
+   ],
+   "top_app": "a"
   },
   "grok-image-2-edit": {
    "unit": "image",
@@ -1548,7 +1668,17 @@
     "rule": "catalogue smallest call",
     "price": 0.07
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "2k1x",
+     "quantity": 1.0,
+     "args": {
+      "resolution": "2k",
+      "num_images": 1
+     }
+    }
+   ],
+   "top_app": "a"
   },
   "grok-imagine-edit": {
    "unit": "image",
@@ -1599,10 +1729,12 @@
    "max": 15,
    "max_why": "one shot is 3-15 s (creative rule); 30-day max 15 s",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.02
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 2.1,
+    "catalogue_price": 0.02
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "grok-imagine-lite-t2v": {
    "unit": "second",
@@ -1630,10 +1762,12 @@
    "max": 15,
    "max_why": "one shot is 3-15 s (creative rule)",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.02
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 2.1,
+    "catalogue_price": 0.02
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "grok-imagine-quality": {
    "unit": "image",
@@ -1686,10 +1820,12 @@
     "480p"
    ],
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.14
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 3.75,
+    "catalogue_price": 0.14
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "grok-imagine-video-ref2v": {
    "unit": "second",
@@ -1709,10 +1845,12 @@
    "max": 15,
    "max_why": "one shot is 3-15 s (creative rule)",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.14
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 2.1,
+    "catalogue_price": 0.14
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "grok-imagine-video-t2v": {
    "unit": "second",
@@ -1742,10 +1880,12 @@
     "480p"
    ],
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.14
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 3.75,
+    "catalogue_price": 0.14
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "grok-tts": {
    "unit": "1000_characters",
@@ -1762,10 +1902,12 @@
    "max": 15.0,
    "max_why": "fal's maxLength",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 1.5e-05
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 0.225,
+    "catalogue_price": 1.5e-05
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "h3-max-3d2v": {
    "unit": "second",
@@ -1795,10 +1937,12 @@
    "max": 15,
    "max_why": "one shot is 3-15 s (creative rule)",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.55
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 2.9,
+    "catalogue_price": 0.55
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "h3-max-extend": {
    "unit": "second",
@@ -1825,12 +1969,18 @@
     "resolution": "768P"
    },
    "max": 15,
-   "max_why": "one shot is 3-15 s (creative rule)",
-   "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.05
+   "max_why": "one shot is 3-15 s (creative rule); lowered from 15 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max_lowered_from": 15,
+   "tier_max": {
+    "2K": 13.0
    },
-   "apps": []
+   "base": {
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 4.16,
+    "catalogue_price": 0.05
+   },
+   "apps": [],
+   "top_app": "c"
   },
   "h3-max-insert": {
    "unit": "second",
@@ -1857,10 +2007,12 @@
    "max": 15,
    "max_why": "one shot is 3-15 s (creative rule)",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.05
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 0.9,
+    "catalogue_price": 0.05
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "h3-max-recast": {
    "unit": "second",
@@ -1885,8 +2037,12 @@
    "defaults": {
     "resolution": "1080P"
    },
-   "max": 15,
-   "max_why": "one shot is 3-15 s (creative rule); 30-day max 15 s",
+   "max": 14,
+   "max_why": "one shot is 3-15 s (creative rule); 30-day max 15 s; lowered from 15 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max_lowered_from": 15,
+   "tier_max": {
+    "1080P": 9.0
+   },
    "base": {
     "rule": "catalogue smallest call",
     "price": 0.3
@@ -1906,7 +2062,8 @@
       "resolution": "768P"
      }
     }
-   ]
+   ],
+   "top_app": "ladder"
   },
   "happywan-edit": {
    "unit": "second",
@@ -1934,7 +2091,11 @@
     "resolution": "1080p"
    },
    "max": 30,
-   "max_why": "a 15 s source (one shot, creative rule) and its 15 s edit; fal allows 45 s of input",
+   "max_why": "a 15 s source (one shot, creative rule) and its 15 s edit; fal allows 45 s of input; lowered from 30 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max_lowered_from": 30,
+   "tier_max": {
+    "1080p": 21.0
+   },
    "base": {
     "rule": "catalogue smallest call",
     "price": 0.2
@@ -1959,7 +2120,8 @@
      "quantity": 21.0,
      "args": {}
     }
-   ]
+   ],
+   "top_app": "ladder"
   },
   "happywan-extend": {
    "unit": "second",
@@ -1989,7 +2151,11 @@
     "resolution": "1080p"
    },
    "max": 30,
-   "max_why": "a 15 s source plus a 15 s new segment (one shot each, creative rule)",
+   "max_why": "a 15 s source plus a 15 s new segment (one shot each, creative rule); lowered from 30 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max_lowered_from": 30,
+   "tier_max": {
+    "1080p": 21.0
+   },
    "base": {
     "rule": "catalogue smallest call",
     "price": 0.2
@@ -2014,7 +2180,8 @@
      "quantity": 21.0,
      "args": {}
     }
-   ]
+   ],
+   "top_app": "ladder"
   },
   "happywan-i2v": {
    "unit": "second",
@@ -2054,6 +2221,13 @@
      }
     },
     {
+     "label": "1080p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
      "label": "1080p12s",
      "quantity": 12.0,
      "args": {
@@ -2065,6 +2239,10 @@
      "quantity": 15.0,
      "args": {}
     }
+   ],
+   "top_app": "ladder",
+   "default_rungs": [
+    "1080p5s"
    ]
   },
   "happywan-ref2v": {
@@ -2105,6 +2283,13 @@
      }
     },
     {
+     "label": "1080p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
      "label": "1080p12s",
      "quantity": 12.0,
      "args": {
@@ -2116,6 +2301,10 @@
      "quantity": 15.0,
      "args": {}
     }
+   ],
+   "top_app": "ladder",
+   "default_rungs": [
+    "1080p5s"
    ]
   },
   "happywan-t2v": {
@@ -2156,6 +2345,13 @@
      }
     },
     {
+     "label": "1080p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
      "label": "1080p12s",
      "quantity": 12.0,
      "args": {
@@ -2167,6 +2363,10 @@
      "quantity": 15.0,
      "args": {}
     }
+   ],
+   "top_app": "ladder",
+   "default_rungs": [
+    "1080p5s"
    ]
   },
   "heygen-filler-removal": {
@@ -2188,10 +2388,12 @@
    "max": 300,
    "max_why": "a 5-minute clip",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.6
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 3.0,
+    "catalogue_price": 0.6
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "heygen-translate-precision": {
    "unit": "second",
@@ -2208,8 +2410,9 @@
     "unit_usd": 0.1
    },
    "defaults": {},
-   "max": 60,
-   "max_why": "a one-minute clip",
+   "max": 42,
+   "max_why": "a one-minute clip; lowered from 60 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max_lowered_from": 60,
    "base": {
     "rule": "catalogue smallest call",
     "price": 0.1
@@ -2234,10 +2437,12 @@
    "max": 60,
    "max_why": "a one-minute clip",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.05
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 3.0,
+    "catalogue_price": 0.05
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "heygen-twin": {
    "unit": "second",
@@ -2254,13 +2459,16 @@
     "unit_usd": 0.1
    },
    "defaults": {},
-   "max": 60,
-   "max_why": "a one-minute clip",
+   "max": 42,
+   "max_why": "a one-minute clip; lowered from 60 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max_lowered_from": 60,
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.1
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 4.2,
+    "catalogue_price": 0.1
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "ideogram-bg-remove": {
    "unit": "image",
@@ -2333,10 +2541,12 @@
    "max": 1,
    "max_why": "num_images above 1 has no traffic in 30 days; refused rather than priced at 2-4x for every job",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.03
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 0.22,
+    "catalogue_price": 0.03
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "ideogram-v45-edit": {
    "unit": "image",
@@ -2365,10 +2575,12 @@
    "max": 1,
    "max_why": "num_images above 1 has no traffic in 30 days; refused rather than priced at 2-4x for every job",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.008
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 0.22,
+    "catalogue_price": 0.008
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "illusion-diffusion": {
    "unit": "image",
@@ -2384,10 +2596,12 @@
    "max": 1,
    "max_why": "one image per call",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.038095
+    "rule": "catalogue smallest call, rounded up to the micro-dollar",
+    "price": 0.038096,
+    "catalogue_price": 0.038095
    },
-   "apps": []
+   "apps": [],
+   "top_app": "base"
   },
   "instant-id": {
    "unit": "megapixel",
@@ -2430,10 +2644,12 @@
    "max": 2.0,
    "max_why": "fal's maxLength",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 1e-05
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 0.02,
+    "catalogue_price": 1e-05
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "ip-adapter-face": {
    "unit": "image",
@@ -2454,8 +2670,9 @@
    "max": 1,
    "max_why": "one image per call",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.038095
+    "rule": "catalogue smallest call, rounded up to the micro-dollar",
+    "price": 0.038096,
+    "catalogue_price": 0.038095
    },
    "apps": []
   },
@@ -2500,7 +2717,8 @@
      "quantity": 15.0,
      "args": {}
     }
-   ]
+   ],
+   "top_app": "ladder"
   },
   "kling-45-t2v": {
    "unit": "second",
@@ -2543,7 +2761,8 @@
      "quantity": 15.0,
      "args": {}
     }
-   ]
+   ],
+   "top_app": "ladder"
   },
   "kling-o3-i2v": {
    "unit": "second",
@@ -2615,7 +2834,8 @@
     "kind": "duration",
     "param": "duration",
     "default": "5"
-   }
+   },
+   "top_app": "ladder"
   },
   "kling-o3-ref2v": {
    "unit": "second",
@@ -2670,7 +2890,8 @@
     "kind": "duration",
     "param": "duration",
     "default": "5"
-   }
+   },
+   "top_app": "ladder"
   },
   "kling-o3-t2v": {
    "unit": "second",
@@ -2730,7 +2951,8 @@
     "kind": "duration",
     "param": "duration",
     "default": "5"
-   }
+   },
+   "top_app": "ladder"
   },
   "kling-v3-turbo-i2v": {
    "unit": "second",
@@ -2796,7 +3018,8 @@
     "kind": "duration",
     "param": "duration",
     "default": "5"
-   }
+   },
+   "top_app": "ladder"
   },
   "kling-v3-turbo-pro-i2v": {
    "unit": "second",
@@ -2831,10 +3054,12 @@
     15.0
    ],
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.42
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 2.1,
+    "catalogue_price": 0.42
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "kling-v3-turbo-pro-t2v": {
    "unit": "second",
@@ -2869,10 +3094,12 @@
     15.0
    ],
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.42
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 2.1,
+    "catalogue_price": 0.42
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "kling-v3-turbo-t2v": {
    "unit": "second",
@@ -2926,7 +3153,8 @@
      "quantity": 15.0,
      "args": {}
     }
-   ]
+   ],
+   "top_app": "ladder"
   },
   "kontext-edit": {
    "unit": "image",
@@ -2949,7 +3177,8 @@
     "rule": "catalogue smallest call",
     "price": 0.04
    },
-   "apps": []
+   "apps": [],
+   "top_app": "base"
   },
   "krea-2": {
    "unit": "image",
@@ -2968,7 +3197,8 @@
     "rule": "catalogue smallest call",
     "price": 0.03
    },
-   "apps": []
+   "apps": [],
+   "top_app": "base"
   },
   "krea-2-large": {
    "unit": "image",
@@ -2987,7 +3217,8 @@
     "rule": "catalogue smallest call",
     "price": 0.06
    },
-   "apps": []
+   "apps": [],
+   "top_app": "base"
   },
   "krea-2-lora": {
    "unit": "megapixel",
@@ -3010,10 +3241,12 @@
    "max": 4.0,
    "max_why": "4 megapixels in all (e.g. one 2048x2048 image, or four 1-megapixel images)",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.002
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 0.032,
+    "catalogue_price": 0.002
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "krea-2-lora-training": {
    "unit": "call",
@@ -3032,7 +3265,8 @@
     "rule": "catalogue smallest call",
     "price": 3
    },
-   "apps": []
+   "apps": [],
+   "top_app": "base"
   },
   "krea-2-os": {
    "unit": "megapixel",
@@ -3055,10 +3289,12 @@
    "max": 4.0,
    "max_why": "4 megapixels in all (e.g. one 2048x2048 image, or four 1-megapixel images)",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.002
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 0.032,
+    "catalogue_price": 0.002
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "krea-2-turbo": {
    "unit": "image",
@@ -3095,11 +3331,13 @@
     "unit_usd": 0.1333333333
    },
    "defaults": {},
-   "max": 60,
-   "max_why": "a one-minute clip; 30-day max 5 s",
+   "max": 31,
+   "max_why": "a one-minute clip; 30-day max 5 s; lowered from 60 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max_lowered_from": 60,
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.133333
+    "rule": "catalogue smallest call, rounded up to the micro-dollar",
+    "price": 0.133334,
+    "catalogue_price": 0.133333
    },
    "apps": [
     {
@@ -3112,7 +3350,8 @@
      "quantity": 31.0,
      "args": {}
     }
-   ]
+   ],
+   "top_app": "ladder"
   },
   "ltx-25-a2v-fast": {
    "unit": "second",
@@ -3152,8 +3391,9 @@
     "unit_usd": 0.17
    },
    "defaults": {},
-   "max": 30,
-   "max_why": "a 30 s clip",
+   "max": 25,
+   "max_why": "a 30 s clip; lowered from 30 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max_lowered_from": 30,
    "base": {
     "rule": "catalogue smallest call",
     "price": 0.17
@@ -3185,7 +3425,7 @@
     "resolution": "1080p"
    },
    "max": 20.0,
-   "max_why": "fal's largest duration",
+   "max_why": "fal's largest duration; lowered from 20 so the biggest job fits one payment ($4.25, LPA-819 v5)",
    "quantities": [
     6.0,
     8.0,
@@ -3196,6 +3436,10 @@
     18.0,
     20.0
    ],
+   "max_lowered_from": 20.0,
+   "tier_max": {
+    "2160p": 14.0
+   },
    "base": {
     "rule": "catalogue smallest call",
     "price": 0.45
@@ -3262,7 +3506,7 @@
     "resolution": "1080p"
    },
    "max": 20.0,
-   "max_why": "fal's largest duration",
+   "max_why": "fal's largest duration; lowered from 20 so the biggest job fits one payment ($4.25, LPA-819 v5)",
    "quantities": [
     6.0,
     8.0,
@@ -3273,6 +3517,10 @@
     18.0,
     20.0
    ],
+   "max_lowered_from": 20.0,
+   "tier_max": {
+    "2160p": 14.0
+   },
    "base": {
     "rule": "catalogue smallest call",
     "price": 0.45
@@ -3411,10 +3659,12 @@
    "max": 15,
    "max_why": "one shot is 3-15 s (creative rule); 30-day max 361 frames (15 s at 24 fps)",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.053305
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 0.799572,
+    "catalogue_price": 0.053305
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "ltx-q-a2v-lora": {
    "unit": "second",
@@ -3463,10 +3713,12 @@
    "max": 15,
    "max_why": "one shot is 3-15 s (creative rule); 30-day max 361 frames (15 s at 24 fps)",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.108831
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 0.799572,
+    "catalogue_price": 0.108831
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "ltx-q-hdr": {
    "unit": "second",
@@ -3487,10 +3739,12 @@
    "max": 15,
    "max_why": "one shot is 3-15 s (creative rule); 30-day max 361 frames (15 s at 24 fps)",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.059886
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 0.898286,
+    "catalogue_price": 0.059886
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "ltx-q-hdr-lora": {
    "unit": "second",
@@ -3549,7 +3803,8 @@
      "quantity": 15.0,
      "args": {}
     }
-   ]
+   ],
+   "top_app": "ladder"
   },
   "ltx-q-i2v-lora": {
    "unit": "second",
@@ -3594,10 +3849,12 @@
    "max": 15,
    "max_why": "one shot is 3-15 s (creative rule); 30-day max 361 frames (15 s at 24 fps)",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.053305
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 0.799572,
+    "catalogue_price": 0.053305
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "ltx-q-ref2v": {
    "unit": "second",
@@ -3618,10 +3875,12 @@
    "max": 15,
    "max_why": "one shot is 3-15 s (creative rule); 30-day max 361 frames (15 s at 24 fps)",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.053305
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 0.799572,
+    "catalogue_price": 0.053305
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "ltx-q-ref2v-lora": {
    "unit": "second",
@@ -3680,7 +3939,8 @@
      "quantity": 15.0,
      "args": {}
     }
-   ]
+   ],
+   "top_app": "ladder"
   },
   "ltx-q-t2v-lora": {
    "unit": "second",
@@ -3806,10 +4066,12 @@
    "max": 1,
    "max_why": "one mesh per call",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.8
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 1.72,
+    "catalogue_price": 0.8
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "meshy-v7-mv3d": {
    "unit": "mesh",
@@ -3846,10 +4108,12 @@
    "max": 1,
    "max_why": "one mesh per call",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.8
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 1.52,
+    "catalogue_price": 0.8
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "minimax-h3-i2v": {
    "unit": "second",
@@ -3899,10 +4163,21 @@
      }
     },
     {
+     "label": "2k5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "2K"
+     }
+    },
+    {
      "label": "2k15s",
      "quantity": 15.0,
      "args": {}
     }
+   ],
+   "top_app": "ladder",
+   "default_rungs": [
+    "2k5s"
    ]
   },
   "minimax-h3-ref2v": {
@@ -3975,7 +4250,8 @@
       ]
      }
     }
-   ]
+   ],
+   "top_app": "ladder"
   },
   "minimax-h3-t2v": {
    "unit": "second",
@@ -4025,10 +4301,21 @@
      }
     },
     {
+     "label": "2k5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "2K"
+     }
+    },
+    {
      "label": "2k15s",
      "quantity": 15.0,
      "args": {}
     }
+   ],
+   "top_app": "ladder",
+   "default_rungs": [
+    "2k5s"
    ]
   },
   "minimax-music-3": {
@@ -4052,7 +4339,14 @@
     "rule": "catalogue smallest call",
     "price": 0.12
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "240s",
+     "quantity": 240.0,
+     "args": {}
+    }
+   ],
+   "top_app": "a"
   },
   "mirelo-sfx": {
    "unit": "second",
@@ -4101,7 +4395,8 @@
     "kind": "duration",
     "param": "duration",
     "default": 10
-   }
+   },
+   "top_app": "ladder"
   },
   "mirelo-sfx-extend": {
    "unit": "second",
@@ -4125,10 +4420,12 @@
    "max": 30,
    "max_why": "30 s appended",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.02
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 0.6,
+    "catalogue_price": 0.02
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "mirelo-sfx-inpaint": {
    "unit": "second",
@@ -4153,10 +4450,12 @@
    "max": 30,
    "max_why": "a 30 s clip",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.01
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 0.3,
+    "catalogue_price": 0.01
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "mirelo-sfx-v2v": {
    "unit": "second",
@@ -4180,10 +4479,12 @@
    "max": 30,
    "max_why": "effects for a clip of up to 30 s; 30-day max 15 s",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.02
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 0.6,
+    "catalogue_price": 0.02
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "music": {
    "unit": "track",
@@ -4202,7 +4503,8 @@
     "rule": "catalogue smallest call",
     "price": 0.03
    },
-   "apps": []
+   "apps": [],
+   "top_app": "base"
   },
   "nano-banana": {
    "unit": "image",
@@ -4225,7 +4527,8 @@
     "rule": "catalogue smallest call",
     "price": 0.08
    },
-   "apps": []
+   "apps": [],
+   "top_app": "base"
   },
   "nano-banana-3": {
    "unit": "image",
@@ -4279,7 +4582,8 @@
       "resolution": "8K"
      }
     }
-   ]
+   ],
+   "top_app": "ladder"
   },
   "nano-banana-3-edit": {
    "unit": "image",
@@ -4333,7 +4637,8 @@
       "resolution": "8K"
      }
     }
-   ]
+   ],
+   "top_app": "ladder"
   },
   "nemotron-asr": {
    "unit": "second",
@@ -4353,8 +4658,9 @@
    "max": 3600,
    "max_why": "an hour of audio",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.000133
+    "rule": "catalogue smallest call, rounded up to the micro-dollar",
+    "price": 0.000134,
+    "catalogue_price": 0.000133
    },
    "apps": []
   },
@@ -4375,10 +4681,12 @@
    "max": 16.0,
    "max_why": "16,000 tokens in and out (30-day max 5,200)",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 2e-05
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 0.16,
+    "catalogue_price": 2e-05
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "pixelcut-loop": {
    "unit": "second",
@@ -4404,12 +4712,18 @@
     "resolution": "1080p"
    },
    "max": 15,
-   "max_why": "one shot is 3-15 s (creative rule)",
-   "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.08
+   "max_why": "one shot is 3-15 s (creative rule); lowered from 15 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max_lowered_from": 15,
+   "tier_max": {
+    "1080p": 13.0
    },
-   "apps": []
+   "base": {
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 4.16,
+    "catalogue_price": 0.08
+   },
+   "apps": [],
+   "top_app": "c"
   },
   "pixelcut-product-photo": {
    "unit": "image",
@@ -4428,7 +4742,8 @@
     "rule": "catalogue smallest call",
     "price": 0.024
    },
-   "apps": []
+   "apps": [],
+   "top_app": "base"
   },
   "pixelcut-video-bg-remove": {
    "unit": "second",
@@ -4471,10 +4786,12 @@
    "max": 15,
    "max_why": "one shot is 3-15 s (creative rule)",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.065
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 0.975,
+    "catalogue_price": 0.065
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "pixverse-ref2v": {
    "unit": "second",
@@ -4494,10 +4811,12 @@
    "max": 15,
    "max_why": "one shot is 3-15 s (creative rule)",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.065
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 0.975,
+    "catalogue_price": 0.065
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "pixverse-t2v": {
    "unit": "second",
@@ -4517,10 +4836,12 @@
    "max": 15,
    "max_why": "one shot is 3-15 s (creative rule)",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.065
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 0.975,
+    "catalogue_price": 0.065
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "pixverse-transition": {
    "unit": "second",
@@ -4560,7 +4881,8 @@
     "kind": "duration",
     "param": "duration",
     "default": 5
-   }
+   },
+   "top_app": "ladder"
   },
   "qwen-2512-lora": {
    "unit": "megapixel",
@@ -4583,10 +4905,12 @@
    "max": 4.0,
    "max_why": "4 megapixels in all (e.g. one 2048x2048 image, or four 1-megapixel images)",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.00875
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 0.14,
+    "catalogue_price": 0.00875
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "qwen-image-3-edit": {
    "unit": "image",
@@ -4632,7 +4956,8 @@
       }
      }
     }
-   ]
+   ],
+   "top_app": "ladder"
   },
   "qwen-image-3-t2i": {
    "unit": "image",
@@ -4678,7 +5003,8 @@
       }
      }
     }
-   ]
+   ],
+   "top_app": "ladder"
   },
   "ray-32-i2v": {
    "unit": "second",
@@ -4705,7 +5031,14 @@
     "rule": "catalogue smallest call",
     "price": 0.3
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "10s",
+     "quantity": 10.0,
+     "args": {}
+    }
+   ],
+   "top_app": "a"
   },
   "ray-32-reframe": {
    "unit": "second",
@@ -4739,10 +5072,12 @@
     10.0
    ],
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.06
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 3.6,
+    "catalogue_price": 0.06
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "ray-32-t2v": {
    "unit": "second",
@@ -4769,7 +5104,14 @@
     "rule": "catalogue smallest call",
     "price": 0.3
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "10s",
+     "quantity": 10.0,
+     "args": {}
+    }
+   ],
+   "top_app": "a"
   },
   "recraft-v4": {
    "unit": "image",
@@ -4788,7 +5130,8 @@
     "rule": "catalogue smallest call",
     "price": 0.25
    },
-   "apps": []
+   "apps": [],
+   "top_app": "base"
   },
   "recraft-v41-flash": {
    "unit": "image",
@@ -4807,7 +5150,8 @@
     "rule": "catalogue smallest call",
     "price": 0.007
    },
-   "apps": []
+   "apps": [],
+   "top_app": "base"
   },
   "rodin-i3d": {
    "unit": "call",
@@ -4826,7 +5170,8 @@
     "rule": "catalogue smallest call",
     "price": 0.4
    },
-   "apps": []
+   "apps": [],
+   "top_app": "base"
   },
   "rodin-t3d": {
    "unit": "call",
@@ -4845,7 +5190,8 @@
     "rule": "catalogue smallest call",
     "price": 0.4
    },
-   "apps": []
+   "apps": [],
+   "top_app": "base"
   },
   "sam3": {
    "unit": "image",
@@ -4864,7 +5210,8 @@
     "rule": "catalogue smallest call",
     "price": 0.005
    },
-   "apps": []
+   "apps": [],
+   "top_app": "base"
   },
   "seedance-25-i2v": {
    "unit": "second",
@@ -4888,8 +5235,8 @@
     "duration": "auto",
     "resolution": "720p"
    },
-   "max": 30.0,
-   "max_why": "fal's largest duration",
+   "max": 19.0,
+   "max_why": "fal's largest duration; lowered from 30 so the biggest job fits one payment ($4.25, LPA-819 v5)",
    "unpriced_tiers": [
     "1080p",
     "4k"
@@ -4923,9 +5270,14 @@
     29.0,
     30.0
    ],
+   "max_lowered_from": 30.0,
+   "tier_max": {
+    "720p": 8.0
+   },
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.882019
+    "rule": "catalogue smallest call, rounded up to the micro-dollar",
+    "price": 0.88202,
+    "catalogue_price": 0.882019
    },
    "apps": [
     {
@@ -4977,7 +5329,8 @@
      ],
      "default": "480p"
     }
-   }
+   },
+   "top_app": "ladder"
   },
   "seedance-25-ref2v": {
    "unit": "second",
@@ -5001,8 +5354,8 @@
     "duration": "auto",
     "resolution": "720p"
    },
-   "max": 30.0,
-   "max_why": "fal's largest duration",
+   "max": 19.0,
+   "max_why": "fal's largest duration; lowered from 30 so the biggest job fits one payment ($4.25, LPA-819 v5)",
    "unpriced_tiers": [
     "1080p",
     "4k"
@@ -5036,9 +5389,14 @@
     29.0,
     30.0
    ],
+   "max_lowered_from": 30.0,
+   "tier_max": {
+    "720p": 8.0
+   },
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.882019
+    "rule": "catalogue smallest call, rounded up to the micro-dollar",
+    "price": 0.88202,
+    "catalogue_price": 0.882019
    },
    "apps": [
     {
@@ -5055,7 +5413,8 @@
       "resolution": "480p"
      }
     }
-   ]
+   ],
+   "top_app": "ladder"
   },
   "seedance-25-t2v": {
    "unit": "second",
@@ -5079,8 +5438,8 @@
     "duration": "auto",
     "resolution": "720p"
    },
-   "max": 30.0,
-   "max_why": "fal's largest duration",
+   "max": 19.0,
+   "max_why": "fal's largest duration; lowered from 30 so the biggest job fits one payment ($4.25, LPA-819 v5)",
    "unpriced_tiers": [
     "1080p",
     "4k"
@@ -5114,9 +5473,14 @@
     29.0,
     30.0
    ],
+   "max_lowered_from": 30.0,
+   "tier_max": {
+    "720p": 8.0
+   },
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.882019
+    "rule": "catalogue smallest call, rounded up to the micro-dollar",
+    "price": 0.88202,
+    "catalogue_price": 0.882019
    },
    "apps": [
     {
@@ -5140,7 +5504,8 @@
       "resolution": "480p"
      }
     }
-   ]
+   ],
+   "top_app": "ladder"
   },
   "seedance-i2v": {
    "unit": "second",
@@ -5157,8 +5522,8 @@
    "defaults": {
     "duration": "auto"
    },
-   "max": 15.0,
-   "max_why": "fal's largest duration",
+   "max": 14.0,
+   "max_why": "fal's largest duration; lowered from 15 so the biggest job fits one payment ($4.25, LPA-819 v5)",
    "quantities": [
     4.0,
     5.0,
@@ -5173,6 +5538,7 @@
     14.0,
     15.0
    ],
+   "max_lowered_from": 15.0,
    "base": {
     "rule": "catalogue smallest call",
     "price": 1.2096
@@ -5211,8 +5577,9 @@
     15.0
    ],
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.967619
+    "rule": "catalogue smallest call, rounded up to the micro-dollar",
+    "price": 0.96762,
+    "catalogue_price": 0.967619
    },
    "apps": []
   },
@@ -5248,10 +5615,12 @@
     15.0
    ],
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.618819
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 2.320572,
+    "catalogue_price": 0.618819
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "seedance-mini-ref2v": {
    "unit": "second",
@@ -5306,7 +5675,8 @@
     "param": "duration",
     "default": "auto",
     "auto": 15.0
-   }
+   },
+   "top_app": "ladder"
   },
   "seedance-mini-t2v": {
    "unit": "second",
@@ -5340,10 +5710,12 @@
     15.0
    ],
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.618819
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 2.320572,
+    "catalogue_price": 0.618819
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "seedream-5-lite": {
    "unit": "image",
@@ -5366,7 +5738,8 @@
     "rule": "catalogue smallest call",
     "price": 0.035
    },
-   "apps": []
+   "apps": [],
+   "top_app": "base"
   },
   "sensenova-u1-infographic": {
    "unit": "image",
@@ -5463,7 +5836,8 @@
     "kind": "duration",
     "param": "duration",
     "default": 90
-   }
+   },
+   "top_app": "ladder"
   },
   "sonilo-v2m": {
    "unit": "second",
@@ -5489,10 +5863,12 @@
    "max": 120,
    "max_why": "music for a video of up to 2 minutes",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.009
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 1.08,
+    "catalogue_price": 0.009
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "sync-lipsync-v3": {
    "unit": "second",
@@ -5509,13 +5885,16 @@
     "unit_usd": 0.1333047619
    },
    "defaults": {},
-   "max": 60,
-   "max_why": "a one-minute clip",
+   "max": 31,
+   "max_why": "a one-minute clip; lowered from 60 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max_lowered_from": 60,
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.133305
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 4.132448,
+    "catalogue_price": 0.133305
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "talking-head": {
    "unit": "second",
@@ -5532,8 +5911,9 @@
     "unit_usd": 0.16
    },
    "defaults": {},
-   "max": 60,
-   "max_why": "a one-minute clip",
+   "max": 26,
+   "max_why": "a one-minute clip; lowered from 60 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max_lowered_from": 60,
    "base": {
     "rule": "catalogue smallest call",
     "price": 0.16
@@ -5549,7 +5929,8 @@
      "quantity": 26.0,
      "args": {}
     }
-   ]
+   ],
+   "top_app": "ladder"
   },
   "topaz-upscale": {
    "unit": "image",
@@ -5573,7 +5954,8 @@
     "rule": "catalogue smallest call",
     "price": 0.026667
    },
-   "apps": []
+   "apps": [],
+   "top_app": "base"
   },
   "tripo-i3d": {
    "unit": "mesh",
@@ -5592,7 +5974,8 @@
     "rule": "catalogue smallest call",
     "price": 0.3
    },
-   "apps": []
+   "apps": [],
+   "top_app": "base"
   },
   "tripo-mv3d": {
    "unit": "mesh",
@@ -5630,7 +6013,8 @@
     "rule": "catalogue smallest call",
     "price": 0.5
    },
-   "apps": []
+   "apps": [],
+   "top_app": "base"
   },
   "tripo-p1-t3d": {
    "unit": "mesh",
@@ -5649,7 +6033,8 @@
     "rule": "catalogue smallest call",
     "price": 0.2
    },
-   "apps": []
+   "apps": [],
+   "top_app": "base"
   },
   "tripo-t3d": {
    "unit": "mesh",
@@ -5668,7 +6053,8 @@
     "rule": "catalogue smallest call",
     "price": 0.2
    },
-   "apps": []
+   "apps": [],
+   "top_app": "base"
   },
   "triposplat": {
    "unit": "call",
@@ -5706,7 +6092,8 @@
     "rule": "catalogue smallest call",
     "price": 0.042
    },
-   "apps": []
+   "apps": [],
+   "top_app": "base"
   },
   "uni-1-max": {
    "unit": "image",
@@ -5725,7 +6112,8 @@
     "rule": "catalogue smallest call",
     "price": 0.102
    },
-   "apps": []
+   "apps": [],
+   "top_app": "base"
   },
   "uni-1-max-edit": {
    "unit": "image",
@@ -5744,7 +6132,8 @@
     "rule": "catalogue smallest call",
     "price": 0.102
    },
-   "apps": []
+   "apps": [],
+   "top_app": "base"
   },
   "uni-1-t2i": {
    "unit": "image",
@@ -5763,7 +6152,8 @@
     "rule": "catalogue smallest call",
     "price": 0.042
    },
-   "apps": []
+   "apps": [],
+   "top_app": "base"
   },
   "veed-clean-audio": {
    "unit": "second",
@@ -5784,10 +6174,12 @@
    "max": 3600,
    "max_why": "an hour of audio",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.012571
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 0.754286,
+    "catalogue_price": 0.012571
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "veed-lipsync-v2": {
    "unit": "second",
@@ -5808,10 +6200,12 @@
    "max": 60,
    "max_why": "a one-minute clip",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.07
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 4.2,
+    "catalogue_price": 0.07
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "veo-i2v": {
    "unit": "second",
@@ -5837,12 +6231,16 @@
     "resolution": "720p"
    },
    "max": 8.0,
-   "max_why": "fal's largest duration",
+   "max_why": "fal's largest duration; lowered from 8 so the biggest job fits one payment ($4.25, LPA-819 v5)",
    "quantities": [
     4.0,
     6.0,
     8.0
    ],
+   "max_lowered_from": 8.0,
+   "tier_max": {
+    "4k": 6.0
+   },
    "base": {
     "rule": "catalogue smallest call",
     "price": 1.6
@@ -5862,7 +6260,8 @@
       "resolution": "4k"
      }
     }
-   ]
+   ],
+   "top_app": "ladder"
   },
   "veo-t2v": {
    "unit": "second",
@@ -5908,6 +6307,13 @@
      "phase1_max": 6.0
     },
     {
+     "label": "720p8s",
+     "quantity": 8.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
      "label": "4k8s",
      "quantity": 8.0,
      "args": {
@@ -5927,7 +6333,11 @@
      ],
      "default": "1080p"
     }
-   }
+   },
+   "top_app": "ladder",
+   "default_rungs": [
+    "720p8s"
+   ]
   },
   "veo-transition": {
    "unit": "second",
@@ -5953,12 +6363,16 @@
     "resolution": "720p"
    },
    "max": 8.0,
-   "max_why": "fal's largest duration",
+   "max_why": "fal's largest duration; lowered from 8 so the biggest job fits one payment ($4.25, LPA-819 v5)",
    "quantities": [
     4.0,
     6.0,
     8.0
    ],
+   "max_lowered_from": 8.0,
+   "tier_max": {
+    "4k": 6.0
+   },
    "base": {
     "rule": "catalogue smallest call",
     "price": 1.6
@@ -5971,7 +6385,8 @@
       "resolution": "4k"
      }
     }
-   ]
+   ],
+   "top_app": "ladder"
   },
   "void-inpaint": {
    "unit": "video",
@@ -5990,7 +6405,8 @@
     "rule": "catalogue smallest call",
     "price": 0.05
    },
-   "apps": []
+   "apps": [],
+   "top_app": "base"
   },
   "wan-22-5b-t2v": {
    "unit": "call",
@@ -6030,10 +6446,12 @@
    "max": 10,
    "max_why": "10 s",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.1
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 1.0,
+    "catalogue_price": 0.1
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   },
   "wan-22-t2v-lora": {
    "unit": "second",
@@ -6054,10 +6472,12 @@
    "max": 10,
    "max_why": "10 s",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.10625
+    "rule": "the biggest allowed job (no app slot left for a top variant)",
+    "price": 1.0,
+    "catalogue_price": 0.10625
    },
-   "apps": []
+   "apps": [],
+   "top_app": "c"
   }
  },
  "unverified": {

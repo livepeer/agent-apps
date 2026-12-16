@@ -220,10 +220,19 @@ def test_no_job_skips_its_cheapest_covering_app_because_it_is_a_phase1_name():
 
 
 def test_every_base_price_is_mains():
-    """No regression (owner, 2026-12-11): every base app keeps main's price, the catalogue's per-call price."""
+    """No regression (owner, 2026-12-11): every base app keeps main's price, the catalogue's per-call price, except
+    where LPA-819 v5 changed it: a catalogue price that is a cost rounded down is rounded up to the micro-dollar, and
+    a base-only model with no app slot left for a top variant is priced at its biggest job (option (c))."""
     main = json.loads((HERE / "inputs" / "catalogue-prices.json").read_text())["prices"]
+    rates = json.loads((HERE / "rates.json").read_text())["models"]
     for cap, e in MODELS.items():
-        if cap in main:
+        if cap not in main:
+            continue
+        base = (rates.get(cap) or {}).get("base") or {}
+        if "catalogue_price" in base:
+            assert base["catalogue_price"] == main[cap]["per_call_usd"] and e["price"] > main[cap]["per_call_usd"], cap
+            assert rates[cap].get("top_app") == "c" or e["price"] - main[cap]["per_call_usd"] <= 1.0001e-6, cap
+        else:
             assert e["price"] == main[cap]["per_call_usd"], cap
 
 
@@ -312,6 +321,9 @@ def test_happywan_edit_and_extend_bill_the_source_plus_the_output(cap):
                 if cap == "happywan-extend":
                     args["duration"] = out
                 if source + out > size["max"]:
+                    continue
+                if source + out > sv.tier_limit(size, args):  # LPA-819 v5: 1080p stops at 21 billed seconds
+                    assert sv.request_cost(size, args, measured={"video_url": source})[2] == sv.ABOVE_MAX
                     continue
                 cost, q, why = sv.request_cost(size, args, measured={"video_url": source})
                 assert why is None and q == source + out, (cap, res, source, out)
