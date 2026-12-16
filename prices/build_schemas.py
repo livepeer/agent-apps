@@ -55,6 +55,65 @@ COUNT_BOUND = {cap: 1 for cap in (
     "ideogram-v45-edit", "kontext-edit", "mai-image-2.5", "nano-banana", "seedream-5-lite",
     "nano-banana-3", "nano-banana-3-edit")}
 
+# fal-app's guard (models.json `guard`, from caps.json; fal-app/app.py guard_refusal) refuses some requests at the
+# host, after the job is paid. Each refusing key is written into the schema here, from the same guard, so the Agent
+# refuses the request at plan time instead (LPA-850 S38c): nothing passes the schema and then fails the guard.
+# A guard key not listed below stops the build, so a new refusal cannot ship without its schema limit.
+GUARD_NOT_REFUSING = ("app_tier", "one_output", "poll_after_timeout", "cost_alert")
+
+
+def _forbid(prop: dict) -> None:
+    """Only an empty value passes (the guard lets None, "" and [] through): maxItems 0 for a list, else a string of
+    maxLength 0."""
+    if prop.get("type") == "array":
+        prop["maxItems"] = 0
+    else:
+        prop["type"] = "string"
+        prop["maxLength"] = 0
+
+
+def _tighten(prop: dict, key: str, limit: int) -> None:
+    prop[key] = min(int(limit), prop.get(key, limit))
+
+
+def apply_guard(cap: str, guard: dict, props: dict) -> None:
+    """Write the guard's refusals into the cap's schema properties.
+
+    require {p: v}       p's enum is [v]
+    reject [p]           p only empty (_forbid), listed even when fal's schema does not list it
+    max_text_chars       {params, max}: a limit on the params TOGETHER, which a per-field JSON Schema cannot say.
+                         The first param named gets the whole limit as maxLength (characters, as the guard counts);
+                         the others are forbidden, so any value the schema accepts is within the guard's limit.
+    max_items            {params, max}: the same, with maxItems on the first (a list); the others forbidden.
+    A limit only tightens what fal's schema already says."""
+    unknown = sorted(set(guard) - set(GUARD_NOT_REFUSING) - {"require", "reject", "max_text_chars", "max_items"})
+    if unknown:
+        raise SystemExit(f"{cap}: guard {', '.join(unknown)} has no schema rule; add one to apply_guard in build_schemas.py")
+
+    def prop(name: str) -> dict:
+        if name not in props:
+            raise SystemExit(f"{cap}: the guard names {name}, which fal's schema does not list")
+        return props[name]
+
+    for name, want in (guard.get("require") or {}).items():
+        prop(name)["enum"] = [want]
+    for name in guard.get("reject") or []:
+        # Listed even where fal's schema leaves it out (nano-banana-3 t2i: fal accepts video_url and pdf_url there
+        # too), since a schema without additionalProperties: false accepts any unlisted parameter.
+        _forbid(props.setdefault(name, {}))
+    for key, size_key in (("max_text_chars", "maxLength"), ("max_items", "maxItems")):
+        limit = guard.get(key)
+        if not isinstance(limit, dict):
+            continue
+        first, *rest = limit["params"]
+        _tighten(prop(first), size_key, limit["max"])
+        if size_key == "maxItems" and props[first].get("type") != "array":
+            raise SystemExit(f"{cap}: guard {key} counts {first} first, which is not a list")
+        for name in rest:
+            if name in props:
+                _forbid(props[name])
+
+
 # What a cap is, from its caps.json row (LPA-855), published with its schema so the sdk-service lists it and the
 # agent reads it instead of guessing from the name. unit_kind is the billing unit of its cost row.
 # A tool's sdk-service row already says kind "tool" (its adapter), which the agent reads as a finishing step.
@@ -268,6 +327,11 @@ def build(models: dict, fal_input: dict, tool_input: dict, tools: list, custom: 
             if count is None:
                 raise SystemExit(f"{cap}: COUNT_BOUND names a cap whose schema has no num_images")
             count["maximum"] = bound
+        guard = entry.get("guard")
+        if guard:
+            if "input_schema" not in row:
+                raise SystemExit(f"{cap}: a guarded cap with no input schema; its refusals cannot be published")
+            apply_guard(cap, guard, row["input_schema"]["properties"])
         caps[cap] = row
     for tool in tools:
         name = tool["name"]
