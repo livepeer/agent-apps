@@ -887,9 +887,8 @@ def _guarded(name):
     return {**cat[name], "price": cat[name]["price"]}
 
 
-@pytest.mark.parametrize("name,tier", [("nano-banana-3", "1K"), ("nano-banana-3--2k", "2K"),
-                                       ("nano-banana-3--4k", "4K"), ("nano-banana-3--8k", "8K"),
-                                       ("nano-banana-3-edit--4k", "4K")])
+# Nano Banana 3 is not offered (LPA-819 v5): its base apps alone, at 1K (its 2k/4k/8k rungs are dropped).
+@pytest.mark.parametrize("name,tier", [("nano-banana-3", "1K"), ("nano-banana-3-edit", "1K")])
 def test_nano_banana_3_runs_at_its_apps_resolution_with_every_lock(name, tier):
     meta = _guarded(name)
     args = fal_app.fal_input({"model_id": meta["model_id"], "prompt": "p", "resolution": "8K"}, meta)

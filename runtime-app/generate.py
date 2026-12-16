@@ -73,7 +73,8 @@ def load_catalog_files(models_path, tools_path):
         fal_models[app] = model
         size = model.get("size") or {}
         for variant in size.get("variants") or []:
-            if (size.get("rule") or {}).get("kind") in ("input", "sum") and "phase1_max" not in variant:
+            rule = size.get("rule") or {}
+            if (rule.get("kind") in ("input", "sum") or rule.get("inputs")) and "phase1_max" not in variant:
                 # A new variant sized by an input file's length always fails on a managed host (fal-app cannot
                 # measure inputs): not listed (fal_app.never_runs_on_lcc). Its route number stays reserved.
                 continue

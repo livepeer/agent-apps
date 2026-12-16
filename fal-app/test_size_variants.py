@@ -155,7 +155,7 @@ def test_a_phase1_app_name_runs_every_job_mains_phase1_check_accepts(caplog):
                     accepted += 1
                     assert fal_app.size_refusal(meta[v["name"]], payload) is None, (v["name"], payload)
         under = sum("size under price" in r.getMessage() for r in caplog.records)
-    assert checked > 400 and accepted > 200, (checked, accepted)
+    assert checked > 300 and accepted > 200, (checked, accepted)
     assert under > 0  # e.g. seedance `auto` (phase 1: 30 s) or a default that raises the cost
 
 

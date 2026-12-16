@@ -77,7 +77,6 @@ def test_an_unpriced_row_has_no_cost():
 
 # ---- main(): everything is validated before anything is written ----
 
-import build_rates  # noqa: E402
 
 
 @pytest.fixture
@@ -89,7 +88,6 @@ def sandbox(tmp_path, monkeypatch):
     monkeypatch.setattr(caps, "CAPS", caps_copy)
     monkeypatch.setattr(add_cap, "FAL_INPUT", input_copy)
     monkeypatch.setattr(add_cap, "fetch_openapi", lambda endpoint: OPENAPI)
-    monkeypatch.setitem(build_rates.LADDERS, "x-i2v", [(10, None)])
     return caps_copy, input_copy
 
 
@@ -138,12 +136,10 @@ def test_a_per_unit_cap_without_duration_choices_needs_a_min_quantity(sandbox, c
     assert code == 0 and json.loads(sandbox[0].read_text())["caps"]["x-i2v"]["cost"]["min_quantity"] == 3
 
 
-def test_a_multi_quantity_cap_without_a_ladder_is_refused_naming_what_to_add(sandbox, capsys, monkeypatch):
-    monkeypatch.delitem(build_rates.LADDERS, "x-i2v")
+def test_a_multi_quantity_cap_needs_no_ladder_and_names_the_placement_step(sandbox, capsys):
+    """LPA-819 v5: every offered cap's apps are placed by place_rungs.py, so no hand-written ladder is needed."""
     code, changed = _run(sandbox, *PRICED)
-    err = capsys.readouterr().err
-    assert code == 2 and not changed
-    assert "LADDERS" in err and '"x-i2v"' in err and "prices/build_rates.py" in err
+    assert code == 0 and changed and "place_rungs.py" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("extra, message", [

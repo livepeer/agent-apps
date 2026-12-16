@@ -121,10 +121,11 @@ def test_covering_summary_zero_uncovered_jobs(capsys):
     assert apps == RATES["_policy"]["apps_per_host"]
 
 
-def test_covering_the_not_offered_models_that_are_priced_are_covered_too():
-    """nemotron-omni and Nano Banana 3 are not offered (decision 3) but priced: their apps cover their jobs too."""
+def test_covering_the_not_offered_models_keep_their_base_app_alone():
+    """nemotron-omni and Nano Banana 3 are not offered (decision 3): no app slot is spent on them (LPA-819 v5
+    placement); their base app keeps main's price and fal-app's guard refuses a job it does not cover."""
     for cap in sorted(set(PRICED) & set(br.NOT_OFFERED)):
-        assert _uncovered(cap, PRICED[cap])[1] == [], cap
+        assert PRICED[cap]["size"]["variants"] == [], cap
 
 
 def test_covering_every_biggest_job_fits_one_payment():

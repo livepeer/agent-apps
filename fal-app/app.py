@@ -207,9 +207,11 @@ MAIN_SIZES_FILE = pathlib.Path(__file__).with_name("lcc-main-sizes.json")
 
 
 def never_runs_on_lcc(size: dict, variant: dict) -> bool:
-    """A variant new in phase 2 whose size is an input file's length: an LCC host cannot measure it, so main's check
-    refuses every request. It is not listed or registered there (runtime-app/generate.py applies the same rule)."""
-    return (size.get("rule") or {}).get("kind") in ("input", "sum") and "phase1_max" not in variant
+    """A variant new in phase 2 whose size is an input file's length (rule `input` or `sum`, or a length read from
+    an input, as sonilo-v2m's `inputs`): an LCC host cannot measure it, so main's check refuses every request. It is
+    not listed or registered there (runtime-app/generate.py applies the same rule)."""
+    rule = size.get("rule") or {}
+    return (rule.get("kind") in ("input", "sum") or bool(rule.get("inputs"))) and "phase1_max" not in variant
 
 
 def legacy_maxes(size: dict) -> dict[str, float]:

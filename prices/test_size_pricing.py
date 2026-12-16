@@ -222,7 +222,8 @@ def test_no_job_skips_its_cheapest_covering_app_because_it_is_a_phase1_name():
 def test_every_base_price_is_mains():
     """No regression (owner, 2026-12-11): every base app keeps main's price, the catalogue's per-call price, except
     where LPA-819 v5 changed it: a catalogue price that is a cost rounded down is rounded up to the micro-dollar, and
-    a base-only model with no app slot left for a top variant is priced at its biggest job (option (c))."""
+    an offered model's base is its cheapest placed rung (inputs/rungs-v5.json, 30 days of jobs), or for a model with
+    no traffic its default request when main's price does not cover that."""
     main = json.loads((HERE / "inputs" / "catalogue-prices.json").read_text())["prices"]
     rates = json.loads((HERE / "rates.json").read_text())["models"]
     for cap, e in MODELS.items():
@@ -231,18 +232,19 @@ def test_every_base_price_is_mains():
         base = (rates.get(cap) or {}).get("base") or {}
         if "catalogue_price" in base:
             assert base["catalogue_price"] == main[cap]["per_call_usd"] and e["price"] > main[cap]["per_call_usd"], cap
-            assert rates[cap].get("top_app") == "c" or e["price"] - main[cap]["per_call_usd"] <= 1.0001e-6, cap
+            placed = base["rule"].startswith(("30-day placement", "no traffic"))
+            assert placed or e["price"] - main[cap]["per_call_usd"] <= 1.0001e-6, cap
         else:
             assert e["price"] == main[cap]["per_call_usd"], cap
 
 
 def test_an_omitted_absent_tier_is_priced():
     """qwen-image-3-edit with no image_size: fal sizes to the input, priced at the custom-size rate ($0.075, fal's 2K
-    price), so it runs on the 2k rung, never on the $0.04 base app (never under pay a host)."""
+    price), so it never runs on an app below $0.075 (never under pay a host): LPA-819 v5 prices its base app there."""
     e = MODELS["qwen-image-3-edit"]
     cost, quantity, reason = sv.request_cost(e["size"], {})
     assert reason is None and cost == pytest.approx(0.075, abs=1e-3)
-    assert sv.covering("qwen-image-3-edit", e, cost)[0] == ("qwen-image-3-edit--2k", 0.075)
+    assert sv.covering("qwen-image-3-edit", e, cost)[0] == ("qwen-image-3-edit", 0.075)
 
 
 QWEN = {"qwen-image-3-t2i": {}, "qwen-image-3-edit": {"image_urls": ["https://x/a.png"]}}
@@ -260,9 +262,11 @@ def _routed(cap: str, params: dict) -> tuple[float, str, float]:
 
 
 @pytest.mark.parametrize("cap", QWEN)
-def test_qwen_image_3_has_a_2k_rung_at_fals_2k_price(cap):
-    assert MODELS[cap]["price"] == 0.04
-    assert [(v["name"], v["price"]) for v in sv.variants_of(cap, MODELS[cap])] == [(f"{cap}--2k", 0.075)]
+def test_qwen_image_3_has_a_2k_app_at_fals_2k_price(cap):
+    """t2i: the $0.04 base and a 2k rung. edit: no job in 30 days fits its $0.04 base and its default request is
+    priced at 2K, so its base app is $0.075 (LPA-819 v5 placement) and it has no rung."""
+    want = {"qwen-image-3-t2i": [(cap, 0.04), (f"{cap}--2k", 0.075)], "qwen-image-3-edit": [(cap, 0.075)]}[cap]
+    assert sv.ladder(cap, MODELS[cap]) == want
 
 
 @pytest.mark.parametrize("cap", QWEN)
@@ -274,15 +278,15 @@ def test_qwen_image_3_1k_presets_stay_on_the_base_app(cap, preset):
 
 
 @pytest.mark.parametrize("cap", QWEN)
-def test_qwen_image_3_a_custom_size_runs_on_the_2k_rung(cap):
+def test_qwen_image_3_a_custom_size_runs_on_its_2k_app(cap):
     for size in ({"width": 1024, "height": 768}, {"width": 2048, "height": 2048}, {"width": 512, "height": 512}):
         cost, name, price = _routed(cap, {"image_size": size})
-        assert (name, price) == (f"{cap}--2k", 0.075) and cost == pytest.approx(0.075)
+        assert price == 0.075 and name == sv.ladder(cap, MODELS[cap])[-1][0] and cost == pytest.approx(0.075)
 
 
-def test_qwen_image_3_edit_with_no_size_runs_on_the_2k_rung():
+def test_qwen_image_3_edit_with_no_size_runs_on_its_2k_priced_base_app():
     cost, name, price = _routed("qwen-image-3-edit", {})
-    assert (name, price) == ("qwen-image-3-edit--2k", 0.075) and cost == pytest.approx(0.075)
+    assert (name, price) == ("qwen-image-3-edit", 0.075) and cost == pytest.approx(0.075)
 
 
 def test_qwen_image_3_t2i_with_no_size_is_fals_default_1k_on_the_base_app():
@@ -363,10 +367,10 @@ NANO_BANANA_3 = {"nano-banana-3": {"1K": 0.065, "2K": 0.084, "4K": 0.159, "8K": 
 
 
 @pytest.mark.parametrize("cap", sorted(NANO_BANANA_3))
-def test_nano_banana_3_has_one_app_per_resolution_at_the_provisional_price(cap):
+def test_nano_banana_3_is_priced_per_resolution_and_keeps_its_base_app_alone(cap):
+    """Not offered (LPA-819 v5 decision 3): its base app alone, at the 1K price; each resolution keeps its cost."""
     entry = MODELS[cap]
-    assert [p for _, p in sv.ladder(cap, entry)] == list(NANO_BANANA_3[cap].values())
-    assert [n for n, _ in sv.ladder(cap, entry)] == [cap, f"{cap}--2k", f"{cap}--4k", f"{cap}--8k"]
+    assert sv.ladder(cap, entry) == [(cap, NANO_BANANA_3[cap]["1K"])]
     for res, price in NANO_BANANA_3[cap].items():
         cost, _, why = sv.request_cost(entry["size"], {"prompt": "p", "resolution": res})
         assert why is None and cost == pytest.approx(price)

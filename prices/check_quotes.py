@@ -333,6 +333,12 @@ def _quantities(entry: dict, schema: dict) -> tuple[str, list]:
     enum = ((schema.get("fields") or {}).get(param) or {}).get("enum") if param else None
     if enum:
         return param, list(enum)
+    if rule["kind"] == "megapixels":  # one image of each whole megapixel count (a custom size, or the square side)
+        if rule.get("square_param"):
+            return rule["square_param"], [math.ceil(1024 * math.sqrt(k)) for k in range(1, int(top) + 1)]
+        return "image_size", [{"width": 1024, "height": 1024 * k} for k in range(1, int(top) + 1)]
+    if rule["kind"] == "characters":  # texts of 1, 10 and every 100 characters (the quantity is in thousands)
+        return param, ["x" * n for n in (1, 10, *range(100, int(top * 1000) + 1, 100))]
     if rule["kind"] == "frames":
         return param, list(range(1, int(top * float(rule.get("fps") or 24)) + 1))
     return param, list(range(1, int(top) + 1))
@@ -376,18 +382,28 @@ def _rung_items(cap: str, entry: dict, schema: dict, base: dict) -> list[dict]:
     tiers = _tiers(entry, schema)
     if tier_param and isinstance((size["cost"]["tier"]).get("custom"), (int, float)):
         tiers = [*tiers, CUSTOM_SIZE]  # a custom size has its own rate, so its own rung (qwen-image-3: 2K)
-    for tier in tiers:
-        for value in values:
-            params = {**base, **({param: value} if param else {}), **({tier_param: tier} if tier_param else {})}
-            args = sv.inject_defaults(size, sv.fal_arguments(entry, params))
-            cost, _, reason = sv.request_cost(size, args)
-            if reason is not None:
-                continue
-            rung = next((name for name, price in ladder if sv.covers(price, cost)), None)
-            if rung is not None and (rung not in best or cost > best[rung][0] + sv.EPSILON):
-                best[rung] = (cost, params)
+    options = [{}]  # every combination of the priced options (meshy: texture, rigging, animation)
+    for o in (size.get("cost") or {}).get("options") or []:
+        options = [{**c, o["param"]: v} for c in options for v in (o["when"], not o["when"])] \
+            if isinstance(o.get("when"), bool) else options
+    for tier, value, option in ((t, v, o) for t in tiers for v in values for o in options):
+        params = {**base, **option, **({param: value} if param else {}),
+                  **({tier_param: tier} if tier_param else {})}
+        args = sv.inject_defaults(size, sv.fal_arguments(entry, params))
+        cost, _, reason = sv.request_cost(size, args)
+        if reason is not None:
+            continue
+        rung = next((name for name, price in ladder if sv.covers(price, cost)), None)
+        if rung is not None and (rung not in best or cost > best[rung][0] + sv.EPSILON):
+            best[rung] = (cost, params)
     return [{"capability": cap, "params": best[name][1], "note": f"laddered, the top of rung {name}"}
             for name, _ in ladder if name in best]
+
+
+def _laddered(size: dict) -> bool:
+    """A model whose rungs a request can reach by its own parameters: not sized by an input's length."""
+    rule = size.get("rule") or {}
+    return bool(size.get("variants")) and rule.get("kind") not in ("input", "sum") and not rule.get("inputs")
 
 
 def generate_sample(models=MODELS, table=TABLE, fal_input=FAL_INPUT) -> dict:
@@ -420,9 +436,10 @@ def generate_sample(models=MODELS, table=TABLE, fal_input=FAL_INPUT) -> dict:
             if isinstance(size["cost"]["tier"].get("absent"), (int, float)):
                 items.append({"capability": cap, "params": _complete(
                     entry, schema, {k: v for k, v in base.items() if k != tier_param}), "note": "rated absent size"})
-        if size.get("variants") and size["rule"]["kind"] not in ("input", "sum"):
-            items.extend(_rung_items(cap, entry, schema, base))
-        elif not tier_param:
+        rungs = _rung_items(cap, entry, schema, base) if _laddered(size) else []
+        if rungs:
+            items.extend(rungs)
+        elif not tier_param:  # no rung item can be built (a text or measured length): one sized item
             note = "sized; an input length the quote cannot measure is bounded" if size["rule"]["kind"] in ("input", "sum") \
                 else f"sized ({size['rule']['kind']})"
             items.append({"capability": cap, "params": _complete(entry, schema, base), "note": note})
