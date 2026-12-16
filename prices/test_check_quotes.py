@@ -39,8 +39,11 @@ def test_the_sample_covers_the_scorecard_set():
                 "ltx-q-t2v", "flux-schnell", "chatterbox-tts", "ffmpeg-trim"):
         assert cap in caps, cap
     negatives = [(i["capability"], json.dumps(i["params"], sort_keys=True)) for i in SAMPLE["items"]
-                 if i.get("expect") == "unoffered"]
-    assert len(negatives) == 5
+                 if i.get("expect") == "unoffered" and not i.get("note", "").startswith("not offered")]
+    assert len(negatives) == 5  # tiers fal offers and the table does not rate
+    not_offered = {i["capability"] for i in SAMPLE["items"]
+                   if i.get("expect") == "unoffered" and i.get("note", "").startswith("not offered")}
+    assert not_offered == {c for c, e in TABLES["sized"].items() if e.get("offered") is False}
     assert len(SAMPLE["items"]) > 300  # generated from the whole table
     custom = [i for i in SAMPLE["items"] if isinstance(i["params"].get("image_size"), dict)
               and TABLES["sized"][i["capability"]]["size"]["rule"]["kind"] != "megapixels"]  # a tier's custom size
@@ -83,8 +86,11 @@ def test_an_unmeasured_input_length_is_priced_at_the_bound():
 
 def test_unknown_and_listed_capabilities():
     assert cq.local_quote({"capability": "no-such", "params": {}}, TABLES)["reason"] == "unknown_capability"
+    listed = cq.local_quote({"capability": "ffmpeg-concat", "params": {}}, TABLES)
+    assert listed["how"] == "listed"  # a listed-price item (no size row) keeps its listed price
     seed = cq.local_quote({"capability": "seed-audio", "params": {}}, TABLES)
-    assert seed["how"] == "listed"  # an exception model keeps its listed price
+    assert seed == {"capability": "seed-audio", "offered": False, "reason": "not_offered",
+                    "why": TABLES["sized"]["seed-audio"]["offered_why"]}  # the release refuses it (offered:false)
 
 
 def _remote(local, **change):
@@ -192,11 +198,15 @@ def test_a_different_tier_fails():
 
 
 def test_a_fal_listed_price_difference_fails_even_for_an_exception_model():
-    remote = _answers()
-    n = next(k for k, i in enumerate(SAMPLE["items"]) if i["capability"] == "seed-audio")
-    remote[n] = _remote(remote[n], cost_usd=remote[n]["cost_usd"] + 0.01)
-    assert cq.run(SAMPLE, TABLES, remote, out=io.StringIO()) == 1
+    # Every fal exception model is now retired or offered:false (E1), so the case is built: seed-audio, offered.
+    import copy
 
+    tables = copy.deepcopy(TABLES)
+    tables["sized"]["seed-audio"].pop("offered", None)
+    sample = {"items": [{"capability": "seed-audio", "params": {}}]}
+    local = cq.local_quote(sample["items"][0], tables)
+    assert local["how"] == "listed"
+    assert cq.run(sample, tables, [_remote(local, cost_usd=local["cost_usd"] + 0.01)], out=io.StringIO()) == 1
 
 def test_measured_by_the_sdk_but_bounded_here_is_not_comparable_and_does_not_fail():
     remote = _answers()
@@ -243,7 +253,8 @@ def test_a_capability_with_no_listed_price_is_refused_not_quoted_at_zero():
     for cap in ("fal-free", "tool-free"):
         assert cq.local_quote({"capability": cap}, tables) == {"capability": cap, "offered": False, "reason": "unpriced"}
     assert cq.local_quote({"capability": "tool-ok"}, tables)["offered"]
-    assert cq.local_quote({"capability": "whisper-word", "params": {}}, TABLES)["reason"] == "unpriced"
+    # whisper-word has no listed price and the release marks it offered:false: refused as not_offered, like sdk-service
+    assert cq.local_quote({"capability": "whisper-word", "params": {}}, TABLES)["reason"] == "not_offered"
 
 
 def test_three_lora_trainers_are_retired_because_fals_endpoints_are_gone():
@@ -266,8 +277,9 @@ def test_an_expect_refused_item_passes_only_when_the_sdk_refuses():
 
 
 def test_the_sample_marks_every_unpriced_cap_refused():
-    unpriced = {c for c, p in TABLES["listed"].items() if not p > 0} - set(TABLES["retired"])
-    assert unpriced == {"whisper-word"}  # LPA-855 M4: the trainers and wizper are retired (not sold, no item)
+    not_offered = {c for c, e in TABLES["sized"].items() if e.get("offered") is False}
+    unpriced = {c for c, p in TABLES["listed"].items() if not p > 0} - set(TABLES["retired"]) - not_offered
+    assert unpriced == set()  # LPA-855 M4 retired the trainers and wizper; whisper-word is offered:false (E1)
     marked = {i["capability"] for i in SAMPLE["items"] if i.get("expect") == "refused"}
     assert marked == unpriced
 

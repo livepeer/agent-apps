@@ -18,7 +18,8 @@
   {
    "capability": "bria-video-bg-remove-rt",
    "params": {},
-   "note": "exception model: its listed price"
+   "note": "not offered: cost unknown before the job runs (no provable size)",
+   "expect": "unoffered"
   },
   {
    "capability": "chatterbox-tts",
@@ -308,7 +309,8 @@
    "params": {
     "draft_cache_url": "https://example.invalid/lpa-850/input.png"
    },
-   "note": "exception model: its listed price"
+   "note": "not offered: cost unknown before the job runs (no provable size)",
+   "expect": "unoffered"
   },
   {
    "capability": "flux-3-draft-extend",
@@ -1374,7 +1376,8 @@
   {
    "capability": "gemini-text",
    "params": {},
-   "note": "exception model: its listed price"
+   "note": "not offered: cost unknown before the job runs (no provable size)",
+   "expect": "unoffered"
   },
   {
    "capability": "gemini-tts",
@@ -4634,7 +4637,8 @@
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4"
    },
-   "note": "exception model: its listed price"
+   "note": "not offered: cost unknown before the job runs (no provable size)",
+   "expect": "unoffered"
   },
   {
    "capability": "meshy-v7-i3d",
@@ -5487,7 +5491,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard."
    },
-   "note": "sized (tokens)"
+   "note": "not offered: billed by tokens; the upper bound overcharges the user (until per-job pricing)",
+   "expect": "unoffered"
   },
   {
    "capability": "nemotron-omni-audio",
@@ -5495,7 +5500,8 @@
     "audio_url": "https://example.invalid/lpa-850/input.mp3",
     "prompt": "A short sample request for the LPA-850 price scorecard."
    },
-   "note": "exception model: its listed price"
+   "note": "not offered: cost unknown before the job runs (no provable size)",
+   "expect": "unoffered"
   },
   {
    "capability": "nemotron-omni-video",
@@ -5503,7 +5509,8 @@
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4"
    },
-   "note": "exception model: its listed price"
+   "note": "not offered: cost unknown before the job runs (no provable size)",
+   "expect": "unoffered"
   },
   {
    "capability": "nemotron-omni-vision",
@@ -5511,7 +5518,8 @@
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard."
    },
-   "note": "exception model: its listed price"
+   "note": "not offered: cost unknown before the job runs (no provable size)",
+   "expect": "unoffered"
   },
   {
    "capability": "pixelcut-loop",
@@ -6302,7 +6310,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard."
    },
-   "note": "exception model: its listed price"
+   "note": "not offered: cost unknown before the job runs (no provable size)",
+   "expect": "unoffered"
   },
   {
    "capability": "seedance-25-i2v",
@@ -7571,15 +7580,16 @@
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4"
    },
-   "note": "exception model: its listed price"
+   "note": "not offered: cost unknown before the job runs (no provable size)",
+   "expect": "unoffered"
   },
   {
    "capability": "whisper-word",
    "params": {
     "audio_url": "https://example.invalid/lpa-850/input.mp3"
    },
-   "note": "no listed price: refused",
-   "expect": "refused"
+   "note": "not offered: cost unknown before the job runs (no provable size)",
+   "expect": "unoffered"
   },
   {
    "capability": "ffmpeg-trim",
