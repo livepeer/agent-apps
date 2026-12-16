@@ -907,7 +907,9 @@ def test_nano_banana_3_runs_at_its_apps_resolution_with_every_lock(name, tier):
     ({"prompt": "p", "num_images": 2}, False),
     ({"prompt": "x" * 4000}, True),
     ({"prompt": "x" * 4001}, False),
-    ({"prompt": "é" * 2001}, False),  # 4,002 UTF-8 bytes
+    ({"prompt": "é" * 2001}, True),  # 4,002 UTF-8 bytes but 2,001 characters: the guard counts characters
+    ({"prompt": "字" * 4000}, True),
+    ({"prompt": "é" * 4001}, False),
     ({"prompt": "x" * 3000, "system_prompt": "y" * 1001}, False),
     ({"prompt": "p", "video_url": "https://v"}, False),
     ({"prompt": "p", "pdf_url": "https://d"}, False),
@@ -922,6 +924,64 @@ def test_nano_banana_3_edit_refuses_what_its_price_does_not_cover(payload, ok):
     assert (refusal is None) == ok, refusal
     if refusal:
         assert refusal["code"] == "guard_refused"
+
+
+def _schema_accepts(schema: dict, payload: dict) -> bool:
+    """The keywords build_schemas.apply_guard writes (enum, type string, maxLength in characters, maxItems), checked
+    the way a JSON Schema validator checks them. Empty values are skipped, as the Agent skips them."""
+    props = schema["properties"]
+    for name, value in payload.items():
+        prop = props.get(name)
+        if prop is None or value in (None, "", []):
+            continue
+        if "enum" in prop and not any(value == e and isinstance(value, bool) == isinstance(e, bool) for e in prop["enum"]):
+            return False
+        if prop.get("type") == "string" and not isinstance(value, str):
+            return False
+        if prop.get("type") == "integer" and (isinstance(value, bool) or not isinstance(value, (int, float))
+                                              or value != int(value)):
+            return False
+        if isinstance(value, str) and len(value) > prop.get("maxLength", len(value)):
+            return False
+        if isinstance(value, list) and len(value) > prop.get("maxItems", len(value)):
+            return False
+    return True
+
+
+_GUARD_PROBES = [
+    {"prompt": "p"}, {"prompt": "x" * 4000}, {"prompt": "x" * 4001}, {"prompt": "é" * 2310},  # S38c: 4,620 bytes
+    {"prompt": "字" * 4000}, {"prompt": "字" * 4001}, {"prompt": "😀" * 4000},
+    {"prompt": "x" * 3999, "system_prompt": "y"}, {"prompt": "p", "system_prompt": ""},
+    {"prompt": "p", "num_images": 1}, {"prompt": "p", "num_images": 2}, {"prompt": "p", "num_images": 0},
+    {"prompt": "p", "num_images": 1.0}, {"prompt": "p", "num_images": True}, {"prompt": "p", "num_images": "1"},
+    {"prompt": 123}, {"prompt": ["x" * 5000]},
+    {"prompt": "p", "video_url": "https://v"}, {"prompt": "p", "pdf_url": "https://d"}, {"prompt": "p", "pdf_url": ""},
+    {"prompt": "p", "video_url": ["https://v"]},
+    {"prompt": "p", "image_urls": ["a", "b", "c", "d"]}, {"prompt": "p", "image_urls": ["a", "b", "c", "d", "e"]},
+    {"prompt": "p", "image_urls": ["a", "b", "c"], "mask_url": "m"}, {"prompt": "p", "mask_url": ""},
+    {"prompt": "p", "reference_video_urls": []}, {"prompt": "p", "reference_video_urls": ["https://r.mp4"]},
+]
+
+
+def test_every_guarded_cap_schema_refuses_what_its_guard_refuses():
+    """LPA-850 S38c: a request schemas.json accepts is never refused by the guard after payment. The schema may be
+    stricter (it cannot express a limit on two parameters together), never looser."""
+    schemas = json.loads((Path(__file__).resolve().parent.parent / "prices" / "schemas.json").read_text())["caps"]
+    cat = fal_app._load_models(str(fal_app._MODELS_DEFAULT))
+    guarded = sorted(cap for cap, meta in cat.items() if fal_app._guard(meta) and "variant" not in meta)
+    assert guarded == ["happywan-edit", "happywan-extend", "happywan-ref2v", "nano-banana-3", "nano-banana-3-edit"]
+    for cap in guarded:
+        meta, schema = cat[cap], schemas[cap]["input_schema"]
+        for probe in _GUARD_PROBES:
+            payload = {"model_id": meta["model_id"], **probe}
+            if cap.startswith("happywan") and "video_url" not in probe:
+                payload["source_url"] = "https://v.mp4"
+            if _schema_accepts(schema, probe):
+                assert fal_app.guard_refusal(meta, payload) is None, (cap, probe)
+    # the S38c prompt (4,620 bytes, above the old 4,000-byte guard) is within the 4,000-character limit, and a
+    # 4,001-character prompt is refused by the schema, before any charge
+    nb3 = schemas["nano-banana-3"]["input_schema"]["properties"]
+    assert nb3["prompt"]["maxLength"] == 4000 and nb3["system_prompt"]["maxLength"] == 0
 
 
 @pytest.mark.parametrize("cap", ["happywan-edit", "happywan-extend", "happywan-ref2v"])

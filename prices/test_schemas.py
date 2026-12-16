@@ -149,6 +149,8 @@ def test_an_untyped_source_field_gets_no_string_type():
                if not f.get("type") and not f.get("enum") and f.get("default") is None and not name.endswith("_urls")]
     assert len(untyped) > 75
     for cap, name in untyped:
+        if (MODELS.get(cap) or {}).get("guard"):
+            continue  # fal-app's guard limits it as text (apply_guard): a string
         assert "type" not in SCHEMAS[cap]["input_schema"]["properties"][name], (cap, name)
     seeded = [cap for cap, row in SCHEMAS.items() if "seed" in (row.get("input_schema") or {}).get("properties", {})]
     for cap in ["bernini-r-edit", *seeded[:5]]:
@@ -340,3 +342,40 @@ def test_unit_kind_is_the_unit_quote_bills_in():
 def test_the_lora_flag_reaches_schemas_json():
     flagged = {c for c, r in ROWS.items() if r.get("lora")}
     assert flagged and {c for c, r in SCHEMAS.items() if r.get("lora")} == flagged
+
+
+def test_the_guards_refusals_are_in_the_schema_so_the_agent_refuses_before_charge():
+    """LPA-850 S38c: fal-app's guard refused a 4,620-byte nano-banana-3 prompt after payment (paid_no_work). The
+    schema now carries every guard refusal: a request it accepts is one the guard runs (fal-app test
+    test_every_guarded_cap_schema_refuses_what_its_guard_refuses checks the agreement)."""
+    jsonschema = pytest.importorskip("jsonschema")
+    for cap in ("nano-banana-3", "nano-banana-3-edit"):
+        schema = SCHEMAS[cap]["input_schema"]
+        props = schema["properties"]
+        assert props["prompt"]["maxLength"] == 4000 and props["system_prompt"]["maxLength"] == 0, cap
+        assert props["num_images"]["enum"] == [1], cap
+        for name in ("video_url", "pdf_url"):
+            assert props[name] == {"type": "string", "maxLength": 0}, (cap, name)
+        jsonschema.validate({"prompt": "x" * 4000}, schema)
+        jsonschema.validate({"prompt": "字" * 4000}, schema)  # characters, not bytes
+        jsonschema.validate({"prompt": "p", "num_images": 1.0}, schema)  # an integer to JSON Schema; the guard runs it
+        for bad in ({"prompt": "x" * 4001}, {"prompt": "p", "system_prompt": "s"}, {"prompt": "p", "num_images": 2},
+                    {"prompt": "p", "video_url": "https://v"}, {"prompt": "p", "pdf_url": "https://d"},
+                    {"prompt": 123}, {"prompt": ["x"]}, {"prompt": "p", "num_images": 1.5}):
+            with pytest.raises(jsonschema.ValidationError):
+                jsonschema.validate(bad, schema)
+    edit = SCHEMAS["nano-banana-3-edit"]["input_schema"]["properties"]
+    assert edit["image_urls"]["maxItems"] == 4 and edit["mask_url"] == {"type": "string", "maxLength": 0}
+    for cap in ("happywan-edit", "happywan-extend", "happywan-ref2v"):
+        assert SCHEMAS[cap]["input_schema"]["properties"]["reference_video_urls"]["maxItems"] == 0, cap
+
+
+def test_a_guard_rule_without_a_schema_rule_stops_the_build():
+    with pytest.raises(SystemExit, match="no schema rule"):
+        bs.apply_guard("x", {"max_audio_seconds": 5}, {"prompt": {}})
+    with pytest.raises(SystemExit, match="does not list"):
+        bs.apply_guard("x", {"max_text_chars": {"params": ["prompt"], "max": 10}}, {})
+    props = {"prompt": {"maxLength": 50}, "image_urls": {"type": "array", "maxItems": 2}}
+    bs.apply_guard("x", {"max_text_chars": {"params": ["prompt"], "max": 100},
+                         "max_items": {"params": ["image_urls"], "max": 4}}, props)
+    assert props["prompt"]["maxLength"] == 50 and props["image_urls"]["maxItems"] == 2  # only ever tightens
