@@ -72,7 +72,7 @@ def test_offered_tiers_are_exactly_the_rated_ones_in_the_schema_too():
         unrated = [v for v in fal_enum if v not in size["offered_tiers"]]
         for value in unrated:
             assert sv.request_cost(MODELS[cap]["size"], {tier["param"]: value})[2] == sv.UNPRICED, (cap, value)
-    assert checked == 42  # LPA-855 M4: + kling-45-t2v, kling-45-i2v, happywan-t2v, happywan-i2v
+    assert checked == 47  # LPA-855 M4: + kling-45-t2v/-i2v, happywan-t2v/-i2v/-edit/-extend/-ref2v, nano-banana-3(-edit)
 
 
 @pytest.mark.parametrize("cap,unrated", [
@@ -248,7 +248,8 @@ def test_one_image_caps_refuse_two_not_run_below_cost():
     assert set(bs.COUNT_BOUND) == {
         "qwen-image-3-t2i", "qwen-image-3-edit", "cosmos-3-image", "flux-pro", "gpt-image", "gpt-image-edit",
         "grok-image-2", "grok-image-2-edit", "grok-imagine-edit", "grok-imagine-quality", "ideogram-v45",
-        "ideogram-v45-edit", "kontext-edit", "mai-image-2.5", "nano-banana", "seedream-5-lite"}
+        "ideogram-v45-edit", "kontext-edit", "mai-image-2.5", "nano-banana", "seedream-5-lite",
+        "nano-banana-3", "nano-banana-3-edit"}
     assert set(bs.COUNT_BOUND.values()) == {1}
     # flux-dev and flux-schnell are priced up to 4 images and stay unbounded.
     for cap in ("flux-dev", "flux-schnell"):
@@ -301,8 +302,8 @@ def test_unit_kind_is_the_unit_quote_bills_in():
     listed = 0
     for cap, entry in MODELS.items():
         row = ROWS[cap]
-        if "cost" not in row:
-            continue
+        if "cost" not in row or row.get("status") == "retired":
+            continue  # a retired cap is not quoted
         flat = (tables["sized"].get(cap) or {"size": {"exception": True}})["size"].get("exception")
         if flat:
             listed += 1

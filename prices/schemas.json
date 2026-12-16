@@ -1771,7 +1771,8 @@
    },
    "modality": "train",
    "output_kind": "file",
-   "status": "active"
+   "replacement": "krea-2-lora-training",
+   "status": "retired"
   },
   "flux-3-draft-enhance": {
    "input_schema": {
@@ -3023,6 +3024,7 @@
    },
    "modality": "t2i",
    "output_kind": "image",
+   "replacement": "flux-3-image-t2i",
    "size": {
     "defaults": {
      "image_size": "landscape_4_3"
@@ -3031,7 +3033,7 @@
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "megapixel"
   },
   "flux-lora-training": {
@@ -3066,7 +3068,7 @@
    },
    "modality": "train",
    "output_kind": "file",
-   "replacement": "flux-2-lora-training",
+   "replacement": "krea-2-lora-training",
    "size": {
     "defaults": {},
     "max": 1,
@@ -3115,7 +3117,7 @@
    },
    "modality": "train",
    "output_kind": "file",
-   "replacement": "flux-2-lora-training",
+   "replacement": "krea-2-lora-training",
    "status": "retired"
   },
   "flux-pro": {
@@ -3408,13 +3410,14 @@
    },
    "modality": "tts",
    "output_kind": "audio",
+   "replacement": "gemini-38-flash-tts",
    "size": {
     "defaults": {},
     "max": 5.0,
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "1000_characters"
   },
   "gemini-38-flash-tts": {
@@ -3495,7 +3498,8 @@
   "gemini-image": {
    "modality": "t2i",
    "output_kind": "image",
-   "status": "active",
+   "replacement": "nano-banana",
+   "status": "retired",
    "unit_kind": "call"
   },
   "gemini-text": {
@@ -4840,6 +4844,137 @@
    "status": "active",
    "unit_kind": "second"
   },
+  "happywan-edit": {
+   "input_schema": {
+    "properties": {
+     "audio": {
+      "default": true,
+      "type": "boolean"
+     },
+     "enable_safety_checker": {
+      "default": true,
+      "type": "boolean"
+     },
+     "prompt": {
+      "maxLength": 25000
+     },
+     "reference_audio_urls": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 10,
+      "type": "array"
+     },
+     "reference_image_urls": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 50,
+      "type": "array"
+     },
+     "reference_video_urls": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 9,
+      "type": "array"
+     },
+     "resolution": {
+      "default": "1080p",
+      "enum": [
+       "480p",
+       "720p",
+       "1080p"
+      ],
+      "type": "string"
+     },
+     "video_url": {}
+    },
+    "required": [
+     "prompt",
+     "video_url"
+    ],
+    "type": "object",
+    "x_endpoint": "alibaba/happy-wan/edit-video"
+   },
+   "modality": "edit",
+   "output_kind": "video",
+   "size": {
+    "defaults": {
+     "resolution": "1080p"
+    },
+    "max": 30,
+    "offered_tiers": [
+     "480p",
+     "720p",
+     "1080p"
+    ],
+    "tier_param": "resolution"
+   },
+   "status": "active",
+   "unit_kind": "second"
+  },
+  "happywan-extend": {
+   "input_schema": {
+    "properties": {
+     "audio": {
+      "default": true,
+      "type": "boolean"
+     },
+     "duration": {
+      "default": 5,
+      "type": "number"
+     },
+     "enable_safety_checker": {
+      "default": true,
+      "type": "boolean"
+     },
+     "prompt": {
+      "maxLength": 25000
+     },
+     "reference_video_urls": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 9,
+      "type": "array"
+     },
+     "resolution": {
+      "default": "1080p",
+      "enum": [
+       "480p",
+       "720p",
+       "1080p"
+      ],
+      "type": "string"
+     },
+     "video_url": {}
+    },
+    "required": [
+     "prompt",
+     "video_url"
+    ],
+    "type": "object",
+    "x_endpoint": "alibaba/happy-wan/extend-video"
+   },
+   "modality": "extend",
+   "output_kind": "video",
+   "size": {
+    "defaults": {
+     "duration": 5,
+     "resolution": "1080p"
+    },
+    "max": 30,
+    "offered_tiers": [
+     "480p",
+     "720p",
+     "1080p"
+    ],
+    "tier_param": "resolution"
+   },
+   "status": "active",
+   "unit_kind": "second"
+  },
   "happywan-i2v": {
    "input_schema": {
     "properties": {
@@ -4890,6 +5025,92 @@
     "x_endpoint": "alibaba/happy-wan/image-to-video"
    },
    "modality": "i2v",
+   "output_kind": "video",
+   "size": {
+    "defaults": {
+     "duration": 5,
+     "resolution": "1080p"
+    },
+    "max": 15,
+    "offered_tiers": [
+     "480p",
+     "720p",
+     "1080p"
+    ],
+    "tier_param": "resolution"
+   },
+   "status": "active",
+   "unit_kind": "second"
+  },
+  "happywan-ref2v": {
+   "input_schema": {
+    "properties": {
+     "aspect_ratio": {
+      "default": "adaptive",
+      "enum": [
+       "adaptive",
+       "21:9",
+       "16:9",
+       "4:3",
+       "1:1",
+       "3:4",
+       "9:16"
+      ],
+      "type": "string"
+     },
+     "audio": {
+      "default": true,
+      "type": "boolean"
+     },
+     "duration": {
+      "default": 5,
+      "type": "number"
+     },
+     "enable_safety_checker": {
+      "default": true,
+      "type": "boolean"
+     },
+     "prompt": {
+      "maxLength": 25000
+     },
+     "reference_audio_urls": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 10,
+      "type": "array"
+     },
+     "reference_image_urls": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 50,
+      "type": "array"
+     },
+     "reference_video_urls": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 10,
+      "type": "array"
+     },
+     "resolution": {
+      "default": "1080p",
+      "enum": [
+       "480p",
+       "720p",
+       "1080p"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "prompt"
+    ],
+    "type": "object",
+    "x_endpoint": "alibaba/happy-wan/reference-to-video"
+   },
+   "modality": "ref2v",
    "output_kind": "video",
    "size": {
     "defaults": {
@@ -5216,13 +5437,14 @@
    },
    "modality": "translate",
    "output_kind": "video",
+   "replacement": "heygen-translate-speed",
    "size": {
     "defaults": {},
     "max": 60,
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "second"
   },
   "heygen-translate-speed": {
@@ -5657,13 +5879,14 @@
    },
    "modality": "bg-remove",
    "output_kind": "image",
+   "replacement": "bg-remove",
    "size": {
     "defaults": {},
     "max": 1,
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "image"
   },
   "ideogram-v4": {
@@ -7452,13 +7675,14 @@
    },
    "modality": "t2i",
    "output_kind": "image",
+   "replacement": "krea-2-os",
    "size": {
     "defaults": {},
     "max": 1,
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "image"
   },
   "lipsync": {
@@ -8262,6 +8486,7 @@
    "lora": true,
    "modality": "a2v",
    "output_kind": "video",
+   "replacement": "ltx-q-a2v",
    "size": {
     "defaults": {
      "num_frames": 121
@@ -8270,7 +8495,7 @@
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "second"
   },
   "ltx-q-extend": {
@@ -8581,6 +8806,7 @@
    "lora": true,
    "modality": "hdr",
    "output_kind": "video",
+   "replacement": "ltx-q-hdr",
    "size": {
     "defaults": {
      "num_frames": 121
@@ -8589,7 +8815,7 @@
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "second"
   },
   "ltx-q-i2v": {
@@ -8788,6 +9014,7 @@
    "lora": true,
    "modality": "i2v",
    "output_kind": "video",
+   "replacement": "ltx-q-i2v",
    "size": {
     "defaults": {
      "num_frames": 121
@@ -8796,7 +9023,7 @@
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "second"
   },
   "ltx-q-ingredient": {
@@ -9129,6 +9356,7 @@
    "lora": true,
    "modality": "ref2v",
    "output_kind": "video",
+   "replacement": "ltx-q-ref2v",
    "size": {
     "defaults": {
      "num_frames": 121
@@ -9137,7 +9365,7 @@
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "second"
   },
   "ltx-q-t2v": {
@@ -9322,6 +9550,7 @@
    "lora": true,
    "modality": "t2v",
    "output_kind": "video",
+   "replacement": "ltx-q-t2v",
    "size": {
     "defaults": {
      "num_frames": 121
@@ -9330,7 +9559,7 @@
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "second"
   },
   "ltx-t2v": {
@@ -10392,6 +10621,273 @@
    "status": "active",
    "unit_kind": "image"
   },
+  "nano-banana-3": {
+   "input_schema": {
+    "properties": {
+     "aspect_ratio": {
+      "default": "auto",
+      "enum": [
+       "auto",
+       "21:9",
+       "16:9",
+       "3:2",
+       "4:3",
+       "5:4",
+       "1:1",
+       "4:5",
+       "3:4",
+       "2:3",
+       "9:16",
+       "4:1",
+       "1:4",
+       "8:1",
+       "1:8"
+      ],
+      "type": "string"
+     },
+     "background": {
+      "default": "auto",
+      "enum": [
+       "auto",
+       "transparent",
+       "opaque"
+      ],
+      "type": "string"
+     },
+     "enable_image_search": {
+      "default": false,
+      "type": "boolean"
+     },
+     "enable_web_search": {
+      "default": false,
+      "type": "boolean"
+     },
+     "limit_generations": {
+      "default": true,
+      "type": "boolean"
+     },
+     "num_images": {
+      "default": 1,
+      "maximum": 1,
+      "type": "number"
+     },
+     "output_format": {
+      "default": "png",
+      "enum": [
+       "jpeg",
+       "png",
+       "webp"
+      ],
+      "type": "string"
+     },
+     "prompt": {
+      "maxLength": 50000
+     },
+     "resolution": {
+      "default": "1K",
+      "enum": [
+       "1K",
+       "2K",
+       "4K",
+       "8K"
+      ],
+      "type": "string"
+     },
+     "safety_tolerance": {
+      "default": "4",
+      "enum": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ],
+      "type": "string"
+     },
+     "seed": {},
+     "sync_mode": {
+      "default": false,
+      "type": "boolean"
+     },
+     "system_prompt": {
+      "default": "",
+      "maxLength": 50000,
+      "type": "string"
+     },
+     "thinking_level": {
+      "default": "medium",
+      "enum": [
+       "minimal",
+       "medium",
+       "high"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "prompt"
+    ],
+    "type": "object",
+    "x_endpoint": "google/nano-banana-3"
+   },
+   "modality": "t2i",
+   "output_kind": "image",
+   "size": {
+    "defaults": {
+     "num_images": 1,
+     "resolution": "1K"
+    },
+    "max": 1,
+    "offered_tiers": [
+     "1K",
+     "2K",
+     "4K",
+     "8K"
+    ],
+    "tier_param": "resolution"
+   },
+   "status": "active",
+   "unit_kind": "image"
+  },
+  "nano-banana-3-edit": {
+   "input_schema": {
+    "properties": {
+     "aspect_ratio": {
+      "default": "auto",
+      "enum": [
+       "auto",
+       "21:9",
+       "16:9",
+       "3:2",
+       "4:3",
+       "5:4",
+       "1:1",
+       "4:5",
+       "3:4",
+       "2:3",
+       "9:16",
+       "4:1",
+       "1:4",
+       "8:1",
+       "1:8"
+      ],
+      "type": "string"
+     },
+     "background": {
+      "default": "auto",
+      "enum": [
+       "auto",
+       "transparent",
+       "opaque"
+      ],
+      "type": "string"
+     },
+     "enable_image_search": {
+      "default": false,
+      "type": "boolean"
+     },
+     "enable_web_search": {
+      "default": false,
+      "type": "boolean"
+     },
+     "image_urls": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "limit_generations": {
+      "default": true,
+      "type": "boolean"
+     },
+     "mask_url": {},
+     "num_images": {
+      "default": 1,
+      "maximum": 1,
+      "type": "number"
+     },
+     "output_format": {
+      "default": "png",
+      "enum": [
+       "jpeg",
+       "png",
+       "webp"
+      ],
+      "type": "string"
+     },
+     "pdf_url": {},
+     "prompt": {
+      "maxLength": 50000
+     },
+     "resolution": {
+      "default": "1K",
+      "enum": [
+       "1K",
+       "2K",
+       "4K",
+       "8K"
+      ],
+      "type": "string"
+     },
+     "safety_tolerance": {
+      "default": "4",
+      "enum": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ],
+      "type": "string"
+     },
+     "seed": {},
+     "sync_mode": {
+      "default": false,
+      "type": "boolean"
+     },
+     "system_prompt": {
+      "default": "",
+      "maxLength": 50000,
+      "type": "string"
+     },
+     "thinking_level": {
+      "default": "medium",
+      "enum": [
+       "minimal",
+       "medium",
+       "high"
+      ],
+      "type": "string"
+     },
+     "video_url": {}
+    },
+    "required": [
+     "prompt"
+    ],
+    "type": "object",
+    "x_endpoint": "google/nano-banana-3/edit"
+   },
+   "modality": "edit",
+   "output_kind": "image",
+   "size": {
+    "defaults": {
+     "num_images": 1,
+     "resolution": "1K"
+    },
+    "max": 1,
+    "offered_tiers": [
+     "1K",
+     "2K",
+     "4K",
+     "8K"
+    ],
+    "tier_param": "resolution"
+   },
+   "status": "active",
+   "unit_kind": "image"
+  },
   "nemotron-asr": {
    "input_schema": {
     "properties": {
@@ -10462,7 +10958,7 @@
    },
    "modality": "asr",
    "output_kind": "text",
-   "replacement": "wizper",
+   "replacement": "nemotron-omni-audio",
    "size": {
     "defaults": {},
     "max": 3600,
@@ -10799,13 +11295,14 @@
    },
    "modality": "bg-remove",
    "output_kind": "video",
+   "replacement": "bria-video-bg-remove",
    "size": {
     "defaults": {},
     "max": 60,
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "second"
   },
   "pixverse-i2v": {
@@ -11186,7 +11683,7 @@
    },
    "modality": "train",
    "output_kind": "file",
-   "replacement": "flux-2-lora-training",
+   "replacement": "krea-2-lora-training",
    "status": "retired"
   },
   "qwen-image-3-edit": {
@@ -13075,6 +13572,7 @@
    },
    "modality": "audio",
    "output_kind": "audio",
+   "replacement": "mirelo-sfx",
    "size": {
     "defaults": {
      "duration": 8
@@ -13083,7 +13581,7 @@
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "second"
   },
   "sonilo-t2m": {
@@ -14497,7 +14995,7 @@
    },
    "modality": "train",
    "output_kind": "file",
-   "replacement": "flux-2-lora-training",
+   "replacement": "krea-2-lora-training",
    "status": "retired"
   },
   "wan-22-t2v-lora": {
@@ -14668,7 +15166,7 @@
    },
    "modality": "train",
    "output_kind": "file",
-   "replacement": "flux-2-lora-training",
+   "replacement": "krea-2-lora-training",
    "status": "retired"
   },
   "wan-vace-outpaint": {
@@ -15010,7 +15508,8 @@
   "wizper": {
    "modality": "asr",
    "output_kind": "text",
-   "status": "active"
+   "replacement": "nemotron-omni-audio",
+   "status": "retired"
   }
  }
 }

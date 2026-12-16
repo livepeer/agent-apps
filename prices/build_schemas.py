@@ -52,7 +52,8 @@ CAPS = REPO / "caps.json"
 COUNT_BOUND = {cap: 1 for cap in (
     "qwen-image-3-t2i", "qwen-image-3-edit", "cosmos-3-image", "flux-pro", "gpt-image", "gpt-image-edit",
     "grok-image-2", "grok-image-2-edit", "grok-imagine-edit", "grok-imagine-quality", "ideogram-v45",
-    "ideogram-v45-edit", "kontext-edit", "mai-image-2.5", "nano-banana", "seedream-5-lite")}
+    "ideogram-v45-edit", "kontext-edit", "mai-image-2.5", "nano-banana", "seedream-5-lite",
+    "nano-banana-3", "nano-banana-3-edit")}
 
 # What a cap is, from its caps.json row (LPA-855), published with its schema so the sdk-service lists it and the
 # agent reads it instead of guessing from the name. unit_kind is the billing unit of its cost row.

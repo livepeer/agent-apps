@@ -23,7 +23,37 @@
      "768P"
     ]
    ],
+   "happywan-edit": [
+    [
+     10,
+     "720p"
+    ],
+    [
+     12,
+     "1080p"
+    ]
+   ],
+   "happywan-extend": [
+    [
+     10,
+     "720p"
+    ],
+    [
+     12,
+     "1080p"
+    ]
+   ],
    "happywan-i2v": [
+    [
+     5,
+     "720p"
+    ],
+    [
+     12,
+     "1080p"
+    ]
+   ],
+   "happywan-ref2v": [
     [
      5,
      "720p"
@@ -175,6 +205,40 @@
     [
      18,
      null
+    ]
+   ],
+   "nano-banana-3": [
+    [
+     1,
+     "2K",
+     "2k"
+    ],
+    [
+     1,
+     "4K",
+     "4k"
+    ],
+    [
+     1,
+     "8K",
+     "8k"
+    ]
+   ],
+   "nano-banana-3-edit": [
+    [
+     1,
+     "2K",
+     "2k"
+    ],
+    [
+     1,
+     "4K",
+     "4k"
+    ],
+    [
+     1,
+     "8K",
+     "8k"
     ]
    ],
    "pixverse-transition": [
@@ -1844,7 +1908,166 @@
     }
    ]
   },
+  "happywan-edit": {
+   "unit": "second",
+   "basis": "provider_published",
+   "catalogue_per_call_usd": 0.2,
+   "rule": {
+    "kind": "sum",
+    "inputs": [
+     "video_url"
+    ],
+    "input_unit": "seconds",
+    "output_follows": "video_url"
+   },
+   "cost": {
+    "tier": {
+     "param": "resolution",
+     "rates": {
+      "480p": 0.05,
+      "720p": 0.1,
+      "1080p": 0.2
+     }
+    }
+   },
+   "defaults": {
+    "resolution": "1080p"
+   },
+   "max": 30,
+   "max_why": "a 15 s source (one shot, creative rule) and its 15 s edit; fal allows 45 s of input",
+   "base": {
+    "rule": "catalogue smallest call",
+    "price": 0.2
+   },
+   "apps": [
+    {
+     "label": "720p10s",
+     "quantity": 10.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "1080p12s",
+     "quantity": 12.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
+     "label": "1080p21s",
+     "quantity": 21.0,
+     "args": {}
+    }
+   ]
+  },
+  "happywan-extend": {
+   "unit": "second",
+   "basis": "provider_published",
+   "catalogue_per_call_usd": 0.2,
+   "rule": {
+    "kind": "sum",
+    "inputs": [
+     "video_url"
+    ],
+    "input_unit": "seconds",
+    "param": "duration",
+    "default": 5
+   },
+   "cost": {
+    "tier": {
+     "param": "resolution",
+     "rates": {
+      "480p": 0.05,
+      "720p": 0.1,
+      "1080p": 0.2
+     }
+    }
+   },
+   "defaults": {
+    "duration": 5,
+    "resolution": "1080p"
+   },
+   "max": 30,
+   "max_why": "a 15 s source plus a 15 s new segment (one shot each, creative rule)",
+   "base": {
+    "rule": "catalogue smallest call",
+    "price": 0.2
+   },
+   "apps": [
+    {
+     "label": "720p10s",
+     "quantity": 10.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "1080p12s",
+     "quantity": 12.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
+     "label": "1080p21s",
+     "quantity": 21.0,
+     "args": {}
+    }
+   ]
+  },
   "happywan-i2v": {
+   "unit": "second",
+   "basis": "provider_published",
+   "catalogue_per_call_usd": 0.1,
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 5
+   },
+   "cost": {
+    "tier": {
+     "param": "resolution",
+     "rates": {
+      "480p": 0.05,
+      "720p": 0.1,
+      "1080p": 0.2
+     }
+    }
+   },
+   "defaults": {
+    "duration": 5,
+    "resolution": "1080p"
+   },
+   "max": 15,
+   "max_why": "one shot is 3-15 s (creative rule); fal allows 45 s",
+   "base": {
+    "rule": "catalogue smallest call",
+    "price": 0.1
+   },
+   "apps": [
+    {
+     "label": "720p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "1080p12s",
+     "quantity": 12.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
+     "label": "1080p15s",
+     "quantity": 15.0,
+     "args": {}
+    }
+   ]
+  },
+  "happywan-ref2v": {
    "unit": "second",
    "basis": "provider_published",
    "catalogue_per_call_usd": 0.1,
@@ -4003,6 +4226,114 @@
     "price": 0.08
    },
    "apps": []
+  },
+  "nano-banana-3": {
+   "unit": "image",
+   "basis": "provider_published",
+   "catalogue_per_call_usd": 0.065,
+   "max_count": 1,
+   "rule": {
+    "kind": "count",
+    "default_num_images": 1
+   },
+   "cost": {
+    "tier": {
+     "param": "resolution",
+     "rates": {
+      "1K": 0.065,
+      "2K": 0.084,
+      "4K": 0.159,
+      "8K": 0.425
+     }
+    }
+   },
+   "defaults": {
+    "num_images": 1,
+    "resolution": "1K"
+   },
+   "max": 1,
+   "max_why": "num_images above 1 has no traffic in 30 days; refused rather than priced at 2-4x for every job",
+   "base": {
+    "rule": "catalogue smallest call",
+    "price": 0.065
+   },
+   "apps": [
+    {
+     "label": "2k",
+     "quantity": 1.0,
+     "args": {
+      "resolution": "2K"
+     }
+    },
+    {
+     "label": "4k",
+     "quantity": 1.0,
+     "args": {
+      "resolution": "4K"
+     }
+    },
+    {
+     "label": "8k",
+     "quantity": 1.0,
+     "args": {
+      "resolution": "8K"
+     }
+    }
+   ]
+  },
+  "nano-banana-3-edit": {
+   "unit": "image",
+   "basis": "provider_published",
+   "catalogue_per_call_usd": 0.077,
+   "max_count": 1,
+   "rule": {
+    "kind": "count",
+    "default_num_images": 1
+   },
+   "cost": {
+    "tier": {
+     "param": "resolution",
+     "rates": {
+      "1K": 0.077,
+      "2K": 0.097,
+      "4K": 0.171,
+      "8K": 0.438
+     }
+    }
+   },
+   "defaults": {
+    "num_images": 1,
+    "resolution": "1K"
+   },
+   "max": 1,
+   "max_why": "num_images above 1 has no traffic in 30 days; refused rather than priced at 2-4x for every job",
+   "base": {
+    "rule": "catalogue smallest call",
+    "price": 0.077
+   },
+   "apps": [
+    {
+     "label": "2k",
+     "quantity": 1.0,
+     "args": {
+      "resolution": "2K"
+     }
+    },
+    {
+     "label": "4k",
+     "quantity": 1.0,
+     "args": {
+      "resolution": "4K"
+     }
+    },
+    {
+     "label": "8k",
+     "quantity": 1.0,
+     "args": {
+      "resolution": "8K"
+     }
+    }
+   ]
   },
   "nemotron-asr": {
    "unit": "second",

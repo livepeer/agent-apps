@@ -161,7 +161,7 @@ def test_the_generated_sample_covers_every_model_tier_and_rung():
             sent = {i["params"].get(tier["param"]) for i in items if i["capability"] == cap and i.get("expect") is None
                     and not isinstance(i["params"].get(tier["param"]), dict)}
             assert {str(v).lower() for v in tier["rates"]} <= {str(v).lower() for v in sent}, cap
-        if size.get("variants") and size["rule"]["kind"] != "input":
+        if size.get("variants") and size["rule"]["kind"] not in ("input", "sum"):
             rungs = {i["note"].rsplit(" ", 1)[-1] for i in items if i["capability"] == cap and "rung" in i["note"]}
             # every variant rung; the base rung too unless no request fal accepts lands on it. ltx-25-t2v-fast: its
             # shortest duration, 720p 6 s, costs more than the base price. seedance-25-t2v/i2v/ref2v: 480p 4 s costs
@@ -243,7 +243,7 @@ def test_a_capability_with_no_listed_price_is_refused_not_quoted_at_zero():
     for cap in ("fal-free", "tool-free"):
         assert cq.local_quote({"capability": cap}, tables) == {"capability": cap, "offered": False, "reason": "unpriced"}
     assert cq.local_quote({"capability": "tool-ok"}, tables)["offered"]
-    assert cq.local_quote({"capability": "wizper", "params": {}}, TABLES)["reason"] == "unpriced"
+    assert cq.local_quote({"capability": "whisper-word", "params": {}}, TABLES)["reason"] == "unpriced"
 
 
 def test_three_lora_trainers_are_retired_because_fals_endpoints_are_gone():
@@ -256,7 +256,7 @@ def test_three_lora_trainers_are_retired_because_fals_endpoints_are_gone():
 
 
 def test_an_expect_refused_item_passes_only_when_the_sdk_refuses():
-    item = {"capability": "wizper", "params": {}, "expect": "refused"}
+    item = {"capability": "whisper-word", "params": {}, "expect": "refused"}
     local = cq.local_quote(item, TABLES)
     assert cq.compare(item, local, None, strict_listed=False) == ([], [])
     refused = {"capability": item["capability"], "offered": False, "reason": "unpriced"}
@@ -267,7 +267,7 @@ def test_an_expect_refused_item_passes_only_when_the_sdk_refuses():
 
 def test_the_sample_marks_every_unpriced_cap_refused():
     unpriced = {c for c, p in TABLES["listed"].items() if not p > 0} - set(TABLES["retired"])
-    assert unpriced >= {"flux-2-lora-training", "wizper", "whisper-word"}  # retired caps are not sold: no item
+    assert unpriced == {"whisper-word"}  # LPA-855 M4: the trainers and wizper are retired (not sold, no item)
     marked = {i["capability"] for i in SAMPLE["items"] if i.get("expect") == "refused"}
     assert marked == unpriced
 
@@ -400,7 +400,7 @@ def test_offline_passes_on_every_item_under_all_and_the_prod_list(selection):
     out = io.StringIO()
     tables = cq.load_tables(size_variants=cq.parse_size_variants(selection))
     assert cq.run(SAMPLE, tables, None, out=out) == 0, out.getvalue()
-    assert "offline: 304 items, 0 failed" in out.getvalue()
+    assert "offline: 318 items, 0 failed" in out.getvalue()
     assert cq.main(["--offline", "--size-variants", selection]) == 0
     rows = _rows(out.getvalue())
     assert all(r["local"]["charge_usd"] > 0 and r["local"]["app"] for r in rows if r["local"]["offered"])

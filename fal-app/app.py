@@ -209,7 +209,7 @@ MAIN_SIZES_FILE = pathlib.Path(__file__).with_name("lcc-main-sizes.json")
 def never_runs_on_lcc(size: dict, variant: dict) -> bool:
     """A variant new in phase 2 whose size is an input file's length: an LCC host cannot measure it, so main's check
     refuses every request. It is not listed or registered there (runtime-app/generate.py applies the same rule)."""
-    return (size.get("rule") or {}).get("kind") == "input" and "phase1_max" not in variant
+    return (size.get("rule") or {}).get("kind") in ("input", "sum") and "phase1_max" not in variant
 
 
 def legacy_maxes(size: dict) -> dict[str, float]:
@@ -523,6 +523,166 @@ def is_trainer(model_id: str) -> bool:
 QUEUE_POLL_INTERVAL_S = 1.0
 
 
+# LPA-855 M4: a cap whose fal cost has no per-request bound in its arguments alone (Nano Banana 3 bills tokens; HappyWan
+# bills extra reference videos) carries a `guard` in models.json. Each key closes one way a job could cost more than
+# the app it runs on is paid (owner: never under pay a host, never over charge a user):
+#   app_tier           the tier parameter is set to the app's own value (the base app: fal's default; a variant: the
+#                      dearest tier its price covers), so a job never renders a dearer tier than it paid for
+#   require            {param: value}: any other value is refused (e.g. num_images 1)
+#   reject             parameters that must be absent (billed media the price does not cover)
+#   max_text_bytes     {params, max}: the UTF-8 bytes of these text parameters together
+#   max_items          {params, max}: the URLs in these parameters together (references plus mask)
+#   one_output         log an alert when fal returns other than one image
+#   poll_after_timeout after the client deadline, keep polling the SAME request id (never resubmit) for
+#                      FAL_POLL_AFTER_TIMEOUT_S
+#   cost_alert         {ratio, usd_per_million_tokens}: log each job's fal cost next to the app price; alert above
+#                      ratio x price
+FAL_POLL_AFTER_TIMEOUT_S = float(os.getenv("FAL_POLL_AFTER_TIMEOUT_S", "600"))
+
+
+def _guard(meta: dict | None) -> dict:
+    g = (meta or {}).get("guard")
+    return g if isinstance(g, dict) else {}
+
+
+def app_tier(meta: dict | None) -> tuple[str, Any] | None:
+    """(tier parameter, the app's own value) for a guard with `app_tier`, else None."""
+    param = _guard(meta).get("app_tier")
+    size = (meta or {}).get("size")
+    if not isinstance(param, str) or not isinstance(size, dict):
+        return None
+    rates = (((size.get("cost") or {}).get("tier") or {}).get("rates")) or {}
+    if not meta.get("variant"):
+        return param, (size.get("defaults") or {}).get(param)
+    price = float(meta.get("price") or 0.0)
+    covered = [(rate, value) for value, rate in rates.items() if size_variants.covers(price, float(rate))]
+    if not covered:
+        return param, (size.get("defaults") or {}).get(param)
+    return param, max(covered, key=lambda c: c[0])[1]
+
+
+def _urls(value: Any) -> int:
+    if isinstance(value, str):
+        return 1 if value else 0
+    if isinstance(value, list):
+        return len(value)
+    return 0 if value is None else 1
+
+
+def guard_refusal(meta: dict, payload: dict) -> dict | None:
+    """None when the job may run; else the 422 body (refused before fal: nothing is billed)."""
+    guard = _guard(meta)
+    if not guard:
+        return None
+    args = fal_input(payload, meta)
+    why = None
+    for name in guard.get("reject") or []:
+        if args.get(name) not in (None, "", []):
+            why = f"{name} is not offered on this capability"
+            break
+    if why is None:
+        for name, want in (guard.get("require") or {}).items():
+            got = args.get(name, want)
+            if got != want or type(got) is not type(want):
+                why = f"{name} must be {want!r}"
+                break
+    limit = guard.get("max_text_bytes")
+    if why is None and isinstance(limit, dict):
+        size = 0
+        for name in limit.get("params") or []:
+            value = args.get(name)
+            if value is None:
+                continue
+            if not isinstance(value, str):
+                why = f"{name} must be text"
+                break
+            size += len(value.encode("utf-8"))
+        if why is None and size > int(limit["max"]):
+            why = f"the text is {size} bytes, above {int(limit['max'])}"
+    limit = guard.get("max_items")
+    if why is None and isinstance(limit, dict):
+        count = sum(_urls(args.get(name)) for name in limit.get("params") or [])
+        if count > int(limit["max"]):
+            why = f"{count} reference images and masks, above {int(limit['max'])}"
+    if why is None:
+        return None
+    log.info("guard refused model=%s reason=%s", meta.get("model_id"), why)
+    return {"error": f"request refused before it reached the provider: {why}", "model_id": meta.get("model_id"),
+            "code": "guard_refused", "reason": why}
+
+
+class GuardRefused(web.HTTPClientError):
+    status_code = 422
+
+
+def guarded_cost(guard: dict, result: Any) -> float | None:
+    """fal's cost of one job: its reported cost, else usage tokens x the guard's rates. None when neither is given.
+    Output tokens not reported as text are priced at the image rate (the dearest): an upper bound."""
+    if not isinstance(result, dict):
+        return None
+    for key in ("cost_usd", "cost"):
+        value = result.get(key)
+        if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value):
+            return float(value)
+    usage = result.get("usage")
+    rates = (guard.get("cost_alert") or {}).get("usd_per_million_tokens") or {}
+    if not isinstance(usage, dict) or not rates:
+        return None
+
+    def n(*keys):
+        return sum(usage[k] for k in keys if isinstance(usage.get(k), int) and not isinstance(usage.get(k), bool))
+
+    inputs = n("input_tokens", "prompt_tokens")
+    output = n("output_tokens", "completion_tokens")
+    text = n("output_text_tokens", "text_tokens") + n("reasoning_tokens", "thinking_tokens", "thoughts_tokens")
+    image = n("output_image_tokens", "image_tokens")
+    if not (inputs or output or text or image):
+        return None
+    if not image:
+        image = max(0, output - n("output_text_tokens", "text_tokens"))
+    cost = (inputs * float(rates.get("input", 0)) + text * float(rates.get("output_text", 0))
+            + image * float(rates.get("output_image", 0))) / 1e6
+    return cost if math.isfinite(cost) else None
+
+
+def _images(result: Any) -> int | None:
+    if not isinstance(result, dict):
+        return None
+    images = result.get("images")
+    if isinstance(images, list):
+        return len(images)
+    return 1 if result.get("image") else None
+
+
+def log_guarded_job(meta: dict, model_id: str, request_id: Any, result: Any) -> None:
+    """The per-job check of a guarded cap: one `fal_job_cost` line (cost beside the app price), an alert above
+    cost_alert.ratio x price, and an alert when one_output gets other than one image. Never fails a job."""
+    guard = _guard(meta)
+    if not guard:
+        return
+    try:
+        price = float(meta.get("price") or 0.0)
+        if guard.get("one_output"):
+            count = _images(result)
+            if count != 1:
+                log.error("%s", json.dumps({"event": "fal_guard_output_count", "model_id": model_id,
+                                            "fal_request_id": request_id, "images": count}))
+        alert = guard.get("cost_alert")
+        if not isinstance(alert, dict):
+            return
+        cost = guarded_cost(guard, result)
+        line = {"event": "fal_job_cost", "model_id": model_id, "fal_request_id": request_id, "price": price,
+                "cost": cost, "tier": (app_tier(meta) or (None, None))[1]}
+        if cost is None:
+            log.warning("%s", json.dumps({**line, "event": "fal_job_cost_unknown"}))
+        elif cost > float(alert.get("ratio", 0.8)) * price:
+            log.error("%s", json.dumps({**line, "event": "fal_cost_alert", "ratio": round(cost / price, 4) if price else None}))
+        else:
+            log.info("%s", json.dumps(line))
+    except Exception:  # noqa: BLE001 - a log line never fails a job
+        log.exception("guarded job line for %s could not be written", model_id)
+
+
 def build_input(payload: dict[str, Any], meta: dict[str, Any] | None = None) -> dict[str, Any]:
     """Normalize a storyboard payload into fal `arguments` (pure, unit-testable).
 
@@ -562,6 +722,17 @@ def build_input(payload: dict[str, Any], meta: dict[str, Any] | None = None) -> 
         # LPA-819: fal's default for every priced parameter the request leaves out, sent explicitly, so fal renders
         # exactly what was priced (each injected value is fal's schema default; a CI test checks it).
         args = size_variants.inject_defaults(meta["size"], args)
+    return args
+
+
+def fal_input(payload: dict[str, Any], meta: dict[str, Any] | None = None) -> dict[str, Any]:
+    """The arguments a job sends: build_input (kept byte for byte as the fleet's), then the guard's `app_tier`: the
+    app's own tier, never the caller's (LPA-855). The size check prices the caller's tier, so a dearer one is refused
+    on a variant before this ever applies."""
+    args = build_input(payload, meta)
+    tier = app_tier(meta)
+    if tier is not None and tier[1] is not None:
+        args[tier[0]] = tier[1]
     return args
 
 
@@ -1031,6 +1202,22 @@ class FalJob:
                 return
             log.warning("Fal cancellation failed for session %s", self.session_id, exc_info=True)
 
+    async def _poll_after_timeout(self, model_id, deadline):
+        """A guarded cap's result after the client deadline: the SAME fal request, polled for up to
+        FAL_POLL_AFTER_TIMEOUT_S more (a resubmit would bill twice). None when not guarded, not a timeout, or still
+        not done."""
+        if not _guard(self.meta).get("poll_after_timeout") or self.handle is None or not deadline.expired():
+            return None
+        request_id = getattr(self.handle, "request_id", None)
+        log.warning("Fal request %s for session %s passed the client deadline; polling the same request", request_id,
+                    self.session_id)
+        try:
+            return await asyncio.wait_for(self.handle.get(interval=QUEUE_POLL_INTERVAL_S), FAL_POLL_AFTER_TIMEOUT_S)
+        except Exception:  # noqa: BLE001 - the original timeout is reported
+            log.warning("Fal request %s for session %s did not finish while polled after the deadline", request_id,
+                        self.session_id, exc_info=True)
+            return None
+
     async def run(self, payload, report_progress):
         model_id = payload["model_id"]
         start_timeout = start_timeout_for(model_id, self.meta)
@@ -1040,7 +1227,7 @@ class FalJob:
         failure = None
         try:
             self.submission = asyncio.create_task(fal_client.submit_async(
-                model_id, arguments=build_input(payload, self.meta), start_timeout=start_timeout,
+                model_id, arguments=fal_input(payload, self.meta), start_timeout=start_timeout,
                 headers=dict(OBJECT_LIFECYCLE_HEADERS),
             ))
             async with deadline:
@@ -1072,12 +1259,22 @@ class FalJob:
                 result = await handle.get(interval=QUEUE_POLL_INTERVAL_S)
                 self.provider_finished = True
                 log_billed(model_id, self, result=result)
+                log_guarded_job(self.meta, model_id, getattr(handle, "request_id", None), result)
                 if isinstance(result, bytes):
                     return Result(200, result, "application/octet-stream")
                 result = build_response(model_id, result)
                 status = response_status(result)
         except Exception as exc:
             failure = exc
+            late_result = await self._poll_after_timeout(model_id, deadline)
+            if late_result is not None:
+                self.provider_finished = True
+                log_billed(model_id, self, result=late_result)
+                log_guarded_job(self.meta, model_id, getattr(self.handle, "request_id", None), late_result)
+                if isinstance(late_result, bytes):
+                    return Result(200, late_result, "application/octet-stream")
+                result = build_response(model_id, late_result)
+                return Result(response_status(result), result)
             if deadline.expired():
                 request_id = getattr(self.handle, "request_id", None)
                 label = f"Request {request_id}" if request_id else "Request"
@@ -1141,6 +1338,8 @@ def add_fal_routes(app, sessions, route=None):
             raise web.HTTPBadRequest(text="model_id is required")
         if backend.meta.get("model_id") and payload["model_id"] != backend.meta["model_id"]:
             raise web.HTTPBadRequest(text="model_id does not match the reserved offering")
+        if (refusal := guard_refusal(backend.meta, payload)) is not None:
+            raise GuardRefused(text=json.dumps(refusal), content_type="application/json")
         if (refusal := size_check(backend.meta, payload)) is not None:
             raise SizeAboveVariant(text=json.dumps(refusal), content_type="application/json")
 

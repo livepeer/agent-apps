@@ -78,7 +78,10 @@ def test_lcc_base_apps_are_never_checked_and_get_no_fal_defaults():
 
 
 NEVER_ON_LCC = {"lipsync--6s", "lipsync--31s", "talking-head--6s", "talking-head--26s",
-                "h3-max-recast--768p5s", "h3-max-recast--768p14s"}
+                "h3-max-recast--768p5s", "h3-max-recast--768p14s",
+                # LPA-855 M4: sized by the source video's seconds plus the output's (rule `sum`)
+                "happywan-edit--720p10s", "happywan-edit--1080p12s", "happywan-edit--1080p21s",
+                "happywan-extend--720p10s", "happywan-extend--1080p12s", "happywan-extend--1080p21s"}
 
 
 def test_new_input_length_variants_are_not_served_on_lcc():

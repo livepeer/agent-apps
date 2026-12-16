@@ -1,7 +1,7 @@
 {
  "_what": "Every /apps/oN number ever given, per kind, and the high-water `next` (append only; LPA-850). route_table.py --check fails if routes.json drops, changes or swaps one of these, or lowers next. Only route_table.py --pin writes it, after a new app got its number.",
  "next": {
-  "fal": 302,
+  "fal": 316,
   "tools": 18,
   "daydream": 1,
   "daydream-livepeer": 1
@@ -308,7 +308,21 @@
   "storyboard/fal-kling-45-i2v--1080p15s": 298,
   "storyboard/fal-kling-45-t2v": 299,
   "storyboard/fal-kling-45-t2v--480p15s": 300,
-  "storyboard/fal-kling-45-t2v--1080p15s": 301
+  "storyboard/fal-kling-45-t2v--1080p15s": 301,
+  "storyboard/fal-happywan-edit": 302,
+  "storyboard/fal-happywan-extend": 303,
+  "storyboard/fal-happywan-ref2v": 304,
+  "storyboard/fal-happywan-ref2v--720p5s": 305,
+  "storyboard/fal-happywan-ref2v--1080p12s": 306,
+  "storyboard/fal-happywan-ref2v--1080p15s": 307,
+  "storyboard/fal-nano-banana-3": 308,
+  "storyboard/fal-nano-banana-3--2k": 309,
+  "storyboard/fal-nano-banana-3--4k": 310,
+  "storyboard/fal-nano-banana-3--8k": 311,
+  "storyboard/fal-nano-banana-3-edit": 312,
+  "storyboard/fal-nano-banana-3-edit--2k": 313,
+  "storyboard/fal-nano-banana-3-edit--4k": 314,
+  "storyboard/fal-nano-banana-3-edit--8k": 315
  },
  "tools": {
   "ffmpeg-audio-arrange": 0,

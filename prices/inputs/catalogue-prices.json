@@ -1985,6 +1985,26 @@
       "default_quantity": 5.0625,
       "default_per_call_usd": 0.2025
     },
+    "happywan-edit": {
+      "per_call_usd": 0.2,
+      "cost_basis": "provider_published",
+      "unit_usd": 0.05,
+      "unit": "second",
+      "min_quantity": 4.0,
+      "default_quantity": 10.0,
+      "default_per_call_usd": 0.5,
+      "cost_source": "fal.ai/models/alibaba/happy-wan/edit-video (2026-12-16): \"Billing includes the edited output, source video, and any additional reference video, all charged at the output resolution: $0.05/sec at 480p, $0.10/sec at 720p, and $0.20/sec at 1080p.\" List rate; the 50% offer to 2027-01-14 is not used. Billed seconds = source + output (output = source length); extra reference videos refused"
+    },
+    "happywan-extend": {
+      "per_call_usd": 0.2,
+      "cost_basis": "provider_published",
+      "unit_usd": 0.05,
+      "unit": "second",
+      "min_quantity": 4.0,
+      "default_quantity": 10.0,
+      "default_per_call_usd": 0.5,
+      "cost_source": "fal.ai/models/alibaba/happy-wan/extend-video (2026-12-16): \"Billing includes the new segment, source video, and any additional reference video, all charged at the output resolution: $0.05/sec at 480p, $0.10/sec at 720p, and $0.20/sec at 1080p.\" List rate; the 50% offer to 2027-01-14 is not used. Billed seconds = source + duration; extra reference videos refused"
+    },
     "happywan-i2v": {
       "per_call_usd": 0.1,
       "cost_basis": "provider_published",
@@ -1996,7 +2016,18 @@
       "tier": "480p",
       "min_request": {
         "duration": 2
-      }
+      },
+      "cost_source": "fal.ai/models/alibaba/happy-wan/image-to-video (2026-12-16): \"$0.05 at 480p, $0.10 at 720p, and $0.20 at 1080p\" per second of video generated. List rate; the 50% offer to 2027-01-14 is not used"
+    },
+    "happywan-ref2v": {
+      "per_call_usd": 0.1,
+      "cost_basis": "provider_published",
+      "unit_usd": 0.05,
+      "unit": "second",
+      "min_quantity": 2.0,
+      "default_quantity": 5.0,
+      "default_per_call_usd": 0.25,
+      "cost_source": "fal.ai/models/alibaba/happy-wan/reference-to-video (2026-12-16): \"Billing includes generated video and input reference-video duration, both charged at the output resolution: $0.05/sec at 480p, $0.10/sec at 720p, and $0.20/sec at 1080p. Reference images and audio incur no additional charge.\" List rate; the 50% offer is not used. Reference videos refused, so billed seconds = duration"
     },
     "happywan-t2v": {
       "per_call_usd": 0.1,
@@ -2009,7 +2040,8 @@
       "tier": "480p",
       "min_request": {
         "duration": 2
-      }
+      },
+      "cost_source": "fal.ai/models/alibaba/happy-wan/text-to-video (2026-12-16): \"$0.05 at 480p, $0.10 at 720p, and $0.20 at 1080p\" per second of video generated. List rate; the 50% offer to 2027-01-14 is not used"
     },
     "kling-45-i2v": {
       "per_call_usd": 0.147,
@@ -2022,7 +2054,8 @@
       "tier": "480p",
       "min_request": {
         "duration": 3
-      }
+      },
+      "cost_source": "fal.ai/models/kling/v4.5-preview/image-to-video (2026-12-16): \"Each second of output costs $0.049 at 480p (Draft Mode) and $0.197 at 1080p.\""
     },
     "kling-45-t2v": {
       "per_call_usd": 0.147,
@@ -2035,7 +2068,28 @@
       "tier": "480p",
       "min_request": {
         "duration": 3
-      }
+      },
+      "cost_source": "fal.ai/models/kling/v4.5-preview/text-to-video (2026-12-16): \"Each second of output costs $0.049 at 480p (Draft Mode) and $0.197 at 1080p.\""
+    },
+    "nano-banana-3": {
+      "per_call_usd": 0.065,
+      "cost_basis": "provider_published",
+      "unit_usd": 0.065,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.065,
+      "cost_source": "fal.ai/models/google/nano-banana-3 (2026-12-16): \"Input text and image tokens cost $1.764 per million tokens, output text and reasoning tokens cost $8.823 per million tokens, and output image tokens cost $35.294 per million tokens.\" fal publishes no per-image price: the per-resolution cost is the owner-approved PROVISIONAL bound of nano-banana-3-design.md (I(res) + 4,000-byte prompt + 2x text/reasoning at thinking_level minimal; edit adds 4 references), to be replaced by the staging measurement"
+    },
+    "nano-banana-3-edit": {
+      "per_call_usd": 0.077,
+      "cost_basis": "provider_published",
+      "unit_usd": 0.077,
+      "unit": "image",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 0.077,
+      "cost_source": "fal.ai/models/google/nano-banana-3 (2026-12-16): \"Input text and image tokens cost $1.764 per million tokens, output text and reasoning tokens cost $8.823 per million tokens, and output image tokens cost $35.294 per million tokens.\" fal publishes no per-image price: the per-resolution cost is the owner-approved PROVISIONAL bound of nano-banana-3-design.md (I(res) + 4,000-byte prompt + 2x text/reasoning at thinking_level minimal; edit adds 4 references), to be replaced by the staging measurement"
     }
   },
   "unpriced": {

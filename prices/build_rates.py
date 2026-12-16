@@ -70,6 +70,14 @@ LADDERS: dict[str, list[tuple]] = {
     "happywan-t2v": [(5, "720p"), (12, "1080p")],
     "kling-45-i2v": [(15, "480p")],
     "kling-45-t2v": [(15, "480p")],
+    # Billed seconds = the source video's (and, for edit, the output's, as long as the source) plus the new segment:
+    # the quantity is the SUM (size_variants rule `sum`). Same steps as happywan-t2v, on the billed total.
+    "happywan-edit": [(10, "720p"), (12, "1080p")],
+    "happywan-extend": [(10, "720p"), (12, "1080p")],
+    "happywan-ref2v": [(5, "720p"), (12, "1080p")],
+    # Nano Banana 3: one app per resolution (owner design 2026-12-16), the 8K top rung added by _ladder.
+    "nano-banana-3": [(1, "2K", "2k"), (1, "4K", "4k"), (1, "8K", "8k")],
+    "nano-banana-3-edit": [(1, "2K", "2k"), (1, "4K", "4k"), (1, "8K", "8k")],
     "seedance-25-i2v": [(5, "480p"), (4, "720p"), (5, "720p"), (6, "720p")],
     "kling-o3-i2v": [(5, None), (6, None), (8, None), (10, None)],
     "seedance-25-t2v": [(4, "720p"), (6, "720p")],
@@ -126,6 +134,13 @@ INPUT_SECONDS = {
     "veed-clean-audio": ["audio_url"],
     "mirelo-sfx-inpaint": ["audio_url"],
 }
+# Models billed for their input video's seconds PLUS their output's (fal: "Billing includes the edited output, source
+# video, and any additional reference video"): (inputs, output_follows). Extra reference videos are refused by
+# fal-app (guard `reject`), so only the source is measured; an edit's output is as long as its source.
+SUM_SECONDS = {
+    "happywan-edit": (["video_url"], "video_url"),
+    "happywan-extend": (["video_url"], None),
+}
 # Models with their own size parameter whose output may also follow an input: sized by the larger of the two.
 ALSO_INPUT = {
     "sonilo-v2m": ["video_url"],
@@ -160,6 +175,10 @@ CHOSEN_MAX = {
     "happywan-t2v": (15, "one shot is 3-15 s (creative rule); fal allows 45 s"),
     "kling-45-i2v": (15, "one shot is 3-15 s (creative rule); fal allows 45 s"),
     "kling-45-t2v": (15, "one shot is 3-15 s (creative rule); fal allows 45 s"),
+    "happywan-ref2v": (15, "one shot is 3-15 s (creative rule); fal allows 45 s"),
+    # billed seconds: source plus output
+    "happywan-edit": (30, "a 15 s source (one shot, creative rule) and its 15 s edit; fal allows 45 s of input"),
+    "happywan-extend": (30, "a 15 s source plus a 15 s new segment (one shot each, creative rule)"),
     "grok-imagine-lite-i2v": (15, "one shot is 3-15 s (creative rule); 30-day max 15 s"),
     "grok-imagine-lite-t2v": (15, "one shot is 3-15 s (creative rule)"),
     "grok-imagine-video": (15, "one shot is 3-15 s (creative rule)"),
@@ -306,6 +325,18 @@ def _model(cap: str, entry: dict, row: dict, agent: dict, schema: dict) -> dict:
     if unit in ("second", "audio_seconds"):
         if cap in INPUT_SECONDS:
             rule = {"kind": "input", "inputs": INPUT_SECONDS[cap], "input_unit": "seconds"}
+            limit, why = CHOSEN_MAX[cap]
+        elif cap in SUM_SECONDS:
+            inputs, follows = SUM_SECONDS[cap]
+            rule = {"kind": "sum", "inputs": inputs, "input_unit": "seconds"}
+            found = _duration_rule(cap, fields, row)
+            if found is not None:
+                rule["param"] = found[0]["param"]
+                if "default" in found[0]:
+                    rule["default"] = found[0]["default"]
+                    defaults[rule["param"]] = rule["default"]
+            if follows:
+                rule["output_follows"] = follows
             limit, why = CHOSEN_MAX[cap]
         elif (found := _duration_rule(cap, fields, row)) is not None:
             rule, limit, why = found
@@ -518,7 +549,7 @@ def _job_name(rec: dict, q: float, args: dict) -> str:
         rec["cost"].get("per_item") and args.get(rec["cost"]["per_item"]["param"])
     ):
         return ""  # named by price
-    if kind in ("duration", "frames", "input") and rule.get("input_unit") != "megapixels":
+    if kind in ("duration", "frames", "input", "sum") and rule.get("input_unit") != "megapixels":
         return f"{prefix}{q:g}s"
     if kind == "characters":
         return f"{prefix}{round(q * 1000)}c"
