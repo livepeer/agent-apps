@@ -30,6 +30,15 @@ Set capacities in `models.json`. Prices and size blocks in `models.json` are gen
 edit the inputs under `../prices/inputs/` and run `prices/build_rates.py` and
 `prices/sync_prices.py` (see `prices/` for the cost function the image copies).
 
+`FAL_PRICE_GUARD` decides what an app does with a request whose fal cost is
+above the app's own price. `log` (the default) runs it and logs it, as before.
+`refuse` answers 413 before anything is sent to fal, on every app (the base app
+and each size variant): code `size_above_price` (with `model_id`, `price`,
+`cost` and `quantity`), `size_unknown` when the cost cannot be worked out (a
+size set by an input file's length is admitted only when the app's price covers
+the longest length allowed), or `size_unpriced` for an unrated tier. Models
+whose cost cannot be proven (a size `exception`) keep running, logged.
+
 Run the tests from this directory. They use provider and registration doubles.
 
 ```sh

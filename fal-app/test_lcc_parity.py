@@ -56,7 +56,19 @@ def _flag_unset(monkeypatch):
     monkeypatch.delenv("FAL_SIZE_VARIANTS", raising=False)
 
 
-@pytest.mark.parametrize("case", GOLDEN["cases"], ids=lambda c: f"{c['app']}:{c['payload'].get('duration')}")
+# Main's phase-1 app names that LPA-819 v5's 30-day placement no longer keeps (dropped, never renamed or reused for
+# another size): an LCC host no longer registers them, so main's golden cases for them do not apply.
+DROPPED_PHASE1 = {"kling-v3-turbo-i2v--5s", "seedance-25-i2v--5s", "sonilo-t2m--60s", "veo-t2v--6s"}
+
+
+def test_the_dropped_phase1_names_are_not_registered_and_every_other_golden_app_is():
+    apps = {c["app"] for c in GOLDEN["cases"]}
+    assert DROPPED_PHASE1 <= apps and not DROPPED_PHASE1 & set(MANAGED)
+    assert apps - DROPPED_PHASE1 <= set(MANAGED)
+
+
+@pytest.mark.parametrize("case", [c for c in GOLDEN["cases"] if c["app"] not in DROPPED_PHASE1],
+                         ids=lambda c: f"{c['app']}:{c['payload'].get('duration')}")
 def test_lcc_refusals_fal_arguments_and_log_lines_equal_main(case, logs):
     meta = MANAGED[case["app"]]
     assert not fal_app.size_checked(meta)  # no phase-2 check, no `size over base`, no default injection
@@ -77,11 +89,13 @@ def test_lcc_base_apps_are_never_checked_and_get_no_fal_defaults():
     assert "image_size" not in fal_app.build_input({"model_id": flux["model_id"], "prompt": "p"}, flux)
 
 
-NEVER_ON_LCC = {"lipsync--6s", "lipsync--31s", "talking-head--6s", "talking-head--26s",
-                "h3-max-recast--768p5s", "h3-max-recast--768p14s",
+# LPA-819 v5: the variants placed from 30 days of jobs whose size is an input file's length.
+NEVER_ON_LCC = {"lipsync--31s", "talking-head--26s", "sync-lipsync-v3--31s", "veed-lipsync-v2--60s",
+                "bria-video-bg-remove--60s", "flux-fill--4mp", "h3-max-3d2v--1080p15s", "heygen-filler-removal--300s",
+                "heygen-translate-speed--60s", "heygen-twin--42s", "mirelo-sfx-inpaint--30s",
+                "sonilo-v2m--120s",  # rule `duration` with `inputs`: its length is read from the video
                 # LPA-855 M4: sized by the source video's seconds plus the output's (rule `sum`)
-                "happywan-edit--720p10s", "happywan-edit--1080p12s", "happywan-edit--1080p21s",
-                "happywan-extend--720p10s", "happywan-extend--1080p12s", "happywan-extend--1080p21s"}
+                "happywan-edit--1080p21s", "happywan-extend--1080p21s"}
 
 
 def test_new_input_length_variants_are_not_served_on_lcc():
@@ -110,7 +124,7 @@ def test_a_new_lcc_variant_refuses_what_its_price_does_not_cover_and_an_unrated_
     assert _lcc_refusal(meta, ok) is None
     body = _lcc_refusal(meta, {**ok, "duration": "8"})
     assert body["quantity"] == 8 and body["max"] == pytest.approx(6)
-    tiered = MANAGED["minimax-h3-t2v--768p6s"]
+    tiered = MANAGED["minimax-h3-t2v--768p10s"]
     body = _lcc_refusal(tiered, {"model_id": tiered["model_id"], "prompt": "p", "resolution": "4K", "duration": 6})
     assert body["quantity"] is None and "resolution must be one of" in body["error"]
 
@@ -132,13 +146,15 @@ async def test_an_lcc_route_answers_413_with_mains_body(monkeypatch):
 
 
 SHARED_VARIANTS = {"kling-o3-i2v--5s", "kling-o3-i2v--8s", "kling-o3-i2v--15s", "kling-o3-ref2v--15s",
-                   "kling-o3-t2v--15s", "kling-v3-turbo-i2v--5s", "kling-v3-turbo-i2v--15s", "mirelo-sfx--60s",
-                   "pixverse-transition--15s", "seedance-25-i2v--5s", "seedance-mini-ref2v--15s", "sonilo-t2m--60s",
-                   "sonilo-t2m--600s", "veo-t2v--6s"}
+                   "kling-o3-t2v--15s", "kling-v3-turbo-i2v--15s", "mirelo-sfx--60s",
+                   "pixverse-transition--15s", "seedance-mini-ref2v--15s", "sonilo-t2m--600s",
+                   # LPA-819 v5: rungs again at their phase-1 job
+                   "eleven-v4-tts--5000c", "eleven-v4-turbo-tts--5000c", "flux-dev--16mp", "flux-schnell--16mp",
+                   "gemini-38-flash-tts--5000c"}
 
 
 def test_the_standalone_image_serves_mains_shared_variants_with_mains_check(monkeypatch):
-    """fal-app main() with the flag unset registers what main registered for the 14 variants main and this
+    """fal-app main() with the flag unset registers what main registered for the 15 variants main and this
     release share, and checks them as main did."""
     seen = {}
     monkeypatch.setattr(fal_app, "_parse_args", lambda: SimpleNamespace(models=None, host="h"))

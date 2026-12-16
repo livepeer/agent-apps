@@ -6,8 +6,9 @@
     python prices/add_cap.py some-cap fal-ai/some/endpoint --output-kind image --modality t2i --unpriced "no list price yet"
     python prices/add_cap.py happywan-i2v alibaba/happy-wan/image-to-video --refresh-schema   # schema only
 
-Then run the generators (prices/caps.py, build_rates.py, sync_prices.py, build_schemas.py, build_manifest.py,
-check_quotes.py --generate-sample) and open the PR; CI fails if any generated file is stale.
+Then run the generators (prices/caps.py, place_rungs.py with the 30-day job history, build_rates.py, sync_prices.py,
+build_schemas.py, build_manifest.py, check_quotes.py --generate-sample) and open the PR; CI fails if any generated file
+is stale. A new priced cap has no apps until place_rungs.py places them (build_rates.py names the caps it lacks).
 
 The schema comes from fal's public OpenAPI for the endpoint and is written to inputs/fal-input-schemas.json in the
 shape the generators read (each field's enum, default, maxLength, array type, items and item counts). The price is
@@ -31,8 +32,8 @@ import caps  # noqa: E402
 
 FAL_INPUT = HERE / "inputs" / "fal-input-schemas.json"
 OPENAPI = "https://fal.ai/api/openapi/queue/openapi.json?endpoint_id={}"
-# Units whose job size varies (quantity of seconds, megapixels, characters or tokens): a cap billed in one takes
-# more than one quantity, so build_rates.py needs its ladder (LADDERS) to cover the larger jobs.
+# Units whose job size varies (quantity of seconds, megapixels, characters or tokens): a cap billed in one needs the
+# smallest job's quantity to set its base price.
 PER_UNIT = ("second", "audio_seconds", "megapixel", "1000_characters", "1000_tokens")
 DURATION_PARAMS = ("duration", "append_duration")  # the parameters build_rates.py reads a length from
 UNITS = ("second", "image", "megapixel", "call", "1000_characters", "1000_tokens", "mesh", "track", "video",
@@ -157,20 +158,7 @@ def resolve_quantities(args: argparse.Namespace, schema: dict) -> list[str]:
         return errors
     if args.default_quantity < args.min_quantity:
         errors.append(f"--default-quantity {args.default_quantity:g} is below --min-quantity {args.min_quantity:g}")
-    multi = unit in PER_UNIT and (args.min_quantity != args.default_quantity or (choices and len(choices[1]) > 1))
-    if multi and args.cap not in ladders():
-        errors.append(
-            f"{args.cap} is billed per {unit} and takes more than one quantity, so it needs a ladder before it can be "
-            f"priced above its base: add '\"{args.cap}\": [(<quantity in {unit}>, <tier value or None>), ...]' to LADDERS "
-            f"in prices/build_rates.py (the jobs, above the base of {args.min_quantity:g}, that get their own app), "
-            "then run this again")
     return errors
-
-
-def ladders() -> dict:
-    import build_rates  # noqa: PLC0415 (only a priced per-unit cap needs it)
-
-    return build_rates.LADDERS
 
 
 def row(args: argparse.Namespace) -> dict:
@@ -254,7 +242,7 @@ def main(argv: list[str] | None = None) -> int:
     if not args.refresh_schema:
         caps.CAPS.write_text(json.dumps(doc, indent=2) + "\n")
     print(f"{args.cap}: wrote {'the schema' if args.refresh_schema else 'its caps.json row and schema'}; "
-          "now run the generators (see this script's help)")
+          "now run the generators, prices/place_rungs.py first (see this script's help)")
     return 0
 
 

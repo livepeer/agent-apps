@@ -42,7 +42,8 @@ def test_the_sample_covers_the_scorecard_set():
                  if i.get("expect") == "unoffered"]
     assert len(negatives) == 5
     assert len(SAMPLE["items"]) > 300  # generated from the whole table
-    custom = [i for i in SAMPLE["items"] if isinstance(i["params"].get("image_size"), dict)]
+    custom = [i for i in SAMPLE["items"] if isinstance(i["params"].get("image_size"), dict)
+              and TABLES["sized"][i["capability"]]["size"]["rule"]["kind"] != "megapixels"]  # a tier's custom size
     assert {i["capability"] for i in custom} == {"qwen-image-3-t2i", "qwen-image-3-edit"}
     assert all(cq.local_quote(i, TABLES)["offered"] for i in custom)  # the table rates a custom size
     for item in SAMPLE["items"]:
@@ -161,14 +162,13 @@ def test_the_generated_sample_covers_every_model_tier_and_rung():
             sent = {i["params"].get(tier["param"]) for i in items if i["capability"] == cap and i.get("expect") is None
                     and not isinstance(i["params"].get(tier["param"]), dict)}
             assert {str(v).lower() for v in tier["rates"]} <= {str(v).lower() for v in sent}, cap
-        if size.get("variants") and size["rule"]["kind"] not in ("input", "sum"):
+        if cq._laddered(size):  # not sized by an input's length (the quote bounds those)
             rungs = {i["note"].rsplit(" ", 1)[-1] for i in items if i["capability"] == cap and "rung" in i["note"]}
-            # every variant rung; the base rung too unless no request fal accepts lands on it. ltx-25-t2v-fast: its
-            # shortest duration, 720p 6 s, costs more than the base price. seedance-25-t2v/i2v/ref2v: 480p 4 s costs
-            # $0.8820190476 and the base price is rounded to $0.882019 (pre-existing in simple-infra; a follow-up).
+            # every variant rung, and the base rung too. seedance-25-t2v/i2v/ref2v's base ($0.882019, a cost rounded
+            # down) covered no request until LPA-819 v5 rounded it up to $0.882020 (ltx-25-t2v-fast: retired, M4).
             assert {name for name, _ in sv.ladder(cap, entry) if name != cap} <= rungs, cap
             unreached.update({cap} - rungs)
-    assert unreached == {"seedance-25-i2v", "seedance-25-t2v", "seedance-25-ref2v"}  # ltx-25-t2v-fast: retired (M4)
+    assert unreached == set()
 
 
 def _answers():
@@ -316,37 +316,31 @@ def test_charge_and_app_of_the_three_pr_examples():
     p = "storyboard/fal-"
     got = _quote("minimax-h3-t2v", {"prompt": "p", "resolution": "2K", "duration": 5})
     assert got["cost_usd"] == pytest.approx(0.65)
-    assert _fields(got) == (p + "minimax-h3-t2v--2k15s", 1.95)  # one app covers
+    # LPA-819 v5: the apps are placed from 30 days of jobs (inputs/rungs-v5.json); no 2K 5 s rung was worth a slot
+    assert _fields(got) == (p + "minimax-h3-t2v--2k15s", 1.95)
     got = _quote("veo-t2v", {"prompt": "p", "resolution": "720p", "duration": 8})
     assert got["cost_usd"] == 1.2 and _fields(got) == (p + "veo-t2v--4k8s", 2.8)
     got = _quote("seedance-25-i2v", {"prompt": "p", "image_url": "u", "resolution": "480p", "duration": 4})
     assert got["cost_usd"] == pytest.approx(0.882019, abs=1e-6)
-    assert _fields(got) == (p + "seedance-25-i2v--5s", 1.102524)  # the cheapest covering app
+    assert _fields(got) == (p + "seedance-25-i2v", 1.102524)  # the base: the cheapest placed rung
     assert "charge_expected_usd" not in got and "app_max" not in got
 
 
 def test_the_charge_is_the_cheapest_covering_app():
     got = _quote("veo-t2v", {"prompt": "p", "resolution": "720p", "duration": 6})
-    assert _fields(got) == ("storyboard/fal-veo-t2v--6s", 0.9)
+    assert _fields(got) == ("storyboard/fal-veo-t2v", 0.9)  # the base app covers it (veo-t2v--6s was dropped)
 
 
-def test_a_missing_duration_is_offered_at_the_bound_on_the_top_app():
-    """fal's default duration is `auto`: the size cannot be read, so the item is offered (not invalid_params) at
-    the largest job allowed, on the top app of the ladder."""
-    for cap, params in (("seedance-25-t2v", {"prompt": "p", "resolution": "720p"}),
-                        ("seedance-25-t2v", {"prompt": "p", "resolution": "480p"})):
-        entry = TABLES["sized"][cap]
-        size = entry["size"]
-        args = sv.inject_defaults(size, sv.fal_arguments(entry, params))
-        assert sv.request_cost(size, args, None, limits=False)[2] == sv.UNKNOWN  # nothing to read
+def test_a_missing_duration_is_priced_at_the_default_length():
+    """LPA-819 v5, no `auto`: fal's default duration is `auto`; the release's default is 5 s, so a request without
+    a duration is priced (and rendered) at 5 s, not bounded at the longest job."""
+    for cap, params, cost in (("seedance-25-t2v", {"prompt": "p", "resolution": "720p"}, 2.365),
+                              ("seedance-25-t2v", {"prompt": "p", "resolution": "480p"}, 1.102524)):
         got = _quote(cap, params)
-        top, price = sv.ladder(cap, entry)[-1]
-        assert got["offered"] and got["how"] == "bound" and got["quantity"] == size["max"], cap
-        assert got["cost_usd"] == sv.bound_cost(size, args) and got["cost_usd"] > 0
-        assert _fields(got) == (f"storyboard/fal-{top}", price), cap
-    tables = cq.load_tables(size_variants=cq.parse_size_variants("flux-schnell"))  # not sized here: the base app
-    got = _quote("seedance-25-t2v", {"prompt": "p", "resolution": "720p"}, tables)
-    assert got["how"] == "bound" and got["app"] == "storyboard/fal-seedance-25-t2v"
+        assert got["offered"] and got["quantity"] == 5 and got["how"] != "bound", cap
+        assert got["cost_usd"] == pytest.approx(cost, abs=1e-6), (cap, params)
+    got = _quote("seedance-25-t2v", {"prompt": "p", "resolution": "720p", "duration": "auto"})
+    assert not got["offered"] or got["how"] == "bound"  # "auto" itself still has no length
 
 
 def test_charge_below_cost_is_reported_not_asserted():
@@ -360,14 +354,14 @@ def test_charge_below_cost_is_reported_not_asserted():
 
 def test_a_job_the_base_app_covers_charges_the_base_app():
     got = _quote("seedance-25-i2v", {"prompt": "p", "image_url": "u", "resolution": "480p", "duration": 3})
-    assert _fields(got) == ("storyboard/fal-seedance-25-i2v", 0.882019) and got["cost_usd"] < 0.882019
+    assert _fields(got) == ("storyboard/fal-seedance-25-i2v", 1.102524) and got["cost_usd"] < 1.102524
 
 
 def test_a_model_outside_size_variants_charges_the_base_app():
     params = {"prompt": "p", "resolution": "2K", "duration": 5}
     tables = cq.load_tables(size_variants=cq.parse_size_variants("veo-t2v"))
     got = _quote("minimax-h3-t2v", params, tables)
-    assert _fields(got) == ("storyboard/fal-minimax-h3-t2v", 0.06)  # not sized here: the base app, the base price
+    assert _fields(got) == ("storyboard/fal-minimax-h3-t2v", 0.36)  # not sized here: the base app, the base price
     assert got["cost_usd"] == pytest.approx(0.65)  # fal's cost does not depend on the stack's list
     got = _quote("veo-t2v", {"prompt": "p", "resolution": "720p", "duration": 8}, tables)
     assert got["charge_usd"] == 2.8
@@ -400,7 +394,7 @@ def test_offline_passes_on_every_item_under_all_and_the_prod_list(selection):
     out = io.StringIO()
     tables = cq.load_tables(size_variants=cq.parse_size_variants(selection))
     assert cq.run(SAMPLE, tables, None, out=out) == 0, out.getvalue()
-    assert "offline: 318 items, 0 failed" in out.getvalue()
+    assert "offline: 344 items, 0 failed" in out.getvalue()
     assert cq.main(["--offline", "--size-variants", selection]) == 0
     rows = _rows(out.getvalue())
     assert all(r["local"]["charge_usd"] > 0 and r["local"]["app"] for r in rows if r["local"]["offered"])

@@ -69,7 +69,9 @@ def _base_max(size: dict, price: float) -> float:
 
 def size_block(rec: dict) -> tuple[float, dict]:
     """(base price, models.json size block) for one rates.json model."""
-    size = {k: rec[k] for k in ("rule", "cost", "defaults", "max") if k in rec}
+    size = {k: rec[k] for k in ("rule", "cost", "defaults", "max", "tier_max") if k in rec}
+    if "default_why" in size.get("rule", {}):  # rates.json's note on a replaced "auto" default, not a pricing input
+        size["rule"] = {k: v for k, v in size["rule"].items() if k != "default_why"}
     if "max_count" in rec:
         size["max_count"] = rec["max_count"]
     base = rec["base"]
@@ -121,22 +123,35 @@ def synced(models: dict, catalogue: dict, rates: dict | None = None) -> dict:
     return out
 
 
-def sdk_sizes(models: dict) -> dict:
+def sdk_sizes(models: dict, not_offered: dict | None = None) -> dict:
     """prices/size_variants.json (sdk-service's table): each sized model's size block and the catalog arguments
-    fal-app applies."""
+    fal-app applies. A model rates.json lists under `_policy.not_offered` (LPA-819 plan v5, owner decision 3) also
+    carries `"offered": false` and `"offered_why"`: sdk-service refuses it before any payment. Every other entry
+    is offered; the key is absent."""
+    not_offered = not_offered or {}
+    unknown = sorted(set(not_offered) - set(models["models"]))
+    if unknown:
+        raise ValueError(f"not_offered names capabilities models.json lacks: {unknown}")
     out = {}
     for cap, meta in sorted(models["models"].items()):
         if "size" not in meta:
+            if cap in not_offered:
+                raise ValueError(f"{cap}: not offered, but it has no size block to carry the mark")
             continue
         entry = {"size": meta["size"]}
         if "price" in meta:
             entry["price"] = meta["price"]
         entry.update({k: meta[k] for k in CATALOG_ARGS if k in meta})
+        if cap in not_offered:
+            entry["offered"] = False
+            entry["offered_why"] = not_offered[cap]
         out[cap] = entry
     return {
         "_what": "Generated from fal-app/models.json by prices/sync_prices.py in livepeer/agent-apps (LPA-819, "
         "LPA-850): each size-priced model's base price, size block and the catalog arguments fal-app applies before "
-        "it sizes a request. Do not edit; sdk-service reads it from the agent-apps release it is pinned to.",
+        "it sizes a request. A model marked \"offered\": false is not offered (LPA-819 v5 decision 3: usage-billed, "
+        "no provable cost): sdk-service refuses it before payment. Do not edit; sdk-service reads it from the "
+        "agent-apps release it is pinned to.",
         "models": out,
     }
 
@@ -164,7 +179,7 @@ def main(argv: list[str] | None = None) -> int:
     rates = json.loads(RATES.read_text()) if RATES.exists() else None
     models = synced(json.loads(current), json.loads(CATALOGUE.read_text()), rates)
     want = render(models)
-    want_sdk = render_sdk(sdk_sizes(models))
+    want_sdk = render_sdk(sdk_sizes(models, ((rates or {}).get("_policy") or {}).get("not_offered")))
     current_sdk = SDK_SIZES.read_text() if SDK_SIZES.exists() else ""
     if current == want and current_sdk == want_sdk:
         return 0

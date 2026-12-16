@@ -26,8 +26,6 @@ PRICED = RATES["models"]
 
 # One call carries at most 100 tickets x 3e13 wei, about $4.32 (LPA-819 D2 (a): no ceiling raise this release).
 MAX_APP_USD = 4.25
-# Console allocation per attempt: max(5 x the hold, $0.25) (Pulumi console.networkFunding, LPA-819 D4 and W6).
-ALLOCATION_MULTIPLE, ALLOCATION_FLOOR_USD = 5, 0.25
 
 
 def _jobs(cap):
@@ -122,11 +120,19 @@ def test_a_cost_never_carries_the_agents_margin():
 
 
 def test_every_injected_default_is_fals_schema_default():
+    """fal's default, except a duration fal defaults to "auto" (no cost): 5 s where fal offers it, else fal's
+    shortest length (LPA-819 v5), recorded with its reason as the rule's default_why."""
     for cap, e in MODELS.items():
         for name, value in (e.get("size") or {}).get("defaults", {}).items():
             field = SCHEMA[cap]["fields"].get(name)
             assert field is not None and "default" in field, (cap, name)
-            assert field["default"] == value, (cap, name, value, field["default"])
+            if field["default"] == "auto":
+                assert value in field["enum"] and value != "auto", (cap, name, value)
+                assert PRICED[cap]["rule"]["default_why"], cap
+                assert sv._number(value) == 5 or sv._number(value) == min(
+                    sv._number(v) for v in field["enum"] if sv._number(v) is not None), (cap, value)
+            else:
+                assert field["default"] == value, (cap, name, value, field["default"])
 
 
 def test_the_default_tier_of_every_tiered_model_is_priced():
@@ -172,51 +178,57 @@ def test_every_app_price_covers_the_cost_of_the_job_it_is_named_for():
             assert sv.covers(MODELS[cap]["price"], cost), cap
 
 
-def test_every_payable_job_of_a_laddered_model_has_an_app_whose_price_covers_it():
-    """Invariant H on every model with rungs: for every job we allow and can pay, some app's price is at least
-    fal's cost of it (the top rung is the largest payable job)."""
-    for cap in br.LADDERS:
+OFFERED = br.offered_caps({"models": {c: {"capacity": MODELS[c].get("capacity")} for c in MODELS}}, PRICED)
+RUNGS = json.loads(br.RUNGS.read_text())
+
+
+def test_every_payable_job_of_an_offered_model_has_an_app_whose_price_covers_it():
+    """Invariant H on every offered model: for every job we allow and can pay, some app's price is at least fal's
+    cost of it (the top app is the largest payable job)."""
+    for cap in OFFERED:
         for cost, quantity, args in _jobs(cap):
             if cost <= MAX_APP_USD + sv.EPSILON:
                 assert _cheapest_covering(cap, cost), (cap, quantity, args, cost)
 
 
-def test_a_model_without_rungs_keeps_its_base_app_alone():
-    """Fit under 256 runners (owner, 2026-12-11): only LADDERS models have rungs; every other model registers its
-    base app alone at main's price, as on main."""
+def test_the_apps_are_the_placed_rungs_and_a_model_not_offered_keeps_its_base_app_alone():
+    """LPA-819 v5: an offered model's apps are exactly its rungs in inputs/rungs-v5.json (placed from 30 days of
+    jobs); a model not offered, or retired, registers its base app alone, at main's price."""
     for cap, rec in PRICED.items():
-        assert bool(rec["apps"]) == (cap in br.LADDERS), cap
-        assert bool(MODELS[cap]["size"]["variants"]) == (cap in br.LADDERS), cap
+        if cap in OFFERED:
+            row = RUNGS["models"][cap]
+            assert MODELS[cap]["price"] == row["base"]["price"], cap
+            assert [(v["label"], v["price"]) for v in MODELS[cap]["size"]["variants"]] == \
+                [(v["label"], v["price"]) for v in row["variants"]], cap
+        else:
+            assert rec["apps"] == [] and MODELS[cap]["size"]["variants"] == [], cap
+            rounded = rec["base"]["rule"].endswith("rounded up to the micro-dollar")
+            assert "catalogue_price" not in rec["base"] or rounded, cap
 
 
-def test_a_wider_step_only_overpays_the_app_a_job_routes_to_fits_the_console_allocation():
-    """On a laddered model the cheapest app covering any payable job is at most 5 x its cost (or the $0.25 floor),
-    so the Console allocation of max(5 x the hold, $0.25) always covers it (the hold is at least the cost): the
-    signer never refuses it, and the job is never pushed back to an underpaying base app by a wide step. A job the
-    base app covers (to a fraction of a cent of rounding, as on main) stays on the base app."""
-    for cap in br.LADDERS:
-        for cost, quantity, args in _jobs(cap):
-            if cost > MAX_APP_USD + sv.EPSILON or cost <= MODELS[cap]["price"] + 1e-6:
-                continue
-            app = _cheapest_covering(cap, cost)
-            assert app[1] <= max(ALLOCATION_MULTIPLE * cost, ALLOCATION_FLOOR_USD) + sv.EPSILON, (
-                cap, quantity, args, cost, app)
+# The old check that a job's app is at most max(5 x its cost, $0.25) (the Console allocation per attempt) is gone:
+# under plan v5 the Console allocates from the app's price, so a wide step between placed rungs is never refused.
 
 
 def test_a_job_above_the_ceiling_has_no_app():
+    """A job above one payment is not allowed (LPA-819 v5: seedance-25 720p stops at 8 s), and no app covers it."""
     size = MODELS["seedance-25-i2v"]["size"]
-    cost, _, _ = sv.request_cost(size, {"duration": "15", "resolution": "720p"})
+    assert sv.request_cost(size, {"duration": "15", "resolution": "720p"})[2] == sv.ABOVE_MAX
+    cost, _, _ = sv.request_cost(size, {"duration": "15", "resolution": "720p"}, limits=False)
     assert cost > MAX_APP_USD and sv.covering("seedance-25-i2v", MODELS["seedance-25-i2v"], cost) == []
 
 
 # The phase-1 app names a rung of the new ladder keeps (same name, same job, same phase-1 max and rule). Every other
 # phase-1 name is dropped: an sdk-service on main routes only to an advertised variant and otherwise to the base app
 # (sdk-service/app.py `_size_variant_app` on main before #1641; `_size_route` since), so no job fails for it.
+# LPA-819 v5 placement: kling-v3-turbo-i2v--5s, seedance-25-i2v--5s, sonilo-t2m--60s and veo-t2v--6s are no longer
+# rungs (dropped, not renamed); the 5000c TTS and 16mp flux names are rungs again at their phase-1 job.
 KEPT_PHASE1 = {
+    "eleven-v4-tts--5000c", "eleven-v4-turbo-tts--5000c", "flux-dev--16mp", "flux-schnell--16mp",
+    "gemini-38-flash-tts--5000c",
     "kling-o3-i2v--5s", "kling-o3-i2v--8s", "kling-o3-i2v--15s", "kling-o3-ref2v--15s", "kling-o3-t2v--15s",
-    "kling-v3-turbo-i2v--5s", "kling-v3-turbo-i2v--15s", "mirelo-sfx--60s", "pixverse-transition--15s",
-    "seedance-25-i2v--5s", "seedance-mini-ref2v--15s", "sonilo-t2m--60s", "sonilo-t2m--600s",
-    "veo-t2v--6s",
+    "kling-v3-turbo-i2v--15s", "mirelo-sfx--60s", "pixverse-transition--15s",
+    "seedance-mini-ref2v--15s", "sonilo-t2m--600s",
 }
 
 
@@ -315,17 +327,18 @@ def test_a_bad_quantity_is_unknown(value):
 # --- fewer apps: fit under livepeer/node's 256 runners per orchestrator (owner, 2026-12-11) ----------------------
 
 
-def test_the_ladders_spend_their_slots_on_the_most_underpaid_models():
-    """The 30-day audit's most underpaid models (docs/pricing/lpa-819-host-pay-audit-2026-12-11.md) all have rungs,
-    each with a rung at its commonest job size."""
-    for cap in ("seedance-25-i2v", "kling-o3-i2v", "seedance-25-t2v", "veo-i2v", "kling-o3-t2v",
-                "seedance-25-ref2v", "kling-v3-turbo-i2v", "lipsync", "minimax-h3-ref2v", "kling-v3-turbo-t2v",
-                "seedance-mini-ref2v", "minimax-h3-i2v", "minimax-h3-t2v", "sonilo-t2m", "kling-o3-ref2v",
-                "mirelo-sfx"):
-        assert cap in br.LADDERS and PRICED[cap]["apps"], cap
+def test_the_placement_fills_the_host_and_covers_every_offered_model():
+    """LPA-819 v5: place_rungs.py adds rungs until the host registers 250 apps (node maxRunners 256), and every
+    offered, priced model is placed (build_rates.py refuses a rungs file that misses one)."""
+    assert RATES["_policy"]["apps_per_host"] == RUNGS["_placement"]["apps_per_host"] == br.MAX_APPS_PER_HOST == 250
+    assert set(RUNGS["models"]) == set(OFFERED)
+    assert RUNGS["_placement"]["overpay_usd_30d"] < RUNGS["_placement"]["fal_usd_30d"] * 0.05
+
+
+def test_the_30_day_commonest_jobs_route_to_a_rung_priced_at_them():
+    """The audit's most frequent sizes get their own app (cheapest covering app = their own price)."""
     common = {"seedance-25-i2v": ({"duration": "4", "resolution": "720p"}, 1.892),
-              "kling-o3-i2v": ({"duration": "5"}, 0.56), "kling-o3-t2v": ({"duration": "6"}, 0.672),
-              "veo-i2v": ({"duration": "4s", "resolution": "4k"}, 2.4)}
+              "kling-o3-i2v": ({"duration": "5"}, 0.56)}
     for cap, (args, price) in common.items():
         cost = sv.request_cost(MODELS[cap]["size"], args)[0]
         assert _cheapest_covering(cap, cost)[1] == pytest.approx(price), cap
