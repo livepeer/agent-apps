@@ -404,3 +404,21 @@ def test_online_fails_without_the_charge_and_app_or_on_a_difference():
         out = io.StringIO()
         assert cq.run(SAMPLE, TABLES, bad, out=out) == 1 and field in out.getvalue()
     assert cq.run(SAMPLE, TABLES, remote, out=io.StringIO()) == 0
+
+
+def test_quote_tier_mirrors_the_sdk_for_a_non_scalar_value():
+    """sdk-service `_quote_tier`: a dict (qwen-image-3's `image_size={width,height}`) or a bool reads as no tier."""
+    size = {"cost": {"tier": {"param": "image_size", "rates": {"square": 0.1}}}}
+    assert cq.quote_tier(size, {"image_size": {"width": 1024, "height": 768}}) is None
+    assert cq.quote_tier(size, {"image_size": True}) is None
+    assert cq.quote_tier(size, {}) is None
+    assert cq.quote_tier({"cost": {}}, {"image_size": "square"}) is None
+    assert cq.quote_tier(size, {"image_size": "other"}) == "other"
+    assert cq.quote_tier(size, {"image_size": 3}) == "3"
+
+
+def test_quote_tier_maps_to_the_rates_key_case():
+    size = {"cost": {"tier": {"param": "resolution", "rates": {"768P": 0.1, "1080P": 0.2}}}}
+    assert cq.quote_tier(size, {"resolution": "768p"}) == "768P"
+    assert cq.quote_tier(size, {"resolution": " 1080p "}) == "1080P"
+    assert cq.quote_tier(size, {"resolution": "480p"}) == "480p"

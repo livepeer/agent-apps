@@ -142,7 +142,7 @@ def local_quote(item: dict, tables: dict) -> dict:
     raw = sv.fal_arguments(meta, params)
     args = sv.inject_defaults(size, raw)
     tier_param = ((size.get("cost") or {}).get("tier") or {}).get("param")
-    tier = args.get(tier_param) if tier_param else None
+    tier = quote_tier(size, args)
     names = sv.needs_measuring(size, args)
     cost, quantity, reason = sv.request_cost(size, args, None, limits=False)
     if reason == sv.UNPRICED:
@@ -164,7 +164,21 @@ def local_quote(item: dict, tables: dict) -> dict:
         quantity, how, unknown = size.get("max"), "bound", True
     app, charge = routed_app(cap, entry, cost, above_max, unknown, raw, tables.get("size_variants", True))
     return {"capability": cap, "offered": True, "cost_usd": cost, "charge_usd": charge, "app": app,
-            "quantity": quantity, "tier": None if tier is None else str(tier), "how": how}
+            "quantity": quantity, "tier": tier, "how": how}
+
+
+def quote_tier(size: dict, args: dict) -> str | None:
+    """The tier the SDK reports, mirroring sdk-service `_quote_tier`: None for a non-scalar value (a bool, a dict),
+    else the rates key it matches case-insensitively (`768P`, not `768p`), else the value as a string."""
+    tier = (size.get("cost") or {}).get("tier") or {}
+    param = tier.get("param")
+    if not param:
+        return None
+    value = args.get(param)
+    if isinstance(value, bool) or not isinstance(value, (str, int, float)):
+        return None
+    key = str(value).strip().lower()
+    return next((str(name) for name in tier.get("rates") or {} if str(name).strip().lower() == key), str(value))
 
 
 def _missing_charges(cap: str, remote: dict) -> list[str]:
