@@ -647,6 +647,7 @@
      },
      "num_images": {
       "default": 1,
+      "maximum": 1,
       "type": "number"
      },
      "num_inference_steps": {
@@ -3138,6 +3139,7 @@
      "image_url": {},
      "num_images": {
       "default": 1,
+      "maximum": 1,
       "type": "number"
      },
      "output_format": {
@@ -3705,6 +3707,7 @@
      },
      "num_images": {
       "default": 1,
+      "maximum": 1,
       "type": "number"
      },
      "output_compression": {},
@@ -3793,6 +3796,7 @@
      "mask_url": {},
      "num_images": {
       "default": 1,
+      "maximum": 1,
       "type": "number"
      },
      "output_compression": {},
@@ -3874,6 +3878,7 @@
      },
      "num_images": {
       "default": 1,
+      "maximum": 1,
       "type": "number"
      },
      "output_format": {
@@ -3970,6 +3975,7 @@
      },
      "num_images": {
       "default": 1,
+      "maximum": 1,
       "type": "number"
      },
      "output_format": {
@@ -4064,6 +4070,7 @@
      },
      "num_images": {
       "default": 1,
+      "maximum": 1,
       "type": "number"
      },
      "output_format": {
@@ -4249,6 +4256,7 @@
      },
      "num_images": {
       "default": 1,
+      "maximum": 1,
       "type": "number"
      },
      "output_format": {
@@ -5650,6 +5658,7 @@
      },
      "num_images": {
       "default": 1,
+      "maximum": 1,
       "type": "number"
      },
      "prompt": {
@@ -5735,6 +5744,7 @@
      "mask_url": {},
      "num_images": {
       "default": 1,
+      "maximum": 1,
       "type": "number"
      },
      "prompt": {
@@ -6663,6 +6673,7 @@
      "image_url": {},
      "num_images": {
       "default": 1,
+      "maximum": 1,
       "type": "number"
      },
      "output_format": {
@@ -9159,6 +9170,7 @@
      },
      "num_images": {
       "default": 1,
+      "maximum": 1,
       "type": "number"
      },
      "output_format": {
@@ -10041,6 +10053,7 @@
      "max_output_tokens": {},
      "num_images": {
       "default": 1,
+      "maximum": 1,
       "type": "number"
      },
      "output_format": {
@@ -12641,6 +12654,7 @@
      },
      "num_images": {
       "default": 1,
+      "maximum": 1,
       "type": "number"
      },
      "output_format": {

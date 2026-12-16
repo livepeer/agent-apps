@@ -49,7 +49,10 @@ CAPS = REPO / "caps.json"
 # Caps whose `num_images` the schema bounds, so a request for more is refused instead of run at a price below its
 # cost: the host bills per generated image and the table prices one (owner rule: never underpay hosts). Policy, not
 # fal's own bound (fal accepts up to 4).
-COUNT_BOUND = {"qwen-image-3-t2i": 1, "qwen-image-3-edit": 1}
+COUNT_BOUND = {cap: 1 for cap in (
+    "qwen-image-3-t2i", "qwen-image-3-edit", "cosmos-3-image", "flux-pro", "gpt-image", "gpt-image-edit",
+    "grok-image-2", "grok-image-2-edit", "grok-imagine-edit", "grok-imagine-quality", "ideogram-v45",
+    "ideogram-v45-edit", "kontext-edit", "mai-image-2.5", "nano-banana", "seedream-5-lite")}
 
 # What a cap is, from its caps.json row (LPA-855), published with its schema so the sdk-service lists it and the
 # agent reads it instead of guessing from the name. unit_kind is the billing unit of its cost row.

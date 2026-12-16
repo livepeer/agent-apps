@@ -243,9 +243,16 @@ def test_custom_image_size_is_offered_only_where_fals_openapi_shows_it_with_fals
         assert MODELS[cap]["model_id"] == evidence[cap]["endpoint"], cap
 
 
-def test_qwen_image_3_takes_one_image_so_two_are_refused_not_run_below_cost():
+def test_one_image_caps_refuse_two_not_run_below_cost():
     """Never underpay hosts: the table prices one image, so the schema bounds num_images at 1 (policy COUNT_BOUND)."""
-    assert bs.COUNT_BOUND == {"qwen-image-3-t2i": 1, "qwen-image-3-edit": 1}
+    assert set(bs.COUNT_BOUND) == {
+        "qwen-image-3-t2i", "qwen-image-3-edit", "cosmos-3-image", "flux-pro", "gpt-image", "gpt-image-edit",
+        "grok-image-2", "grok-image-2-edit", "grok-imagine-edit", "grok-imagine-quality", "ideogram-v45",
+        "ideogram-v45-edit", "kontext-edit", "mai-image-2.5", "nano-banana", "seedream-5-lite"}
+    assert set(bs.COUNT_BOUND.values()) == {1}
+    # flux-dev and flux-schnell are priced up to 4 images and stay unbounded.
+    for cap in ("flux-dev", "flux-schnell"):
+        assert "maximum" not in SCHEMAS[cap]["input_schema"]["properties"]["num_images"], cap
     for cap in bs.COUNT_BOUND:
         count = SCHEMAS[cap]["input_schema"]["properties"]["num_images"]
         assert count["maximum"] == 1 and count["default"] == 1, cap
