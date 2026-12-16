@@ -1885,8 +1885,8 @@
    "defaults": {
     "resolution": "1080P"
    },
-   "max": 15,
-   "max_why": "one shot is 3-15 s (creative rule); 30-day max 15 s",
+   "max": 14,
+   "max_why": "the 14 s top rung at 768P (4.25 USD cap on one call): a longer source is refused before any charge; 30-day max 15 s",
    "base": {
     "rule": "catalogue smallest call",
     "price": 0.3
@@ -3095,8 +3095,8 @@
     "unit_usd": 0.1333333333
    },
    "defaults": {},
-   "max": 60,
-   "max_why": "a one-minute clip; 30-day max 5 s",
+   "max": 31,
+   "max_why": "the 31 s top rung (4.25 USD cap on one call): a longer input is refused before any charge; 30-day max 5 s",
    "base": {
     "rule": "catalogue smallest call",
     "price": 0.133333
@@ -5532,8 +5532,8 @@
     "unit_usd": 0.16
    },
    "defaults": {},
-   "max": 60,
-   "max_why": "a one-minute clip",
+   "max": 26,
+   "max_why": "the 26 s top rung (4.25 USD cap on one call): a longer audio is refused before any charge; 30-day max 5.1 s",
    "base": {
     "rule": "catalogue smallest call",
     "price": 0.16

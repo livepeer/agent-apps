@@ -1276,7 +1276,7 @@
         "defaults": {
           "resolution": "1080P"
         },
-        "max": 15,
+        "max": 14,
         "base_max": 0.0,
         "variants": [
           {
@@ -1953,7 +1953,7 @@
           "unit_usd": 0.1333333333
         },
         "defaults": {},
-        "max": 60,
+        "max": 31,
         "base_max": 0.0,
         "variants": [
           {
@@ -3865,7 +3865,7 @@
           "unit_usd": 0.16
         },
         "defaults": {},
-        "max": 60,
+        "max": 26,
         "base_max": 1.0,
         "variants": [
           {
