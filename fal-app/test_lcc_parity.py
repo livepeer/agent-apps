@@ -89,20 +89,22 @@ def test_lcc_base_apps_are_never_checked_and_get_no_fal_defaults():
     assert "image_size" not in fal_app.build_input({"model_id": flux["model_id"], "prompt": "p"}, flux)
 
 
-# LPA-819 v5: the variants placed from 30 days of jobs whose size is an input file's length.
-NEVER_ON_LCC = {"lipsync--31s", "talking-head--26s", "sync-lipsync-v3--31s", "veed-lipsync-v2--60s",
-                "bria-video-bg-remove--60s", "flux-fill--4mp", "h3-max-3d2v--1080p15s", "heygen-filler-removal--300s",
-                "heygen-translate-speed--60s", "heygen-twin--42s", "mirelo-sfx-inpaint--30s",
-                "sonilo-v2m--120s",  # rule `duration` with `inputs`: its length is read from the video
-                # LPA-855 M4: sized by the source video's seconds plus the output's (rule `sum`)
-                "happywan-edit--1080p21s", "happywan-extend--1080p21s"}
+# LPA-819 v5: the variants whose size is an input file's length (rule `input` or `sum`, or a rule that reads
+# `inputs`, or an input's megapixels): fal-app cannot measure the file. The host-pay rule (2026-12-16) gives these
+# models many rungs, so the set is derived from the rule kinds rather than listed (204 apps on this ladder).
+def _input_sized(rule: dict) -> bool:
+    return rule["kind"] in ("input", "sum") or bool(rule.get("inputs")) or rule.get("input_unit") == "megapixels"
+
+
+NEVER_ON_LCC = {v["name"] for c, e in MODELS.items() if isinstance(e.get("size"), dict) and "rule" in e["size"]
+                and _input_sized(e["size"]["rule"]) for v in sv.variants_of(c, e)}
 
 
 def test_new_input_length_variants_are_not_served_on_lcc():
     """fal-app cannot measure an input file, so main's check would refuse every request on these new apps: an LCC
     host does not register or list them (none existed on main). Their route numbers stay reserved."""
     every = {v["name"] for c, e in MODELS.items() for v in sv.variants_of(c, e)}
-    assert NEVER_ON_LCC <= every
+    assert len(NEVER_ON_LCC) == 204 and NEVER_ON_LCC <= every
     assert not NEVER_ON_LCC & set(MANAGED)
     assert {n for n in every - set(MANAGED)} == NEVER_ON_LCC
 
@@ -124,8 +126,9 @@ def test_a_new_lcc_variant_refuses_what_its_price_does_not_cover_and_an_unrated_
     assert _lcc_refusal(meta, ok) is None
     body = _lcc_refusal(meta, {**ok, "duration": "8"})
     assert body["quantity"] == 8 and body["max"] == pytest.approx(6)
-    tiered = MANAGED["minimax-h3-t2v--768p10s"]
-    body = _lcc_refusal(tiered, {"model_id": tiered["model_id"], "prompt": "p", "resolution": "4K", "duration": 6})
+    tiered = MANAGED["seedance-25-i2v--480p7s"]  # host-pay rule rung (2026-12-16); minimax-h3-t2v--768p10s is gone
+    body = _lcc_refusal(tiered, {"model_id": tiered["model_id"], "prompt": "p", "image_url": "https://x/a.png",
+                                 "resolution": "4K", "duration": 6})
     assert body["quantity"] is None and "resolution must be one of" in body["error"]
 
 

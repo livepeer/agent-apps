@@ -39,8 +39,11 @@ def test_the_sample_covers_the_scorecard_set():
                 "ltx-q-t2v", "flux-schnell", "chatterbox-tts", "ffmpeg-trim"):
         assert cap in caps, cap
     negatives = [(i["capability"], json.dumps(i["params"], sort_keys=True)) for i in SAMPLE["items"]
-                 if i.get("expect") == "unoffered"]
-    assert len(negatives) == 5
+                 if i.get("expect") == "unoffered" and not i.get("note", "").startswith("not offered")]
+    assert len(negatives) == 5  # tiers fal offers and the table does not rate
+    not_offered = {i["capability"] for i in SAMPLE["items"]
+                   if i.get("expect") == "unoffered" and i.get("note", "").startswith("not offered")}
+    assert not_offered == {c for c, e in TABLES["sized"].items() if e.get("offered") is False}
     assert len(SAMPLE["items"]) > 300  # generated from the whole table
     custom = [i for i in SAMPLE["items"] if isinstance(i["params"].get("image_size"), dict)
               and TABLES["sized"][i["capability"]]["size"]["rule"]["kind"] != "megapixels"]  # a tier's custom size
@@ -83,8 +86,11 @@ def test_an_unmeasured_input_length_is_priced_at_the_bound():
 
 def test_unknown_and_listed_capabilities():
     assert cq.local_quote({"capability": "no-such", "params": {}}, TABLES)["reason"] == "unknown_capability"
+    listed = cq.local_quote({"capability": "ffmpeg-concat", "params": {}}, TABLES)
+    assert listed["how"] == "listed"  # a listed-price item (no size row) keeps its listed price
     seed = cq.local_quote({"capability": "seed-audio", "params": {}}, TABLES)
-    assert seed["how"] == "listed"  # an exception model keeps its listed price
+    assert seed == {"capability": "seed-audio", "offered": False, "reason": "not_offered",
+                    "why": TABLES["sized"]["seed-audio"]["offered_why"]}  # the release refuses it (offered:false)
 
 
 def _remote(local, **change):
@@ -192,11 +198,15 @@ def test_a_different_tier_fails():
 
 
 def test_a_fal_listed_price_difference_fails_even_for_an_exception_model():
-    remote = _answers()
-    n = next(k for k, i in enumerate(SAMPLE["items"]) if i["capability"] == "seed-audio")
-    remote[n] = _remote(remote[n], cost_usd=remote[n]["cost_usd"] + 0.01)
-    assert cq.run(SAMPLE, TABLES, remote, out=io.StringIO()) == 1
+    # Every fal exception model is now retired or offered:false (E1), so the case is built: seed-audio, offered.
+    import copy
 
+    tables = copy.deepcopy(TABLES)
+    tables["sized"]["seed-audio"].pop("offered", None)
+    sample = {"items": [{"capability": "seed-audio", "params": {}}]}
+    local = cq.local_quote(sample["items"][0], tables)
+    assert local["how"] == "listed"
+    assert cq.run(sample, tables, [_remote(local, cost_usd=local["cost_usd"] + 0.01)], out=io.StringIO()) == 1
 
 def test_measured_by_the_sdk_but_bounded_here_is_not_comparable_and_does_not_fail():
     remote = _answers()
@@ -243,7 +253,8 @@ def test_a_capability_with_no_listed_price_is_refused_not_quoted_at_zero():
     for cap in ("fal-free", "tool-free"):
         assert cq.local_quote({"capability": cap}, tables) == {"capability": cap, "offered": False, "reason": "unpriced"}
     assert cq.local_quote({"capability": "tool-ok"}, tables)["offered"]
-    assert cq.local_quote({"capability": "whisper-word", "params": {}}, TABLES)["reason"] == "unpriced"
+    # whisper-word has no listed price and the release marks it offered:false: refused as not_offered, like sdk-service
+    assert cq.local_quote({"capability": "whisper-word", "params": {}}, TABLES)["reason"] == "not_offered"
 
 
 def test_three_lora_trainers_are_retired_because_fals_endpoints_are_gone():
@@ -266,8 +277,9 @@ def test_an_expect_refused_item_passes_only_when_the_sdk_refuses():
 
 
 def test_the_sample_marks_every_unpriced_cap_refused():
-    unpriced = {c for c, p in TABLES["listed"].items() if not p > 0} - set(TABLES["retired"])
-    assert unpriced == {"whisper-word"}  # LPA-855 M4: the trainers and wizper are retired (not sold, no item)
+    not_offered = {c for c, e in TABLES["sized"].items() if e.get("offered") is False}
+    unpriced = {c for c, p in TABLES["listed"].items() if not p > 0} - set(TABLES["retired"]) - not_offered
+    assert unpriced == set()  # LPA-855 M4 retired the trainers and wizper; whisper-word is offered:false (E1)
     marked = {i["capability"] for i in SAMPLE["items"] if i.get("expect") == "refused"}
     assert marked == unpriced
 
@@ -316,19 +328,21 @@ def test_charge_and_app_of_the_three_pr_examples():
     p = "storyboard/fal-"
     got = _quote("minimax-h3-t2v", {"prompt": "p", "resolution": "2K", "duration": 5})
     assert got["cost_usd"] == pytest.approx(0.65)
-    # LPA-819 v5: the apps are placed from 30 days of jobs (inputs/rungs-v5.json); no 2K 5 s rung was worth a slot
-    assert _fields(got) == (p + "minimax-h3-t2v--2k15s", 1.95)
+    # The host-pay rule (2026-12-16): the 2K 6 s rung serves it at 1.2x its cost (was the $1.95 top app, 3x)
+    assert _fields(got) == (p + "minimax-h3-t2v--2k6s", 0.78)
     got = _quote("veo-t2v", {"prompt": "p", "resolution": "720p", "duration": 8})
-    assert got["cost_usd"] == 1.2 and _fields(got) == (p + "veo-t2v--4k8s", 2.8)
+    # was the $2.80 4k8s app. Its own 8s rung gave way to the rungs every job size needs (review, 2026-12-16): the
+    # 4K 4 s app serves it within the rule (1.4 <= 1.25 x 1.2)
+    assert got["cost_usd"] == 1.2 and _fields(got) == (p + "veo-t2v--4k4s", 1.4)
     got = _quote("seedance-25-i2v", {"prompt": "p", "image_url": "u", "resolution": "480p", "duration": 4})
     assert got["cost_usd"] == pytest.approx(0.882019, abs=1e-6)
-    assert _fields(got) == (p + "seedance-25-i2v", 1.102524)  # the base: the cheapest placed rung
+    assert _fields(got) == (p + "seedance-25-i2v--480p4s", 0.88202)  # its own rung, below the $1.10 base app
     assert "charge_expected_usd" not in got and "app_max" not in got
 
 
 def test_the_charge_is_the_cheapest_covering_app():
     got = _quote("veo-t2v", {"prompt": "p", "resolution": "720p", "duration": 6})
-    assert _fields(got) == ("storyboard/fal-veo-t2v", 0.9)  # the base app covers it (veo-t2v--6s was dropped)
+    assert _fields(got) == ("storyboard/fal-veo-t2v", 0.9)  # the base app is its cheapest covering app
 
 
 def test_a_missing_duration_is_priced_at_the_default_length():
@@ -352,9 +366,10 @@ def test_charge_below_cost_is_reported_not_asserted():
     assert line.startswith(f"info: {count} offered items have charge_usd below cost_usd")
 
 
-def test_a_job_the_base_app_covers_charges_the_base_app():
+def test_a_rung_below_the_base_app_wins_over_the_base_app():
+    """simple-infra#1669: the cheapest covering app, not the base app because it covers the job."""
     got = _quote("seedance-25-i2v", {"prompt": "p", "image_url": "u", "resolution": "480p", "duration": 3})
-    assert _fields(got) == ("storyboard/fal-seedance-25-i2v", 1.102524) and got["cost_usd"] < 1.102524
+    assert _fields(got) == ("storyboard/fal-seedance-25-i2v--480p4s", 0.88202) and got["cost_usd"] < 0.88202
 
 
 def test_a_model_outside_size_variants_charges_the_base_app():
@@ -364,7 +379,7 @@ def test_a_model_outside_size_variants_charges_the_base_app():
     assert _fields(got) == ("storyboard/fal-minimax-h3-t2v", 0.36)  # not sized here: the base app, the base price
     assert got["cost_usd"] == pytest.approx(0.65)  # fal's cost does not depend on the stack's list
     got = _quote("veo-t2v", {"prompt": "p", "resolution": "720p", "duration": 8}, tables)
-    assert got["charge_usd"] == 2.8
+    assert got["charge_usd"] == 1.4
 
 
 def test_a_tool_charges_its_own_name_and_the_live_row_may_differ():
@@ -394,7 +409,7 @@ def test_offline_passes_on_every_item_under_all_and_the_prod_list(selection):
     out = io.StringIO()
     tables = cq.load_tables(size_variants=cq.parse_size_variants(selection))
     assert cq.run(SAMPLE, tables, None, out=out) == 0, out.getvalue()
-    assert "offline: 338 items, 0 failed" in out.getvalue()
+    assert "offline: 861 items, 0 failed" in out.getvalue()
     assert cq.main(["--offline", "--size-variants", selection]) == 0
     rows = _rows(out.getvalue())
     assert all(r["local"]["charge_usd"] > 0 and r["local"]["app"] for r in rows if r["local"]["offered"])

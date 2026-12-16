@@ -2176,7 +2176,17 @@
        7,
        8,
        9,
-       10
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20
       ],
       "type": "number"
      },
@@ -2213,14 +2223,11 @@
      "duration": 5,
      "resolution": "720p"
     },
-    "max": 10.0,
+    "max": 20.0,
     "offered_tiers": [
      "720p",
      "1080p"
     ],
-    "tier_max": {
-     "1080p": 8.0
-    },
     "tier_param": "resolution"
    },
    "status": "active",
@@ -2303,9 +2310,6 @@
      "720p",
      "1080p"
     ],
-    "tier_max": {
-     "1080p": 14.0
-    },
     "tier_param": "resolution"
    },
    "status": "active",
@@ -2564,9 +2568,6 @@
      "720p",
      "1080p"
     ],
-    "tier_max": {
-     "1080p": 14.0
-    },
     "tier_param": "resolution"
    },
    "status": "active",
@@ -2647,9 +2648,6 @@
      "720p",
      "1080p"
     ],
-    "tier_max": {
-     "1080p": 14.0
-    },
     "tier_param": "resolution"
    },
    "status": "active",
@@ -2734,9 +2732,6 @@
      "720p",
      "1080p"
     ],
-    "tier_max": {
-     "1080p": 14.0
-    },
     "tier_param": "resolution"
    },
    "status": "active",
@@ -4718,9 +4713,6 @@
      "1080P",
      "2K"
     ],
-    "tier_max": {
-     "2K": 13.0
-    },
     "tier_param": "resolution"
    },
    "status": "active",
@@ -4842,14 +4834,11 @@
     "defaults": {
      "resolution": "1080P"
     },
-    "max": 14,
+    "max": 15,
     "offered_tiers": [
      "768P",
      "1080P"
     ],
-    "tier_max": {
-     "1080P": 9.0
-    },
     "tier_param": "resolution"
    },
    "status": "active",
@@ -4920,9 +4909,6 @@
      "720p",
      "1080p"
     ],
-    "tier_max": {
-     "1080p": 21.0
-    },
     "tier_param": "resolution"
    },
    "status": "active",
@@ -4984,9 +4970,6 @@
      "720p",
      "1080p"
     ],
-    "tier_max": {
-     "1080p": 21.0
-    },
     "tier_param": "resolution"
    },
    "status": "active",
@@ -5458,7 +5441,7 @@
    "replacement": "heygen-translate-speed",
    "size": {
     "defaults": {},
-    "max": 42,
+    "max": 60,
     "offered_tiers": null,
     "tier_param": null
    },
@@ -5869,7 +5852,7 @@
    "output_kind": "video",
    "size": {
     "defaults": {},
-    "max": 42,
+    "max": 60,
     "offered_tiers": null,
     "tier_param": null
    },
@@ -7739,7 +7722,7 @@
    "output_kind": "video",
    "size": {
     "defaults": {},
-    "max": 31,
+    "max": 60,
     "offered_tiers": null,
     "tier_param": null
    },
@@ -7813,7 +7796,7 @@
    "replacement": "ltx-q-a2v",
    "size": {
     "defaults": {},
-    "max": 25,
+    "max": 30,
     "offered_tiers": null,
     "tier_param": null
    },
@@ -7911,9 +7894,6 @@
      "1440p",
      "2160p"
     ],
-    "tier_max": {
-     "2160p": 14.0
-    },
     "tier_param": "resolution"
    },
    "status": "retired",
@@ -8092,9 +8072,6 @@
      "1440p",
      "2160p"
     ],
-    "tier_max": {
-     "2160p": 14.0
-    },
     "tier_param": "resolution"
    },
    "status": "retired",
@@ -8404,7 +8381,7 @@
     "defaults": {
      "num_frames": 121
     },
-    "max": 15,
+    "max": 15.041666666666666,
     "offered_tiers": null,
     "tier_param": null
    },
@@ -8518,7 +8495,7 @@
     "defaults": {
      "num_frames": 121
     },
-    "max": 15,
+    "max": 15.041666666666666,
     "offered_tiers": null,
     "tier_param": null
    },
@@ -8638,7 +8615,7 @@
     "defaults": {
      "num_frames": 121
     },
-    "max": 15,
+    "max": 15.041666666666666,
     "offered_tiers": null,
     "tier_param": null
    },
@@ -8733,7 +8710,7 @@
     "defaults": {
      "num_frames": 121
     },
-    "max": 15,
+    "max": 15.041666666666666,
     "offered_tiers": null,
     "tier_param": null
    },
@@ -8838,7 +8815,7 @@
     "defaults": {
      "num_frames": 121
     },
-    "max": 15,
+    "max": 15.041666666666666,
     "offered_tiers": null,
     "tier_param": null
    },
@@ -8937,7 +8914,7 @@
     "defaults": {
      "num_frames": 121
     },
-    "max": 15,
+    "max": 15.041666666666666,
     "offered_tiers": null,
     "tier_param": null
    },
@@ -9046,7 +9023,7 @@
     "defaults": {
      "num_frames": 121
     },
-    "max": 15,
+    "max": 15.041666666666666,
     "offered_tiers": null,
     "tier_param": null
    },
@@ -9148,7 +9125,7 @@
     "defaults": {
      "num_frames": 121
     },
-    "max": 15,
+    "max": 15.041666666666666,
     "offered_tiers": null,
     "tier_param": null
    },
@@ -9263,7 +9240,7 @@
     "defaults": {
      "num_frames": 121
     },
-    "max": 15,
+    "max": 15.041666666666666,
     "offered_tiers": null,
     "tier_param": null
    },
@@ -9388,7 +9365,7 @@
     "defaults": {
      "num_frames": 121
     },
-    "max": 15,
+    "max": 15.041666666666666,
     "offered_tiers": null,
     "tier_param": null
    },
@@ -9480,7 +9457,7 @@
     "defaults": {
      "num_frames": 121
     },
-    "max": 15,
+    "max": 15.041666666666666,
     "offered_tiers": null,
     "tier_param": null
    },
@@ -9582,7 +9559,7 @@
     "defaults": {
      "num_frames": 121
     },
-    "max": 15,
+    "max": 15.041666666666666,
     "offered_tiers": null,
     "tier_param": null
    },
@@ -11241,9 +11218,6 @@
      "768p",
      "1080p"
     ],
-    "tier_max": {
-     "1080p": 13.0
-    },
     "tier_param": "resolution"
    },
    "status": "active",
@@ -12690,7 +12664,18 @@
        "16",
        "17",
        "18",
-       "19"
+       "19",
+       "20",
+       "21",
+       "22",
+       "23",
+       "24",
+       "25",
+       "26",
+       "27",
+       "28",
+       "29",
+       "30"
       ],
       "type": "string"
      },
@@ -12724,14 +12709,11 @@
      "duration": "5",
      "resolution": "720p"
     },
-    "max": 19.0,
+    "max": 30.0,
     "offered_tiers": [
      "480p",
      "720p"
     ],
-    "tier_max": {
-     "720p": 8.0
-    },
     "tier_param": "resolution"
    },
    "status": "active",
@@ -12798,7 +12780,18 @@
        "16",
        "17",
        "18",
-       "19"
+       "19",
+       "20",
+       "21",
+       "22",
+       "23",
+       "24",
+       "25",
+       "26",
+       "27",
+       "28",
+       "29",
+       "30"
       ],
       "type": "string"
      },
@@ -12850,14 +12843,11 @@
      "duration": "5",
      "resolution": "720p"
     },
-    "max": 19.0,
+    "max": 30.0,
     "offered_tiers": [
      "480p",
      "720p"
     ],
-    "tier_max": {
-     "720p": 8.0
-    },
     "tier_param": "resolution"
    },
    "status": "active",
@@ -12918,7 +12908,18 @@
        "16",
        "17",
        "18",
-       "19"
+       "19",
+       "20",
+       "21",
+       "22",
+       "23",
+       "24",
+       "25",
+       "26",
+       "27",
+       "28",
+       "29",
+       "30"
       ],
       "type": "string"
      },
@@ -12950,14 +12951,11 @@
      "duration": "5",
      "resolution": "720p"
     },
-    "max": 19.0,
+    "max": 30.0,
     "offered_tiers": [
      "480p",
      "720p"
     ],
-    "tier_max": {
-     "720p": 8.0
-    },
     "tier_param": "resolution"
    },
    "status": "active",
@@ -13009,7 +13007,8 @@
        "11",
        "12",
        "13",
-       "14"
+       "14",
+       "15"
       ],
       "type": "string"
      },
@@ -13046,7 +13045,7 @@
     "defaults": {
      "duration": "5"
     },
-    "max": 14.0,
+    "max": 15.0,
     "offered_tiers": null,
     "tier_param": null
    },
@@ -13684,7 +13683,7 @@
    "output_kind": "video",
    "size": {
     "defaults": {},
-    "max": 31,
+    "max": 60,
     "offered_tiers": null,
     "tier_param": null
    },
@@ -13722,7 +13721,7 @@
    "output_kind": "video",
    "size": {
     "defaults": {},
-    "max": 26,
+    "max": 60,
     "offered_tiers": null,
     "tier_param": null
    },
@@ -14495,9 +14494,6 @@
      "1080p",
      "4k"
     ],
-    "tier_max": {
-     "4k": 6.0
-    },
     "tier_param": "resolution"
    },
    "status": "active",
@@ -14661,9 +14657,6 @@
      "1080p",
      "4k"
     ],
-    "tier_max": {
-     "4k": 6.0
-    },
     "tier_param": "resolution"
    },
    "status": "active",

@@ -8,16 +8,19 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends git \
     && rm -rf /var/lib/apt/lists/*
 
-# Gateway session-token caching and registration.stop_session work with Node v1.0.5.
+# multi_app_runner.py registers all apps on one runner: livepeer/node >= v1.0.13.
 COPY live-runner /src/live-runner
 RUN pip install --no-cache-dir /src/live-runner \
     "fal-client>=1.0.3,<2" \
     "livepeer-gateway @ git+https://github.com/livepeer/livepeer-python-gateway@61061410ce760eee4e680f3447cc6982cae667d7"
 
-RUN python -c "import livepeer_live_runner.routes; from livepeer_gateway.live_runner import register_runner, LiveRunnerRegistration; assert callable(LiveRunnerRegistration.stop_session); from fal_client import submit_async"
+# The gateway names multi_app_runner.py uses (test_multi_app_runner.py checks the same list).
+RUN python -c "import livepeer_live_runner.routes; from livepeer_gateway.channel_reader import ChannelReader; from livepeer_gateway.errors import LivepeerHTTPError; from livepeer_gateway.http import post_json; from livepeer_gateway.live_runner import LiveRunnerSessionEvent; from fal_client import submit_async"
 
 WORKDIR /app
 COPY fal-app/app.py ./
+# One runner carries every app (LPA-819; livepeer/node >= v1.0.13).
+COPY fal-app/multi_app_runner.py ./
 # The cost function (LPA-819 phase 2), from prices/: the same files sdk-service is built with (LPA-850).
 # size_variants imports size_phase1 for phase-1 app names.
 COPY prices/size_variants.py prices/size_phase1.py ./

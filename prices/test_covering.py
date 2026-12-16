@@ -137,16 +137,18 @@ def test_covering_every_biggest_job_fits_one_payment():
 
 
 def test_covering_tier_max_lowers_only_the_tiers_it_names():
-    size = MODELS["seedance-25-i2v"]["size"]
-    assert size["max"] == 19 and size["tier_max"] == {"720p": 8.0}
-    assert sv.request_cost(size, {"duration": "19", "resolution": "480p"})[2] is None
+    # At $15 an app no model needs a tier max (seedance-25 runs 30 s at 720p, $14.19); the mechanism still holds.
+    assert MODELS["seedance-25-i2v"]["size"]["max"] == 30 and "tier_max" not in MODELS["seedance-25-i2v"]["size"]
+    size = {**MODELS["seedance-25-i2v"]["size"], "tier_max": {"720p": 8.0}}
+    assert sv.request_cost(size, {"duration": "30", "resolution": "480p"})[2] is None
+    assert sv.request_cost(size, {"duration": "31", "resolution": "480p"})[2] == sv.ABOVE_MAX
     assert sv.request_cost(size, {"duration": "8", "resolution": "720p"})[2] is None
     assert sv.request_cost(size, {"duration": "9", "resolution": "720p"})[2] == sv.ABOVE_MAX
-    assert sv.tier_limit(size, {"resolution": "720P"}) == 8.0 and sv.tier_limit(size, {"resolution": "480p"}) == 19
+    assert sv.tier_limit(size, {"resolution": "720P"}) == 8.0 and sv.tier_limit(size, {"resolution": "480p"}) == 30
     # an input that could not be measured is bounded at its own tier's max
     lip = MODELS["happywan-extend"]["size"]
     args = {"prompt": "p", "video_url": "v", "resolution": "1080p", "duration": 5}
-    assert sv.bound_cost(lip, args) == pytest.approx(0.2 * 21)
+    assert sv.bound_cost(lip, args) == pytest.approx(0.2 * 30)  # 30 billed seconds, fal's max
 
 
 def test_covering_prices_are_rounded_up_to_the_micro_dollar():
@@ -186,3 +188,14 @@ def test_a2_covering_josh_examples_cost_what_fal_publishes(cap, payload, cost):
     got, _, reason = sv.request_cost(e["size"], sv.fal_arguments(e, payload))
     assert reason is None and got == pytest.approx(cost, abs=5e-5), (cap, got)
     assert sv.covering(cap, e, got), cap  # and an app covers it
+
+
+@pytest.mark.parametrize("cap", ["ltx-q-t2v", "ltx-q-i2v", "ltx-q-extend", "ltx-q-hdr"])
+def test_ltx_allows_a_full_15_second_shot(cap):
+    """One shot is 3-15 s; at 24 fps a 15 s shot is 24 x 15 + 1 = 361 frames (15.04 s). It was refused above max
+    (the longest allowed was 353 frames); 361 is now the max and a placed app covers it."""
+    entry = MODELS[cap]
+    cost, quantity, problem = sv.request_cost(entry["size"], {"prompt": "p", "num_frames": 361})
+    assert problem is None and quantity == pytest.approx(361 / 24)
+    assert sv.request_cost(entry["size"], {"prompt": "p", "num_frames": 362})[2] == sv.ABOVE_MAX
+    assert sv.covering(cap, entry, cost)

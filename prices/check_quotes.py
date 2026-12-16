@@ -103,9 +103,10 @@ def load_tables(table=TABLE, models=MODELS, tools=TOOLS, size_variants=True, sch
 def routed_app(cap: str, entry: dict, cost: float | None, above_max: bool, unknown: bool, raw: dict,
                size_variants) -> tuple[str, float]:
     """(app, its price): the app dispatch picks first when every app is advertised, as sdk-service `_quote_charge`
-    decides it: the base app when the model is not sized on the stack or its base app covers the job; else the first
-    covering app the phase-1 check accepts (the cheapest covering app; the top app for an unknown size or a job
-    above max or above the top). The ladder, covering and phase-1 check are size_variants.py's."""
+    decides it (simple-infra#1669): the base app when the model is not sized on the stack; else the cheapest covering
+    app the phase-1 check accepts, the base app included (a rung may sit below the base app; prices never tie); the
+    top app for an unknown size or a job above max or above the top. The ladder, covering and phase-1 check are
+    size_variants.py's."""
     prices = dict(sv.ladder(cap, entry))
     base = f"storyboard/fal-{cap}"
     base_only = (base, prices[cap])
@@ -116,8 +117,6 @@ def routed_app(cap: str, entry: dict, cost: float | None, above_max: bool, unkno
         covering = ladder[-1:]
     else:
         covering = sv.covering(cap, entry, cost) or ladder[-1:]
-    if any(name == cap for name, _ in covering):
-        return base_only
     variants = {v["name"]: v for v in sv.variants_of(cap, entry)}
     apps = [(f"storyboard/fal-{name}", price) for name, price in covering
             if sv.phase1_accepts(entry["size"], variants.get(name), raw)]
@@ -134,6 +133,8 @@ def local_quote(item: dict, tables: dict) -> dict:
         if isinstance(tables["retired"][name], str):  # no replacement key when the row names none
             out["replacement"] = tables["retired"][name]
         return out
+    if entry is not None and entry.get("offered") is False:  # the release refuses it before payment (offered:false)
+        return {"capability": cap, "offered": False, "reason": "not_offered", "why": entry.get("offered_why")}
     if entry is None or entry["size"].get("exception"):
         if cap not in tables["listed"]:
             return {"capability": cap, "offered": False, "reason": "unknown_capability"}
@@ -386,6 +387,10 @@ def _rung_items(cap: str, entry: dict, schema: dict, base: dict) -> list[dict]:
     for o in (size.get("cost") or {}).get("options") or []:
         options = [{**c, o["param"]: v} for c in options for v in (o["when"], not o["when"])] \
             if isinstance(o.get("when"), bool) else options
+    item = (size.get("cost") or {}).get("per_item")
+    if item:  # billed reference items (minimax-h3-ref2v): none, and the most allowed, which only the top rung covers
+        options = [*options, *({**c, item["param"]: [f"https://example.com/ref{k}.png" for k in range(int(item["max"]))]}
+                               for c in options)]
     for tier, value, option in ((t, v, o) for t in tiers for v in values for o in options):
         params = {**base, **option, **({param: value} if param else {}),
                   **({tier_param: tier} if tier_param else {})}
@@ -417,6 +422,10 @@ def generate_sample(models=MODELS, table=TABLE, fal_input=FAL_INPUT) -> dict:
             continue  # not sold: no item (sdk-service answers retired and names the replacement)
         entry, schema = sized.get(cap), schemas.get(cap) or {}
         base = _base_params(schema)
+        if entry is not None and entry.get("offered") is False:
+            items.append({"capability": cap, "params": base, "note": f"not offered: {entry.get('offered_why')}",
+                          "expect": "unoffered"})
+            continue
         if entry is None or entry["size"].get("exception"):
             if not float((names[cap] or {}).get("price") or 0.0) > 0:
                 items.append({"capability": cap, "params": base, "note": "no listed price: refused",

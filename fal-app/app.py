@@ -17,15 +17,13 @@ import math
 import os
 import pathlib
 import re
-from collections.abc import Awaitable, Callable
-from contextlib import suppress
 from typing import Any
 
 import fal_client
 from aiohttp import web
 
 from livepeer_live_runner.routes import SESSIONS_KEY, add_routes, submit_request
-from livepeer_live_runner.sessions import Result, Sessions, cancel_quietly
+from livepeer_live_runner.sessions import Result, Sessions
 
 import size_variants
 
@@ -34,6 +32,7 @@ APP_ID = "storyboard/fal-app"
 # lr_offerings.fal_app_for() builds SDK-side, so the offerings table needs no
 # per-deployment override once the catalog is in use.
 APP_PREFIX = "storyboard/fal-"
+RUNNER_KEY = web.AppKey("runner", object)
 _MODELS_DEFAULT = pathlib.Path(__file__).with_name("models.json")
 
 
@@ -466,53 +465,6 @@ def effective_capacity(name: str | None, meta: dict, default: int, overrides: di
     if name is not None and name in overrides:
         return overrides[name]
     return int(meta.get("capacity", default))
-
-
-# Node drops a registration 30 s after the runner's last heartbeat (its default
-# --heartbeat-ttl), so a refused registration is worth trying again after that long.
-RETRY_DELAY_S = 30.0
-
-
-async def register_missing(
-    pending: dict[str, dict],
-    register_one: Callable[[str, dict], Awaitable[Any]],
-    registrations: list,
-    *,
-    delay: float = RETRY_DELAY_S,
-    sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
-    concurrency: int = 8,
-) -> None:
-    """Keep registering the apps in `pending` until every one is registered.
-
-    Successful handles are appended to `registrations` and removed from `pending`. One
-    summary line per round is logged (not one per app), with the first error.
-    """
-    rounds = 0
-    while pending:
-        rounds += 1
-        await sleep(delay)
-        sem = asyncio.Semaphore(concurrency)
-        errors: list[str] = []
-
-        async def _one(name: str, meta: dict) -> tuple[str, Any]:
-            async with sem:
-                try:
-                    return name, await register_one(name, meta)
-                except Exception as exc:  # noqa: BLE001 - try again next round
-                    errors.append(f"{name}: {exc}")
-                    return name, None
-
-        results = await asyncio.gather(*(_one(n, m) for n, m in list(pending.items())))
-        for name, handle in results:
-            if handle is not None:
-                registrations.append(handle)
-                pending.pop(name, None)
-        log.info(
-            "registration retry %d: %d still missing%s",
-            rounds,
-            len(pending),
-            f" (first error: {errors[0]})" if errors else "",
-        )
 
 
 def is_trainer(model_id: str) -> bool:
@@ -1451,9 +1403,9 @@ def _parse_args() -> argparse.Namespace:
     return args
 
 
-def create_app(args, catalog, override=None, *, lease_s=LEASE_S, register_runner=None):
-    if register_runner is None:
-        from livepeer_gateway.live_runner import register_runner
+def create_app(args, catalog, override=None, *, lease_s=LEASE_S, runner_options=None):
+    # Imported here: runtime-app imports this module (as fal_app.py) without the gateway or this file.
+    from multi_app_runner import MultiAppRunner
 
     # The size check compares a request's cost with the price this registration advertises and is paid, so each
     # entry carries that price (LR_PRICE_OVERRIDE included), not only the catalog's.
@@ -1467,67 +1419,31 @@ def create_app(args, catalog, override=None, *, lease_s=LEASE_S, register_runner
     if override is not None:
         log.warning("LR_PRICE_OVERRIDE set: every capability is advertised at %s USD", override)
 
-    async def _register(name, meta):
+    # One runner carries every app (node >= v1.0.13: 256 runners, 1,024 apps per runner; LPA-819).
+    runner = MultiAppRunner(args.orchestrator, args.orchSecret, **(runner_options or {}))
+    for name, meta in (catalog or {None: {}}).items():
         app_id = f"{APP_PREFIX}{name}" if name else APP_ID
-        reg = None
-        reg = await register_runner(  # Livepeer: 1
-            args.orchestrator,
-            secret=args.orchSecret,
-            runner_url=args.runner_url,
-            app=app_id,
-            mode="persistent",
-            price=effective_price(meta, args.price, override),
-            currency="usd",
+        runner.add(app_id, {  # Livepeer: 1
+            "runner_url": args.runner_url,
+            "mode": "persistent",
+            "status": "ready",
+            "capacity": effective_capacity(name, meta, args.capacity, capacity),
             # per-call fixed price, matching echo-app/runners-offchain.json
-            unit="fixed",
-            capacity=effective_capacity(name, meta, args.capacity, capacity),
-            **sessions.standalone_callbacks(app_id, lambda: reg),
-        )
-        return reg
-
-    registrations = []
-    registration_retry = None
+            "price_info": {"price": effective_price(meta, args.price, override), "currency": "usd", "unit": "fixed"},
+        }, sessions.standalone_callbacks(app_id, lambda app_id=app_id: runner.handle(app_id)))
 
     async def _on_startup(app: web.Application) -> None:
-        nonlocal registration_retry
-        if not catalog:
-            # No catalog: retain the shared app name and default price/capacity.
-            reg = await _register(None, {})
-            registrations.append(reg)
-            log.info("registered runner_id=%s app=%s (shared, no catalog)", reg.runner_id, APP_ID)
-            return
-        # Bounded concurrency: 170 sequential registrations is minutes of startup,
-        # and an unbounded gather stampedes the orchestrator.
-        sem = asyncio.Semaphore(8)
-
-        async def _guarded(n: str, m: dict):
-            async with sem:
-                try:
-                    return n, await _register(n, m)
-                except Exception as exc:  # noqa: BLE001 — one bad model must not sink the app
-                    log.warning("register failed for %s: %s", n, exc)
-                    return n, None
-
-        results = await asyncio.gather(*(_guarded(n, m) for n, m in catalog.items()))
-        ok = [(n, r) for n, r in results if r is not None]
-        registrations.extend(r for _, r in ok)
-        log.info("registered %d/%d per-model apps (prefix %s)", len(ok), len(catalog), APP_PREFIX)
-        missing = {n: catalog[n] for n, r in results if r is None}
-        if missing:
-            log.warning("%d apps were refused; retrying every %ss", len(missing), RETRY_DELAY_S)
-            registration_retry = asyncio.create_task(register_missing(missing, _register, registrations))
+        await runner.start()
 
     async def _on_shutdown(app: web.Application) -> None:
-        await cancel_quietly(registration_retry)
         await sessions.close()
 
     async def _on_cleanup(app: web.Application) -> None:
-        for reg in registrations:
-            with suppress(Exception):
-                await reg.close()  # Livepeer: 2
+        await runner.close()  # Livepeer: 2
 
     app = web.Application()
     app[SESSIONS_KEY] = sessions
+    app[RUNNER_KEY] = runner
     add_fal_routes(app, sessions)
     app.router.add_get("/health", _handle_health)
     app.on_startup.append(_on_startup)

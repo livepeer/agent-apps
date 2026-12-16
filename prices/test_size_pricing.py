@@ -21,8 +21,8 @@ import size_variants as sv  # noqa: E402
 MODELS = json.loads((HERE.parent / "fal-app" / "models.json").read_text())["models"]
 SIZED = {cap: e for cap, e in MODELS.items() if "size" in e}
 
-# No app is priced above this: one call carries at most 100 tickets (about $4.32), LPA-819 D2 (a).
-MAX_APP_USD = 4.25
+# No app is priced above this: the most one call can carry (the signer's $16, the tickets' 0.015 ETH on node v1.0.13).
+MAX_APP_USD = 15.00
 
 
 # --- size blocks in models.json --------------------------------------------------------------------------------
@@ -43,13 +43,15 @@ def test_every_size_block_is_well_formed():
         assert all(re.fullmatch(r"[a-z0-9]+", label) for label in labels), cap
 
 
-def test_variant_prices_rise_start_above_the_base_and_stay_under_the_payment_ceiling():
+def test_variant_prices_rise_differ_from_the_base_and_stay_under_the_payment_ceiling():
+    """Variants are listed cheapest first. The base app keeps its price (owner, 2026-12-16), so a host-pay rung may
+    sit below it (sdk-service and fal-app route on the sorted ladder, size_variants.ladder); never at it."""
     for cap, e in SIZED.items():
         if e["size"].get("exception"):
             continue
         prices = [v["price"] for v in e["size"].get("variants") or []]
         assert prices == sorted(prices), cap
-        assert all(p > e["price"] for p in prices), cap
+        assert len(set(prices + [e["price"]])) == len(prices) + 1, cap
         assert all(p <= MAX_APP_USD for p in prices + [e["price"]]), cap
 
 
@@ -232,7 +234,7 @@ def test_every_base_price_is_mains():
         base = (rates.get(cap) or {}).get("base") or {}
         if "catalogue_price" in base:
             assert base["catalogue_price"] == main[cap]["per_call_usd"] and e["price"] > main[cap]["per_call_usd"], cap
-            placed = base["rule"].startswith(("30-day placement", "no traffic"))
+            placed = base["rule"].startswith(("30-day placement", "no traffic", "the biggest allowed job"))
             assert placed or e["price"] - main[cap]["per_call_usd"] <= 1.0001e-6, cap
         else:
             assert e["price"] == main[cap]["per_call_usd"], cap
@@ -263,18 +265,20 @@ def _routed(cap: str, params: dict) -> tuple[float, str, float]:
 
 @pytest.mark.parametrize("cap", QWEN)
 def test_qwen_image_3_has_a_2k_app_at_fals_2k_price(cap):
-    """t2i: the $0.04 base and a 2k rung. edit: no job in 30 days fits its $0.04 base and its default request is
-    priced at 2K, so its base app is $0.075 (LPA-819 v5 placement) and it has no rung."""
-    want = {"qwen-image-3-t2i": [(cap, 0.04), (f"{cap}--2k", 0.075)], "qwen-image-3-edit": [(cap, 0.075)]}[cap]
+    """t2i: the $0.04 base and a 2k rung. edit: its default request is priced at 2K, so its base app is $0.075
+    (LPA-819 v5 placement); the host-pay rule (2026-12-16) gives its 1K presets a $0.04 rung below it."""
+    want = {"qwen-image-3-t2i": [(cap, 0.04), (f"{cap}--2k", 0.075)],
+            "qwen-image-3-edit": [(f"{cap}--squarehd1x", 0.04), (cap, 0.075)]}[cap]
     assert sv.ladder(cap, MODELS[cap]) == want
 
 
 @pytest.mark.parametrize("cap", QWEN)
 @pytest.mark.parametrize("preset", ["square_hd", "square", "portrait_4_3", "portrait_16_9", "landscape_4_3",
                                     "landscape_16_9"])
-def test_qwen_image_3_1k_presets_stay_on_the_base_app(cap, preset):
+def test_qwen_image_3_1k_presets_run_on_the_04_cent_app(cap, preset):
+    """t2i: its base app; edit: its 1K rung (the host-pay rule). Either way the host is paid fal's $0.04."""
     cost, name, price = _routed(cap, {"image_size": preset})
-    assert name == cap and cost == pytest.approx(0.04)
+    assert name == sv.ladder(cap, MODELS[cap])[0][0] and price == 0.04 and cost == pytest.approx(0.04)
 
 
 @pytest.mark.parametrize("cap", QWEN)
@@ -326,14 +330,14 @@ def test_happywan_edit_and_extend_bill_the_source_plus_the_output(cap):
                     args["duration"] = out
                 if source + out > size["max"]:
                     continue
-                if source + out > sv.tier_limit(size, args):  # LPA-819 v5: 1080p stops at 21 billed seconds
+                if source + out > sv.tier_limit(size, args):  # a job above the model's max is not offered
                     assert sv.request_cost(size, args, measured={"video_url": source})[2] == sv.ABOVE_MAX
                     continue
                 cost, q, why = sv.request_cost(size, args, measured={"video_url": source})
                 assert why is None and q == source + out, (cap, res, source, out)
                 assert cost == pytest.approx(rate * (source + out))  # fal: output + source, at the output tier
                 app = _cheapest_cover(cap, cost)
-                if cost <= MAX_APP_USD:
+                if cost <= MAX_APP_USD + sv.EPSILON:
                     assert app is not None and sv.covers(app[1], cost), (cap, res, source, out)
                 else:
                     assert app is None  # above every app: refused, never run below cost

@@ -61,12 +61,26 @@ def test_the_prepared_config_serves_every_shared_app_on_mains_path(tmp_path):
     # (never on LCC), so they get none. LPA-819 v5 (apps placed from 30 days of jobs): o316-o354 are the new rungs
     # that run on LCC (sonilo-v2m--120s reads its length from the video: none); the rungs it drops keep their numbers, reserved and not listed, and four of main's phase-1 names are dropped
     # (kling-v3-turbo-i2v--5s, seedance-25-i2v--5s, sonilo-t2m--60s, veo-t2v--6s) while five return at their
-    # phase-1 job (the 5000c TTS and 16mp flux names).
-    assert len(fal & set(MAIN["fal"])) == 151 and len(fal - set(MAIN["fal"])) == 84
+    # phase-1 job (the 5000c TTS and 16mp flux names). The host-pay rule (LPA-819 v5, 2026-12-16; node >= v1.0.13,
+    # 960 apps per host): o355-o880 are the rungs that let every size-priced model serve every job size within 1.25x
+    # (+$0.02) of its cost, no app above $15; 14 more of main's phase-1 names are rungs again, and the rungs it
+    # replaces keep their numbers, reserved and not listed.
+    # Review 2026-12-16 (the rule at every character, frame, second and option): o881-o1048 are the rungs that needs;
+    # the 30-day overpay rungs and nine phase-1 names they replace keep their numbers, reserved and not listed.
+    assert len(fal & set(MAIN["fal"])) == 156 and len(fal - set(MAIN["fal"])) == 599
     reserved = set(TABLE["fal"]) - fal - set(MAIN["fal"])
-    assert {TABLE["fal"][n] for n in reserved} == {
-        236, 237, 248, 249, 250, 251, 252, 254, 256, 259, 262, 265, 266, 267, 272, 274, 277, 278, 280, 281, 286,
-        289, 290, 293, 294, 297, 300, 305, 306, 309, 310, 311, 313, 314, 315}
+    assert len(reserved) == 214
+    assert {TABLE["fal"][n] for n in reserved} >= {  # every number reserved before stays reserved
+        236, 237, 248, 249, 250, 251, 252, 253, 254, 255, 256, 259, 260, 262, 266, 267, 271, 273, 274, 275, 276, 277,
+        278, 279, 280, 281, 282, 286, 290, 294, 297, 300, 306, 309, 310, 311, 313, 314, 315, 320, 321, 322, 323, 339,
+        340, 341, 352}
+    models = json.loads((repo / "fal-app/models.json").read_text())["models"]
+    listed_by_catalog = {f"storyboard/fal-{c}--{v['label']}" for c, e in models.items() if e.get("capacity") != 0
+                         for v in (e.get("size") or {}).get("variants") or []}
+    for name in reserved:  # a reserved app is gone from the catalog, or sized by an input (never on LCC)
+        cap = name.removeprefix("storyboard/fal-").split("--")[0]
+        rule = (models.get(cap, {}).get("size") or {}).get("rule") or {}
+        assert name not in listed_by_catalog or rule.get("kind") in ("input", "sum") or rule.get("inputs"), name
 
 
 def test_an_app_without_a_number_fails_instead_of_shifting_others():
@@ -77,8 +91,8 @@ def test_an_app_without_a_number_fails_instead_of_shifting_others():
     else:
         raise AssertionError("an unassigned app must fail")
     grown = route_table.assign(TABLE, {"fal": ["storyboard/fal-not-assigned"]})
-    assert grown["fal"]["storyboard/fal-not-assigned"] == TABLE["next"]["fal"] == 355
-    assert grown["next"]["fal"] == 356
+    assert grown["fal"]["storyboard/fal-not-assigned"] == TABLE["next"]["fal"] == 1049
+    assert grown["next"]["fal"] == 1050
     assert all(grown["fal"][n] == v for n, v in TABLE["fal"].items())
 
 
@@ -86,11 +100,11 @@ PINNED = route_table.load(route_table.PINNED)
 
 
 def test_every_number_already_given_is_pinned():
-    """pinned.json: main's numbers plus o236-o354, and routes.json keeps every one of them."""
+    """pinned.json: main's numbers plus o236-o1048, and routes.json keeps every one of them."""
     for kind in route_table.KINDS:
         assert {n: v for n, v in PINNED[kind].items() if n in MAIN[kind]} == MAIN[kind], kind
         assert PINNED[kind] == {n: TABLE[kind][n] for n in PINNED[kind]}, kind
-    assert sorted(PINNED["fal"].values()) == list(range(355)) and PINNED["next"]["fal"] == 355
+    assert sorted(PINNED["fal"].values()) == list(range(1049)) and PINNED["next"]["fal"] == 1049
     assert route_table.pin_problems(TABLE, PINNED) == []
 
 
@@ -99,7 +113,7 @@ def test_next_is_a_high_water_mark_a_dropped_top_number_is_not_given_again():
     top = max(table["fal"], key=table["fal"].get)
     del table["fal"][top]
     grown = route_table.assign(table, {"fal": ["storyboard/fal-brand-new"]})
-    assert grown["fal"]["storyboard/fal-brand-new"] == 355
+    assert grown["fal"]["storyboard/fal-brand-new"] == 1049
     assert route_table.pin_problems(grown, PINNED)  # and dropping a given number fails --check
 
 

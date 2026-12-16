@@ -49,20 +49,27 @@ SCHEMA = INPUTS / "fal-input-schemas.json"
 PHASE1 = INPUTS / "phase1-variants.json"
 RATES = HERE / "rates.json"
 
-# Every app's price stays at or under this. One paid call carries at most 100 tickets x 3e13 wei = 0.003 ETH, $4.32
-# at ETH $1,440 (plan section 3, decision D2 (a): no ceiling raise in this release); $4.25 leaves a margin.
-MAX_APP_USD = 4.25
-# Each fal host registers one runner per app, and livepeer/node's orchestrator registry holds at most 256
-# (`maxRunners`, orchestrator/registry.go). The base apps plus every rung stay at or under this, 6 under the limit
-# (owner, 2026-12-11); test_rates checks it the way fal-app registers them (with_variants).
-MAX_APPS_PER_HOST = 250
-# Each model's apps (LPA-819 plan v5, design item 7), chosen by prices/place_rungs.py from 30 days of real fal jobs
-# and written to inputs/rungs-v5.json, which this builder reads (the job history itself is not committed). Every
-# offered, priced model starts with one app at its biggest allowed job; then each step adds, over all models, the
-# rung that cuts the 30-day overpay most, until the host registers MAX_APPS_PER_HOST apps. A model's cheapest app
-# is its base app (`storyboard/fal-<cap>`); the others are variants (`--<label>`), each priced at one job. A model
-# with no traffic keeps main's base price where it covers its default request, plus one top variant. A model not
-# offered (NOT_OFFERED), an exception, or a retired cap keeps main's base price alone.
+# Every app's price stays at or under this, the most one paid call can carry: the signer pays up to $16 a call
+# (simple-infra agent-fleet/render/signer.py MAX_FIXED_PRICE), and on node v1.0.13 the ticket ceilings pay 0.015 ETH
+# a call ($15 at ETH >= $1,000). A job that costs more is above max (the Agent repairs it down).
+MAX_APP_USD = 15.00
+# livepeer/node's orchestrator registry (orchestrator/registry.go) holds at most 256 RUNNERS (`maxRunners`) and, since
+# node#132 (v1.0.13), at most 1,024 APPS per orchestrator and 1,024 per runner; a fal host registers many apps per
+# runner (agent-apps#25). The 1,024 also count every other app on the same orchestrator and apps still draining after
+# a deploy. On simple-infra origin/main (agent-fleet/fleet_hosts.py, ORCHESTRATOR_RUNNERS = ("fal-app",)) the
+# orchestrator and orchestrator-2 VMs register fal-app alone (tool-app and tool-ffmpeg run on the tool VMs, which
+# register with their own node), so 0 non-fal apps: 1,024 - 0 - 64 headroom = 960. Needs node >= v1.0.13.
+NODE_MAX_APPS = 1024
+NON_FAL_APPS_ON_ORCHESTRATOR = 0
+APP_HEADROOM = 64
+MAX_APPS_PER_HOST = NODE_MAX_APPS - NON_FAL_APPS_ON_ORCHESTRATOR - APP_HEADROOM  # 960
+# Each model's apps (LPA-819 plan v5, design item 7), chosen by prices/place_rungs.py and written to
+# inputs/rungs-v5.json, which this builder reads (the 30-day job history itself is not committed). Every offered,
+# priced model keeps its base price and gets one app at its biggest allowed job; then the fewest rungs that meet the
+# host-pay rule (RULE_RATIO, below) for every model, owner 2026-12-16 (among equal counts, the least 30-day overpay);
+# then rungs that cut the 30-day overpay, while they are worth a slot. A rung may be cheaper than the base app
+# (`storyboard/fal-<cap>`); the variants (`--<label>`) are each priced at one job. A model not offered
+# (NOT_OFFERED), an exception, or a retired cap keeps main's base price alone.
 RUNGS = INPUTS / "rungs-v5.json"
 
 # A custom image_size, as a priced job (any width x height is one rate).
@@ -209,7 +216,17 @@ CHOSEN_MAX = {
     "wan-22-t2v-lora": (10, "10 s"),
     "wan-vace-outpaint": (15, "one shot is 3-15 s (creative rule)"),
 }
-FRAMES_MAX_DEFAULT = (15, "one shot is 3-15 s (creative rule); 30-day max 361 frames (15 s at 24 fps)")
+# fal's smallest num_frames (the `minimum` of num_frames in each endpoint's OpenAPI schema, read 2026-12-16; the
+# committed schema copy keeps no minimums). The host-pay rule checks every frame count from here up: fal refuses fewer.
+FRAMES_MIN = {
+    "cosmos-3-i2v": 5,
+    **{cap: 9 for cap in ("ltx-q-a2v", "ltx-q-a2v-lora", "ltx-q-extend", "ltx-q-hdr", "ltx-q-hdr-lora", "ltx-q-i2v",
+                          "ltx-q-i2v-lora", "ltx-q-ingredient", "ltx-q-ref2v", "ltx-q-ref2v-lora", "ltx-q-t2v",
+                          "ltx-q-t2v-lora")},
+    "wan-22-i2v-lora": 17,
+    "wan-22-t2v-lora": 17,
+}
+FRAMES_MAX_DEFAULT = (361 / 24, "one 15 s shot: 361 frames (24 x 15 + 1) at 24 fps, 15.04 s (30-day max 361 frames)")
 CHARACTERS_MAX_DEFAULT = (5.0, "5,000 characters (30-day max 4,373)")
 TOKENS_MAX = {"nemotron-omni": (16.0, "16,000 tokens in and out (30-day max 5,200)")}
 MEGAPIXELS_MAX = {"flux-dev": 16.0, "flux-schnell": 16.0}
@@ -351,6 +368,7 @@ def _model(cap: str, entry: dict, row: dict, agent: dict, schema: dict) -> dict:
                     "fps": fields["frames_per_second"]["default"]}
             defaults["num_frames"] = fields["num_frames"]["default"]
             limit, why = CHOSEN_MAX.get(cap, FRAMES_MAX_DEFAULT)
+            out["min_frames"] = FRAMES_MIN.get(cap, 1)
         else:
             raise Unverified("billed per second, but no duration, frame count or input decides the length")
         if cap in ALSO_INPUT:
@@ -533,6 +551,113 @@ def _jobs(rec: dict):
 
 def _price(c: float) -> float:
     return math.ceil(round(c * 1e6, 4)) / 1e6
+
+
+# The host-pay rule (owner, LPA-819 v5, 2026-12-16): for every job size of an offered, size-priced model, the cheapest
+# app whose price covers the job is paid at most max(RULE_RATIO x its cost, its cost + RULE_SLACK_USD). A job size is
+# every tier value x every quantity a job can have (fal's enum, else each second, character or frame up to the max) x
+# every priced option and item count, fal's defaults otherwise.
+# place_rungs.py adds the fewest rungs that meet it for every model (refusing to build past MAX_APPS_PER_HOST).
+RULE_RATIO = 1.25
+RULE_SLACK_USD = 0.02
+# Nano Banana 3 runs at 1K only and keeps its base app (owner): the rule does not apply to it.
+RULE_EXEMPT = ("nano-banana-3", "nano-banana-3-edit")
+
+
+def rule_bound(cost: float) -> float:
+    """The most the cheapest covering app may be paid for a job that costs `cost`."""
+    return max(RULE_RATIO * cost, cost + RULE_SLACK_USD)
+
+
+def _rule_quantities(rec: dict) -> list[float]:
+    """Every quantity a job can have, as fine as fal bills it (the rule holds for each job, not for a grid of them):
+    each character (characters), each frame at the priced frame rate (frames), each whole second (duration with no
+    enum, input and sum: every second, where _quantities steps by 5, 10 or 60 above a minute). Other kinds keep
+    _quantities (fal's enum, whole tokens / megapixels / images)."""
+    rule, limit = rec["rule"], float(rec["max"])
+    kind = rule["kind"]
+    if kind == "characters":
+        return [n / 1000 for n in range(1, int(round(limit * 1000)) + 1)]
+    if kind == "frames" and _number_or_none(rule.get("fps")):
+        fps = float(rule["fps"])
+        first = int(rec.get("min_frames", 1))
+        return [n / fps for n in range(first, int(math.floor(limit * fps + sv.EPSILON)) + 1)]
+    if rule.get("input_unit") == "megapixels":
+        return _quantities(rec)
+    if kind in ("input", "sum") or (kind == "duration" and not (rule.get("param") and rec.get("quantities"))):
+        values = [float(n) for n in range(1, int(math.floor(limit + sv.EPSILON)) + 1)]
+        return sorted(set(values) | {limit})
+    return _quantities(rec)
+
+
+def _number_or_none(value) -> float | None:
+    return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) and value > 0 else None
+
+
+def rule_jobs(rec: dict) -> list[tuple[float, float, dict]]:
+    """Every job size the rule checks, as (cost, quantity, args), cheapest first, one per distinct cost (the
+    simplest job at it): every tier value (and a custom size) x every quantity a job can have (_rule_quantities) x
+    every option set and item count the cost block prices, fal's defaults otherwise."""
+    size = _size(rec)
+    cost = rec["cost"]
+    tier = cost.get("tier")
+    values = [None] + (list(tier["rates"]) if tier else [])
+    if tier and isinstance(tier.get("custom"), (int, float)):
+        values.append(dict(CUSTOM_SIZE))
+    options = cost.get("options") or []
+    option_sets = list(itertools.product(*[[None, o["when"]] for o in options])) or [()]
+    item = cost.get("per_item")
+    items = range(0, int(item["max"]) + 1) if item else [None]
+    out: dict[float, tuple[float, float, dict]] = {}
+    for q, t, opts, n in itertools.product(_rule_quantities(rec), values, option_sets, items):
+        args: dict = {}
+        if t is not None:
+            args[tier["param"]] = t
+        for o, value in zip(options, opts):
+            if value is not None:
+                args[o["param"]] = value
+        if n:
+            args[item["param"]] = ["x"] * n
+        if rec["rule"]["kind"] == "count":
+            args["num_images"] = int(q)
+        c, _, reason = sv.request_cost(size, args, quantity=q)
+        if reason is not None:
+            continue
+        key = round(c, 9)
+        if key not in out or (len(args), q) < (len(out[key][2]), out[key][1]):
+            out[key] = (c, q, args)
+    return sorted(out.values(), key=lambda j: (j[0], j[1]))
+
+
+def rule_applies(cap: str, rec: dict) -> bool:
+    """The rule covers an offered model whose cost depends on the job's size (more than one job cost)."""
+    return cap not in RULE_EXEMPT and len(rule_jobs(rec)) > 1
+
+
+def rule_misses(rec: dict, prices: list[float]) -> list[tuple[float, float, dict, float | None]]:
+    """The job sizes whose cheapest covering app (among `prices`) breaks the rule: (cost, quantity, args, app price
+    or None when no app covers it)."""
+    ps = sorted(prices)
+    out = []
+    for c, q, args in rule_jobs(rec):
+        covering = [p for p in ps if sv.covers(p, c)]
+        if not covering or covering[0] > rule_bound(c) + 1e-9:
+            out.append((c, q, args, covering[0] if covering else None))
+    return out
+
+
+def rule_worst(rec: dict, prices: list[float]) -> tuple[float, float | None, dict | None]:
+    """(the worst ratio of the cheapest covering app's price to a job's cost, that job's quantity and args)."""
+    ps = sorted(prices)
+    worst = (0.0, None, None)
+    for c, q, args in rule_jobs(rec):
+        covering = [p for p in ps if sv.covers(p, c)]
+        if c <= 0:
+            continue
+        r = covering[0] / c if covering else math.inf
+        if r > worst[0] + 1e-12:
+            worst = (r, q, args)
+    return worst
 
 
 def _job_label(rec: dict, q: float, args: dict) -> str:
@@ -737,8 +862,8 @@ def apply_rungs(models: dict, recs: dict, rungs: dict, phase1: dict) -> None:
             job = {"quantity": v["quantity"], "args": v["args"]}
             if _job_cost(rec, job) != float(v["price"]):
                 raise SystemExit(f"{cap}--{v['label']}: price {v['price']} is not its job's cost {_job_cost(rec, job)}")
-            if float(v["price"]) <= base + sv.EPSILON:
-                raise SystemExit(f"{cap}--{v['label']}: not above the base app's price")
+            if abs(float(v["price"]) - base) <= sv.EPSILON:
+                raise SystemExit(f"{cap}--{v['label']}: at the base app's price")
             apps.append({"label": v["label"], "quantity": float(v["quantity"]), "args": v["args"],
                          **({"phase1_max": v["phase1_max"]} if "phase1_max" in v else {})})
         if len({a["label"] for a in apps}) != len(apps):

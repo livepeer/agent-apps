@@ -24,8 +24,8 @@ SCHEMA = build_schemas.trimmed(json.loads((HERE / "inputs" / "fal-input-schemas.
 CATALOGUE = json.loads((HERE / "inputs" / "catalogue-prices.json").read_text())
 PRICED = RATES["models"]
 
-# One call carries at most 100 tickets x 3e13 wei, about $4.32 (LPA-819 D2 (a): no ceiling raise this release).
-MAX_APP_USD = 4.25
+# The most one call can carry: the signer's $16 and 0.015 ETH of tickets ($15 at ETH >= $1,000) on node v1.0.13.
+MAX_APP_USD = 15.00
 
 
 def _jobs(cap):
@@ -211,10 +211,13 @@ def test_the_apps_are_the_placed_rungs_and_a_model_not_offered_keeps_its_base_ap
 
 
 def test_a_job_above_the_ceiling_has_no_app():
-    """A job above one payment is not allowed (LPA-819 v5: seedance-25 720p stops at 8 s), and no app covers it."""
+    """At $15 an app every model keeps fal's own max (no max is lowered to fit one payment); a job above the max is
+    refused, and a cost above one payment has no covering app."""
+    assert "max_lowered_from" not in json.dumps(RATES)
     size = MODELS["seedance-25-i2v"]["size"]
-    assert sv.request_cost(size, {"duration": "15", "resolution": "720p"})[2] == sv.ABOVE_MAX
-    cost, _, _ = sv.request_cost(size, {"duration": "15", "resolution": "720p"}, limits=False)
+    assert size["max"] == 30 and sv.request_cost(size, {"duration": "30", "resolution": "720p"})[2] is None
+    assert sv.request_cost(size, {"duration": "31", "resolution": "720p"})[2] == sv.ABOVE_MAX
+    cost, _, _ = sv.request_cost(size, {"duration": "40", "resolution": "720p"}, limits=False)
     assert cost > MAX_APP_USD and sv.covering("seedance-25-i2v", MODELS["seedance-25-i2v"], cost) == []
 
 
@@ -222,13 +225,23 @@ def test_a_job_above_the_ceiling_has_no_app():
 # phase-1 name is dropped: an sdk-service on main routes only to an advertised variant and otherwise to the base app
 # (sdk-service/app.py `_size_variant_app` on main before #1641; `_size_route` since), so no job fails for it.
 # LPA-819 v5 placement: kling-v3-turbo-i2v--5s, seedance-25-i2v--5s, sonilo-t2m--60s and veo-t2v--6s are no longer
-# rungs (dropped, not renamed); the 5000c TTS and 16mp flux names are rungs again at their phase-1 job.
+# rungs (dropped, not renamed); the 5000c TTS and 16mp flux names are rungs again at their phase-1 job. The host-pay
+# rule (2026-12-16) makes 14 more phase-1 names rungs again, each at its phase-1 job (a kept name must accept every job
+# it is the cheapest covering app for: place_rungs renames by price one that would not, e.g. grok-imagine-lite-i2v).
 KEPT_PHASE1 = {
-    "eleven-v4-tts--5000c", "eleven-v4-turbo-tts--5000c", "flux-dev--16mp", "flux-schnell--16mp",
-    "gemini-38-flash-tts--5000c",
-    "kling-o3-i2v--5s", "kling-o3-i2v--8s", "kling-o3-i2v--15s", "kling-o3-ref2v--15s", "kling-o3-t2v--15s",
-    "kling-v3-turbo-i2v--15s", "mirelo-sfx--60s", "pixverse-transition--15s",
+    "eleven-v4-tts--5000c", "eleven-v4-turbo-tts--5000c", "flux-dev--16mp",
+    "flux-schnell--16mp", "gemini-38-flash-tts--5000c",
+    "kling-o3-i2v--5s", "kling-o3-i2v--8s", "kling-o3-i2v--15s", "kling-o3-ref2v--8s",
+    "kling-o3-ref2v--15s", "kling-o3-t2v--5s", "kling-o3-t2v--15s",
+    "kling-v3-turbo-i2v--8s", "kling-v3-turbo-i2v--15s", "mirelo-sfx--60s",
+    "pixverse-transition--8s", "pixverse-transition--15s", "seedance-mini-ref2v--8s",
     "seedance-mini-ref2v--15s", "sonilo-t2m--600s",
+}
+# Phase-1 names that were 30-day overpay rungs and gave way to the rungs the host-pay rule needs at every character,
+# frame, second and option (review, 2026-12-16). Dropped, never reused for another job.
+DROPPED_FOR_RULE = {
+    "eleven-v4-tts--1000c", "kling-o3-ref2v--5s", "kling-o3-t2v--8s", "mirelo-sfx--5s", "seedance-25-i2v--10s",
+    "seedance-25-i2v--20s", "veo-i2v--8s", "veo-t2v--8s", "veo-transition--8s",
 }
 
 
@@ -237,6 +250,7 @@ def test_the_phase1_app_names_kept_are_rungs_at_their_phase1_job():
     rows = {sv.variant_name(cap, v["label"]): (cap, v) for cap, vs in phase1["models"].items() for v in vs}
     now = {v["name"]: v for cap, e in MODELS.items() for v in sv.variants_of(cap, e)}
     assert set(rows) & set(now) == KEPT_PHASE1
+    assert not DROPPED_FOR_RULE & set(now) and not DROPPED_FOR_RULE & KEPT_PHASE1
     for name in KEPT_PHASE1:
         cap, row = rows[name]
         size = MODELS[cap]["size"]
@@ -328,17 +342,24 @@ def test_a_bad_quantity_is_unknown(value):
 
 
 def test_the_placement_fills_the_host_and_covers_every_offered_model():
-    """LPA-819 v5: place_rungs.py adds rungs until the host registers 250 apps (node maxRunners 256), and every
-    offered, priced model is placed (build_rates.py refuses a rungs file that misses one)."""
-    assert RATES["_policy"]["apps_per_host"] == RUNGS["_placement"]["apps_per_host"] == br.MAX_APPS_PER_HOST == 250
+    """LPA-819 v5: every offered, priced model is placed (build_rates.py refuses a rungs file that misses one); the
+    host-pay rule's rungs (2026-12-16) come first, then place_rungs.py adds overpay rungs until the host registers
+    960 apps (node >= v1.0.13: 1,024 apps per orchestrator, less the 0 other apps there and 64 headroom). The
+    30-day overpay fell from main's $217.35 (3.5% of fal's bill) to $13.01 (0.21%) on a coarse rule grid; holding the
+    rule for every character, frame (from fal's minimum), second and option (review, 2026-12-16) takes all but one of
+    those overpay slots: $86.90 (1.4%), still well under main's."""
+    assert RATES["_policy"]["apps_per_host"] == RUNGS["_placement"]["apps_per_host"] == br.MAX_APPS_PER_HOST == 960
+    assert br.MAX_APPS_PER_HOST == br.NODE_MAX_APPS - br.NON_FAL_APPS_ON_ORCHESTRATOR - br.APP_HEADROOM
     assert set(RUNGS["models"]) == set(OFFERED)
-    assert RUNGS["_placement"]["overpay_usd_30d"] < RUNGS["_placement"]["fal_usd_30d"] * 0.05
+    assert RUNGS["_placement"]["overpay_usd_30d"] < RUNGS["_placement"]["fal_usd_30d"] * 0.015
 
 
 def test_the_30_day_commonest_jobs_route_to_a_rung_priced_at_them():
-    """The audit's most frequent sizes get their own app (cheapest covering app = their own price)."""
+    """The audit's most frequent sizes get their own app (cheapest covering app = their own price), within the
+    host-pay rule."""
     common = {"seedance-25-i2v": ({"duration": "4", "resolution": "720p"}, 1.892),
               "kling-o3-i2v": ({"duration": "5"}, 0.56)}
     for cap, (args, price) in common.items():
         cost = sv.request_cost(MODELS[cap]["size"], args)[0]
         assert _cheapest_covering(cap, cost)[1] == pytest.approx(price), cap
+        assert price <= br.rule_bound(cost), cap

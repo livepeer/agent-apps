@@ -224,8 +224,8 @@ def test_no_duration_offers_auto_or_a_length_above_the_max():
             if size.get("max") is not None and prop.get("enum") and MODELS[cap]["size"]["rule"].get("param") == name:
                 assert all(sv._number(v) <= size["max"] for v in prop["enum"]), (cap, name)
     seedance = SCHEMAS["seedance-25-i2v"]
-    assert seedance["size"]["max"] == 19 and seedance["size"]["tier_max"] == {"720p": 8}
-    assert seedance["input_schema"]["properties"]["duration"]["enum"][-1] == "19"
+    assert seedance["size"]["max"] == 30 and not seedance["size"].get("tier_max")  # 720p 30 s is $14.19, under $15
+    assert seedance["input_schema"]["properties"]["duration"]["enum"][-1] == "30"
 
 
 @pytest.mark.parametrize("cap", ["flux-dev", "flux-schnell", "krea-2-os"])
@@ -331,7 +331,9 @@ def test_unit_kind_is_the_unit_quote_bills_in():
         flat = (tables["sized"].get(cap) or {"size": {"exception": True}})["size"].get("exception")
         if flat:
             listed += 1
-            assert cq.local_quote({"capability": cap}, tables)["how"] == "listed"
+            q = cq.local_quote({"capability": cap}, tables)
+            # an exception cap the release marks offered:false is refused before payment, else quoted flat
+            assert q["how"] == "listed" if q["offered"] else q["reason"] == "not_offered", cap
             assert SCHEMAS[cap]["unit_kind"] == "call", cap
         else:
             assert SCHEMAS[cap]["unit_kind"] == row["cost"]["unit"], cap

@@ -9,12 +9,12 @@ import asyncio
 import json
 import pathlib
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
 
 import pytest
 import pytest_asyncio
 from aiohttp.test_utils import TestClient, TestServer
 
+from fake_node import BOOTSTRAP, FakeNode
 from test_fal_app import fal_app
 
 import size_variants as sv  # prices/size_variants.py, on the path through conftest.py
@@ -115,7 +115,7 @@ def test_the_top_variant_runs_a_job_of_unknown_size_or_above_every_price(caplog)
     assert meta[top]["variant_top"] and not meta[lower]["variant_top"]
     with caplog.at_level("WARNING", logger="fal-app"):
         assert fal_app.size_refusal(meta[top], {"model_id": "m", "duration": "auto"}) is None
-        assert fal_app.size_refusal(meta[top], {"model_id": "m", "duration": "30", "resolution": "720p"}) is None
+        assert fal_app.size_refusal(meta[top], {"model_id": "m", "duration": "40", "resolution": "720p"}) is None
     assert sum("size over top" in r.getMessage() for r in caplog.records) == 2
     assert fal_app.size_refusal(meta[lower], {"model_id": "m", "duration": "auto"})["code"] == "size_above_variant"
     assert fal_app.size_refusal(meta[top], {"model_id": "m", "duration": "5", "resolution": "1080p"})
@@ -227,24 +227,15 @@ class Provider:
         raise RuntimeError("provider not reachable in this test")
 
 
-async def _client(catalog, name, register_runner=None):
-    """A runner app for `catalog` with one session `s` reserved on the app `name`."""
-    reg = SimpleNamespace(runner_id="r", stop_session=AsyncMock(), close=AsyncMock())
-    registered = {}
-
-    async def register(*args, app, **kwargs):
-        registered[app] = kwargs["price"]
-        if app == fal_app.APP_PREFIX + name:
-            reg.reserve = kwargs["on_session_reserve"]
-            return reg
-        return SimpleNamespace(runner_id="other", close=AsyncMock())
-
-    args = SimpleNamespace(orchestrator="unused", orchSecret="unused", runner_url="unused", price=0, capacity=1)
-    app = fal_app.create_app(args, catalog, lease_s=5, register_runner=register)
+async def _client(catalog, name, override=None):
+    """A runner app for `catalog` with one session `s` reserved on the app `name`, and the price of each app."""
+    node = FakeNode(ids={fal_app.APP_PREFIX + name: "r"})
+    args = SimpleNamespace(orchestrator="http://unused", orchSecret=BOOTSTRAP, runner_url="unused", price=0, capacity=1)
+    app = fal_app.create_app(args, catalog, override, lease_s=5, runner_options=node.options())
     client = TestClient(TestServer(app), headers={"Livepeer-Session-Id": "s", "Livepeer-Runner-Route": "r"})
     await client.start_server()
-    reg.reserve(SimpleNamespace(session_id="s"))
-    return client, registered
+    await node.reserve(fal_app.APP_PREFIX + name, "s")
+    return client, node.prices()
 
 
 VARIANT = sv.variant_name("kling-o3-i2v", "8s")
@@ -307,22 +298,8 @@ async def test_the_size_check_uses_the_overridden_price_that_is_advertised_and_p
     monkeypatch.setenv("FAL_SIZE_VARIANTS", "1")
     catalog = fal_app.with_variants({"kling-o3-i2v": MODELS["kling-o3-i2v"]})
     name = sv.variant_name("kling-o3-i2v", "6s")
-    reg = SimpleNamespace(runner_id="r", stop_session=AsyncMock(), close=AsyncMock())
-    registered = {}
-
-    async def register(*args, app, **kwargs):
-        registered[app] = kwargs["price"]
-        if app == fal_app.APP_PREFIX + name:
-            reg.reserve = kwargs["on_session_reserve"]
-            return reg
-        return SimpleNamespace(runner_id="other", close=AsyncMock())
-
-    args = SimpleNamespace(orchestrator="unused", orchSecret="unused", runner_url="unused", price=0, capacity=1)
-    app = fal_app.create_app(args, catalog, 5.0, lease_s=5, register_runner=register)
-    client = TestClient(TestServer(app), headers={"Livepeer-Session-Id": "s", "Livepeer-Runner-Route": "r"})
-    await client.start_server()
+    client, registered = await _client(catalog, name, 5.0)
     try:
-        reg.reserve(SimpleNamespace(session_id="s"))
         assert registered[fal_app.APP_PREFIX + name] == 5.0
         # 8 s costs $0.896: above the 6 s variant's catalog price ($0.672), within the $5 override.
         resp = await client.post("/generate", json={"model_id": MODEL_ID, "prompt": "p", "duration": "8"})
@@ -405,7 +382,7 @@ def test_main_registers_variants_only_with_the_flag(monkeypatch):
 
 # --- the image and the app limits -------------------------------------------------------------------------------
 
-NODE_MAX_RUNNERS = 256  # livepeer/node orchestrator/registry.go `maxRunners`: runners one orchestrator registers
+NODE_MAX_APPS = 1024  # livepeer/node v1.0.13 orchestrator/registry.go: apps one orchestrator registers (node#132)
 
 
 def test_dockerfile_copies_the_sizing_module():
@@ -423,13 +400,15 @@ def test_the_runtime_context_carries_the_sizing_module():
     assert '"lcc-main-sizes.json"' in prepare
 
 
-def test_a_fal_host_registers_at_most_250_apps():
-    """One runner per app; livepeer/node keeps at most 256 per orchestrator, so the rest are silently dropped.
-    The base apps plus every rung stay at or under 250, 6 under the limit (owner, 2026-12-11). A Control Center
-    runtime host (fal.toml) lists the same apps less the zero-capacity and unpriced ones."""
+def test_a_fal_host_registers_at_most_the_build_limit_of_apps():
+    """livepeer/node >= v1.0.13 (node#132) holds at most 1,024 apps per orchestrator (and 256 runners: a fal host
+    registers many apps per runner, lpa-819/multi-app-register). The base apps plus every rung stay at or under 960:
+    1,024 less the other apps on the orchestrator VMs (0: they register fal-app alone) and 64 headroom for sessions
+    draining during a deploy. A Control Center runtime host (fal.toml) lists the same apps less the zero-capacity and
+    unpriced ones."""
     import build_rates as br
 
-    assert br.MAX_APPS_PER_HOST == 250 and br.MAX_APPS_PER_HOST <= NODE_MAX_RUNNERS - 6
+    assert br.MAX_APPS_PER_HOST == 960 == NODE_MAX_APPS - br.NON_FAL_APPS_ON_ORCHESTRATOR - br.APP_HEADROOM
     everything = fal_app.with_variants(fal_app._load_models(str(HERE / "models.json")), True)
     assert len(everything) <= br.MAX_APPS_PER_HOST
     assert len(everything) == len(ACTIVE) + sum(
