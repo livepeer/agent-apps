@@ -4876,7 +4876,7 @@
       "items": {
        "type": "string"
       },
-      "maxItems": 9,
+      "maxItems": 0,
       "type": "array"
      },
      "resolution": {
@@ -4936,7 +4936,7 @@
       "items": {
        "type": "string"
       },
-      "maxItems": 9,
+      "maxItems": 0,
       "type": "array"
      },
      "resolution": {
@@ -5091,7 +5091,7 @@
       "items": {
        "type": "string"
       },
-      "maxItems": 10,
+      "maxItems": 0,
       "type": "array"
      },
      "resolution": {
@@ -10668,8 +10668,11 @@
      },
      "num_images": {
       "default": 1,
+      "enum": [
+       1
+      ],
       "maximum": 1,
-      "type": "number"
+      "type": "integer"
      },
      "output_format": {
       "default": "png",
@@ -10680,8 +10683,13 @@
       ],
       "type": "string"
      },
+     "pdf_url": {
+      "maxLength": 0,
+      "type": "string"
+     },
      "prompt": {
-      "maxLength": 50000
+      "maxLength": 4000,
+      "type": "string"
      },
      "resolution": {
       "default": "1K",
@@ -10712,7 +10720,7 @@
      },
      "system_prompt": {
       "default": "",
-      "maxLength": 50000,
+      "maxLength": 0,
       "type": "string"
      },
      "thinking_level": {
@@ -10722,6 +10730,10 @@
        "medium",
        "high"
       ],
+      "type": "string"
+     },
+     "video_url": {
+      "maxLength": 0,
       "type": "string"
      }
     },
@@ -10795,17 +10807,24 @@
       "items": {
        "type": "string"
       },
+      "maxItems": 4,
       "type": "array"
      },
      "limit_generations": {
       "default": true,
       "type": "boolean"
      },
-     "mask_url": {},
+     "mask_url": {
+      "maxLength": 0,
+      "type": "string"
+     },
      "num_images": {
       "default": 1,
+      "enum": [
+       1
+      ],
       "maximum": 1,
-      "type": "number"
+      "type": "integer"
      },
      "output_format": {
       "default": "png",
@@ -10816,9 +10835,13 @@
       ],
       "type": "string"
      },
-     "pdf_url": {},
+     "pdf_url": {
+      "maxLength": 0,
+      "type": "string"
+     },
      "prompt": {
-      "maxLength": 50000
+      "maxLength": 4000,
+      "type": "string"
      },
      "resolution": {
       "default": "1K",
@@ -10849,7 +10872,7 @@
      },
      "system_prompt": {
       "default": "",
-      "maxLength": 50000,
+      "maxLength": 0,
       "type": "string"
      },
      "thinking_level": {
@@ -10861,7 +10884,10 @@
       ],
       "type": "string"
      },
-     "video_url": {}
+     "video_url": {
+      "maxLength": 0,
+      "type": "string"
+     }
     },
     "required": [
      "prompt"

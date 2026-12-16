@@ -4683,7 +4683,7 @@
           "video_url",
           "pdf_url"
         ],
-        "max_text_bytes": {
+        "max_text_chars": {
           "params": [
             "prompt",
             "system_prompt"
@@ -4759,7 +4759,7 @@
           "video_url",
           "pdf_url"
         ],
-        "max_text_bytes": {
+        "max_text_chars": {
           "params": [
             "prompt",
             "system_prompt"

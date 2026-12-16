@@ -530,7 +530,9 @@ QUEUE_POLL_INTERVAL_S = 1.0
 #                      dearest tier its price covers), so a job never renders a dearer tier than it paid for
 #   require            {param: value}: any other value is refused (e.g. num_images 1)
 #   reject             parameters that must be absent (billed media the price does not cover)
-#   max_text_bytes     {params, max}: the UTF-8 bytes of these text parameters together
+#   max_text_chars     {params, max}: the characters (Unicode code points, as JSON Schema maxLength counts them)
+#                      of these text parameters together. prices/build_schemas.py writes the same limit into
+#                      schemas.json, so the Agent refuses a longer text at plan time, before any charge (S38c)
 #   max_items          {params, max}: the URLs in these parameters together (references plus mask)
 #   one_output         log an alert when fal returns other than one image
 #   poll_after_timeout after the client deadline, keep polling the SAME request id (never resubmit) for
@@ -583,10 +585,12 @@ def guard_refusal(meta: dict, payload: dict) -> dict | None:
     if why is None:
         for name, want in (guard.get("require") or {}).items():
             got = args.get(name, want)
-            if got != want or type(got) is not type(want):
+            # A JSON number equal to want passes (1.0 is the integer 1 to JSON Schema, which the schema checks too).
+            numeric = all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in (got, want))
+            if got != want or (type(got) is not type(want) and not numeric):
                 why = f"{name} must be {want!r}"
                 break
-    limit = guard.get("max_text_bytes")
+    limit = guard.get("max_text_chars")
     if why is None and isinstance(limit, dict):
         size = 0
         for name in limit.get("params") or []:
@@ -596,9 +600,9 @@ def guard_refusal(meta: dict, payload: dict) -> dict | None:
             if not isinstance(value, str):
                 why = f"{name} must be text"
                 break
-            size += len(value.encode("utf-8"))
+            size += len(value)
         if why is None and size > int(limit["max"]):
-            why = f"the text is {size} bytes, above {int(limit['max'])}"
+            why = f"the text is {size} characters, above {int(limit['max'])}"
     limit = guard.get("max_items")
     if why is None and isinstance(limit, dict):
         count = sum(_urls(args.get(name)) for name in limit.get("params") or [])
