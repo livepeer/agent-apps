@@ -3184,18 +3184,8 @@
     "qwen-2512-lora-training": {
       "model_id": "fal-ai/qwen-image-2512-trainer-v2",
       "capacity": 1,
-      "price": 1.9,
       "size": {
-        "rule": {
-          "kind": "fixed"
-        },
-        "cost": {
-          "unit_usd": 1.9
-        },
-        "defaults": {},
-        "max": 1,
-        "base_max": 1.0,
-        "variants": []
+        "exception": "no catalogue price: no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null"
       }
     },
     "qwen-image-3-edit": {
@@ -4299,18 +4289,8 @@
     "wan-22-i2v-lora-training": {
       "model_id": "fal-ai/wan-22-trainer/i2v-a14b",
       "capacity": 1,
-      "price": 2.0,
       "size": {
-        "rule": {
-          "kind": "fixed"
-        },
-        "cost": {
-          "unit_usd": 2.0
-        },
-        "defaults": {},
-        "max": 1,
-        "base_max": 1.0,
-        "variants": []
+        "exception": "no catalogue price: no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null"
       }
     },
     "wan-22-t2v-lora": {
@@ -4338,18 +4318,8 @@
     "wan-22-t2v-lora-training": {
       "model_id": "fal-ai/wan-22-trainer/t2v-a14b",
       "capacity": 1,
-      "price": 1.6,
       "size": {
-        "rule": {
-          "kind": "fixed"
-        },
-        "cost": {
-          "unit_usd": 1.6
-        },
-        "defaults": {},
-        "max": 1,
-        "base_max": 1.0,
-        "variants": []
+        "exception": "no catalogue price: no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null"
       }
     },
     "wan-vace-outpaint": {

@@ -4023,25 +4023,6 @@
    },
    "apps": []
   },
-  "qwen-2512-lora-training": {
-   "unit": "call",
-   "basis": "provider_published (assumption)",
-   "catalogue_per_call_usd": 1.9,
-   "rule": {
-    "kind": "fixed"
-   },
-   "cost": {
-    "unit_usd": 1.9
-   },
-   "defaults": {},
-   "max": 1,
-   "max_why": "one call per call",
-   "base": {
-    "rule": "catalogue smallest call",
-    "price": 1.9
-   },
-   "apps": []
-  },
   "qwen-image-3-edit": {
    "unit": "image",
    "basis": "provider_published (assumption)",
@@ -5467,25 +5448,6 @@
    },
    "apps": []
   },
-  "wan-22-i2v-lora-training": {
-   "unit": "call",
-   "basis": "provider_published (assumption)",
-   "catalogue_per_call_usd": 2.0,
-   "rule": {
-    "kind": "fixed"
-   },
-   "cost": {
-    "unit_usd": 2.0
-   },
-   "defaults": {},
-   "max": 1,
-   "max_why": "one call per call",
-   "base": {
-    "rule": "catalogue smallest call",
-    "price": 2.0
-   },
-   "apps": []
-  },
   "wan-22-t2v-lora": {
    "unit": "second",
    "basis": "provider_published",
@@ -5507,25 +5469,6 @@
    "base": {
     "rule": "catalogue smallest call",
     "price": 0.10625
-   },
-   "apps": []
-  },
-  "wan-22-t2v-lora-training": {
-   "unit": "call",
-   "basis": "provider_published (assumption)",
-   "catalogue_per_call_usd": 1.6,
-   "rule": {
-    "kind": "fixed"
-   },
-   "cost": {
-    "unit_usd": 1.6
-   },
-   "defaults": {},
-   "max": 1,
-   "max_why": "one call per call",
-   "base": {
-    "rule": "catalogue smallest call",
-    "price": 1.6
    },
    "apps": []
   }
@@ -5575,7 +5518,10 @@
   "nemotron-omni-audio": "billed per 1000 tokens including the input media's tokens, which a request cannot bound",
   "nemotron-omni-video": "billed per 1000 tokens including the input media's tokens, which a request cannot bound",
   "nemotron-omni-vision": "billed per 1000 tokens including the input media's tokens, which a request cannot bound",
+  "qwen-2512-lora-training": "no catalogue price: no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null",
   "seed-audio": "billed per second of generated speech, whose length follows the text and cannot be read from the request",
+  "wan-22-i2v-lora-training": "no catalogue price: no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null",
+  "wan-22-t2v-lora-training": "no catalogue price: no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null",
   "wan-vace-outpaint": "fal's default resolution='auto' has no established rate",
   "whisper-word": "no catalogue price: per-second network charge needs variant rungs; 250-app cap full",
   "wizper": "no catalogue price: per-second network charge needs variant rungs; 250-app cap full"

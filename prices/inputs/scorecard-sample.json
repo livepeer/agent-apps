@@ -1805,7 +1805,8 @@
    "params": {
     "image_data_url": "https://example.invalid/lpa-850/input.png"
    },
-   "note": "sized (fixed)"
+   "note": "no listed price: refused",
+   "expect": "refused"
   },
   {
    "capability": "qwen-image-3-edit",
@@ -2598,7 +2599,8 @@
    "params": {
     "training_data_url": "https://example.invalid/lpa-850/input.png"
    },
-   "note": "sized (fixed)"
+   "note": "no listed price: refused",
+   "expect": "refused"
   },
   {
    "capability": "wan-22-t2v-lora",
@@ -2612,7 +2614,8 @@
    "params": {
     "training_data_url": "https://example.invalid/lpa-850/input.png"
    },
-   "note": "sized (fixed)"
+   "note": "no listed price: refused",
+   "expect": "refused"
   },
   {
    "capability": "wan-vace-outpaint",

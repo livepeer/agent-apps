@@ -196,14 +196,14 @@
       "wan-22-5b-t2v",
       "wan-22-i2v-lora",
       "wan-22-t2v-lora",
-      "wan-vace-outpaint",
-      "qwen-2512-lora-training",
-      "wan-22-i2v-lora-training",
-      "wan-22-t2v-lora-training"
+      "wan-vace-outpaint"
     ],
     "unpriced": [
       "flux-2-lora-training",
       "flux-portrait-lora-training",
+      "qwen-2512-lora-training",
+      "wan-22-i2v-lora-training",
+      "wan-22-t2v-lora-training",
       "whisper-word",
       "wizper"
     ],
@@ -3361,15 +3361,7 @@
         "model_id": "fal-ai/qwen-image-2512-trainer-v2",
         "capacity": 1
       },
-      "cost": {
-        "per_call_usd": 1.9,
-        "cost_basis": "provider_published (assumption)",
-        "unit_usd": 1.9,
-        "unit": "call",
-        "min_quantity": 1,
-        "default_quantity": 1,
-        "default_per_call_usd": 1.9
-      }
+      "unpriced": "no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null"
     },
     "qwen-image-3-edit": {
       "output_kind": "image",
@@ -4339,15 +4331,7 @@
         "model_id": "fal-ai/wan-22-trainer/i2v-a14b",
         "capacity": 1
       },
-      "cost": {
-        "per_call_usd": 2.0,
-        "cost_basis": "provider_published (assumption)",
-        "unit_usd": 2.0,
-        "unit": "call",
-        "min_quantity": 1,
-        "default_quantity": 1,
-        "default_per_call_usd": 2.0
-      }
+      "unpriced": "no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null"
     },
     "wan-22-t2v-lora": {
       "output_kind": "video",
@@ -4379,15 +4363,7 @@
         "model_id": "fal-ai/wan-22-trainer/t2v-a14b",
         "capacity": 1
       },
-      "cost": {
-        "per_call_usd": 1.6,
-        "cost_basis": "provider_published (assumption)",
-        "unit_usd": 1.6,
-        "unit": "call",
-        "min_quantity": 1,
-        "default_quantity": 1,
-        "default_per_call_usd": 1.6
-      }
+      "unpriced": "no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null"
     },
     "wan-vace-outpaint": {
       "output_kind": "video",

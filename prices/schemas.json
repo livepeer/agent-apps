@@ -10912,14 +10912,7 @@
    },
    "modality": "train",
    "output_kind": "file",
-   "size": {
-    "defaults": {},
-    "max": 1,
-    "offered_tiers": null,
-    "tier_param": null
-   },
-   "status": "active",
-   "unit_kind": "call"
+   "status": "active"
   },
   "qwen-image-3-edit": {
    "input_schema": {
@@ -14220,14 +14213,7 @@
    },
    "modality": "train",
    "output_kind": "file",
-   "size": {
-    "defaults": {},
-    "max": 1,
-    "offered_tiers": null,
-    "tier_param": null
-   },
-   "status": "active",
-   "unit_kind": "call"
+   "status": "active"
   },
   "wan-22-t2v-lora": {
    "input_schema": {
@@ -14397,14 +14383,7 @@
    },
    "modality": "train",
    "output_kind": "file",
-   "size": {
-    "defaults": {},
-    "max": 1,
-    "offered_tiers": null,
-    "tier_param": null
-   },
-   "status": "active",
-   "unit_kind": "call"
+   "status": "active"
   },
   "wan-vace-outpaint": {
    "input_schema": {
