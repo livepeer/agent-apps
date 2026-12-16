@@ -686,124 +686,15 @@ def test_price_override_rejects_bad_values_loudly(monkeypatch, raw):
         fal_app.price_override()
 
 
-# --- agent-fleet additions: retrying refused registrations --------------------------------
+# --- agent-fleet additions ---------------------------------------------------------------
 import asyncio  # noqa: E402
 
-
-class _StopTest(Exception):
-    """Raised by a test's sleep stub so a broken retry loop cannot run forever."""
-
-
-def _bounded_sleep(limit, record):
-    async def sleep(seconds):
-        record.append(seconds)
-        if len(record) > limit:
-            raise _StopTest("retry loop did not finish in time")
-
-    return sleep
-
-
-def test_register_missing_does_nothing_when_nothing_is_missing():
-    slept = []
-
-    async def run():
-        await fal_app.register_missing({}, lambda n, m: None, [], sleep=_bounded_sleep(3, slept))
-
-    asyncio.run(run())
-    assert slept == []
-
-
-def test_register_missing_retries_until_every_app_is_registered():
-    attempts = {}
-    slept = []
-
-    async def register_one(name, meta):
-        attempts[name] = attempts.get(name, 0) + 1
-        if attempts[name] < 3:  # refused twice, as while stale entries still count
-            raise RuntimeError("runner capacity reached")
-        return f"handle-{name}"
-
-    pending = {"a": {}, "b": {}}
-    registrations = []
-    asyncio.run(
-        fal_app.register_missing(
-            pending, register_one, registrations, delay=30.0, sleep=_bounded_sleep(10, slept)
-        )
-    )
-    assert pending == {}
-    assert sorted(registrations) == ["handle-a", "handle-b"]
-    assert attempts == {"a": 3, "b": 3}
-    assert slept == [30.0, 30.0, 30.0]  # one pause before each round
-
-
-def test_register_missing_only_retries_the_apps_still_missing():
-    calls = []
-
-    async def register_one(name, meta):
-        calls.append(name)
-        if name == "slow" and calls.count("slow") < 2:
-            raise RuntimeError("busy")
-        return name
-
-    pending = {"fast": {}, "slow": {}}
-    asyncio.run(fal_app.register_missing(pending, register_one, [], sleep=_bounded_sleep(5, [])))
-    assert calls == ["fast", "slow", "slow"]
-
-
-def test_register_missing_keeps_trying_while_the_orchestrator_refuses():
-    slept = []
-
-    async def always_refused(name, meta):
-        raise RuntimeError("runner capacity reached")
-
-    pending = {"a": {}}
-    with pytest.raises(_StopTest):
-        asyncio.run(
-            fal_app.register_missing(pending, always_refused, [], sleep=_bounded_sleep(4, slept))
-        )
-    assert pending == {"a": {}}  # never dropped
-    assert len(slept) == 5
-
-
-def test_register_missing_bounds_concurrency():
-    running = 0
-    peak = 0
-
-    async def register_one(name, meta):
-        nonlocal running, peak
-        running += 1
-        peak = max(peak, running)
-        await asyncio.sleep(0)
-        running -= 1
-        return name
-
-    pending = {f"app-{i}": {} for i in range(40)}
-    asyncio.run(
-        fal_app.register_missing(
-            pending, register_one, [], concurrency=8, sleep=_bounded_sleep(3, [])
-        )
-    )
-    assert pending == {} and 1 < peak <= 8
-
-
-def test_register_missing_can_be_cancelled_while_waiting():
-    async def run():
-        task = asyncio.create_task(fal_app.register_missing({"a": {}}, lambda n, m: None, []))
-        await asyncio.sleep(0)
-        task.cancel()
-        with pytest.raises(asyncio.CancelledError):
-            await task
-
-    asyncio.run(run())
-
-
-def test_retry_delay_matches_the_orchestrators_heartbeat_ttl():
-    assert fal_app.RETRY_DELAY_S == 30.0
+from livepeer_live_runner.sessions import cancel_quietly  # noqa: E402
 
 
 def test_cancel_quietly_stops_a_running_task_and_tolerates_none():
     async def run():
-        await fal_app.cancel_quietly(None)
+        await cancel_quietly(None)
         started = asyncio.Event()
 
         async def forever():
@@ -812,9 +703,9 @@ def test_cancel_quietly_stops_a_running_task_and_tolerates_none():
 
         task = asyncio.create_task(forever())
         await started.wait()
-        await fal_app.cancel_quietly(task)
+        await cancel_quietly(task)
         assert task.cancelled()
-        await fal_app.cancel_quietly(task)  # already finished: still fine
+        await cancel_quietly(task)  # already finished: still fine
 
     asyncio.run(run())
 

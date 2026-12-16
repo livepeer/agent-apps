@@ -9,12 +9,12 @@ import asyncio
 import json
 import pathlib
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
 
 import pytest
 import pytest_asyncio
 from aiohttp.test_utils import TestClient, TestServer
 
+from fake_node import BOOTSTRAP, FakeNode
 from test_fal_app import fal_app
 
 import size_variants as sv  # prices/size_variants.py, on the path through conftest.py
@@ -227,24 +227,15 @@ class Provider:
         raise RuntimeError("provider not reachable in this test")
 
 
-async def _client(catalog, name, register_runner=None):
-    """A runner app for `catalog` with one session `s` reserved on the app `name`."""
-    reg = SimpleNamespace(runner_id="r", stop_session=AsyncMock(), close=AsyncMock())
-    registered = {}
-
-    async def register(*args, app, **kwargs):
-        registered[app] = kwargs["price"]
-        if app == fal_app.APP_PREFIX + name:
-            reg.reserve = kwargs["on_session_reserve"]
-            return reg
-        return SimpleNamespace(runner_id="other", close=AsyncMock())
-
-    args = SimpleNamespace(orchestrator="unused", orchSecret="unused", runner_url="unused", price=0, capacity=1)
-    app = fal_app.create_app(args, catalog, lease_s=5, register_runner=register)
+async def _client(catalog, name, override=None):
+    """A runner app for `catalog` with one session `s` reserved on the app `name`, and the price of each app."""
+    node = FakeNode(ids={fal_app.APP_PREFIX + name: "r"})
+    args = SimpleNamespace(orchestrator="http://unused", orchSecret=BOOTSTRAP, runner_url="unused", price=0, capacity=1)
+    app = fal_app.create_app(args, catalog, override, lease_s=5, runner_options=node.options())
     client = TestClient(TestServer(app), headers={"Livepeer-Session-Id": "s", "Livepeer-Runner-Route": "r"})
     await client.start_server()
-    reg.reserve(SimpleNamespace(session_id="s"))
-    return client, registered
+    await node.reserve(fal_app.APP_PREFIX + name, "s")
+    return client, node.prices()
 
 
 VARIANT = sv.variant_name("kling-o3-i2v", "8s")
@@ -307,22 +298,8 @@ async def test_the_size_check_uses_the_overridden_price_that_is_advertised_and_p
     monkeypatch.setenv("FAL_SIZE_VARIANTS", "1")
     catalog = fal_app.with_variants({"kling-o3-i2v": MODELS["kling-o3-i2v"]})
     name = sv.variant_name("kling-o3-i2v", "6s")
-    reg = SimpleNamespace(runner_id="r", stop_session=AsyncMock(), close=AsyncMock())
-    registered = {}
-
-    async def register(*args, app, **kwargs):
-        registered[app] = kwargs["price"]
-        if app == fal_app.APP_PREFIX + name:
-            reg.reserve = kwargs["on_session_reserve"]
-            return reg
-        return SimpleNamespace(runner_id="other", close=AsyncMock())
-
-    args = SimpleNamespace(orchestrator="unused", orchSecret="unused", runner_url="unused", price=0, capacity=1)
-    app = fal_app.create_app(args, catalog, 5.0, lease_s=5, register_runner=register)
-    client = TestClient(TestServer(app), headers={"Livepeer-Session-Id": "s", "Livepeer-Runner-Route": "r"})
-    await client.start_server()
+    client, registered = await _client(catalog, name, 5.0)
     try:
-        reg.reserve(SimpleNamespace(session_id="s"))
         assert registered[fal_app.APP_PREFIX + name] == 5.0
         # 8 s costs $0.896: above the 6 s variant's catalog price ($0.672), within the $5 override.
         resp = await client.post("/generate", json={"model_id": MODEL_ID, "prompt": "p", "duration": "8"})
