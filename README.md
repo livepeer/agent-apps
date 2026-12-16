@@ -21,7 +21,7 @@ selection, image references, package access, and custom builds.
 
 ## fal prices stay in step with fal
 
-Owner rule: never underpay a host, never overcharge a user. `caps.json` holds every fal capability's cost and
+Owner rule: never underpay a host, never overcharge a user. Full guide and setup list: [prices/FAL-PRICE-SYNC.md](prices/FAL-PRICE-SYNC.md). `caps.json` holds every fal capability's cost and
 `prices/inputs/fal-input-schemas.json` fal's request schemas.
 
 - **Daily** `.github/workflows/fal-price-sync.yaml` runs `prices/fal_sync.py`: it reads fal's pricing API and OpenAPI
