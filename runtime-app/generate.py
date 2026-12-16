@@ -57,21 +57,29 @@ def main():
 
 
 def load_catalogs(context):
-    models = json.loads((context / "models.json").read_text(), parse_float=Decimal)["models"]
-    tools = json.loads((context / "tools.json").read_text(), parse_float=Decimal)
+    return load_catalog_files(context / "models.json", context / "tools.json")
+
+
+def load_catalog_files(models_path, tools_path):
+    models = json.loads(Path(models_path).read_text(), parse_float=Decimal)["models"]
+    tools = json.loads(Path(tools_path).read_text(), parse_float=Decimal)
     fal_models = {}
     for name, model in sorted(models.items()):
-        if model.get("capacity") == 0:
+        # A definition needs a price for every app: a zero-capacity model, or one the catalogue does not price
+        # (prices/inputs/catalogue-prices.json `unpriced`; the fleet runs those off-chain at $0), is left out.
+        if model.get("capacity") == 0 or not model.get("price"):
             continue
         app = f"storyboard/fal-{name}"
         fal_models[app] = model
         size = model.get("size") or {}
         for variant in size.get("variants") or []:
-            fal_models[f"{app}--{variant['label']}"] = {
-                "model_id": model["model_id"],
-                "price": variant["price"],
-                "size_limit": {"kind": size["rule"]["kind"], "max": float(variant["max"])},
-            }
+            if (size.get("rule") or {}).get("kind") == "input" and "phase1_max" not in variant:
+                # A new variant sized by an input file's length always fails on a managed host (fal-app cannot
+                # measure inputs): not listed (fal_app.never_runs_on_lcc). Its route number stays reserved.
+                continue
+            # LPA-819 phase 2: a variant has no size limit of its own. The runner refuses a request whose fal cost
+            # (prices/size_variants.request_cost) its price does not cover.
+            fal_models[f"{app}--{variant['label']}"] = {"model_id": model["model_id"], "price": variant["price"]}
     tool_rows = {
         row["name"]: row.get("price_usd", 0)
         for row in tools

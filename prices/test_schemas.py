@@ -1,0 +1,320 @@
+"""schemas.json and MANIFEST.json (LPA-850): offered = rated, the fal schema projection, and the release hashes.
+
+Run:  python -m pytest prices/test_schemas.py -q
+"""
+import hashlib
+import json
+import pathlib
+import sys
+
+import pytest
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+import build_manifest  # noqa: E402
+import build_schemas as bs  # noqa: E402
+import size_variants as sv  # noqa: E402
+
+REPO = HERE.parent
+SCHEMAS = json.loads((HERE / "schemas.json").read_text())["caps"]
+MODELS = json.loads((REPO / "fal-app" / "models.json").read_text())["models"]
+TOOLS = json.loads((REPO / "tool-app" / "capabilities.ffmpeg.json").read_text())
+FAL_INPUT = json.loads((HERE / "inputs" / "fal-input-schemas.json").read_text())
+
+
+def test_schemas_json_is_what_build_schemas_generates_and_breaks_no_rule():
+    assert bs.main(["--check"]) == 0, "run prices/build_schemas.py"
+
+
+def test_manifest_is_what_build_manifest_generates():
+    assert build_manifest.main(["--check"]) == 0, "run prices/build_manifest.py"
+
+
+def test_the_manifest_hashes_every_file_a_fleet_consumer_reads():
+    files = json.loads((HERE / "MANIFEST.json").read_text())["files"]
+    assert list(files) == list(build_manifest.FILES)
+    for path, digest in files.items():
+        assert hashlib.sha256((REPO / path).read_bytes()).hexdigest() == digest, path
+
+
+def test_every_fal_model_and_every_ffmpeg_tool_has_an_entry():
+    tools = {t["name"] for t in TOOLS if t.get("kind", "tool") == "tool"}
+    assert set(SCHEMAS) == set(MODELS) | tools
+    assert all("input_schema" in SCHEMAS[t] for t in tools)
+    unschematized = sorted(c for c in MODELS if "input_schema" not in SCHEMAS[c])
+    assert unschematized == sorted(set(MODELS) - set(FAL_INPUT["caps"]))
+
+
+def test_every_sized_model_lists_its_size_and_exceptions_do_not():
+    for cap, e in MODELS.items():
+        size = e.get("size") or {}
+        if size and not size.get("exception"):
+            got = SCHEMAS[cap]["size"]
+            assert got["defaults"] == size.get("defaults", {}) and got["max"] == size.get("max"), cap
+        else:
+            assert "size" not in SCHEMAS[cap], cap
+
+
+def test_offered_tiers_are_exactly_the_rated_ones_in_the_schema_too():
+    """Guard 1 of the design: a tier the table does not rate is never offered (the 1.5k class, LPA-838)."""
+    checked = 0
+    for cap, row in SCHEMAS.items():
+        size = row.get("size")
+        if not size or not size["tier_param"]:
+            continue
+        checked += 1
+        tier = MODELS[cap]["size"]["cost"]["tier"]
+        for value in size["offered_tiers"]:
+            assert sv.request_cost(MODELS[cap]["size"], {tier["param"]: value})[2] != sv.UNPRICED, (cap, value)
+        assert bs.tier_enum(row["input_schema"]["properties"][tier["param"]]) == size["offered_tiers"], cap
+        fal_enum = FAL_INPUT["caps"][cap]["fields"][tier["param"]].get("enum") or []
+        unrated = [v for v in fal_enum if v not in size["offered_tiers"]]
+        for value in unrated:
+            assert sv.request_cost(MODELS[cap]["size"], {tier["param"]: value})[2] == sv.UNPRICED, (cap, value)
+    assert checked == 38
+
+
+@pytest.mark.parametrize("cap,unrated", [
+    ("flux-3-image-edit", ["1.5k", "2k", "4k"]),
+    ("flux-3-image-t2i", ["1.5k", "2k", "4k"]),
+    ("flux-3-t2v", ["1440p", "2160p"]),
+    ("grok-image-2", ["1.5k"]),
+    ("grok-imagine-video", ["480p"]),
+    ("minimax-h3-t2v", ["480P", "4K"]),
+    ("seedance-25-t2v", ["1080p", "4k"]),
+])
+def test_the_unrated_tiers_of_the_design_doc_are_not_offered(cap, unrated):
+    assert not set(unrated) & set(SCHEMAS[cap]["size"]["offered_tiers"])
+    assert not set(unrated) & set(bs.tier_enum(SCHEMAS[cap]["input_schema"]["properties"]["resolution"]))
+
+
+def test_seventeen_models_have_a_fal_tier_with_no_rate():
+    """Section 8.4 of the design: these tiers stop being offered once the Agent reads schemas.json (PR 4b)."""
+    models = set()
+    for cap, row in SCHEMAS.items():
+        size = row.get("size")
+        if size and size["tier_param"]:
+            fal_enum = FAL_INPUT["caps"][cap]["fields"][size["tier_param"]].get("enum") or []
+            if set(fal_enum) - set(size["offered_tiers"]):
+                models.add(cap)
+    assert len(models) == 17, sorted(models)
+
+
+def test_an_unrated_offer_is_reported():
+    models = json.loads(json.dumps({"models": MODELS}))
+    doc = json.loads(json.dumps({"caps": SCHEMAS}))
+    doc["caps"]["flux-3-image-edit"]["size"]["offered_tiers"].append("2k")
+    errors = bs.problems(doc, models, FAL_INPUT)
+    assert any("flux-3-image-edit: resolution=2k is offered" in e for e in errors)
+
+
+# --- the Go conversion (livepeer/agent contracts/embed.go FalSchema.ToJSONSchema) -----------------------------
+
+
+def test_to_json_schema_follows_the_go_type_rules():
+    out = bs.to_json_schema({
+        "endpoint": "fal-ai/x",
+        "required": ["prompt"],
+        "fields": {
+            "prompt": {},
+            "image_urls": {},
+            "mode": {"enum": ["a", "b"]},
+            "steps": {"default": 4, "minimum": 1, "maximum": 50},
+            "flag": {"default": False},
+            "loras": {"default": [], "type": "array", "items": "object", "maxItems": 3},
+            "frames": {"type": "array"},
+            "size": {"default": {"width": 1}},
+            "text": {"type": "string", "maxLength": 10},
+        },
+    })
+    p = out["properties"]
+    assert out["type"] == "object" and out["required"] == ["prompt"] and out["x_endpoint"] == "fal-ai/x"
+    assert p["prompt"] == {}  # no type evidence: no type (Go would say "string")
+    assert p["image_urls"] == {"type": "array", "items": {"type": "string"}}
+    assert p["mode"] == {"type": "string", "enum": ["a", "b"]}
+    assert p["steps"] == {"type": "number", "default": 4, "minimum": 1, "maximum": 50}
+    assert p["flag"] == {"type": "boolean", "default": False}
+    assert p["loras"] == {"type": "array", "default": [], "items": {"type": "object"}, "maxItems": 3}
+    assert p["frames"] == {"type": "array", "items": {"type": "string"}}
+    assert p["size"] == {"default": {"width": 1}}  # Go sets no type for an object default
+    assert p["text"] == {"type": "string", "maxLength": 10}
+    assert "required" not in bs.to_json_schema({"required": [], "fields": {}})
+
+
+def test_an_untyped_source_field_gets_no_string_type():
+    """LPA-850 review: an untyped seed must accept a number (bernini-r-edit with seed: 42)."""
+    untyped = [(cap, name) for cap, schema in FAL_INPUT["caps"].items()
+               for name, f in (schema.get("fields") or {}).items()
+               if not f.get("type") and not f.get("enum") and f.get("default") is None and not name.endswith("_urls")]
+    assert len(untyped) > 75
+    for cap, name in untyped:
+        assert "type" not in SCHEMAS[cap]["input_schema"]["properties"][name], (cap, name)
+    seeded = [cap for cap, row in SCHEMAS.items() if "seed" in (row.get("input_schema") or {}).get("properties", {})]
+    for cap in ["bernini-r-edit", *seeded[:5]]:
+        assert SCHEMAS[cap]["input_schema"]["properties"]["seed"].get("type") != "string", cap
+
+
+def test_list_and_text_limits_are_carried_through():
+    out = bs.to_json_schema({"fields": {"refs": {"type": "array", "minItems": 1, "maxItems": 4},
+                                        "text": {"type": "string", "minLength": 2, "maxLength": 9}}})
+    assert out["properties"]["refs"] == {"type": "array", "items": {"type": "string"}, "minItems": 1, "maxItems": 4}
+    assert out["properties"]["text"] == {"type": "string", "minLength": 2, "maxLength": 9}
+    carried = sum(1 for row in SCHEMAS.values()
+                  for prop in (row.get("input_schema") or {}).get("properties", {}).values() if "maxItems" in prop)
+    assert carried >= 48
+
+
+def test_a_tier_parameter_missing_from_fal_schema_is_an_error_not_a_guess():
+    fal_input = json.loads(json.dumps(FAL_INPUT))
+    del fal_input["caps"]["flux-3-image-edit"]["fields"]["resolution"]
+    tools = json.loads((REPO / "tool-app" / "capabilities.ffmpeg.json").read_text())
+    tool_input = json.loads((HERE / "inputs" / "tool-input-schemas.json").read_text())
+    doc = bs.build({"models": MODELS}, fal_input, tool_input, tools, json.loads(bs.FAL_CUSTOM.read_text()))
+    assert "resolution" not in doc["caps"]["flux-3-image-edit"]["input_schema"]["properties"]
+    errors = bs.problems(doc, {"models": MODELS}, fal_input)
+    assert any("flux-3-image-edit: the priced tier parameter resolution is not in fal's input schema" in e
+               for e in errors)
+
+
+@pytest.mark.parametrize("cap", ["qwen-image-3-t2i", "qwen-image-3-edit"])
+def test_a_custom_size_the_table_prices_is_offered_as_well_as_the_presets(cap):
+    """Copilot review on #15: qwen-image-3 rates a custom {width, height}; the schema must not refuse it."""
+    jsonschema = pytest.importorskip("jsonschema")
+    prop = SCHEMAS[cap]["input_schema"]["properties"]["image_size"]
+    assert bs.tier_enum(prop) == SCHEMAS[cap]["size"]["offered_tiers"]
+    schema = {"type": "object", "properties": {"image_size": prop}}
+    size = MODELS[cap]["size"]
+    for value in ({"width": 1024, "height": 768}, "square_hd", "landscape_16_9"):
+        jsonschema.validate({"image_size": value}, schema)
+        assert sv.request_cost(size, {"image_size": value, "image_url": "https://x/a.png"})[2] is None, value
+    for value in ("auto", {"width": 1024}, 7):
+        with pytest.raises(jsonschema.ValidationError):
+            jsonschema.validate({"image_size": value}, schema)
+
+
+def test_an_enum_mixing_json_types_gives_no_type():
+    """Copilot review on #15: ltx-25 duration is [6, 8, ..., "auto"]; `type: number` would refuse "auto"."""
+    out = bs.to_json_schema({"fields": {"duration": {"enum": [6, 8, "auto"], "default": "auto"},
+                                        "mode": {"enum": ["a", "b"]}, "flag": {"enum": [True, False]}}})
+    p = out["properties"]
+    assert p["duration"] == {"enum": [6, 8, "auto"], "default": "auto"}
+    assert p["mode"]["type"] == "string" and p["flag"]["type"] == "boolean"
+    for cap in ("ltx-25-i2v-fast", "ltx-25-i2v-pro", "ltx-25-t2v-fast", "ltx-25-t2v-pro"):
+        assert "type" not in SCHEMAS[cap]["input_schema"]["properties"]["duration"], cap
+
+
+@pytest.mark.parametrize("cap", ["flux-dev", "flux-schnell", "krea-2-os"])
+def test_a_megapixel_model_offers_a_custom_size_its_cost_function_prices(cap):
+    """Copilot review on #15: fal takes {width, height} wherever it takes the presets, and a megapixel rule prices it."""
+    jsonschema = pytest.importorskip("jsonschema")
+    prop = SCHEMAS[cap]["input_schema"]["properties"]["image_size"]
+    schema = {"type": "object", "properties": {"image_size": prop}}
+    size = MODELS[cap]["size"]
+    for value in ("square_hd", {"width": 1024, "height": 1024}):
+        jsonschema.validate({"image_size": value}, schema)
+    small = sv.request_cost(size, {"image_size": {"width": 1024, "height": 1024}})
+    large = sv.request_cost(size, {"image_size": {"width": 2048, "height": 2048}})
+    assert small[2] is None and large[2] is None and large[0] > small[0]
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate({"image_size": "auto"}, schema)
+
+
+def test_a_model_whose_cost_ignores_image_size_keeps_the_presets_only():
+    for cap in ("ideogram-v45", "cosmos-3-image", "recraft-v4"):
+        prop = SCHEMAS[cap]["input_schema"]["properties"]["image_size"]
+        assert "anyOf" not in prop and prop["enum"], cap
+
+
+def test_custom_image_size_is_offered_only_where_fals_openapi_shows_it_with_fals_bounds():
+    """Re-review of #15: the object form comes from fal's per-model OpenAPI (inputs/fal-custom-image-size.json);
+    instant-id (fal-ai/instant-character) publishes none, so it keeps the presets only."""
+    evidence = json.loads(bs.FAL_CUSTOM.read_text())["caps"]
+    offered = {c for c, r in SCHEMAS.items()
+               if "anyOf" in ((r.get("input_schema") or {}).get("properties") or {}).get("image_size", {})}
+    assert offered <= set(evidence)
+    assert offered == {"flux-dev", "flux-schnell", "flux-2-lora", "flux-flex", "ideogram-v4", "krea-2-lora",
+                       "krea-2-os", "qwen-2512-lora", "qwen-image-3-t2i", "qwen-image-3-edit"}
+    assert "anyOf" not in SCHEMAS["instant-id"]["input_schema"]["properties"]["image_size"]
+    for cap in offered:
+        obj = SCHEMAS[cap]["input_schema"]["properties"]["image_size"]["anyOf"][1]
+        assert obj["properties"]["width"] == {"type": "integer", "minimum": 1, "maximum": 14142}, cap
+        assert obj["properties"]["height"] == {"type": "integer", "minimum": 1, "maximum": 14142}, cap
+        assert MODELS[cap]["model_id"] == evidence[cap]["endpoint"], cap
+
+
+def test_one_image_caps_refuse_two_not_run_below_cost():
+    """Never underpay hosts: the table prices one image, so the schema bounds num_images at 1 (policy COUNT_BOUND)."""
+    assert set(bs.COUNT_BOUND) == {
+        "qwen-image-3-t2i", "qwen-image-3-edit", "cosmos-3-image", "flux-pro", "gpt-image", "gpt-image-edit",
+        "grok-image-2", "grok-image-2-edit", "grok-imagine-edit", "grok-imagine-quality", "ideogram-v45",
+        "ideogram-v45-edit", "kontext-edit", "mai-image-2.5", "nano-banana", "seedream-5-lite"}
+    assert set(bs.COUNT_BOUND.values()) == {1}
+    # flux-dev and flux-schnell are priced up to 4 images and stay unbounded.
+    for cap in ("flux-dev", "flux-schnell"):
+        assert "maximum" not in SCHEMAS[cap]["input_schema"]["properties"]["num_images"], cap
+    for cap in bs.COUNT_BOUND:
+        count = SCHEMAS[cap]["input_schema"]["properties"]["num_images"]
+        assert count["maximum"] == 1 and count["default"] == 1, cap
+
+
+def test_every_custom_size_cap_keeps_fals_per_side_bound():
+    """fal's 4 MP total refuses an oversize shape; a 2048 per-side cap would also refuse 2560x1440 and 4096x1024."""
+    for cap in ("qwen-image-3-t2i", "qwen-image-3-edit"):
+        obj = SCHEMAS[cap]["input_schema"]["properties"]["image_size"]["anyOf"][1]
+        assert obj["properties"]["width"]["maximum"] == obj["properties"]["height"]["maximum"] == 14142, cap
+
+
+# ---- what every cap says it is (LPA-855 M1 review) ----
+
+import caps as caps_mod  # noqa: E402
+import check_quotes as cq  # noqa: E402
+
+ROWS = json.loads(caps_mod.CAPS.read_text())["caps"]
+
+
+def test_every_active_cap_has_an_output_kind_and_every_metered_cap_a_unit_kind():
+    assert SCHEMAS
+    for cap, row in SCHEMAS.items():
+        if row.get("status") != "active":
+            continue
+        assert row.get("output_kind") in caps_mod.OUTPUT_KINDS, f"{cap}: output_kind {row.get('output_kind')!r}"
+        if cap in ROWS and "cost" in ROWS[cap]:
+            assert row.get("unit_kind"), f"{cap}: a metered cap has no unit_kind"
+    tools = {t["name"] for t in TOOLS if t.get("kind", "tool") == "tool"}
+    assert all(SCHEMAS[t]["unit_kind"] == "call" and SCHEMAS[t]["output_kind"] for t in tools)
+    assert SCHEMAS["ffprobe-info"]["output_kind"] == "text" and SCHEMAS["ffmpeg-last-frame"]["output_kind"] == "image"
+
+
+def test_a_tool_without_an_output_kind_stops_the_build():
+    tool_input = json.loads((HERE / "inputs" / "tool-input-schemas.json").read_text())
+    tools = [{"name": "ffmpeg-new", "kind": "tool"}]
+    tool_input["caps"]["ffmpeg-new"] = {"fields": {}}
+    with pytest.raises(SystemExit, match="no output kind"):
+        bs.build({"models": {}}, {"caps": {}}, tool_input, tools)
+
+
+def test_unit_kind_is_the_unit_quote_bills_in():
+    """An exception cap is quoted at its flat price (/quote how: "listed"): unit_kind "call". A size-priced cap
+    publishes its cost row's unit."""
+    tables = cq.load_tables()
+    listed = 0
+    for cap, entry in MODELS.items():
+        row = ROWS[cap]
+        if "cost" not in row:
+            continue
+        flat = (tables["sized"].get(cap) or {"size": {"exception": True}})["size"].get("exception")
+        if flat:
+            listed += 1
+            assert cq.local_quote({"capability": cap}, tables)["how"] == "listed"
+            assert SCHEMAS[cap]["unit_kind"] == "call", cap
+        else:
+            assert SCHEMAS[cap]["unit_kind"] == row["cost"]["unit"], cap
+    assert listed >= 5  # seed-audio, gemini-text, wan-vace-outpaint, ...
+    for cap in ("seed-audio", "gemini-text", "wan-vace-outpaint"):
+        assert SCHEMAS[cap]["unit_kind"] == "call"
+
+
+def test_the_lora_flag_reaches_schemas_json():
+    flagged = {c for c, r in ROWS.items() if r.get("lora")}
+    assert flagged and {c for c, r in SCHEMAS.items() if r.get("lora")} == flagged

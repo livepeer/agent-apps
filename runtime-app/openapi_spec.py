@@ -156,7 +156,7 @@ def fal_spec(models):
         "Submit a generation",
         "Send the model_id for the reserved offering and the provider inputs as top-level fields. "
         "The app maps source_url to the model's source input and applies catalog defaults and fixed arguments. "
-        "See x-livepeer-offerings for model IDs, provider input documentation, and offering size limits.",
+        "See x-livepeer-offerings for model IDs and provider input documentation.",
         object_schema({
             "model_id": {"type": "string", "pattern": r"\S"},
             "source_url": URI,
@@ -164,7 +164,7 @@ def fal_spec(models):
         {"description": "Invalid JSON, missing model_id, or model_id does not match the reserved offering"},
     )
     spec["paths"]["/generate"]["post"]["responses"]["413"] = {
-        "description": "The request exceeds the reserved offering's size limit or its size could not be determined.",
+        "description": "The request costs more than the reserved offering pays, or its cost could not be determined.",
     }
     spec["paths"]["/events"] = events_spec()
     offerings = {}
@@ -173,8 +173,6 @@ def fal_spec(models):
             "model_id": model["model_id"],
             "input_docs": f"https://fal.ai/models/{quote(model['model_id'])}/api",
         }
-        if "size_limit" in model:
-            offering["size_limit"] = model["size_limit"]
         offerings[name] = offering
     spec["x-livepeer-offerings"] = offerings
     return spec

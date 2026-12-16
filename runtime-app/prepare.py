@@ -11,13 +11,19 @@ import sys
 
 from generate import DAYDREAM_PRICES, load_catalogs
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "route-table"))
+import route_table  # noqa: E402
+
 
 def app_config(context):
+    """Each kind's capacity and routes. A route number comes from route-table/routes.json (stable: an app keeps
+    its number, a new app is appended), so the same app is served at the same /apps/oN across releases."""
     fal, tools = load_catalogs(context)
+    table = route_table.load()
     return {
         kind: {
             "capacity": capacity,
-            "routes": [{"name": name, "path": f"/apps/o{i}"} for i, name in enumerate(apps)],
+            "routes": route_table.routes_for(table, kind, list(apps)),
         }
         for kind, apps, capacity in (
             ("fal", fal, 2), ("tools", tools, 2),
@@ -44,7 +50,10 @@ def main():
     files.update({
         "fal_app.py": repo / "fal-app/app.py",
         "models.json": repo / "fal-app/models.json",
-        "size_variants.py": repo / "fal-app/size_variants.py",
+        "lcc-main-sizes.json": repo / "fal-app/lcc-main-sizes.json",
+        # The cost function lives in prices/ (LPA-850); size_variants imports size_phase1 for phase-1 names.
+        "size_variants.py": repo / "prices/size_variants.py",
+        "size_phase1.py": repo / "prices/size_phase1.py",
         "tools.json": args.tools,
     })
     for dest, package, source_dir in (

@@ -1,0 +1,4422 @@
+{
+  "_what": "One row per fal capability: the only file a person edits. prices/caps.py writes the fal-app/models.json app list and prices/inputs/{catalogue-prices,agent-tiers-and-pins}.json from it; never edit those (LPA-855).",
+  "_headers": {
+    "models": {},
+    "catalogue": {
+      "_what": "The provider cost of each fal-app capability, without any margin (unit_usd per unit; per_call_usd and default_per_call_usd per call), written from caps.json by prices/caps.py (LPA-855). First exported from the retired livepeer/livepeer-agent (see _source); its display prices and 5% margin were divided out on import.",
+      "_source": {
+        "repo": "livepeer/livepeer-agent",
+        "commit": "672af367914906c0e1111fd6942d0469f61d72d3",
+        "commit_date": "2026-12-04",
+        "exported_with": "agent-fleet/images/fal-app/export_catalogue_prices.ts, run from a checkout of that commit"
+      },
+      "_rule": "Each call is priced by estimateCost(capability, params, auth, V2_PRICING) with no live registry: lib/mcp-server/pricing/static-pricing.json (generated from upstream-costs.ts) plus the estimator's own rules (tiers and resolution pins, provider duration defaults, frame-length contracts, max_tokens defaults, MIN_BILLED_UNITS, per-request fees, option add-ons). The smallest call is the cheapest of: the default request, and the smallest request of the capability's unit (seconds: the schema's smallest numeric duration choice, else 1 s; megapixels: 512x512; 1000 characters: one character; 1000 tokens: a one-character prompt with max_tokens 1) at every tier and every option add-on. per_call_usd is that call at the provider's cost, without any margin, rounded to 6 decimals, at least $0.000001; min_quantity and min_request name it. default_* is the same for the default request, for reference only. cost_basis none means upstream-costs.ts records no provider cost, so the display price is used as is."
+    },
+    "tiers": {
+      "_what": "The tier, option, minimum-unit, fee and pin tables, written from caps.json by prices/caps.py (LPA-855). Every amount is the provider cost, without any margin: the only markup is the Agent's AGENT_PRICE_MARKUP. First imported from the retired livepeer/livepeer-agent (lib/mcp-server/pricing), where they were display prices; the 5% margin was divided out on import. An input of build_rates.py only."
+    }
+  },
+  "_order": {
+    "cost": [
+      "bernini-r-edit",
+      "bernini-r-edit-image",
+      "bernini-r-ref-edit",
+      "bernini-r-ref2v",
+      "bernini-r-t2v",
+      "bg-remove",
+      "bria-video-bg-remove",
+      "bria-video-bg-remove-rt",
+      "chatterbox-tts",
+      "cosmos-3-i2v",
+      "cosmos-3-image",
+      "eleven-v4-tts",
+      "eleven-v4-turbo-tts",
+      "fashn-tryon",
+      "flux-2-lora",
+      "flux-3-draft-enhance",
+      "flux-3-draft-extend",
+      "flux-3-draft-i2v",
+      "flux-3-draft-keyframes",
+      "flux-3-draft-t2v",
+      "flux-3-draft-transition",
+      "flux-3-extend",
+      "flux-3-i2v",
+      "flux-3-image-edit",
+      "flux-3-image-t2i",
+      "flux-3-keyframes",
+      "flux-3-t2v",
+      "flux-3-transition",
+      "flux-dev",
+      "flux-erase",
+      "flux-fill",
+      "flux-flex",
+      "flux-lora-training",
+      "flux-pro",
+      "flux-schnell",
+      "flux-vto",
+      "gemini-38-flash-lite-tts",
+      "gemini-38-flash-tts",
+      "gemini-image",
+      "gemini-text",
+      "gemini-tts",
+      "gpt-image",
+      "gpt-image-edit",
+      "grok-image-2",
+      "grok-image-2-edit",
+      "grok-imagine-edit",
+      "grok-imagine-lite-i2v",
+      "grok-imagine-lite-t2v",
+      "grok-imagine-quality",
+      "grok-imagine-video",
+      "grok-imagine-video-ref2v",
+      "grok-imagine-video-t2v",
+      "grok-tts",
+      "h3-max-3d2v",
+      "h3-max-extend",
+      "h3-max-insert",
+      "h3-max-recast",
+      "heygen-filler-removal",
+      "heygen-translate-precision",
+      "heygen-translate-speed",
+      "heygen-twin",
+      "ideogram-bg-remove",
+      "ideogram-v4",
+      "ideogram-v45",
+      "ideogram-v45-edit",
+      "illusion-diffusion",
+      "instant-id",
+      "inworld-tts",
+      "ip-adapter-face",
+      "kling-o3-i2v",
+      "kling-o3-ref2v",
+      "kling-o3-t2v",
+      "kling-v3-turbo-i2v",
+      "kling-v3-turbo-pro-i2v",
+      "kling-v3-turbo-pro-t2v",
+      "kling-v3-turbo-t2v",
+      "kontext-edit",
+      "krea-2",
+      "krea-2-large",
+      "krea-2-lora",
+      "krea-2-lora-training",
+      "krea-2-os",
+      "krea-2-turbo",
+      "lipsync",
+      "ltx-25-a2v-fast",
+      "ltx-25-a2v-pro",
+      "ltx-25-i2v-fast",
+      "ltx-25-i2v-pro",
+      "ltx-25-t2v-fast",
+      "ltx-25-t2v-pro",
+      "ltx-extend",
+      "ltx-i2v",
+      "ltx-q-a2v",
+      "ltx-q-a2v-lora",
+      "ltx-q-extend",
+      "ltx-q-hdr",
+      "ltx-q-hdr-lora",
+      "ltx-q-i2v",
+      "ltx-q-i2v-lora",
+      "ltx-q-ingredient",
+      "ltx-q-ref2v",
+      "ltx-q-ref2v-lora",
+      "ltx-q-t2v",
+      "ltx-q-t2v-lora",
+      "ltx-t2v",
+      "mai-image-2.5",
+      "marlin-video",
+      "meshy-v7-i3d",
+      "meshy-v7-mv3d",
+      "minimax-h3-i2v",
+      "minimax-h3-ref2v",
+      "minimax-h3-t2v",
+      "minimax-music-3",
+      "mirelo-sfx",
+      "mirelo-sfx-extend",
+      "mirelo-sfx-inpaint",
+      "mirelo-sfx-v2v",
+      "music",
+      "nano-banana",
+      "nemotron-asr",
+      "nemotron-omni",
+      "nemotron-omni-audio",
+      "nemotron-omni-video",
+      "nemotron-omni-vision",
+      "pixelcut-loop",
+      "pixelcut-product-photo",
+      "pixelcut-video-bg-remove",
+      "pixverse-i2v",
+      "pixverse-ref2v",
+      "pixverse-t2v",
+      "pixverse-transition",
+      "qwen-2512-lora",
+      "qwen-image-3-edit",
+      "qwen-image-3-t2i",
+      "ray-32-i2v",
+      "ray-32-reframe",
+      "ray-32-t2v",
+      "recraft-v4",
+      "recraft-v41-flash",
+      "rodin-i3d",
+      "rodin-t3d",
+      "sam3",
+      "seed-audio",
+      "seedance-25-i2v",
+      "seedance-25-ref2v",
+      "seedance-25-t2v",
+      "seedance-i2v",
+      "seedance-i2v-fast",
+      "seedance-mini-i2v",
+      "seedance-mini-ref2v",
+      "seedance-mini-t2v",
+      "seedream-5-lite",
+      "sensenova-u1-infographic",
+      "sfx",
+      "sonilo-t2m",
+      "sonilo-v2m",
+      "sync-lipsync-v3",
+      "talking-head",
+      "topaz-upscale",
+      "tripo-i3d",
+      "tripo-mv3d",
+      "tripo-p1-i3d",
+      "tripo-p1-t3d",
+      "tripo-t3d",
+      "triposplat",
+      "uni-1-edit",
+      "uni-1-max",
+      "uni-1-max-edit",
+      "uni-1-t2i",
+      "veed-clean-audio",
+      "veed-lipsync-v2",
+      "veo-i2v",
+      "veo-t2v",
+      "veo-transition",
+      "void-inpaint",
+      "wan-22-5b-t2v",
+      "wan-22-i2v-lora",
+      "wan-22-t2v-lora",
+      "wan-vace-outpaint"
+    ],
+    "unpriced": [
+      "flux-2-lora-training",
+      "flux-portrait-lora-training",
+      "qwen-2512-lora-training",
+      "wan-22-i2v-lora-training",
+      "wan-22-t2v-lora-training",
+      "whisper-word",
+      "wizper"
+    ],
+    "tiers": [
+      "flux-3-extend",
+      "flux-3-i2v",
+      "flux-3-image-edit",
+      "flux-3-image-t2i",
+      "flux-3-keyframes",
+      "flux-3-t2v",
+      "flux-3-transition",
+      "grok-image-2",
+      "grok-image-2-edit",
+      "grok-imagine-lite-i2v",
+      "grok-imagine-lite-t2v",
+      "grok-imagine-video",
+      "grok-imagine-video-t2v",
+      "h3-max-3d2v",
+      "h3-max-extend",
+      "h3-max-insert",
+      "h3-max-recast",
+      "ideogram-v45",
+      "ideogram-v45-edit",
+      "ltx-25-i2v-fast",
+      "ltx-25-i2v-pro",
+      "ltx-25-t2v-fast",
+      "ltx-25-t2v-pro",
+      "ltx-i2v",
+      "ltx-t2v",
+      "minimax-h3-i2v",
+      "minimax-h3-ref2v",
+      "minimax-h3-t2v",
+      "pixelcut-loop",
+      "qwen-image-3-edit",
+      "qwen-image-3-t2i",
+      "ray-32-reframe",
+      "seedance-25-i2v",
+      "seedance-25-ref2v",
+      "seedance-25-t2v",
+      "veo-i2v",
+      "veo-t2v",
+      "veo-transition",
+      "wan-vace-outpaint"
+    ],
+    "option_surcharges": [
+      "meshy-v7-i3d",
+      "meshy-v7-mv3d"
+    ],
+    "min_billed_units": [
+      "chatterbox-tts",
+      "heygen-filler-removal",
+      "veed-clean-audio"
+    ],
+    "per_request_fees": [
+      "h3-max-3d2v"
+    ],
+    "reference_surcharges": [
+      "minimax-h3-ref2v"
+    ],
+    "resolution_pins": [
+      "flux-3-extend",
+      "flux-3-i2v",
+      "flux-3-image-edit",
+      "flux-3-image-t2i",
+      "flux-3-keyframes",
+      "flux-3-t2v",
+      "flux-3-transition",
+      "grok-image-2",
+      "grok-image-2-edit",
+      "grok-imagine-lite-i2v",
+      "grok-imagine-lite-t2v",
+      "grok-imagine-video",
+      "grok-imagine-video-ref2v",
+      "grok-imagine-video-t2v",
+      "h3-max-3d2v",
+      "h3-max-extend",
+      "h3-max-insert",
+      "h3-max-recast",
+      "ltx-25-i2v-fast",
+      "ltx-25-i2v-pro",
+      "ltx-25-t2v-fast",
+      "ltx-25-t2v-pro",
+      "ltx-q-a2v",
+      "ltx-q-a2v-lora",
+      "ltx-q-extend",
+      "ltx-q-hdr",
+      "ltx-q-hdr-lora",
+      "ltx-q-i2v",
+      "ltx-q-i2v-lora",
+      "ltx-q-ingredient",
+      "ltx-q-ref2v",
+      "ltx-q-ref2v-lora",
+      "ltx-q-t2v",
+      "ltx-q-t2v-lora",
+      "minimax-h3-i2v",
+      "minimax-h3-ref2v",
+      "minimax-h3-t2v",
+      "pixelcut-loop",
+      "ray-32-reframe",
+      "seedance-25-i2v",
+      "seedance-25-ref2v",
+      "seedance-25-t2v",
+      "wan-vace-outpaint"
+    ],
+    "tier_pins": [
+      "ideogram-v45",
+      "ideogram-v45-edit"
+    ]
+  },
+  "caps": {
+    "bernini-r-edit": {
+      "output_kind": "video",
+      "modality": "edit",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/bernini-r/edit-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.08,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.08,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.4
+      }
+    },
+    "bernini-r-edit-image": {
+      "output_kind": "image",
+      "modality": "t2i",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/bernini-r/edit-image",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.0075,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.03,
+        "unit": "megapixel",
+        "min_quantity": 0.25,
+        "min_request": {
+          "width": 512,
+          "height": 512
+        },
+        "default_quantity": 1,
+        "default_per_call_usd": 0.03
+      }
+    },
+    "bernini-r-ref-edit": {
+      "output_kind": "video",
+      "modality": "edit",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/bernini-r/reference-edit-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.08,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.08,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.4
+      }
+    },
+    "bernini-r-ref2v": {
+      "output_kind": "video",
+      "modality": "ref2v",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/bernini-r/reference-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.08,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.08,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.4
+      }
+    },
+    "bernini-r-t2v": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/bernini-r/text-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.085,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.08,
+        "unit": "second",
+        "min_quantity": 1.0625,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5.0625,
+        "default_per_call_usd": 0.405
+      }
+    },
+    "bg-remove": {
+      "output_kind": "image",
+      "modality": "t2i",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/birefnet",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.001,
+        "cost_basis": "legacy_unverified",
+        "unit_usd": 0.001,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.001
+      }
+    },
+    "bria-video-bg-remove": {
+      "output_kind": "video",
+      "modality": "bg-remove",
+      "status": "active",
+      "fal": {
+        "model_id": "bria/video/background-removal/v3",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.05,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.05,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.25
+      }
+    },
+    "bria-video-bg-remove-rt": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "bria/video/background-removal/realtime",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.0042,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.0042,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.021
+      }
+    },
+    "chatterbox-tts": {
+      "output_kind": "audio",
+      "modality": "tts",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/chatterbox/text-to-speech",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.025,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.025,
+        "unit": "1000_characters",
+        "min_quantity": 1,
+        "min_request": {
+          "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        },
+        "default_quantity": 1,
+        "default_per_call_usd": 0.025,
+        "min_billed_units": 1
+      },
+      "min_billed_units": 1
+    },
+    "cosmos-3-i2v": {
+      "output_kind": "video",
+      "modality": "i2v",
+      "status": "active",
+      "fal": {
+        "model_id": "nvidia/cosmos-3-super/image-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.05,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.05,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.25
+      }
+    },
+    "cosmos-3-image": {
+      "output_kind": "image",
+      "modality": "t2i",
+      "status": "active",
+      "fal": {
+        "model_id": "nvidia/cosmos-3-super/text-to-image",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.04,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.04,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.04
+      }
+    },
+    "eleven-v4-tts": {
+      "output_kind": "audio",
+      "modality": "tts",
+      "status": "active",
+      "fal": {
+        "model_id": "elevenlabs/tts/eleven-v4",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 8e-05,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.08,
+        "unit": "1000_characters",
+        "min_quantity": 0.001,
+        "min_request": {
+          "text": "x"
+        },
+        "default_quantity": 0.2,
+        "default_per_call_usd": 0.016
+      }
+    },
+    "eleven-v4-turbo-tts": {
+      "output_kind": "audio",
+      "modality": "tts",
+      "status": "active",
+      "fal": {
+        "model_id": "elevenlabs/tts/eleven-v4-turbo",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 4e-05,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.04,
+        "unit": "1000_characters",
+        "min_quantity": 0.001,
+        "min_request": {
+          "text": "x"
+        },
+        "default_quantity": 0.2,
+        "default_per_call_usd": 0.008
+      }
+    },
+    "fashn-tryon": {
+      "output_kind": "image",
+      "modality": "t2i",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/fashn/tryon/v1.5",
+        "capacity": 2
+      },
+      "cost": {
+        "per_call_usd": 0.075,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.075,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.075
+      }
+    },
+    "flux-2-lora": {
+      "output_kind": "image",
+      "modality": "lora",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/flux-2/lora",
+        "capacity": 2
+      },
+      "cost": {
+        "per_call_usd": 0.00525,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.021,
+        "unit": "megapixel",
+        "min_quantity": 0.25,
+        "min_request": {
+          "width": 512,
+          "height": 512
+        },
+        "default_quantity": 1,
+        "default_per_call_usd": 0.021
+      }
+    },
+    "flux-2-lora-training": {
+      "output_kind": "file",
+      "modality": "train",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/flux-2-trainer",
+        "capacity": 1
+      },
+      "unpriced": "fal's cost of one run ($6.40) is above MAX_APP_USD $4.25, the payment ceiling of one call (LPA-850 decision D2 (a)); not offered until the owner raises the ceiling or splits the run"
+    },
+    "flux-3-draft-enhance": {
+      "output_kind": "video",
+      "modality": "edit",
+      "status": "active",
+      "fal": {
+        "model_id": "blackforestlabs/flux-3/draft-enhance",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.29,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.29,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 1.45
+      }
+    },
+    "flux-3-draft-extend": {
+      "output_kind": "video",
+      "modality": "extend",
+      "status": "active",
+      "fal": {
+        "model_id": "blackforestlabs/flux-3/extend-video/draft",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.6,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.12,
+        "unit": "second",
+        "min_quantity": 5,
+        "default_quantity": 5,
+        "default_per_call_usd": 0.6
+      }
+    },
+    "flux-3-draft-i2v": {
+      "output_kind": "video",
+      "modality": "i2v",
+      "status": "active",
+      "fal": {
+        "model_id": "blackforestlabs/flux-3/image-to-video/draft",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.3,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.06,
+        "unit": "second",
+        "min_quantity": 5,
+        "default_quantity": 5,
+        "default_per_call_usd": 0.3
+      }
+    },
+    "flux-3-draft-keyframes": {
+      "output_kind": "video",
+      "modality": "transition",
+      "status": "active",
+      "fal": {
+        "model_id": "blackforestlabs/flux-3/keyframes-to-video/draft",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.3,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.06,
+        "unit": "second",
+        "min_quantity": 5,
+        "default_quantity": 5,
+        "default_per_call_usd": 0.3
+      }
+    },
+    "flux-3-draft-t2v": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "blackforestlabs/flux-3/text-to-video/draft",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.3,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.06,
+        "unit": "second",
+        "min_quantity": 5,
+        "default_quantity": 5,
+        "default_per_call_usd": 0.3
+      }
+    },
+    "flux-3-draft-transition": {
+      "output_kind": "video",
+      "modality": "transition",
+      "status": "active",
+      "fal": {
+        "model_id": "blackforestlabs/flux-3/first-last-frame-to-video/draft",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.3,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.06,
+        "unit": "second",
+        "min_quantity": 5,
+        "default_quantity": 5,
+        "default_per_call_usd": 0.3
+      }
+    },
+    "flux-3-extend": {
+      "output_kind": "video",
+      "modality": "extend",
+      "status": "active",
+      "fal": {
+        "model_id": "blackforestlabs/flux-3/extend-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 2.05,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.41,
+        "unit": "second",
+        "min_quantity": 5,
+        "default_quantity": 5,
+        "default_per_call_usd": 2.05
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "1080p": 0.53
+        }
+      },
+      "resolution_pins": "720p"
+    },
+    "flux-3-i2v": {
+      "output_kind": "video",
+      "modality": "i2v",
+      "status": "active",
+      "fal": {
+        "model_id": "blackforestlabs/flux-3/image-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.85,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.17,
+        "unit": "second",
+        "min_quantity": 5,
+        "default_quantity": 5,
+        "default_per_call_usd": 0.85
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "1080p": 0.29
+        }
+      },
+      "resolution_pins": "720p"
+    },
+    "flux-3-image-edit": {
+      "output_kind": "image",
+      "modality": "edit",
+      "status": "active",
+      "fal": {
+        "model_id": "blackforestlabs/flux-3/edit-image",
+        "capacity": 12,
+        "source_key": "image_urls",
+        "source_is_list": true
+      },
+      "cost": {
+        "per_call_usd": 0.048,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.048,
+        "unit": "image",
+        "min_quantity": 1,
+        "tier": "1k",
+        "default_quantity": 1,
+        "default_per_call_usd": 0.048
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "512sq": 0.048,
+          "768sq": 0.048,
+          "1k": 0.048
+        },
+        "default_tier": "1k"
+      },
+      "resolution_pins": "1k"
+    },
+    "flux-3-image-t2i": {
+      "output_kind": "image",
+      "modality": "t2i",
+      "status": "active",
+      "fal": {
+        "model_id": "blackforestlabs/flux-3/text-to-image",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.048,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.048,
+        "unit": "image",
+        "min_quantity": 1,
+        "tier": "1k",
+        "default_quantity": 1,
+        "default_per_call_usd": 0.048
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "512sq": 0.048,
+          "768sq": 0.048,
+          "1k": 0.048
+        },
+        "default_tier": "1k"
+      },
+      "resolution_pins": "1k"
+    },
+    "flux-3-keyframes": {
+      "output_kind": "video",
+      "modality": "transition",
+      "status": "active",
+      "fal": {
+        "model_id": "blackforestlabs/flux-3/keyframes-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.85,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.17,
+        "unit": "second",
+        "min_quantity": 5,
+        "default_quantity": 5,
+        "default_per_call_usd": 0.85
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "1080p": 0.29
+        }
+      },
+      "resolution_pins": "720p"
+    },
+    "flux-3-t2v": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "blackforestlabs/flux-3/text-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.85,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.17,
+        "unit": "second",
+        "min_quantity": 5,
+        "default_quantity": 5,
+        "default_per_call_usd": 0.85
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "1080p": 0.29
+        }
+      },
+      "resolution_pins": "720p"
+    },
+    "flux-3-transition": {
+      "output_kind": "video",
+      "modality": "transition",
+      "status": "active",
+      "fal": {
+        "model_id": "blackforestlabs/flux-3/first-last-frame-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.85,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.17,
+        "unit": "second",
+        "min_quantity": 5,
+        "default_quantity": 5,
+        "default_per_call_usd": 0.85
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "1080p": 0.29
+        }
+      },
+      "resolution_pins": "720p"
+    },
+    "flux-dev": {
+      "output_kind": "image",
+      "modality": "t2i",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/flux/dev",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.00625,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.025,
+        "unit": "megapixel",
+        "min_quantity": 0.25,
+        "min_request": {
+          "width": 512,
+          "height": 512
+        },
+        "default_quantity": 1,
+        "default_per_call_usd": 0.025
+      }
+    },
+    "flux-erase": {
+      "output_kind": "image",
+      "modality": "erase",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/flux-pro/v1/erase",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.03,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.03,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.03
+      }
+    },
+    "flux-fill": {
+      "output_kind": "image",
+      "modality": "fill",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/flux-pro/v1/fill",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.0125,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.05,
+        "unit": "megapixel",
+        "min_quantity": 0.25,
+        "min_request": {
+          "width": 512,
+          "height": 512
+        },
+        "default_quantity": 1,
+        "default_per_call_usd": 0.05
+      }
+    },
+    "flux-flex": {
+      "output_kind": "image",
+      "modality": "t2i",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/flux-2-flex",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.0125,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.05,
+        "unit": "megapixel",
+        "min_quantity": 0.25,
+        "min_request": {
+          "width": 512,
+          "height": 512
+        },
+        "default_quantity": 1,
+        "default_per_call_usd": 0.05
+      }
+    },
+    "flux-lora-training": {
+      "output_kind": "file",
+      "modality": "train",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/flux-lora-fast-training",
+        "capacity": 2
+      },
+      "cost": {
+        "per_call_usd": 2,
+        "cost_basis": "provider_published",
+        "unit_usd": 2.0,
+        "unit": "call",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 2
+      }
+    },
+    "flux-portrait-lora-training": {
+      "output_kind": "file",
+      "modality": "train",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/flux-lora-portrait-trainer",
+        "capacity": 1
+      },
+      "unpriced": "fal's cost of one run ($6.00) is above MAX_APP_USD $4.25, the payment ceiling of one call (LPA-850 decision D2 (a)); not offered until the owner raises the ceiling or splits the run"
+    },
+    "flux-pro": {
+      "output_kind": "image",
+      "modality": "t2i",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/flux-pro/v1.1-ultra",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.06,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.06,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.06
+      }
+    },
+    "flux-schnell": {
+      "output_kind": "image",
+      "modality": "t2i",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/flux/schnell",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.00075,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.003,
+        "unit": "megapixel",
+        "min_quantity": 0.25,
+        "min_request": {
+          "width": 512,
+          "height": 512
+        },
+        "default_quantity": 1,
+        "default_per_call_usd": 0.003
+      }
+    },
+    "flux-vto": {
+      "output_kind": "image",
+      "modality": "vto",
+      "status": "retired",
+      "fal": {
+        "model_id": "fal-ai/flux-pro/v1/vto",
+        "capacity": 2
+      },
+      "cost": {
+        "per_call_usd": 0.037505,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.0375047619,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.037505
+      },
+      "replacement": "fashn-tryon"
+    },
+    "gemini-38-flash-lite-tts": {
+      "output_kind": "audio",
+      "modality": "tts",
+      "status": "active",
+      "fal": {
+        "model_id": "google/gemini-3.8-flash-lite-tts",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 3e-05,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.03,
+        "unit": "1000_characters",
+        "min_quantity": 0.001,
+        "min_request": {
+          "text": "x"
+        },
+        "default_quantity": 0.2,
+        "default_per_call_usd": 0.006
+      }
+    },
+    "gemini-38-flash-tts": {
+      "output_kind": "audio",
+      "modality": "tts",
+      "status": "active",
+      "fal": {
+        "model_id": "google/gemini-3.8-flash-tts",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 4.5e-05,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.045,
+        "unit": "1000_characters",
+        "min_quantity": 0.001,
+        "min_request": {
+          "text": "x"
+        },
+        "default_quantity": 0.2,
+        "default_per_call_usd": 0.009
+      }
+    },
+    "gemini-image": {
+      "output_kind": "image",
+      "modality": "t2i",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/gemini-25-flash-image",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.0398,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.0398,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.0398
+      }
+    },
+    "gemini-text": {
+      "output_kind": "text",
+      "modality": "text",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/any-llm",
+        "capacity": 12,
+        "extra_args": {
+          "model": "google/gemini-2.5-flash"
+        }
+      },
+      "cost": {
+        "per_call_usd": 1e-06,
+        "cost_basis": "none",
+        "unit_usd": 7.88e-05,
+        "unit": "1000_tokens",
+        "min_quantity": 0.002,
+        "min_request": {
+          "prompt": "x",
+          "max_tokens": 1
+        },
+        "default_quantity": 1,
+        "default_per_call_usd": 7.9e-05
+      }
+    },
+    "gemini-tts": {
+      "output_kind": "audio",
+      "modality": "tts",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/gemini-3.1-flash-tts",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 5e-05,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.05,
+        "unit": "1000_characters",
+        "min_quantity": 0.001,
+        "min_request": {
+          "text": "x"
+        },
+        "default_quantity": 0.2,
+        "default_per_call_usd": 0.01
+      }
+    },
+    "gpt-image": {
+      "output_kind": "image",
+      "modality": "t2i",
+      "status": "active",
+      "fal": {
+        "model_id": "openai/gpt-image-2",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.211,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.211,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.211
+      }
+    },
+    "gpt-image-edit": {
+      "output_kind": "image",
+      "modality": "edit",
+      "status": "active",
+      "fal": {
+        "model_id": "openai/gpt-image-2/edit",
+        "capacity": 12,
+        "source_key": "image_urls",
+        "source_is_list": true
+      },
+      "cost": {
+        "per_call_usd": 0.219,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.219,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.219
+      }
+    },
+    "grok-image-2": {
+      "output_kind": "image",
+      "modality": "t2i",
+      "status": "active",
+      "fal": {
+        "model_id": "xai/grok-imagine-image/v2.0/text-to-image",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.06,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.06,
+        "unit": "image",
+        "min_quantity": 1,
+        "tier": "1k",
+        "default_quantity": 1,
+        "default_per_call_usd": 0.06
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "1k": 0.06,
+          "2k": 0.08
+        },
+        "default_tier": "1k"
+      },
+      "resolution_pins": "1k"
+    },
+    "grok-image-2-edit": {
+      "output_kind": "image",
+      "modality": "edit",
+      "status": "active",
+      "fal": {
+        "model_id": "xai/grok-imagine-image/v2.0/edit",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.07,
+        "cost_basis": "provider_published (assumption)",
+        "unit_usd": 0.07,
+        "unit": "image",
+        "min_quantity": 1,
+        "tier": "1k",
+        "default_quantity": 1,
+        "default_per_call_usd": 0.07
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "1k": 0.07,
+          "2k": 0.09
+        },
+        "default_tier": "1k"
+      },
+      "resolution_pins": "1k"
+    },
+    "grok-imagine-edit": {
+      "output_kind": "image",
+      "modality": "edit",
+      "status": "active",
+      "fal": {
+        "model_id": "xai/grok-imagine-image/quality/edit",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.05,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.05,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.05
+      }
+    },
+    "grok-imagine-lite-i2v": {
+      "output_kind": "video",
+      "modality": "i2v",
+      "status": "active",
+      "fal": {
+        "model_id": "xai/grok-imagine-video/v1.5/lite/image-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.02,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.02,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "tier": "480p",
+        "default_quantity": 6,
+        "default_per_call_usd": 0.12
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "480p": 0.02,
+          "720p": 0.03,
+          "1080p": 0.14
+        },
+        "default_tier": "480p"
+      },
+      "resolution_pins": "480p"
+    },
+    "grok-imagine-lite-t2v": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "xai/grok-imagine-video/v1.5/lite/text-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.02,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.02,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "tier": "480p",
+        "default_quantity": 6,
+        "default_per_call_usd": 0.12
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "480p": 0.02,
+          "720p": 0.03,
+          "1080p": 0.14
+        },
+        "default_tier": "480p"
+      },
+      "resolution_pins": "480p"
+    },
+    "grok-imagine-quality": {
+      "output_kind": "image",
+      "modality": "t2i",
+      "status": "active",
+      "fal": {
+        "model_id": "xai/grok-imagine-image/quality/text-to-image",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.05,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.05,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.05
+      }
+    },
+    "grok-imagine-video": {
+      "output_kind": "video",
+      "modality": "i2v",
+      "status": "active",
+      "fal": {
+        "model_id": "xai/grok-imagine-video/v1.5/image-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.14,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.14,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 6,
+        "default_per_call_usd": 0.84
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "1080p": 0.25
+        }
+      },
+      "resolution_pins": "720p"
+    },
+    "grok-imagine-video-ref2v": {
+      "output_kind": "video",
+      "modality": "ref2v",
+      "status": "active",
+      "fal": {
+        "model_id": "xai/grok-imagine-video/v1.5/reference-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.14,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.14,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 8,
+        "default_per_call_usd": 1.12
+      },
+      "resolution_pins": "720p"
+    },
+    "grok-imagine-video-t2v": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "xai/grok-imagine-video/v1.5/text-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.14,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.14,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 6,
+        "default_per_call_usd": 0.84
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "1080p": 0.25
+        }
+      },
+      "resolution_pins": "720p"
+    },
+    "grok-tts": {
+      "output_kind": "audio",
+      "modality": "tts",
+      "status": "active",
+      "fal": {
+        "model_id": "xai/tts/v1",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 1.5e-05,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.015,
+        "unit": "1000_characters",
+        "min_quantity": 0.001,
+        "min_request": {
+          "text": "x"
+        },
+        "default_quantity": 0.2,
+        "default_per_call_usd": 0.003
+      }
+    },
+    "h3-max-3d2v": {
+      "output_kind": "video",
+      "modality": "edit",
+      "status": "active",
+      "fal": {
+        "model_id": "minimax/h3-max/3d-to-video",
+        "capacity": 4,
+        "source_key": "video_url"
+      },
+      "cost": {
+        "per_call_usd": 0.55,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.05,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "tier": "480p",
+        "default_quantity": 5,
+        "default_per_call_usd": 0.75,
+        "per_request_usd": 0.525
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "480p": 0.05,
+          "768p": 0.08,
+          "1080p": 0.16
+        },
+        "default_tier": "480p"
+      },
+      "per_request_fees": 0.5,
+      "resolution_pins": "480P"
+    },
+    "h3-max-extend": {
+      "output_kind": "video",
+      "modality": "extend",
+      "status": "active",
+      "fal": {
+        "model_id": "minimax/h3-max/extend-video",
+        "capacity": 4,
+        "source_key": "video_url"
+      },
+      "cost": {
+        "per_call_usd": 0.05,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.05,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "tier": "480p",
+        "default_quantity": 5,
+        "default_per_call_usd": 0.25
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "480p": 0.05,
+          "768p": 0.08,
+          "1080p": 0.16,
+          "2k": 0.32
+        },
+        "default_tier": "480p"
+      },
+      "resolution_pins": "480P"
+    },
+    "h3-max-insert": {
+      "output_kind": "video",
+      "modality": "edit",
+      "status": "active",
+      "fal": {
+        "model_id": "minimax/h3-max/insert-video",
+        "capacity": 4,
+        "source_key": "video_url"
+      },
+      "cost": {
+        "per_call_usd": 0.05,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.05,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "tier": "480p",
+        "default_quantity": 5,
+        "default_per_call_usd": 0.25
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "480p": 0.05,
+          "768p": 0.06
+        },
+        "default_tier": "480p"
+      },
+      "resolution_pins": "480p"
+    },
+    "h3-max-recast": {
+      "output_kind": "video",
+      "modality": "edit",
+      "status": "active",
+      "fal": {
+        "model_id": "minimax/h3-max/recast",
+        "capacity": 4,
+        "source_key": "video_url"
+      },
+      "cost": {
+        "per_call_usd": 0.3,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.3,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "tier": "768p",
+        "default_quantity": 5,
+        "default_per_call_usd": 1.5
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "768p": 0.3,
+          "1080p": 0.45
+        },
+        "default_tier": "768p"
+      },
+      "resolution_pins": "768P"
+    },
+    "heygen-filler-removal": {
+      "output_kind": "video",
+      "modality": "edit",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/heygen/v3/filler-word-removal",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.6,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.01,
+        "unit": "second",
+        "min_quantity": 60,
+        "default_quantity": 60,
+        "default_per_call_usd": 0.6,
+        "min_billed_units": 60
+      },
+      "min_billed_units": 60
+    },
+    "heygen-translate-precision": {
+      "output_kind": "video",
+      "modality": "translate",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/heygen/v2/translate/precision",
+        "capacity": 1
+      },
+      "cost": {
+        "per_call_usd": 0.1,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.1,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.5
+      }
+    },
+    "heygen-translate-speed": {
+      "output_kind": "video",
+      "modality": "translate",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/heygen/v2/translate/speed",
+        "capacity": 2
+      },
+      "cost": {
+        "per_call_usd": 0.05,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.05,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.25
+      }
+    },
+    "heygen-twin": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/heygen/avatar5/digital-twin",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.1,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.1,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.5
+      }
+    },
+    "ideogram-bg-remove": {
+      "output_kind": "image",
+      "modality": "bg-remove",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/ideogram/remove-background",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.01,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.01,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.01
+      }
+    },
+    "ideogram-v4": {
+      "output_kind": "image",
+      "modality": "t2i",
+      "status": "active",
+      "fal": {
+        "model_id": "ideogram/v4",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.00375,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.015,
+        "unit": "megapixel",
+        "min_quantity": 0.25,
+        "min_request": {
+          "width": 512,
+          "height": 512
+        },
+        "default_quantity": 1,
+        "default_per_call_usd": 0.015
+      }
+    },
+    "ideogram-v45": {
+      "output_kind": "image",
+      "modality": "t2i",
+      "status": "active",
+      "fal": {
+        "model_id": "ideogram/v4.5",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.03,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.03,
+        "unit": "image",
+        "min_quantity": 1,
+        "tier": "low",
+        "default_quantity": 1,
+        "default_per_call_usd": 0.03
+      },
+      "tiers": {
+        "param": "quality",
+        "tiers": {
+          "low": 0.03,
+          "medium": 0.06,
+          "high": 0.22
+        },
+        "default_tier": "low"
+      },
+      "tier_pins": {
+        "param": "quality",
+        "value": "low"
+      }
+    },
+    "ideogram-v45-edit": {
+      "output_kind": "image",
+      "modality": "edit",
+      "status": "active",
+      "fal": {
+        "model_id": "ideogram/v4.5/edit",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.008,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.008,
+        "unit": "image",
+        "min_quantity": 1,
+        "tier": "very_low",
+        "default_quantity": 1,
+        "default_per_call_usd": 0.008
+      },
+      "tiers": {
+        "param": "quality",
+        "tiers": {
+          "very_low": 0.008,
+          "low": 0.03,
+          "medium": 0.06,
+          "high": 0.22
+        },
+        "default_tier": "very_low"
+      },
+      "tier_pins": {
+        "param": "quality",
+        "value": "very_low"
+      }
+    },
+    "illusion-diffusion": {
+      "output_kind": "image",
+      "modality": "t2i",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/illusion-diffusion",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.038095,
+        "cost_basis": "legacy_unverified",
+        "unit_usd": 0.0380952381,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.038095
+      }
+    },
+    "instant-id": {
+      "output_kind": "image",
+      "modality": "t2i",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/instant-character",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.025,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.1,
+        "unit": "megapixel",
+        "min_quantity": 0.25,
+        "min_request": {
+          "width": 512,
+          "height": 512
+        },
+        "default_quantity": 1,
+        "default_per_call_usd": 0.1
+      }
+    },
+    "inworld-tts": {
+      "output_kind": "audio",
+      "modality": "tts",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/inworld-tts",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 1e-05,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.01,
+        "unit": "1000_characters",
+        "min_quantity": 0.001,
+        "min_request": {
+          "text": "x"
+        },
+        "default_quantity": 0.2,
+        "default_per_call_usd": 0.002
+      }
+    },
+    "ip-adapter-face": {
+      "output_kind": "image",
+      "modality": "t2i",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/ip-adapter-face-id",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.038095,
+        "cost_basis": "legacy_unverified",
+        "unit_usd": 0.0380952381,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.038095
+      }
+    },
+    "kling-o3-i2v": {
+      "output_kind": "video",
+      "modality": "i2v",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/kling-video/o3/standard/image-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.336,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.112,
+        "unit": "second",
+        "min_quantity": 3,
+        "min_request": {
+          "duration": 3
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.56
+      }
+    },
+    "kling-o3-ref2v": {
+      "output_kind": "video",
+      "modality": "ref2v",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/kling-video/o3/standard/reference-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.336,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.112,
+        "unit": "second",
+        "min_quantity": 3,
+        "min_request": {
+          "duration": 3
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.56
+      }
+    },
+    "kling-o3-t2v": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/kling-video/o3/standard/text-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.336,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.112,
+        "unit": "second",
+        "min_quantity": 3,
+        "min_request": {
+          "duration": 3
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.56
+      }
+    },
+    "kling-v3-turbo-i2v": {
+      "output_kind": "video",
+      "modality": "i2v",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/kling-video/v3/turbo/standard/image-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.336,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.112,
+        "unit": "second",
+        "min_quantity": 3,
+        "min_request": {
+          "duration": 3
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.56
+      }
+    },
+    "kling-v3-turbo-pro-i2v": {
+      "output_kind": "video",
+      "modality": "i2v",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/kling-video/v3/turbo/pro/image-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.42,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.14,
+        "unit": "second",
+        "min_quantity": 3,
+        "min_request": {
+          "duration": 3
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.7
+      }
+    },
+    "kling-v3-turbo-pro-t2v": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/kling-video/v3/turbo/pro/text-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.42,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.14,
+        "unit": "second",
+        "min_quantity": 3,
+        "min_request": {
+          "duration": 3
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.7
+      }
+    },
+    "kling-v3-turbo-t2v": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/kling-video/v3/turbo/standard/text-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.336,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.112,
+        "unit": "second",
+        "min_quantity": 3,
+        "min_request": {
+          "duration": 3
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.56
+      }
+    },
+    "kontext-edit": {
+      "output_kind": "image",
+      "modality": "edit",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/flux-pro/kontext",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.04,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.04,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.04
+      }
+    },
+    "krea-2": {
+      "output_kind": "image",
+      "modality": "t2i",
+      "status": "active",
+      "fal": {
+        "model_id": "krea/v2/medium/text-to-image",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.03,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.03,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.03
+      }
+    },
+    "krea-2-large": {
+      "output_kind": "image",
+      "modality": "t2i",
+      "status": "active",
+      "fal": {
+        "model_id": "krea/v2/large/text-to-image",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.06,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.06,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.06
+      }
+    },
+    "krea-2-lora": {
+      "output_kind": "image",
+      "modality": "lora",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/krea-2/turbo/lora",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.002,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.008,
+        "unit": "megapixel",
+        "min_quantity": 0.25,
+        "min_request": {
+          "width": 512,
+          "height": 512
+        },
+        "default_quantity": 1,
+        "default_per_call_usd": 0.008
+      }
+    },
+    "krea-2-lora-training": {
+      "output_kind": "file",
+      "modality": "train",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/krea-2-trainer",
+        "capacity": 2
+      },
+      "cost": {
+        "per_call_usd": 3,
+        "cost_basis": "provider_published",
+        "unit_usd": 3.0,
+        "unit": "call",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 3
+      }
+    },
+    "krea-2-os": {
+      "output_kind": "image",
+      "modality": "t2i",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/krea-2/turbo",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.002,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.008,
+        "unit": "megapixel",
+        "min_quantity": 0.25,
+        "min_request": {
+          "width": 512,
+          "height": 512
+        },
+        "default_quantity": 1,
+        "default_per_call_usd": 0.008
+      }
+    },
+    "krea-2-turbo": {
+      "output_kind": "image",
+      "modality": "t2i",
+      "status": "active",
+      "fal": {
+        "model_id": "krea/v2/medium/turbo/text-to-image",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.015,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.015,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.015
+      }
+    },
+    "lipsync": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/sync-lipsync/v3",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.133333,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.1333333333,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.666667
+      }
+    },
+    "ltx-25-a2v-fast": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/ltx-2.5/audio-to-video/fast",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.13,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.13,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.65
+      }
+    },
+    "ltx-25-a2v-pro": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/ltx-2.5/audio-to-video/pro",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.17,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.17,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.85
+      }
+    },
+    "ltx-25-i2v-fast": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/ltx-2.5/image-to-video/fast",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.45,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.09,
+        "unit": "second",
+        "min_quantity": 5,
+        "tier": "720p",
+        "default_quantity": 5,
+        "default_per_call_usd": 0.45
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "720p": 0.09,
+          "1080p": 0.13,
+          "1440p": 0.19,
+          "2160p": 0.3
+        },
+        "default_tier": "720p"
+      },
+      "resolution_pins": "720p"
+    },
+    "ltx-25-i2v-pro": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/ltx-2.5/image-to-video/pro",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.6,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.12,
+        "unit": "second",
+        "min_quantity": 5,
+        "tier": "720p",
+        "default_quantity": 5,
+        "default_per_call_usd": 0.6
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "720p": 0.12,
+          "1080p": 0.17
+        },
+        "default_tier": "720p"
+      },
+      "resolution_pins": "720p"
+    },
+    "ltx-25-t2v-fast": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/ltx-2.5/text-to-video/fast",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.45,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.09,
+        "unit": "second",
+        "min_quantity": 5,
+        "tier": "720p",
+        "default_quantity": 5,
+        "default_per_call_usd": 0.45
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "720p": 0.09,
+          "1080p": 0.13,
+          "1440p": 0.19,
+          "2160p": 0.3
+        },
+        "default_tier": "720p"
+      },
+      "resolution_pins": "720p"
+    },
+    "ltx-25-t2v-pro": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/ltx-2.5/text-to-video/pro",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.6,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.12,
+        "unit": "second",
+        "min_quantity": 5,
+        "tier": "720p",
+        "default_quantity": 5,
+        "default_per_call_usd": 0.6
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "720p": 0.12,
+          "1080p": 0.17
+        },
+        "default_tier": "720p"
+      },
+      "resolution_pins": "720p"
+    },
+    "ltx-extend": {
+      "output_kind": "video",
+      "modality": "extend",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/ltx-2.3/extend-video",
+        "capacity": 4,
+        "source_key": "video_url"
+      },
+      "cost": {
+        "per_call_usd": 0.1,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.1,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.5
+      }
+    },
+    "ltx-i2v": {
+      "output_kind": "video",
+      "modality": "i2v",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/ltx-2.3/image-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.48,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.08,
+        "unit": "second",
+        "min_quantity": 6,
+        "tier": "1080p",
+        "default_quantity": 6,
+        "default_per_call_usd": 0.48
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "1080p": 0.08,
+          "1440p": 0.16,
+          "2160p": 0.32
+        },
+        "default_tier": "1080p"
+      }
+    },
+    "ltx-q-a2v": {
+      "output_kind": "video",
+      "modality": "a2v",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/ltx-2.3-quality/audio-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.053305,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.0533047619,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.266524
+      },
+      "resolution_pins": "720p"
+    },
+    "ltx-q-a2v-lora": {
+      "output_kind": "video",
+      "modality": "a2v",
+      "lora": true,
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/ltx-2.3-quality/audio-to-video/lora",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.053305,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.0533047619,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.266524
+      },
+      "resolution_pins": "720p"
+    },
+    "ltx-q-extend": {
+      "output_kind": "video",
+      "modality": "extend",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/ltx-2.3-quality/extend-video",
+        "capacity": 4,
+        "source_key": "video_url"
+      },
+      "cost": {
+        "per_call_usd": 0.108831,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.0533047619,
+        "unit": "second",
+        "min_quantity": 2.0416666666666665,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5.041666666666667,
+        "default_per_call_usd": 0.268745
+      },
+      "resolution_pins": "720p"
+    },
+    "ltx-q-hdr": {
+      "output_kind": "video",
+      "modality": "hdr",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/ltx-2.3-quality/hdr",
+        "capacity": 1
+      },
+      "cost": {
+        "per_call_usd": 0.059886,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.0598857143,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.299429
+      },
+      "resolution_pins": "720p"
+    },
+    "ltx-q-hdr-lora": {
+      "output_kind": "video",
+      "modality": "hdr",
+      "lora": true,
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/ltx-2.3-quality/hdr/lora",
+        "capacity": 1
+      },
+      "cost": {
+        "per_call_usd": 0.059886,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.0598857143,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.299429
+      },
+      "resolution_pins": "720p"
+    },
+    "ltx-q-i2v": {
+      "output_kind": "video",
+      "modality": "i2v",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/ltx-2.3-quality/image-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.053305,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.0533047619,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.266524
+      },
+      "resolution_pins": "720p"
+    },
+    "ltx-q-i2v-lora": {
+      "output_kind": "video",
+      "modality": "i2v",
+      "lora": true,
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/ltx-2.3-quality/image-to-video/lora",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.053305,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.0533047619,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.266524
+      },
+      "resolution_pins": "720p"
+    },
+    "ltx-q-ingredient": {
+      "output_kind": "video",
+      "modality": "ingredient",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/ltx-2.3-quality/ingredient",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.053305,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.0533047619,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.266524
+      },
+      "resolution_pins": "720p"
+    },
+    "ltx-q-ref2v": {
+      "output_kind": "video",
+      "modality": "ref2v",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/ltx-2.3-quality/reference-video-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.053305,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.0533047619,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.266524
+      },
+      "resolution_pins": "720p"
+    },
+    "ltx-q-ref2v-lora": {
+      "output_kind": "video",
+      "modality": "ref2v",
+      "lora": true,
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/ltx-2.3-quality/reference-video-to-video/lora",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.053305,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.0533047619,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.266524
+      },
+      "resolution_pins": "720p"
+    },
+    "ltx-q-t2v": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/ltx-2.3-quality/text-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.053305,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.0533047619,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.266524
+      },
+      "resolution_pins": "720p"
+    },
+    "ltx-q-t2v-lora": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "lora": true,
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/ltx-2.3-quality/text-to-video/lora",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.053305,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.0533047619,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.266524
+      },
+      "resolution_pins": "720p"
+    },
+    "ltx-t2v": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/ltx-2.3/text-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.48,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.08,
+        "unit": "second",
+        "min_quantity": 6,
+        "tier": "1080p",
+        "default_quantity": 6,
+        "default_per_call_usd": 0.48
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "1080p": 0.08,
+          "1440p": 0.16,
+          "2160p": 0.32
+        },
+        "default_tier": "1080p"
+      }
+    },
+    "mai-image-2.5": {
+      "output_kind": "image",
+      "modality": "t2i",
+      "status": "active",
+      "fal": {
+        "model_id": "microsoft/mai-image-2.5",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.05,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.05,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.05
+      }
+    },
+    "marlin-video": {
+      "output_kind": "text",
+      "modality": "text",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/marlin",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 3e-05,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.015,
+        "unit": "1000_tokens",
+        "min_quantity": 0.002,
+        "min_request": {
+          "prompt": "x",
+          "max_tokens": 1
+        },
+        "default_quantity": 3.048,
+        "default_per_call_usd": 0.04572
+      }
+    },
+    "meshy-v7-i3d": {
+      "output_kind": "3d",
+      "modality": "i3d",
+      "status": "active",
+      "fal": {
+        "model_id": "meshy/v7/image-to-3d",
+        "capacity": 2
+      },
+      "cost": {
+        "per_call_usd": 0.8,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.8,
+        "unit": "mesh",
+        "min_quantity": 1,
+        "min_request": {
+          "should_texture": false
+        },
+        "default_quantity": 1,
+        "default_per_call_usd": 1.2
+      },
+      "option_surcharges": [
+        {
+          "param": "should_texture",
+          "when": false,
+          "usd": -0.4
+        },
+        {
+          "param": "ultra_mode",
+          "when": true,
+          "usd": 0.2
+        },
+        {
+          "param": "enable_rigging",
+          "when": true,
+          "usd": 0.2
+        },
+        {
+          "param": "enable_animation",
+          "when": true,
+          "usd": 0.12
+        }
+      ]
+    },
+    "meshy-v7-mv3d": {
+      "output_kind": "3d",
+      "modality": "i3d",
+      "status": "active",
+      "fal": {
+        "model_id": "meshy/v7/multi-image-to-3d",
+        "capacity": 2
+      },
+      "cost": {
+        "per_call_usd": 0.8,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.8,
+        "unit": "mesh",
+        "min_quantity": 1,
+        "min_request": {
+          "should_texture": false
+        },
+        "default_quantity": 1,
+        "default_per_call_usd": 1.2
+      },
+      "option_surcharges": [
+        {
+          "param": "should_texture",
+          "when": false,
+          "usd": -0.4
+        },
+        {
+          "param": "enable_rigging",
+          "when": true,
+          "usd": 0.2
+        },
+        {
+          "param": "enable_animation",
+          "when": true,
+          "usd": 0.12
+        }
+      ]
+    },
+    "minimax-h3-i2v": {
+      "output_kind": "video",
+      "modality": "i2v",
+      "status": "active",
+      "fal": {
+        "model_id": "minimax/h3/image-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.06,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.06,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "tier": "768p",
+        "default_quantity": 5,
+        "default_per_call_usd": 0.3
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "768p": 0.06,
+          "2k": 0.13
+        },
+        "default_tier": "768p"
+      },
+      "resolution_pins": "768P"
+    },
+    "minimax-h3-ref2v": {
+      "output_kind": "video",
+      "modality": "ref2v",
+      "status": "active",
+      "fal": {
+        "model_id": "minimax/h3/reference-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.06,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.06,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "tier": "768p",
+        "default_quantity": 5,
+        "default_per_call_usd": 0.3
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "768p": 0.06,
+          "2k": 0.13
+        },
+        "default_tier": "768p"
+      },
+      "reference_surcharges": {
+        "param": "reference_image_urls",
+        "free": 5,
+        "usd_each": 0.08
+      },
+      "resolution_pins": "768P"
+    },
+    "minimax-h3-t2v": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "minimax/h3/text-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.06,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.06,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "tier": "768p",
+        "default_quantity": 5,
+        "default_per_call_usd": 0.3
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "768p": 0.06,
+          "2k": 0.13
+        },
+        "default_tier": "768p"
+      },
+      "resolution_pins": "768P"
+    },
+    "minimax-music-3": {
+      "output_kind": "audio",
+      "modality": "audio",
+      "status": "active",
+      "fal": {
+        "model_id": "minimax/music-3",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.12,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.002,
+        "unit": "audio_seconds",
+        "min_quantity": 60,
+        "default_quantity": 60,
+        "default_per_call_usd": 0.12
+      }
+    },
+    "mirelo-sfx": {
+      "output_kind": "audio",
+      "modality": "audio",
+      "status": "active",
+      "fal": {
+        "model_id": "Mirelo-AI/sfx1.6/text-to-audio",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.02,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.02,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 10,
+        "default_per_call_usd": 0.2
+      }
+    },
+    "mirelo-sfx-extend": {
+      "output_kind": "audio",
+      "modality": "extend",
+      "status": "active",
+      "fal": {
+        "model_id": "Mirelo-AI/sfx1.6/extend-audio",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.02,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.02,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 10,
+        "default_per_call_usd": 0.2
+      }
+    },
+    "mirelo-sfx-inpaint": {
+      "output_kind": "audio",
+      "modality": "inpaint",
+      "status": "active",
+      "fal": {
+        "model_id": "Mirelo-AI/sfx1.6/inpaint-audio",
+        "capacity": 2
+      },
+      "cost": {
+        "per_call_usd": 0.01,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.01,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.05
+      }
+    },
+    "mirelo-sfx-v2v": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "Mirelo-AI/sfx1.6/video-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.02,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.02,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 10,
+        "default_per_call_usd": 0.2
+      }
+    },
+    "music": {
+      "output_kind": "audio",
+      "modality": "audio",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/minimax-music/v2",
+        "capacity": 2,
+        "default_args": {
+          "lyrics_prompt": "[instrumental]"
+        }
+      },
+      "cost": {
+        "per_call_usd": 0.03,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.03,
+        "unit": "track",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.03
+      }
+    },
+    "nano-banana": {
+      "output_kind": "image",
+      "modality": "t2i",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/nano-banana-2",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.08,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.08,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.08
+      }
+    },
+    "nemotron-asr": {
+      "output_kind": "text",
+      "modality": "asr",
+      "status": "active",
+      "fal": {
+        "model_id": "nvidia/nemotron-asr-multilingual/asr",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.000133,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.0001333333,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.000667
+      }
+    },
+    "nemotron-omni": {
+      "output_kind": "text",
+      "modality": "text",
+      "status": "active",
+      "fal": {
+        "model_id": "nvidia/nemotron-3-nano-omni",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 2e-05,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.01,
+        "unit": "1000_tokens",
+        "min_quantity": 0.002,
+        "min_request": {
+          "prompt": "x",
+          "max_tokens": 1
+        },
+        "default_quantity": 2.024,
+        "default_per_call_usd": 0.02024
+      }
+    },
+    "nemotron-omni-audio": {
+      "output_kind": "text",
+      "modality": "a2t",
+      "status": "active",
+      "fal": {
+        "model_id": "nvidia/nemotron-3-nano-omni/audio",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 2e-05,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.01,
+        "unit": "1000_tokens",
+        "min_quantity": 0.002,
+        "min_request": {
+          "prompt": "x",
+          "max_tokens": 1
+        },
+        "default_quantity": 2.024,
+        "default_per_call_usd": 0.02024
+      }
+    },
+    "nemotron-omni-video": {
+      "output_kind": "text",
+      "modality": "v2t",
+      "status": "active",
+      "fal": {
+        "model_id": "nvidia/nemotron-3-nano-omni/video",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 1.2e-05,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.006,
+        "unit": "1000_tokens",
+        "min_quantity": 0.002,
+        "min_request": {
+          "prompt": "x",
+          "max_tokens": 1
+        },
+        "default_quantity": 2.024,
+        "default_per_call_usd": 0.012144
+      }
+    },
+    "nemotron-omni-vision": {
+      "output_kind": "text",
+      "modality": "vision",
+      "status": "active",
+      "fal": {
+        "model_id": "nvidia/nemotron-3-nano-omni/vision",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 1.2e-05,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.006,
+        "unit": "1000_tokens",
+        "min_quantity": 0.002,
+        "min_request": {
+          "prompt": "x",
+          "max_tokens": 1
+        },
+        "default_quantity": 2.024,
+        "default_per_call_usd": 0.012144
+      }
+    },
+    "pixelcut-loop": {
+      "output_kind": "video",
+      "modality": "i2v",
+      "status": "active",
+      "fal": {
+        "model_id": "pixelcut/looping-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.08,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.08,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "tier": "480p",
+        "default_quantity": 5,
+        "default_per_call_usd": 0.4
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "480p": 0.08,
+          "768p": 0.16,
+          "1080p": 0.32
+        },
+        "default_tier": "480p"
+      },
+      "resolution_pins": "480p"
+    },
+    "pixelcut-product-photo": {
+      "output_kind": "image",
+      "modality": "edit",
+      "status": "active",
+      "fal": {
+        "model_id": "pixelcut/product-photo",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.024,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.024,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.024
+      }
+    },
+    "pixelcut-video-bg-remove": {
+      "output_kind": "video",
+      "modality": "bg-remove",
+      "status": "active",
+      "fal": {
+        "model_id": "Pixelcut/video-background-removal",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.022,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.022,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.11
+      }
+    },
+    "pixverse-i2v": {
+      "output_kind": "video",
+      "modality": "i2v",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/pixverse/c1/image-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.065,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.065,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.325
+      }
+    },
+    "pixverse-ref2v": {
+      "output_kind": "video",
+      "modality": "ref2v",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/pixverse/c1/reference-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.065,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.065,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.325
+      }
+    },
+    "pixverse-t2v": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/pixverse/c1/text-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.065,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.065,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.325
+      }
+    },
+    "pixverse-transition": {
+      "output_kind": "video",
+      "modality": "transition",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/pixverse/c1/transition",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.065,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.065,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.325
+      }
+    },
+    "qwen-2512-lora": {
+      "output_kind": "image",
+      "modality": "lora",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/qwen-image-2512/lora",
+        "capacity": 2
+      },
+      "cost": {
+        "per_call_usd": 0.00875,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.035,
+        "unit": "megapixel",
+        "min_quantity": 0.25,
+        "min_request": {
+          "width": 512,
+          "height": 512
+        },
+        "default_quantity": 1,
+        "default_per_call_usd": 0.035
+      }
+    },
+    "qwen-2512-lora-training": {
+      "output_kind": "file",
+      "modality": "train",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/qwen-image-2512-trainer-v2",
+        "capacity": 1
+      },
+      "unpriced": "no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null"
+    },
+    "qwen-image-3-edit": {
+      "output_kind": "image",
+      "modality": "edit",
+      "status": "active",
+      "fal": {
+        "model_id": "alibaba/qwen-image-3/edit",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.04,
+        "cost_basis": "provider_published (verified on fal.ai/models/alibaba/qwen-image-3/edit 2026-12-16: $0.04 per generated image at 1K, $0.075 at 2K)",
+        "unit_usd": 0.04,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.04
+      },
+      "tiers": {
+        "param": "image_size",
+        "tiers": {
+          "2k": 0.075
+        },
+        "custom_size_tier": "2k"
+      }
+    },
+    "qwen-image-3-t2i": {
+      "output_kind": "image",
+      "modality": "t2i",
+      "status": "active",
+      "fal": {
+        "model_id": "alibaba/qwen-image-3/text-to-image",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.04,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.04,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.04
+      },
+      "tiers": {
+        "param": "image_size",
+        "tiers": {
+          "2k": 0.075
+        },
+        "custom_size_tier": "2k"
+      }
+    },
+    "ray-32-i2v": {
+      "output_kind": "video",
+      "modality": "i2v",
+      "status": "active",
+      "fal": {
+        "model_id": "luma/agent/ray/v3.2/image-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.3,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.06,
+        "unit": "second",
+        "min_quantity": 5,
+        "default_quantity": 5,
+        "default_per_call_usd": 0.3
+      }
+    },
+    "ray-32-reframe": {
+      "output_kind": "video",
+      "modality": "reframe",
+      "status": "active",
+      "fal": {
+        "model_id": "luma/agent/ray/v3.2/reframe",
+        "capacity": 4,
+        "source_key": "video_url"
+      },
+      "cost": {
+        "per_call_usd": 0.06,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.06,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "tier": "540p",
+        "default_quantity": 10,
+        "default_per_call_usd": 0.6
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "540p": 0.06,
+          "720p": 0.12,
+          "1080p": 0.36
+        },
+        "default_tier": "540p"
+      },
+      "resolution_pins": "540p"
+    },
+    "ray-32-t2v": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "luma/agent/ray/v3.2/text-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.3,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.06,
+        "unit": "second",
+        "min_quantity": 5,
+        "default_quantity": 5,
+        "default_per_call_usd": 0.3
+      }
+    },
+    "recraft-v4": {
+      "output_kind": "image",
+      "modality": "t2i",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/recraft/v4/pro/text-to-image",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.25,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.25,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.25
+      }
+    },
+    "recraft-v41-flash": {
+      "output_kind": "image",
+      "modality": "t2i",
+      "status": "active",
+      "fal": {
+        "model_id": "recraft/v4.1/flash/text-to-image",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.007,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.007,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.007
+      }
+    },
+    "rodin-i3d": {
+      "output_kind": "3d",
+      "modality": "i3d",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/hyper3d/rodin/v2.5",
+        "capacity": 2
+      },
+      "cost": {
+        "per_call_usd": 0.4,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.4,
+        "unit": "call",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.4
+      }
+    },
+    "rodin-t3d": {
+      "output_kind": "3d",
+      "modality": "t3d",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/hyper3d/rodin/v2.5/text-to-3d",
+        "capacity": 2
+      },
+      "cost": {
+        "per_call_usd": 0.4,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.4,
+        "unit": "call",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.4
+      }
+    },
+    "sam3": {
+      "output_kind": "image",
+      "modality": "t2i",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/sam-3/image",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.005,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.005,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.005
+      }
+    },
+    "seed-audio": {
+      "output_kind": "audio",
+      "modality": "audio",
+      "status": "active",
+      "fal": {
+        "model_id": "bytedance/seed-audio-1.0",
+        "capacity": 2
+      },
+      "cost": {
+        "per_call_usd": 0.003124,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.0031238095,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.015619
+      }
+    },
+    "seedance-25-i2v": {
+      "output_kind": "video",
+      "modality": "i2v",
+      "status": "active",
+      "fal": {
+        "model_id": "bytedance/seedance-2.5/image-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.882019,
+        "cost_basis": "provider_published (assumption)",
+        "unit_usd": 0.2205047619,
+        "unit": "second",
+        "min_quantity": 4,
+        "min_request": {
+          "duration": 4
+        },
+        "tier": "480p",
+        "default_quantity": 5,
+        "default_per_call_usd": 1.102524
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "480p": 0.2205047619,
+          "720p": 0.473
+        },
+        "default_tier": "480p"
+      },
+      "resolution_pins": "480p"
+    },
+    "seedance-25-ref2v": {
+      "output_kind": "video",
+      "modality": "ref2v",
+      "status": "active",
+      "fal": {
+        "model_id": "bytedance/seedance-2.5/reference-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.882019,
+        "cost_basis": "provider_published (assumption)",
+        "unit_usd": 0.2205047619,
+        "unit": "second",
+        "min_quantity": 4,
+        "min_request": {
+          "duration": 4
+        },
+        "tier": "480p",
+        "default_quantity": 5,
+        "default_per_call_usd": 1.102524
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "480p": 0.2205047619,
+          "720p": 0.473
+        },
+        "default_tier": "480p"
+      },
+      "resolution_pins": "480p"
+    },
+    "seedance-25-t2v": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "bytedance/seedance-2.5/text-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.882019,
+        "cost_basis": "provider_published (assumption)",
+        "unit_usd": 0.2205047619,
+        "unit": "second",
+        "min_quantity": 4,
+        "min_request": {
+          "duration": 4
+        },
+        "tier": "480p",
+        "default_quantity": 5,
+        "default_per_call_usd": 1.102524
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "480p": 0.2205047619,
+          "720p": 0.473
+        },
+        "default_tier": "480p"
+      },
+      "resolution_pins": "480p"
+    },
+    "seedance-i2v": {
+      "output_kind": "video",
+      "modality": "i2v",
+      "status": "active",
+      "fal": {
+        "model_id": "bytedance/seedance-2.0/image-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 1.2096,
+        "cost_basis": "provider_published (assumption)",
+        "unit_usd": 0.3024,
+        "unit": "second",
+        "min_quantity": 4,
+        "min_request": {
+          "duration": 4
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 1.512
+      }
+    },
+    "seedance-i2v-fast": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "bytedance/seedance-2.0/fast/image-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.967619,
+        "cost_basis": "provider_published (assumption)",
+        "unit_usd": 0.2419047619,
+        "unit": "second",
+        "min_quantity": 4,
+        "min_request": {
+          "duration": 4
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 1.209524
+      }
+    },
+    "seedance-mini-i2v": {
+      "output_kind": "video",
+      "modality": "i2v",
+      "status": "active",
+      "fal": {
+        "model_id": "bytedance/seedance-2.0/mini/image-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.618819,
+        "cost_basis": "provider_published (assumption)",
+        "unit_usd": 0.1547047619,
+        "unit": "second",
+        "min_quantity": 4,
+        "min_request": {
+          "duration": 4
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.773524
+      }
+    },
+    "seedance-mini-ref2v": {
+      "output_kind": "video",
+      "modality": "ref2v",
+      "status": "active",
+      "fal": {
+        "model_id": "bytedance/seedance-2.0/mini/reference-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.6048,
+        "cost_basis": "provider_published (assumption)",
+        "unit_usd": 0.1512,
+        "unit": "second",
+        "min_quantity": 4,
+        "min_request": {
+          "duration": 4
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.756
+      }
+    },
+    "seedance-mini-t2v": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "bytedance/seedance-2.0/mini/text-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.618819,
+        "cost_basis": "provider_published (assumption)",
+        "unit_usd": 0.1547047619,
+        "unit": "second",
+        "min_quantity": 4,
+        "min_request": {
+          "duration": 4
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.773524
+      }
+    },
+    "seedream-5-lite": {
+      "output_kind": "image",
+      "modality": "t2i",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/bytedance/seedream/v5/lite/text-to-image",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.035,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.035,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.035
+      }
+    },
+    "sensenova-u1-infographic": {
+      "output_kind": "image",
+      "modality": "t2i",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/sensenova-u1-infographic",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.05,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.05,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.05
+      }
+    },
+    "sfx": {
+      "output_kind": "audio",
+      "modality": "audio",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/mmaudio-v2",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.001,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.001,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 8,
+        "default_per_call_usd": 0.008
+      }
+    },
+    "sonilo-t2m": {
+      "output_kind": "audio",
+      "modality": "t2m",
+      "status": "active",
+      "fal": {
+        "model_id": "sonilo/v1.1/text-to-music",
+        "capacity": 2
+      },
+      "cost": {
+        "per_call_usd": 0.002505,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.0025047619,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 90,
+        "default_per_call_usd": 0.225429
+      }
+    },
+    "sonilo-v2m": {
+      "output_kind": "audio",
+      "modality": "v2m",
+      "status": "active",
+      "fal": {
+        "model_id": "sonilo/v1.1/video-to-music",
+        "capacity": 2
+      },
+      "cost": {
+        "per_call_usd": 0.009,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.009,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.045
+      }
+    },
+    "sync-lipsync-v3": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/sync-lipsync/v3/image-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.133305,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.1333047619,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.666524
+      }
+    },
+    "talking-head": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/bytedance/omnihuman/v1.5",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.16,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.16,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.8
+      }
+    },
+    "topaz-upscale": {
+      "output_kind": "image",
+      "modality": "upscale",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/aura-sr",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.026667,
+        "cost_basis": "provider_published (assumption)",
+        "unit_usd": 0.0266666667,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.026667
+      }
+    },
+    "tripo-i3d": {
+      "output_kind": "3d",
+      "modality": "i3d",
+      "status": "active",
+      "fal": {
+        "model_id": "tripo3d/h3.1/image-to-3d",
+        "capacity": 2
+      },
+      "cost": {
+        "per_call_usd": 0.3,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.3,
+        "unit": "mesh",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.3
+      }
+    },
+    "tripo-mv3d": {
+      "output_kind": "3d",
+      "modality": "i3d",
+      "status": "retired",
+      "fal": {
+        "model_id": "tripo3d/h3.1/multiview-to-3d",
+        "capacity": 2
+      },
+      "cost": {
+        "per_call_usd": 0.3,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.3,
+        "unit": "mesh",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.3
+      },
+      "replacement": "meshy-v7-mv3d"
+    },
+    "tripo-p1-i3d": {
+      "output_kind": "3d",
+      "modality": "i3d",
+      "status": "active",
+      "fal": {
+        "model_id": "tripo3d/p1/image-to-3d",
+        "capacity": 2
+      },
+      "cost": {
+        "per_call_usd": 0.5,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.5,
+        "unit": "mesh",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.5
+      }
+    },
+    "tripo-p1-t3d": {
+      "output_kind": "3d",
+      "modality": "t3d",
+      "status": "active",
+      "fal": {
+        "model_id": "tripo3d/p1/text-to-3d",
+        "capacity": 2
+      },
+      "cost": {
+        "per_call_usd": 0.2,
+        "cost_basis": "legacy_unverified",
+        "unit_usd": 0.2,
+        "unit": "mesh",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.2
+      }
+    },
+    "tripo-t3d": {
+      "output_kind": "3d",
+      "modality": "t3d",
+      "status": "active",
+      "fal": {
+        "model_id": "tripo3d/h3.1/text-to-3d",
+        "capacity": 2
+      },
+      "cost": {
+        "per_call_usd": 0.2,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.2,
+        "unit": "mesh",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.2
+      }
+    },
+    "triposplat": {
+      "output_kind": "3d",
+      "modality": "i3d",
+      "status": "active",
+      "fal": {
+        "model_id": "tripo3d/triposplat",
+        "capacity": 2
+      },
+      "cost": {
+        "per_call_usd": 0.05,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.05,
+        "unit": "call",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.05
+      }
+    },
+    "uni-1-edit": {
+      "output_kind": "image",
+      "modality": "edit",
+      "status": "active",
+      "fal": {
+        "model_id": "luma/agent/uni-1/v1/edit",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.042,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.042,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.042
+      }
+    },
+    "uni-1-max": {
+      "output_kind": "image",
+      "modality": "t2i",
+      "status": "active",
+      "fal": {
+        "model_id": "luma/agent/uni-1/v1/max",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.102,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.102,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.102
+      }
+    },
+    "uni-1-max-edit": {
+      "output_kind": "image",
+      "modality": "edit",
+      "status": "active",
+      "fal": {
+        "model_id": "luma/agent/uni-1/v1/max/edit",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.102,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.102,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.102
+      }
+    },
+    "uni-1-t2i": {
+      "output_kind": "image",
+      "modality": "t2i",
+      "status": "active",
+      "fal": {
+        "model_id": "luma/agent/uni-1/v1/text-to-image",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.042,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.042,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.042
+      }
+    },
+    "veed-clean-audio": {
+      "output_kind": "audio",
+      "modality": "edit",
+      "status": "active",
+      "fal": {
+        "model_id": "veed/clean-audio",
+        "capacity": 4,
+        "source_key": "audio_url"
+      },
+      "cost": {
+        "per_call_usd": 0.012571,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.0002095238,
+        "unit": "second",
+        "min_quantity": 60,
+        "default_quantity": 60,
+        "default_per_call_usd": 0.012571,
+        "min_billed_units": 60
+      },
+      "min_billed_units": 60
+    },
+    "veed-lipsync-v2": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "veed/lipsync/v2",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.07,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.07,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.35
+      }
+    },
+    "veo-i2v": {
+      "output_kind": "video",
+      "modality": "i2v",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/veo3.1/image-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 1.6,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.4,
+        "unit": "second",
+        "min_quantity": 4,
+        "min_request": {
+          "duration": 4
+        },
+        "tier": "1080p",
+        "default_quantity": 8,
+        "default_per_call_usd": 3.2
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "720p": 0.4,
+          "1080p": 0.4,
+          "4k": 0.6
+        },
+        "default_tier": "1080p"
+      }
+    },
+    "veo-t2v": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/veo3.1/fast",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.6,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.15,
+        "unit": "second",
+        "min_quantity": 4,
+        "min_request": {
+          "duration": 4
+        },
+        "tier": "1080p",
+        "default_quantity": 8,
+        "default_per_call_usd": 1.2
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "720p": 0.15,
+          "1080p": 0.15,
+          "4k": 0.35
+        },
+        "default_tier": "1080p"
+      }
+    },
+    "veo-transition": {
+      "output_kind": "video",
+      "modality": "transition",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/veo3.1/first-last-frame-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 1.6,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.4,
+        "unit": "second",
+        "min_quantity": 4,
+        "min_request": {
+          "duration": 4
+        },
+        "tier": "1080p",
+        "default_quantity": 8,
+        "default_per_call_usd": 3.2
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "720p": 0.4,
+          "1080p": 0.4,
+          "4k": 0.6
+        },
+        "default_tier": "1080p"
+      }
+    },
+    "void-inpaint": {
+      "output_kind": "video",
+      "modality": "inpaint",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/void-video-inpainting",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.05,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.05,
+        "unit": "video",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.05
+      }
+    },
+    "wan-22-5b-t2v": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/wan/v2.2-5b/text-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.15,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.15,
+        "unit": "call",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.15
+      }
+    },
+    "wan-22-i2v-lora": {
+      "output_kind": "video",
+      "modality": "i2v",
+      "lora": true,
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/wan/v2.2-a14b/image-to-video/lora",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.1,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.1,
+        "unit": "second",
+        "min_quantity": 1,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5,
+        "default_per_call_usd": 0.5
+      }
+    },
+    "wan-22-i2v-lora-training": {
+      "output_kind": "file",
+      "modality": "train",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/wan-22-trainer/i2v-a14b",
+        "capacity": 1
+      },
+      "unpriced": "no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null"
+    },
+    "wan-22-t2v-lora": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "lora": true,
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/wan/v2.2-a14b/text-to-video/lora",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.10625,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.1,
+        "unit": "second",
+        "min_quantity": 1.0625,
+        "min_request": {
+          "duration": 1
+        },
+        "default_quantity": 5.0625,
+        "default_per_call_usd": 0.50625
+      }
+    },
+    "wan-22-t2v-lora-training": {
+      "output_kind": "file",
+      "modality": "train",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/wan-22-trainer/t2v-a14b",
+        "capacity": 1
+      },
+      "unpriced": "no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null"
+    },
+    "wan-vace-outpaint": {
+      "output_kind": "video",
+      "modality": "outpaint",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/wan-vace-14b/outpainting",
+        "capacity": 4,
+        "source_key": "video_url",
+        "start_timeout_s": 560
+      },
+      "cost": {
+        "per_call_usd": 0.2025,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.04,
+        "unit": "second",
+        "min_quantity": 5.0625,
+        "tier": "480p",
+        "default_quantity": 5.0625,
+        "default_per_call_usd": 0.2025
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "480p": 0.04,
+          "580p": 0.06,
+          "720p": 0.08
+        },
+        "default_tier": "480p"
+      },
+      "resolution_pins": "480p"
+    },
+    "whisper-word": {
+      "output_kind": "text",
+      "modality": "asr",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/whisper",
+        "capacity": 12
+      },
+      "unpriced": "per-second network charge needs variant rungs; 250-app cap full"
+    },
+    "wizper": {
+      "output_kind": "text",
+      "modality": "asr",
+      "status": "active",
+      "fal": {
+        "model_id": "fal-ai/wizper",
+        "capacity": 12
+      },
+      "unpriced": "per-second network charge needs variant rungs; 250-app cap full"
+    }
+  }
+}

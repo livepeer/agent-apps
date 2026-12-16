@@ -1,0 +1,135 @@
+{
+ "_what": "Models whose fal input schema accepts a custom image_size {width, height} besides the named presets, with fal's bounds (exclusiveMinimum 0, maximum 14142, integers; written here as minimum 1). Read by hand from fal's per-model OpenAPI (https://fal.ai/api/openapi/queue/openapi.json?endpoint_id=<endpoint>) on 2026-12-15 (LPA-850). Every custom size on the two qwen-image-3 caps is priced at the 2K rung ($0.075), and fal refuses a size above its 4 MP total, so the per-side bound stays fal's own. fal-ai/instant-character (instant-id) publishes no OpenAPI there, so it is not listed. prices/build_schemas.py offers the object form only for a model listed here whose cost function prices it.",
+ "caps": {
+  "flux-2-lora": {
+   "endpoint": "fal-ai/flux-2/lora",
+   "width": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 14142
+   },
+   "height": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 14142
+   }
+  },
+  "flux-dev": {
+   "endpoint": "fal-ai/flux/dev",
+   "width": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 14142
+   },
+   "height": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 14142
+   }
+  },
+  "flux-flex": {
+   "endpoint": "fal-ai/flux-2-flex",
+   "width": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 14142
+   },
+   "height": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 14142
+   }
+  },
+  "flux-schnell": {
+   "endpoint": "fal-ai/flux/schnell",
+   "width": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 14142
+   },
+   "height": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 14142
+   }
+  },
+  "ideogram-v4": {
+   "endpoint": "ideogram/v4",
+   "width": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 14142
+   },
+   "height": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 14142
+   }
+  },
+  "krea-2-lora": {
+   "endpoint": "fal-ai/krea-2/turbo/lora",
+   "width": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 14142
+   },
+   "height": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 14142
+   }
+  },
+  "krea-2-os": {
+   "endpoint": "fal-ai/krea-2/turbo",
+   "width": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 14142
+   },
+   "height": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 14142
+   }
+  },
+  "qwen-2512-lora": {
+   "endpoint": "fal-ai/qwen-image-2512/lora",
+   "width": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 14142
+   },
+   "height": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 14142
+   }
+  },
+  "qwen-image-3-edit": {
+   "endpoint": "alibaba/qwen-image-3/edit",
+   "width": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 14142
+   },
+   "height": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 14142
+   }
+  },
+  "qwen-image-3-t2i": {
+   "endpoint": "alibaba/qwen-image-3/text-to-image",
+   "width": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 14142
+   },
+   "height": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 14142
+   }
+  }
+ }
+}

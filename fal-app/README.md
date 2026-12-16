@@ -26,7 +26,9 @@ read-only and set `LR_MODELS_FILE` to its path inside the container. The path
 may also be passed with `--models`. Startup stops if an explicit catalog is
 missing, unreadable, or has invalid model entries.
 
-Set the fixed USD prices per job and capacities in `models.json`.
+Set capacities in `models.json`. Prices and size blocks in `models.json` are generated:
+edit the inputs under `../prices/inputs/` and run `prices/build_rates.py` and
+`prices/sync_prices.py` (see `prices/` for the cost function the image copies).
 
 Run the tests from this directory. They use provider and registration doubles.
 

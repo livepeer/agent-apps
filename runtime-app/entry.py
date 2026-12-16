@@ -19,8 +19,13 @@ def _fal_app(app, routes, options):
     import fal_app
 
     names = {route.name for route in routes}
-    # fal.toml lists each model's size variants (LPA-819) as apps of their own.
-    full = fal_app.with_variants(fal_app._load_models(HERE / "models.json"))
+    # fal.toml lists each model's size variants (LPA-819) as apps of their own. With FAL_SIZE_VARIANTS unset the
+    # host behaves as on agent-apps main (managed_variants); set, it runs the fleet's phase-2 check.
+    models = fal_app._load_models(HERE / "models.json")
+    if fal_app.size_variants_enabled():
+        full = fal_app.with_variants(models)
+    else:
+        full = fal_app.managed_variants(models)
     catalog = {name: meta for name, meta in full.items() if fal_app.APP_PREFIX + name in names}
     if len(catalog) != len(names):
         raise RuntimeError("Fal catalog does not match Runtime apps")

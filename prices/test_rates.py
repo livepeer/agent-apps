@@ -1,0 +1,331 @@
+"""LPA-819 phase 2 (W5): the rate table and the price ladders it generates. No host is paid less than fal bills.
+
+Run:  python -m pytest prices/test_rates.py -q
+"""
+import json
+import math
+import pathlib
+import sys
+
+import pytest
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+import build_rates as br  # noqa: E402
+import size_variants as sv  # noqa: E402
+import sync_prices  # noqa: E402
+
+RATES = json.loads((HERE / "rates.json").read_text())
+MODELS = json.loads((HERE.parent / "fal-app" / "models.json").read_text())["models"]
+import build_schemas  # noqa: E402
+
+SCHEMA = build_schemas.trimmed(json.loads((HERE / "inputs" / "fal-input-schemas.json").read_text()))
+CATALOGUE = json.loads((HERE / "inputs" / "catalogue-prices.json").read_text())
+PRICED = RATES["models"]
+
+# One call carries at most 100 tickets x 3e13 wei, about $4.32 (LPA-819 D2 (a): no ceiling raise this release).
+MAX_APP_USD = 4.25
+# Console allocation per attempt: max(5 x the hold, $0.25) (Pulumi console.networkFunding, LPA-819 D4 and W6).
+ALLOCATION_MULTIPLE, ALLOCATION_FLOOR_USD = 5, 0.25
+
+
+def _jobs(cap):
+    return list(br._jobs(PRICED[cap]))
+
+
+def _cheapest_covering(cap, cost):
+    apps = sv.covering(cap, MODELS[cap], cost)
+    return apps[0] if apps else None
+
+
+# --- generated files are what the generators produce -----------------------------------------------------------
+
+
+def test_rates_json_is_what_build_rates_generates():
+    assert br.main(["--check"]) == 0, "rates.json differs from a fresh build; run build_rates.py"
+
+
+def test_models_json_and_sdk_size_variants_json_are_what_sync_prices_generates():
+    """Byte-for-byte: no price or size block is ever hand-typed in models.json or size_variants.json."""
+    assert sync_prices.main(["--check"]) == 0, "run sync_prices.py"
+
+
+def test_the_sdk_table_carries_every_sized_model_with_its_catalog_arguments():
+    table = json.loads((HERE / "size_variants.json").read_text())["models"]
+    assert set(table) == {cap for cap, e in MODELS.items() if "size" in e}
+    for cap, entry in table.items():
+        assert entry["size"] == MODELS[cap]["size"], cap
+        for key in sync_prices.CATALOG_ARGS:
+            assert entry.get(key) == MODELS[cap].get(key), (cap, key)
+
+
+# --- every model is priced by size, or refused --------------------------------------------------------------------
+
+
+def test_every_model_has_a_size_rule_and_base_max_or_is_an_exception():
+    for cap, e in MODELS.items():
+        size = e.get("size")
+        assert size, f"{cap}: no size block (every fal model is priced by size or listed as an exception)"
+        if size.get("exception"):
+            assert set(size) == {"exception"} and cap in RATES["exceptions"], cap
+            continue
+        assert size["rule"]["kind"] in sv.RULE_KINDS and "base_max" in size and size["max"] > 0, cap
+
+
+def test_every_exception_model_keeps_todays_app_and_price():
+    """No regression (owner, 2026-12-11): a model whose cost cannot be proven keeps its base app at today's price,
+    gets no variant and is never refused (sdk-service logs it `size unpriced`)."""
+    assert RATES["exceptions"], "the exception list is empty"
+    for cap, reason in RATES["exceptions"].items():
+        assert isinstance(reason, str) and len(reason) > 10, cap
+        assert " " not in cap and cap not in PRICED, cap
+        assert MODELS[cap]["size"] == {"exception": reason}, cap
+        assert sv.request_cost(MODELS[cap]["size"], {}) == (None, None, sv.EXCEPTION), cap
+        assert sv.variants_of(cap, MODELS[cap]) == [], cap
+
+
+def test_the_exception_models_are_the_ones_with_no_provable_cost():
+    assert set(RATES["exceptions"]) == {
+        "bria-video-bg-remove-rt", "flux-2-lora-training", "flux-3-draft-enhance", "flux-portrait-lora-training",
+        "gemini-image", "gemini-text", "marlin-video", "nemotron-omni-audio", "nemotron-omni-video",
+        "nemotron-omni-vision", "qwen-2512-lora-training", "seed-audio", "wan-22-i2v-lora-training",
+        "wan-22-t2v-lora-training", "wan-vace-outpaint", "whisper-word", "wizper",
+    }
+
+
+def test_every_unrated_tier_has_a_reason_and_fails_closed():
+    """A tier value with no established rate (no traffic in 30 days) is refused."""
+    for key, reason in RATES["unverified"].items():
+        assert isinstance(reason, str) and len(reason) > 10, key
+        cap, _, tier = key.partition(" ")
+        assert tier, f"{key}: a whole model belongs in exceptions"
+        param, _, value = tier.partition("=")
+        size = MODELS[cap]["size"]
+        cost, _, reason_code = sv.request_cost(size, {param: value}, quantity=1.0)
+        assert cost is None and reason_code == sv.UNPRICED, key
+
+
+def test_a_cost_never_carries_the_agents_margin():
+    """Every input amount is a provider cost (LPA-855): a flat model's unit rate is the catalogue's unit_usd,
+    unchanged, with no margin divided out or added."""
+    for cap, rec in PRICED.items():
+        row = CATALOGUE["prices"][cap]
+        unit = rec["cost"].get("unit_usd")
+        if unit is None or rec["cost"].get("options"):
+            continue
+        assert unit == pytest.approx(row["unit_usd"], rel=1e-9), cap
+        assert "margin_pct" not in row and "display_price_usd" not in row, cap
+
+
+# --- injected defaults are fal's -------------------------------------------------------------------------------
+
+
+def test_every_injected_default_is_fals_schema_default():
+    for cap, e in MODELS.items():
+        for name, value in (e.get("size") or {}).get("defaults", {}).items():
+            field = SCHEMA[cap]["fields"].get(name)
+            assert field is not None and "default" in field, (cap, name)
+            assert field["default"] == value, (cap, name, value, field["default"])
+
+
+def test_the_default_tier_of_every_tiered_model_is_priced():
+    for cap, e in MODELS.items():
+        tier = ((e.get("size") or {}).get("cost") or {}).get("tier")
+        if not tier:
+            continue
+        value = e["size"]["defaults"].get(tier["param"])
+        assert value is not None or "absent" in tier, cap
+        assert sv._tier_rate(tier, value) is not None, (cap, value)  # None: the `absent` rate
+        # The tier never makes a default request unpriced (its size may still need an input, e.g. a video).
+        assert sv.request_cost(e["size"], {})[2] != sv.UNPRICED, cap
+
+
+def test_a_tier_value_fal_accepts_is_priced_or_listed_unverified():
+    for cap, e in MODELS.items():
+        tier = ((e.get("size") or {}).get("cost") or {}).get("tier")
+        if not tier:
+            continue
+        for value in SCHEMA[cap]["fields"].get(tier["param"], {}).get("enum") or []:
+            if sv._tier_rate(tier, value) is None:
+                assert f"{cap} {tier['param']}={value}" in RATES["unverified"], (cap, value)
+
+
+# --- the ladders: every payable job has an app that covers it, none above the ceiling ----------------------------
+
+
+def test_no_app_is_priced_above_the_payment_ceiling():
+    for cap, e in MODELS.items():
+        for name, price in (sv.ladder(cap, e) if "price" in e else []):
+            assert price <= MAX_APP_USD + sv.EPSILON, (name, price)
+
+
+def test_every_app_price_covers_the_cost_of_the_job_it_is_named_for():
+    for cap, rec in PRICED.items():
+        size = MODELS[cap]["size"]
+        prices = {v["label"]: v["price"] for v in size["variants"]}
+        for app in rec["apps"]:
+            cost, _, reason = sv.request_cost(size, dict(app["args"]), quantity=app["quantity"])
+            assert reason is None and sv.covers(prices[app["label"]], cost), (cap, app["label"])
+        if "price" not in rec["base"]:
+            cost, _, _ = sv.request_cost(size, dict(rec["base"]["args"]), quantity=rec["base"]["quantity"])
+            assert sv.covers(MODELS[cap]["price"], cost), cap
+
+
+def test_every_payable_job_of_a_laddered_model_has_an_app_whose_price_covers_it():
+    """Invariant H on every model with rungs: for every job we allow and can pay, some app's price is at least
+    fal's cost of it (the top rung is the largest payable job)."""
+    for cap in br.LADDERS:
+        for cost, quantity, args in _jobs(cap):
+            if cost <= MAX_APP_USD + sv.EPSILON:
+                assert _cheapest_covering(cap, cost), (cap, quantity, args, cost)
+
+
+def test_a_model_without_rungs_keeps_its_base_app_alone():
+    """Fit under 256 runners (owner, 2026-12-11): only LADDERS models have rungs; every other model registers its
+    base app alone at main's price, as on main."""
+    for cap, rec in PRICED.items():
+        assert bool(rec["apps"]) == (cap in br.LADDERS), cap
+        assert bool(MODELS[cap]["size"]["variants"]) == (cap in br.LADDERS), cap
+
+
+def test_a_wider_step_only_overpays_the_app_a_job_routes_to_fits_the_console_allocation():
+    """On a laddered model the cheapest app covering any payable job is at most 5 x its cost (or the $0.25 floor),
+    so the Console allocation of max(5 x the hold, $0.25) always covers it (the hold is at least the cost): the
+    signer never refuses it, and the job is never pushed back to an underpaying base app by a wide step. A job the
+    base app covers (to a fraction of a cent of rounding, as on main) stays on the base app."""
+    for cap in br.LADDERS:
+        for cost, quantity, args in _jobs(cap):
+            if cost > MAX_APP_USD + sv.EPSILON or cost <= MODELS[cap]["price"] + 1e-6:
+                continue
+            app = _cheapest_covering(cap, cost)
+            assert app[1] <= max(ALLOCATION_MULTIPLE * cost, ALLOCATION_FLOOR_USD) + sv.EPSILON, (
+                cap, quantity, args, cost, app)
+
+
+def test_a_job_above_the_ceiling_has_no_app():
+    size = MODELS["seedance-25-i2v"]["size"]
+    cost, _, _ = sv.request_cost(size, {"duration": "15", "resolution": "720p"})
+    assert cost > MAX_APP_USD and sv.covering("seedance-25-i2v", MODELS["seedance-25-i2v"], cost) == []
+
+
+# The phase-1 app names a rung of the new ladder keeps (same name, same job, same phase-1 max and rule). Every other
+# phase-1 name is dropped: an sdk-service on main routes only to an advertised variant and otherwise to the base app
+# (sdk-service/app.py `_size_variant_app` on main before #1641; `_size_route` since), so no job fails for it.
+KEPT_PHASE1 = {
+    "kling-o3-i2v--5s", "kling-o3-i2v--8s", "kling-o3-i2v--15s", "kling-o3-ref2v--15s", "kling-o3-t2v--15s",
+    "kling-v3-turbo-i2v--5s", "kling-v3-turbo-i2v--15s", "mirelo-sfx--60s", "pixverse-transition--15s",
+    "seedance-25-i2v--5s", "seedance-mini-ref2v--15s", "sonilo-t2m--60s", "sonilo-t2m--600s",
+    "veo-t2v--6s",
+}
+
+
+def test_the_phase1_app_names_kept_are_rungs_at_their_phase1_job():
+    phase1 = json.loads((HERE / "inputs" / "phase1-variants.json").read_text())
+    rows = {sv.variant_name(cap, v["label"]): (cap, v) for cap, vs in phase1["models"].items() for v in vs}
+    now = {v["name"]: v for cap, e in MODELS.items() for v in sv.variants_of(cap, e)}
+    assert set(rows) & set(now) == KEPT_PHASE1
+    for name in KEPT_PHASE1:
+        cap, row = rows[name]
+        size = MODELS[cap]["size"]
+        assert now[name]["phase1_max"] == float(row["max"]), name
+        assert size["phase1_rule"] == phase1["rules"][cap], name
+        cost, _, reason = sv.request_cost(size, dict(row.get("tier") or {}), quantity=float(row["max"]))
+        assert reason is None and now[name]["price"] == pytest.approx(br._price(cost), abs=1e-9), name
+    for name, v in now.items():
+        assert ("phase1_max" in v) == (name in KEPT_PHASE1), name
+        if name not in KEPT_PHASE1:
+            assert name not in rows, f"{name} reuses a dropped phase-1 name at another job"
+
+
+def test_app_names_are_unique():
+    names = [v["name"] for cap, e in MODELS.items() for v in sv.variants_of(cap, e)]
+    assert len(names) == len(set(names)) and not set(names) & set(MODELS)
+
+
+# --- the cost function ---------------------------------------------------------------------------------------
+
+
+def test_count_rule_multiplies_the_per_image_cost_and_refuses_above_max_count():
+    size = {"rule": {"kind": "count", "default_num_images": 1}, "cost": {"unit_usd": 0.04}, "max": 1,
+            "max_count": 2, "defaults": {"num_images": 1}}
+    assert sv.request_cost(size, {})[0] == pytest.approx(0.04)
+    assert sv.request_cost(size, {"num_images": 2}, quantity=None)[2] == sv.ABOVE_MAX  # max quantity 1
+    size["max"] = 2
+    assert sv.request_cost(size, {"num_images": 2})[0] == pytest.approx(0.08)
+    assert sv.request_cost(size, {"num_images": 3})[2] == sv.ABOVE_MAX
+    assert sv.request_cost(size, {"num_images": "2"})[2] == sv.UNKNOWN
+
+
+def test_fee_options_min_units_and_items_are_added():
+    size = {"rule": {"kind": "duration", "param": "duration", "default": 5}, "max": 15,
+            "cost": {"unit_usd": 0.1, "fee_usd": 0.5, "min_units": 3,
+                     "options": [{"param": "hd", "when": True, "usd": 0.2}],
+                     "per_item": {"param": "refs", "free": 1, "usd_each": 0.05, "max": 3}}}
+    assert sv.request_cost(size, {"duration": 1})[0] == pytest.approx(0.3 + 0.5)
+    assert sv.request_cost(size, {"duration": 5, "hd": True, "refs": ["a", "b", "c"]})[0] == pytest.approx(
+        0.5 + 0.5 + 0.2 + 0.1)
+    assert sv.request_cost(size, {"refs": ["a"] * 4})[2] == sv.ABOVE_MAX
+    assert sv.request_cost(size, {"duration": 16})[2] == sv.ABOVE_MAX
+
+
+def test_a_pinned_count_may_be_lower_but_not_higher():
+    size = {"rule": {"kind": "fixed"}, "max": 1, "cost": {"unit_usd": 0.1, "pinned": {"num_samples": 2}}}
+    assert sv.request_cost(size, {})[0] == pytest.approx(0.1)
+    assert sv.request_cost(size, {"num_samples": 1})[2] is None
+    # More samples than fal's price assumes: the size is unknown (routed to the top app, never refused).
+    assert sv.request_cost(size, {"num_samples": 3})[2] == sv.UNKNOWN
+    assert sv.request_cost(size, {"num_samples": "2"})[2] == sv.UNKNOWN
+
+
+def test_an_input_rule_needs_its_measured_length_and_is_bounded_when_unmeasured():
+    size = MODELS["lipsync"]["size"]
+    args = {"video_url": "https://x/v.mp4", "audio_url": "https://x/a.mp3"}
+    assert sv.needs_measuring(size, args) == ["video_url", "audio_url"]
+    assert sv.request_cost(size, args)[2] == sv.UNKNOWN
+    cost, quantity, _ = sv.request_cost(size, args, measured={"video_url": 4.2, "audio_url": 7})
+    assert quantity == 7 and cost == pytest.approx(7 * size["cost"]["unit_usd"])
+    assert sv.bound_cost(size, args) == pytest.approx(size["max"] * size["cost"]["unit_usd"])
+
+
+def test_a_seconds_rule_with_an_input_takes_the_longer():
+    size = MODELS["sonilo-v2m"]["size"]
+    args = {"video_url": "https://x/v.mp4", "duration": 10}
+    assert sv.request_cost(size, args, measured={"video_url": 30})[1] == 30
+    assert sv.request_cost(size, args, measured={"video_url": 3})[1] == 10
+
+
+def test_an_unknown_size_is_never_free():
+    for cap, e in MODELS.items():
+        size = e.get("size") or {}
+        cost, _, reason = sv.request_cost(size, {"duration": "forever", "num_images": "x", "text": 5})
+        assert (cost is None) == (reason is not None), cap
+        assert cost is None or cost > 0, cap
+
+
+@pytest.mark.parametrize("value", [math.inf, -1, 0, "abc", None])
+def test_a_bad_quantity_is_unknown(value):
+    size = MODELS["kling-o3-t2v"]["size"]
+    if value is None:
+        assert sv.request_cost(size, {"duration": value})[2] is None  # the default is injected
+    else:
+        assert sv.request_cost(size, {"duration": value})[2] == sv.UNKNOWN
+
+
+# --- fewer apps: fit under livepeer/node's 256 runners per orchestrator (owner, 2026-12-11) ----------------------
+
+
+def test_the_ladders_spend_their_slots_on_the_most_underpaid_models():
+    """The 30-day audit's most underpaid models (docs/pricing/lpa-819-host-pay-audit-2026-12-11.md) all have rungs,
+    each with a rung at its commonest job size."""
+    for cap in ("seedance-25-i2v", "kling-o3-i2v", "seedance-25-t2v", "veo-i2v", "kling-o3-t2v",
+                "seedance-25-ref2v", "kling-v3-turbo-i2v", "lipsync", "minimax-h3-ref2v", "kling-v3-turbo-t2v",
+                "seedance-mini-ref2v", "minimax-h3-i2v", "minimax-h3-t2v", "sonilo-t2m", "kling-o3-ref2v",
+                "mirelo-sfx"):
+        assert cap in br.LADDERS and PRICED[cap]["apps"], cap
+    common = {"seedance-25-i2v": ({"duration": "4", "resolution": "720p"}, 1.892),
+              "kling-o3-i2v": ({"duration": "5"}, 0.56), "kling-o3-t2v": ({"duration": "6"}, 0.672),
+              "veo-i2v": ({"duration": "4s", "resolution": "4k"}, 2.4)}
+    for cap, (args, price) in common.items():
+        cost = sv.request_cost(MODELS[cap]["size"], args)[0]
+        assert _cheapest_covering(cap, cost)[1] == pytest.approx(price), cap

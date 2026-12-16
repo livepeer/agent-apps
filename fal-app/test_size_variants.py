@@ -1,11 +1,13 @@
-"""Size variants (LPA-819): the size blocks in models.json, the sizing rules and the runner's size check.
+"""Size pricing in the runner (LPA-819 phase 2): with_variants, the size check and the FAL_SIZE_VARIANTS flag.
+
+The cost function and the size blocks are tested in prices/ (LPA-850): prices/size_variants.py is the one copy,
+copied into this image and built into sdk-service from the same agent-apps release.
 
 Run:  python -m pytest fal-app/test_size_variants.py -q
 """
+import asyncio
 import json
 import pathlib
-import re
-import sys
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
@@ -15,230 +17,205 @@ from aiohttp.test_utils import TestClient, TestServer
 
 from test_fal_app import fal_app
 
+import size_variants as sv  # prices/size_variants.py, on the path through conftest.py
+
 HERE = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-
-import size_variants as sv
-
+PRICES = HERE.parent / "prices"
 MODELS = json.loads((HERE / "models.json").read_text())["models"]
 SIZED = {cap: e for cap, e in MODELS.items() if "size" in e}
-
-# The signer refuses a fixed price above this (simple-infra agent-fleet/render/signer.py MAX_FIXED_PRICE).
-MAX_FIXED_PRICE_USD = 5.0
-
-
-# --- size blocks in models.json --------------------------------------------------------------------------------
+# What a host registers: a retired cap is written at capacity 0 and skipped by _load_models (LPA-855).
+ACTIVE = {cap: e for cap, e in MODELS.items() if e.get("capacity") != 0}
 
 
-def test_every_size_block_is_well_formed():
-    assert SIZED, "models.json declares no size variants"
-    for cap, e in SIZED.items():
-        size = e["size"]
-        assert size["rule"]["kind"] in sv.RULE_KINDS, cap
-        labels = [v["label"] for v in size["variants"]]
-        assert labels and len(set(labels)) == len(labels), cap
-        assert all(re.fullmatch(r"[a-z0-9]+", label) for label in labels), cap
-        maxes = [v["max"] for v in size["variants"]]
-        assert maxes == sorted(maxes) and len(set(maxes)) == len(maxes), cap
-        assert maxes[0] > size["base_max"], cap
+# --- registration and the size check ---------------------------------------------------------------------------
 
 
-def test_variant_prices_rise_with_size_start_above_the_base_and_stay_under_the_signer_cap():
-    for cap, e in SIZED.items():
-        prices = [v["price"] for v in e["size"]["variants"]]
-        assert prices == sorted(prices), cap
-        assert prices[0] >= e["price"], cap
-        assert prices[-1] <= MAX_FIXED_PRICE_USD, cap
-
-
-def test_variant_prices_follow_one_unit_cost_per_model():
-    """Each variant is fal's cost of its largest request: unit cost x max (+ a fixed per-request fee), rounded up
-    to a micro-dollar, and the base price is the same line at base_max. The line runs through the base and the
-    largest variant, so every other point, including a two-variant model's smaller one, is checked against it."""
-    for cap, e in SIZED.items():
-        points = [(e["size"]["base_max"], e["price"])] + [(v["max"], v["price"]) for v in e["size"]["variants"]]
-        (x0, y0), (x1, y1) = points[0], points[-1]
-        unit = (y1 - y0) / (x1 - x0)
-        fee = y0 - unit * x0
-        assert unit > 0 and fee > -1e-5, cap
-        for x, y in points[1:-1]:
-            assert y == pytest.approx(unit * x + fee, abs=2e-6), (cap, x)
-
-
-def test_variant_app_names_are_unique_and_never_a_model_name():
-    names = [v["name"] for cap, e in SIZED.items() for v in sv.variants_of(cap, e)]
-    assert len(set(names)) == len(names)
-    assert not set(names) & set(MODELS)
-    assert all("." not in n for n in names)
-
-
-# --- sizing rules --------------------------------------------------------------------------------------------
-
-
-@pytest.mark.parametrize(
-    "value,want", [(8, 8), (8.5, 8.5), ("8", 8), ("8s", 8), (" 6s ", 6), (None, 5)]
-)
-def test_duration_reads_numbers_and_strings_and_falls_back_to_the_default(value, want):
-    rule = {"kind": "duration", "param": "duration", "default": "5"}
-    assert (
-        sv.request_quantity(rule, {} if value is None else {"duration": value}) == want
-    )
-
-
-def test_duration_auto_is_the_largest_allowed():
-    rule = {"kind": "duration", "param": "duration", "default": "auto", "auto": 15}
-    assert sv.request_quantity(rule, {}) == 15
-    assert sv.request_quantity(rule, {"duration": "auto"}) == 15
-
-
-@pytest.mark.parametrize("bad", ["long", True, -3, 0, float("nan"), [5]])
-def test_an_unreadable_duration_is_unknown_not_zero(bad):
-    assert (
-        sv.request_quantity(
-            {"kind": "duration", "param": "duration", "default": 5}, {"duration": bad}
-        )
-        is None
-    )
-
-
-def test_frames_use_the_priced_frame_rate_not_the_callers():
-    rule = {"kind": "frames", "param": "num_frames", "default": 121, "fps": 24}
-    assert sv.request_quantity(rule, {"num_frames": 240, "frames_per_second": 60}) == 10
-    assert sv.request_quantity(rule, {}) == pytest.approx(121 / 24)
-
-
-def test_characters_count_text_or_dialogue_turns_in_thousands():
-    rule = {"kind": "characters", "param": "text"}
-    assert sv.request_quantity(rule, {"text": "x" * 1500}) == 1.5
-    assert (
-        sv.request_quantity(rule, {"turns": [{"text": "ab"}, {"text": "cde"}]}) == 0.005
-    )
-    assert sv.request_quantity(rule, {}) is None
-
-
-def test_tokens_bound_the_prompt_by_utf8_bytes_plus_template_overhead_plus_max_tokens():
-    rule = {"kind": "tokens", "default_max_tokens": 1024}
-    overhead = sv.TOKEN_TEMPLATE_OVERHEAD
-    assert sv.request_quantity(rule, {"prompt": "x" * 300}) == pytest.approx((overhead + 300 + 1024) / 1000)
-    assert sv.request_quantity(
-        rule, {"prompt": "x", "system_prompt": "yy", "max_tokens": 4000}
-    ) == pytest.approx((overhead + 3 + 4000) / 1000)
-    assert sv.request_quantity({"kind": "tokens"}, {"prompt": "x"}) is None  # no output bound
-
-
-def test_tokens_count_token_dense_text_by_bytes_not_characters():
-    """CJK and emoji can take more than one token per character; one token per UTF-8 byte is an upper bound."""
-    rule = {"kind": "tokens", "default_max_tokens": 1024}
-    cjk = "\u6f22" * 300  # 3 bytes each
-    assert sv.request_quantity(rule, {"prompt": cjk}) == pytest.approx((sv.TOKEN_TEMPLATE_OVERHEAD + 900 + 1024) / 1000)
-    assert sv.request_quantity(rule, {"prompt": "\U0001f600" * 10}) == pytest.approx(
-        (sv.TOKEN_TEMPLATE_OVERHEAD + 40 + 1024) / 1000)
-
-
-def test_tokens_are_unknown_when_media_or_a_non_text_prompt_is_sent():
-    rule = {"kind": "tokens", "default_max_tokens": 1024}
-    assert sv.request_quantity(rule, {"prompt": "x", "image_url": "https://a/b.png"}) is None
-    assert sv.request_quantity(rule, {"prompt": "x", "audio_urls": ["https://a/b.wav"]}) is None
-    assert sv.request_quantity(rule, {"prompt": ["x"]}) is None
-
-
-@pytest.mark.parametrize("huge", [10**400, "1" + "0" * 400, 1e308 * 10])
-def test_a_number_too_big_for_a_float_is_unknown_not_an_error(huge):
-    assert sv.request_quantity({"kind": "duration", "param": "duration", "default": 5}, {"duration": huge}) is None
-
-
-def test_megapixels_that_overflow_are_unknown_not_an_error():
-    rule = {"kind": "megapixels", "default_image_size": "landscape_4_3"}
-    assert sv.request_quantity(rule, {"image_size": {"width": 1e308, "height": 1e308}}) is None
-    quantity = sv.request_quantity(rule, {"image_size": "square_hd", "num_images": 1e308})
-    assert quantity is None or not sv.fits(quantity, 16)  # huge but finite: no variant covers it
-
-
-def test_explicit_width_and_height_win_over_the_default_image_size():
-    rule = {"kind": "megapixels", "default_image_size": "square_hd"}
-    assert sv.request_quantity(rule, {"width": 2048, "height": 1536}) == 3
-    assert sv.request_quantity(rule, {"width": 2048}) is None  # half a size: unknown, never the default
-    assert sv.request_quantity(rule, {}) == 1
-
-
-def test_an_unreadable_max_tokens_is_unknown_not_the_default():
-    rule = {"kind": "tokens", "default_max_tokens": 1024}
-    assert sv.request_quantity(rule, {"prompt": "x", "max_tokens": "long"}) is None
-    assert sv.request_quantity(rule, {"prompt": "x", "max_tokens": 10**400}) is None
-
-
-def test_a_base_app_never_fails_a_job_because_of_its_size_log(monkeypatch):
+def test_a_base_app_never_fails_a_job_because_of_its_size_log(monkeypatch, caplog):
     meta = fal_app.with_variants(MODELS)["kling-o3-t2v"]
-    assert fal_app.size_refusal(meta, {"model_id": meta["model_id"], "duration": 10**400}) is None
+    with caplog.at_level("WARNING", logger="fal-app"):
+        assert fal_app.size_refusal(meta, {"model_id": meta["model_id"], "duration": 10**400}) is None
+        assert fal_app.size_refusal(meta, {"model_id": meta["model_id"], "duration": "15"}) is None
+    assert sum("size over base" in r.getMessage() for r in caplog.records) == 2
 
-    def boom(*_):
+    def boom(*_a, **_k):
         raise RuntimeError("sizing bug")
 
-    monkeypatch.setattr(sv, "request_quantity", boom)
+    monkeypatch.setattr(sv, "request_cost", boom)
     assert fal_app.size_refusal(meta, {"model_id": meta["model_id"], "duration": "5"}) is None
 
 
-def test_megapixels_round_each_image_up_and_multiply_by_count():
-    rule = {
-        "kind": "megapixels",
-        "default_image_size": "landscape_4_3",
-        "default_num_images": 1,
-    }
-    assert sv.request_quantity(rule, {}) == 1  # 1024 x 768
-    assert (
-        sv.request_quantity(rule, {"image_size": "square_hd", "num_images": 3}) == 3
-    )  # 1024 x 1024 is 1
-    assert (
-        sv.request_quantity(rule, {"image_size": {"width": 2048, "height": 1536}}) == 3
-    )
-    assert sv.request_quantity(rule, {"image_size": "nope"}) is None
+def test_a_base_app_within_its_price_logs_no_warning(caplog):
+    meta = fal_app.with_variants(MODELS)["kling-o3-t2v"]
+    with caplog.at_level("INFO", logger="fal-app"):
+        assert fal_app.size_refusal(meta, {"model_id": meta["model_id"], "duration": "3"}) is None
+    assert not [r for r in caplog.records if "size over base" in r.getMessage()]
+    assert [r for r in caplog.records if r.getMessage().startswith("size base=")]
 
-
-def test_a_dearer_tier_does_not_fit_a_variant():
-    row = SIZED["veo-t2v"]["size"]
-    v = row["variants"][-1]
-    assert sv.check(row, v, {"duration": "8s"})[0]
-    assert sv.check(row, v, {"duration": "8s", "resolution": "720P"})[
-        0
-    ]  # case does not matter
-    ok, _, reason = sv.check(row, v, {"duration": "8s", "resolution": "4k"})
-    assert not ok and "resolution" in reason
-
-
-# --- runner registration and size check ----------------------------------------------------------------------
 
 def test_with_variants_adds_one_entry_per_variant_at_its_price():
     out = fal_app.with_variants(MODELS)
     v = sv.variants_of("kling-o3-t2v", MODELS["kling-o3-t2v"])[0]
     meta = out[v["name"]]
     assert meta["model_id"] == MODELS["kling-o3-t2v"]["model_id"]
-    assert meta["price"] == v["price"] and meta["variant_of"] == "kling-o3-t2v"
-    assert out["kling-o3-t2v"]["price"] == MODELS["kling-o3-t2v"]["price"]
-    assert len(out) == len(MODELS) + sum(len(e["size"]["variants"]) for e in SIZED.values())
+    assert meta["price"] == v["price"] and meta["variant_of"] == "kling-o3-t2v" and meta["sized"]
+    assert out["kling-o3-t2v"]["price"] == MODELS["kling-o3-t2v"]["price"] and out["kling-o3-t2v"]["sized"]
+    assert len(out) == len(MODELS) + sum(len(e["size"].get("variants") or []) for e in SIZED.values())
 
 
-def test_an_operator_catalog_with_a_bad_size_block_fails_the_boot(tmp_path):
-    for size in ({"rule": {"kind": "weight"}, "variants": []},
-                 {"rule": {"kind": "duration"}, "variants": [{"label": "5s", "max": 5}]},
-                 {"rule": {"kind": "duration"}, "variants": [{"label": "5.5s", "max": 5.5, "price": 1}]}):
-        path = tmp_path / "models.json"
-        path.write_text(json.dumps({"models": {"m": {"model_id": "fal-ai/m", "price": 0.1, "size": size}}}))
-        with pytest.raises(SystemExit):
-            fal_app._load_models(path, required=True)
+def test_a_sized_entry_sends_fals_defaults_and_an_unsized_one_does_not():
+    out = fal_app.with_variants(MODELS)
+    payload = {"model_id": MODELS["seedance-25-i2v"]["model_id"], "prompt": "p", "duration": "5"}
+    sent = fal_app.build_input(payload, out["seedance-25-i2v"])
+    assert sent["resolution"] == "720p"  # fal's schema default, priced at the 720p rate
+    assert "resolution" not in fal_app.build_input(payload, MODELS["seedance-25-i2v"])  # flag off: unchanged
+    caller = fal_app.build_input({**payload, "resolution": "480p"}, out["seedance-25-i2v"])
+    assert caller["resolution"] == "480p"  # the caller's value always wins
 
 
-def test_the_size_is_checked_on_the_arguments_fal_will_receive():
+def test_a_malformed_size_block_keeps_the_base_and_adds_no_variant():
+    out = fal_app.with_variants({"m": {"model_id": "fal-ai/m", "price": 0.1, "size": {"variants": [{"max": 5}]}}})
+    assert [k for k in out] == ["m"] and not any("variant_of" in v for v in out.values())
+
+
+def test_the_cost_is_checked_on_the_arguments_fal_will_receive():
     """A catalog default or fixed argument applies before the check: omitting duration cannot pass as the rule's
     default when the catalog would send a longer one."""
-    base = {"model_id": "fal-ai/m", "price": 0.1, "default_args": {"duration": "10"},
-            "size": {"rule": {"kind": "duration", "param": "duration", "default": "5"}, "base_max": 1,
-                     "variants": [{"label": "5s", "max": 5, "price": 0.5}, {"label": "10s", "max": 10, "price": 1}]}}
+    size = {"rule": {"kind": "duration", "param": "duration", "default": "5"}, "cost": {"unit_usd": 0.1},
+            "defaults": {"duration": "5"}, "max": 10, "base_max": 1,
+            "variants": [{"label": "5s", "price": 0.5}, {"label": "10s", "price": 1.0}]}
+    base = {"model_id": "fal-ai/m", "price": 0.1, "default_args": {"duration": "10"}, "size": size}
     catalog = fal_app.with_variants({"m": base})
     refusal = fal_app.size_refusal(catalog["m--5s"], {"model_id": "fal-ai/m", "prompt": "p"})
-    assert refusal and refusal["quantity"] == 10
+    assert refusal and refusal["quantity"] == 10 and refusal["cost"] == pytest.approx(1.0)
     assert fal_app.size_refusal(catalog["m--10s"], {"model_id": "fal-ai/m", "prompt": "p"}) is None
     fixed = fal_app.with_variants({"m": {**base, "default_args": {}, "extra_args": {"duration": "10"}}})
     assert fal_app.size_refusal(fixed["m--5s"], {"model_id": "fal-ai/m", "duration": "5"})["quantity"] == 10
+
+
+def test_a_variant_runs_a_job_whose_input_length_only_the_sdk_can_measure():
+    size = {"rule": {"kind": "input", "inputs": ["audio_url"], "input_unit": "seconds"}, "cost": {"unit_usd": 0.1},
+            "defaults": {}, "max": 60, "base_max": 1, "variants": [{"label": "16s", "price": 1.6}]}
+    catalog = fal_app.with_variants({"m": {"model_id": "fal-ai/m", "price": 0.1, "size": size}})
+    assert fal_app.size_refusal(catalog["m--16s"], {"model_id": "fal-ai/m", "audio_url": "https://x/a.mp3"}) is None
+
+
+def test_a_variant_refuses_an_unpriced_tier():
+    meta = fal_app.with_variants(MODELS)
+    name = sv.variants_of("veo-t2v", MODELS["veo-t2v"])[-1]["name"]
+    refusal = fal_app.size_refusal(meta[name], {"model_id": "m", "duration": "8s", "resolution": "8k"})
+    assert refusal and refusal["reason"] == sv.UNPRICED
+
+
+def test_the_top_variant_runs_a_job_of_unknown_size_or_above_every_price(caplog):
+    """No job that runs today is refused (owner, 2026-12-11): sdk-service sends a job of unknown size (seedance
+    `auto`) or one above every app to the model's top variant, which runs it, logged `size over top`."""
+    meta = fal_app.with_variants(MODELS)
+    top = sv.variants_of("seedance-25-i2v", MODELS["seedance-25-i2v"])[-1]["name"]
+    lower = sv.variants_of("seedance-25-i2v", MODELS["seedance-25-i2v"])[0]["name"]
+    assert meta[top]["variant_top"] and not meta[lower]["variant_top"]
+    with caplog.at_level("WARNING", logger="fal-app"):
+        assert fal_app.size_refusal(meta[top], {"model_id": "m", "duration": "auto"}) is None
+        assert fal_app.size_refusal(meta[top], {"model_id": "m", "duration": "30", "resolution": "720p"}) is None
+    assert sum("size over top" in r.getMessage() for r in caplog.records) == 2
+    assert fal_app.size_refusal(meta[lower], {"model_id": "m", "duration": "auto"})["code"] == "size_above_variant"
+    assert fal_app.size_refusal(meta[top], {"model_id": "m", "duration": "5", "resolution": "1080p"})
+
+
+def test_an_exception_model_keeps_its_base_app_only_and_never_refuses():
+    meta = fal_app.with_variants(MODELS)
+    for cap in ("nemotron-omni-audio", "gemini-text", "wizper"):
+        assert meta[cap] == MODELS[cap] and not meta[cap].get("sized"), cap
+        assert not [n for n in meta if n.startswith(f"{cap}--")], cap
+        assert fal_app.size_refusal(meta[cap], {"model_id": "m", "prompt": "p"}) is None
+
+
+def test_a_phase1_app_name_runs_every_job_mains_phase1_check_accepts(caplog):
+    """Old sdk-service + new fal-app: the old router sends a job to a phase-1 app name when main's check accepts
+    it. The new fal-app runs every such job (logged `size under price` when it costs more), so nothing is refused
+    after payment."""
+    import phase1_payloads
+    import size_phase1
+
+    meta = fal_app.with_variants(MODELS)
+    checked = accepted = under = 0
+    with caplog.at_level("WARNING", logger="fal-app"):
+        for cap, e in SIZED.items():
+            size = e["size"]
+            if "phase1_rule" not in size:
+                continue
+            tier = (size.get("cost") or {}).get("tier") or {}
+            for v in sv.variants_of(cap, e):
+                if "phase1_max" not in v:
+                    continue
+                for payload in phase1_payloads.payloads(size, list(tier.get("rates") or {})):
+                    args = fal_app.build_input(payload, {**e, "sized": False})
+                    checked += 1
+                    if not size_phase1.check({"rule": size["phase1_rule"]}, {"max": v["phase1_max"]}, args)[0]:
+                        continue
+                    accepted += 1
+                    assert fal_app.size_refusal(meta[v["name"]], payload) is None, (v["name"], payload)
+        under = sum("size under price" in r.getMessage() for r in caplog.records)
+    assert checked > 400 and accepted > 200, (checked, accepted)
+    assert under > 0  # e.g. seedance `auto` (phase 1: 30 s) or a default that raises the cost
+
+
+def test_a_phase1_app_name_still_refuses_what_main_refused_and_its_price_does_not_cover():
+    meta = fal_app.with_variants(MODELS)
+    refusal = fal_app.size_refusal(meta["kling-o3-i2v--5s"], {"model_id": "m", "prompt": "p", "duration": "8"})
+    assert refusal and refusal["code"] == "size_above_variant"
+
+
+def test_billed_units_reads_usage_and_the_billable_units_header():
+    assert fal_app.billed_units({"usage": {"input_tokens": 3, "output_tokens": 4}}) == {
+        "usage": {"input_tokens": 3, "output_tokens": 4}}
+    exc = RuntimeError("x")
+    exc.response_headers = {"X-Fal-Billable-Units": "5"}
+    assert fal_app.billed_units(exc=exc) == {"billable_units": "5"}
+    assert fal_app.billed_units({"video": {"url": "u"}}) == {}
+
+
+def test_every_job_logs_one_fal_billed_line(caplog):
+    job = SimpleNamespace(handle=SimpleNamespace(request_id="req1"), session_id="s1")
+    with caplog.at_level("INFO", logger="fal-app"):
+        fal_app.log_billed("fal-ai/m", job, result={"video": {"url": "u"}})
+    line = [r.getMessage() for r in caplog.records if r.getMessage().startswith("fal billed")]
+    assert line == ["fal billed model=fal-ai/m request_id=req1 session=s1 outcome=ok billed=unreported"]
+
+
+def test_variants_are_off_unless_the_flag_is_set(monkeypatch):
+    monkeypatch.delenv("FAL_SIZE_VARIANTS", raising=False)
+    assert not fal_app.size_variants_enabled()
+    monkeypatch.setenv("FAL_SIZE_VARIANTS", "1")
+    assert fal_app.size_variants_enabled()
+
+
+@pytest.mark.parametrize("raw", ["", "0", "false", "off"])
+def test_selection_off(monkeypatch, raw):
+    monkeypatch.setenv("FAL_SIZE_VARIANTS", raw)
+    assert fal_app.size_variant_selection() is None and not fal_app.size_variants_enabled()
+
+
+@pytest.mark.parametrize("raw", ["1", "true", "yes", "all", " ALL "])
+def test_selection_all(monkeypatch, raw):
+    monkeypatch.setenv("FAL_SIZE_VARIANTS", raw)
+    assert fal_app.size_variant_selection() is True
+    assert set(fal_app.with_variants(MODELS, fal_app.size_variant_selection())) == set(fal_app.with_variants(MODELS))
+
+
+def test_selection_list_registers_only_listed_models(monkeypatch):
+    monkeypatch.setenv("FAL_SIZE_VARIANTS", "kling-o3-t2v, ")
+    sel = fal_app.size_variant_selection()
+    assert sel == {"kling-o3-t2v"} and fal_app.size_variants_enabled()
+    out = fal_app.with_variants(MODELS, sel)
+    assert {m["variant_of"] for m in out.values() if "variant_of" in m} == {"kling-o3-t2v"}
+    assert set(MODELS) <= set(out)
+
+
+def test_selection_unknown_name_is_warned_and_ignored(caplog):
+    with caplog.at_level("WARNING", logger="fal-app"):
+        out = fal_app.with_variants(MODELS, {"kling-o3-t2v", "no-such-model"})
+    assert {m["variant_of"] for m in out.values() if "variant_of" in m} == {"kling-o3-t2v"}
+    assert [r for r in caplog.records if "no-such-model" in r.getMessage()]
 
 
 class Provider:
@@ -250,30 +227,37 @@ class Provider:
         raise RuntimeError("provider not reachable in this test")
 
 
-VARIANT = sv.variants_of("kling-o3-t2v", MODELS["kling-o3-t2v"])[1]  # 8 s
-MODEL_ID = MODELS["kling-o3-t2v"]["model_id"]
+async def _client(catalog, name, register_runner=None):
+    """A runner app for `catalog` with one session `s` reserved on the app `name`."""
+    reg = SimpleNamespace(runner_id="r", stop_session=AsyncMock(), close=AsyncMock())
+    registered = {}
+
+    async def register(*args, app, **kwargs):
+        registered[app] = kwargs["price"]
+        if app == fal_app.APP_PREFIX + name:
+            reg.reserve = kwargs["on_session_reserve"]
+            return reg
+        return SimpleNamespace(runner_id="other", close=AsyncMock())
+
+    args = SimpleNamespace(orchestrator="unused", orchSecret="unused", runner_url="unused", price=0, capacity=1)
+    app = fal_app.create_app(args, catalog, lease_s=5, register_runner=register)
+    client = TestClient(TestServer(app), headers={"Livepeer-Session-Id": "s", "Livepeer-Runner-Route": "r"})
+    await client.start_server()
+    reg.reserve(SimpleNamespace(session_id="s"))
+    return client, registered
+
+
+VARIANT = sv.variant_name("kling-o3-i2v", "8s")
+MODEL_ID = MODELS["kling-o3-i2v"]["model_id"]
 
 
 @pytest_asyncio.fixture
 async def runner(monkeypatch):
     provider = Provider()
     monkeypatch.setattr(fal_app.fal_client, "submit_async", provider.submit, raising=False)
-    reg = SimpleNamespace(runner_id="r", stop_session=AsyncMock(), close=AsyncMock())
-    registered = {}
-
-    async def register_runner(*args, app, **kwargs):
-        registered[app] = kwargs["price"]
-        if app == fal_app.APP_PREFIX + VARIANT["name"]:
-            reg.reserve = kwargs["on_session_reserve"]
-            return reg
-        return SimpleNamespace(runner_id="other", close=AsyncMock())
-
-    catalog = fal_app.with_variants({"kling-o3-t2v": MODELS["kling-o3-t2v"]})
-    args = SimpleNamespace(orchestrator="unused", orchSecret="unused", runner_url="unused", price=0, capacity=1)
-    app = fal_app.create_app(args, catalog, lease_s=5, register_runner=register_runner)
-    client = TestClient(TestServer(app), headers={"Livepeer-Session-Id": "s", "Livepeer-Runner-Route": "r"})
-    await client.start_server()
-    reg.reserve(SimpleNamespace(session_id="s"))
+    monkeypatch.setenv("FAL_SIZE_VARIANTS", "1")
+    catalog = fal_app.with_variants({"kling-o3-i2v": MODELS["kling-o3-i2v"]})
+    client, registered = await _client(catalog, VARIANT)
     try:
         yield provider, client, registered
     finally:
@@ -283,8 +267,9 @@ async def runner(monkeypatch):
 @pytest.mark.asyncio
 async def test_each_variant_registers_at_its_own_price(runner):
     _, _, registered = runner
-    assert registered[fal_app.APP_PREFIX + VARIANT["name"]] == VARIANT["price"]
-    assert registered[fal_app.APP_PREFIX + "kling-o3-t2v"] == MODELS["kling-o3-t2v"]["price"]
+    price = next(v["price"] for v in sv.variants_of("kling-o3-i2v", MODELS["kling-o3-i2v"]) if v["name"] == VARIANT)
+    assert registered[fal_app.APP_PREFIX + VARIANT] == price
+    assert registered[fal_app.APP_PREFIX + "kling-o3-i2v"] == MODELS["kling-o3-i2v"]["price"]
 
 
 @pytest.mark.asyncio
@@ -293,7 +278,7 @@ async def test_the_runner_refuses_a_request_above_its_variant_before_calling_fal
     resp = await client.post("/generate", json={"model_id": MODEL_ID, "prompt": "p", "duration": "10"})
     assert resp.status == 413
     body = await resp.json()
-    assert body["code"] == "size_above_variant" and body["quantity"] == 10 and body["max"] == 8
+    assert body["code"] == "size_above_variant" and body["quantity"] == 10 and body["cost"] > body["price"]
     assert provider.calls == 0
 
 
@@ -306,30 +291,146 @@ async def test_the_runner_refuses_an_unknown_size(runner):
 
 @pytest.mark.asyncio
 async def test_the_runner_accepts_a_request_within_its_variant(runner):
-    _, client, _ = runner
+    provider, client, _ = runner
     resp = await client.post("/generate", json={"model_id": MODEL_ID, "prompt": "p", "duration": "8"})
     assert resp.status == 202
+    await asyncio.sleep(0.05)
+    assert provider.calls == 1
 
 
-def test_size_refusal_passes_a_base_capability_and_logs_its_size(caplog):
-    meta = fal_app.with_variants(MODELS)["kling-o3-t2v"]
-    with caplog.at_level("INFO", logger="fal-app"):
-        assert fal_app.size_refusal(meta, {"duration": "12"}) is None
-    assert "quantity=12" in caplog.text
+@pytest.mark.asyncio
+async def test_the_size_check_uses_the_overridden_price_that_is_advertised_and_paid(monkeypatch):
+    """LR_PRICE_OVERRIDE: the variant is paid the override, so a job the override covers runs (no fleet stack sets
+    an override; Copilot review on #15)."""
+    provider = Provider()
+    monkeypatch.setattr(fal_app.fal_client, "submit_async", provider.submit, raising=False)
+    monkeypatch.setenv("FAL_SIZE_VARIANTS", "1")
+    catalog = fal_app.with_variants({"kling-o3-i2v": MODELS["kling-o3-i2v"]})
+    name = sv.variant_name("kling-o3-i2v", "6s")
+    reg = SimpleNamespace(runner_id="r", stop_session=AsyncMock(), close=AsyncMock())
+    registered = {}
+
+    async def register(*args, app, **kwargs):
+        registered[app] = kwargs["price"]
+        if app == fal_app.APP_PREFIX + name:
+            reg.reserve = kwargs["on_session_reserve"]
+            return reg
+        return SimpleNamespace(runner_id="other", close=AsyncMock())
+
+    args = SimpleNamespace(orchestrator="unused", orchSecret="unused", runner_url="unused", price=0, capacity=1)
+    app = fal_app.create_app(args, catalog, 5.0, lease_s=5, register_runner=register)
+    client = TestClient(TestServer(app), headers={"Livepeer-Session-Id": "s", "Livepeer-Runner-Route": "r"})
+    await client.start_server()
+    try:
+        reg.reserve(SimpleNamespace(session_id="s"))
+        assert registered[fal_app.APP_PREFIX + name] == 5.0
+        # 8 s costs $0.896: above the 6 s variant's catalog price ($0.672), within the $5 override.
+        resp = await client.post("/generate", json={"model_id": MODEL_ID, "prompt": "p", "duration": "8"})
+        assert resp.status == 202
+        await asyncio.sleep(0.05)
+        assert provider.calls == 1
+    finally:
+        await client.close()
+
+
+@pytest.mark.asyncio
+async def test_with_the_flag_off_a_base_app_runs_what_main_ran(monkeypatch):
+    """Flag off (a fleet host whose stack lists no sizeVariants): no size check and no size log, so even a request
+    the sizing cannot read is accepted as before."""
+    monkeypatch.delenv("FAL_SIZE_VARIANTS", raising=False)
+    provider = Provider()
+    monkeypatch.setattr(fal_app.fal_client, "submit_async", provider.submit, raising=False)
+    called = []
+    monkeypatch.setattr(fal_app, "size_refusal", lambda *a: called.append(a))
+    client, _ = await _client({"kling-o3-t2v": MODELS["kling-o3-t2v"]}, "kling-o3-t2v")
+    try:
+        resp = await client.post("/generate", json={"model_id": MODELS["kling-o3-t2v"]["model_id"],
+                                                    "prompt": "p", "duration": 10**400})
+        assert resp.status == 202 and called == []
+    finally:
+        await client.close()
+
+
+@pytest.mark.asyncio
+async def test_a_control_center_variant_is_checked_without_the_flag(monkeypatch):
+    """A Control Center runtime host lists every variant in fal.toml (runtime-app/entry.py applies
+    managed_variants), so its variant apps refuse a request above their max (main's check) even though
+    FAL_SIZE_VARIANTS is not set."""
+    monkeypatch.delenv("FAL_SIZE_VARIANTS", raising=False)
+    provider = Provider()
+    monkeypatch.setattr(fal_app.fal_client, "submit_async", provider.submit, raising=False)
+    catalog = fal_app.managed_variants({"kling-o3-i2v": MODELS["kling-o3-i2v"]})
+    client, _ = await _client(catalog, VARIANT)
+    try:
+        resp = await client.post("/generate", json={"model_id": MODEL_ID, "prompt": "p", "duration": "10"})
+        assert resp.status == 413 and provider.calls == 0
+    finally:
+        await client.close()
+
+
+def _legacy_catalog():
+    """kling-o3-i2v as agent-apps main's own catalog format (--models / LR_MODELS_FILE): a rule and variants with
+    `max`, no phase-2 cost block and no phase1_max."""
+    entry = dict(MODELS["kling-o3-i2v"])
+    entry["size"] = {"base_max": 3.0, "rule": {"kind": "duration", "param": "duration", "default": "5"},
+                     "variants": [{"label": "5s", "price": 0.56, "max": 5.0}, {"label": "8s", "price": 0.896, "max": 8.0}]}
+    return {"kling-o3-i2v": entry}
+
+
+def test_a_main_format_catalog_keeps_each_variants_limit_without_the_flag():
+    catalog = fal_app.managed_variants(_legacy_catalog())
+    five, eight = catalog[sv.variant_name("kling-o3-i2v", "5s")], catalog[sv.variant_name("kling-o3-i2v", "8s")]
+    assert five["variant"]["phase1_max"] == 5.0 and eight["variant"]["phase1_max"] == 8.0
+    assert five["size"]["phase1_rule"] == {"kind": "duration", "param": "duration", "default": "5"}
+    assert fal_app.managed_size_refusal(five, {"prompt": "p", "duration": "5"}) is None
+    refused = fal_app.managed_size_refusal(five, {"prompt": "p", "duration": "8"})
+    assert refused["code"] == "size_above_variant" and "above this variant's 5" in refused["error"]
+    assert fal_app.managed_size_refusal(eight, {"prompt": "p", "duration": "8"}) is None
+
+
+def test_main_registers_variants_only_with_the_flag(monkeypatch):
+    """The standalone image: FAL_SIZE_VARIANTS selects simple-infra's phase-2 variants; unset, it serves what
+    agent-apps main served (managed_variants, as runtime-app/entry.py)."""
+    seen = {}
+    monkeypatch.setattr(fal_app, "_parse_args", lambda: SimpleNamespace(models=None, host="h"))
+    monkeypatch.setattr(fal_app, "create_app", lambda args, catalog, override=None: seen.setdefault("n", len(catalog)))
+    monkeypatch.setattr(fal_app.web, "run_app", lambda *a, **k: None)
+    monkeypatch.delenv("FAL_SIZE_VARIANTS", raising=False)
+    fal_app.main()
+    assert seen.pop("n") == len(fal_app.managed_variants(ACTIVE))
+    monkeypatch.setenv("FAL_SIZE_VARIANTS", "all")
+    fal_app.main()
+    assert seen.pop("n") == len(fal_app.with_variants(ACTIVE))
+
+
+# --- the image and the app limits -------------------------------------------------------------------------------
+
+NODE_MAX_RUNNERS = 256  # livepeer/node orchestrator/registry.go `maxRunners`: runners one orchestrator registers
 
 
 def test_dockerfile_copies_the_sizing_module():
-    assert "fal-app/size_variants.py" in (HERE / "Dockerfile").read_text()
+    df = (HERE / "Dockerfile").read_text()
+    assert "prices/size_variants.py" in df and "prices/size_phase1.py" in df
     # The build context is an allowlist: a file it does not name is not there to copy.
-    assert "!fal-app/size_variants.py" in (HERE.parent / ".dockerignore").read_text().splitlines()
+    allowed = (HERE.parent / ".dockerignore").read_text().splitlines()
+    assert "!prices/size_variants.py" in allowed and "!prices/size_phase1.py" in allowed
+    assert "fal-app/lcc-main-sizes.json" in df and "!fal-app/lcc-main-sizes.json" in allowed
 
 
 def test_the_runtime_context_carries_the_sizing_module():
-    assert '"size_variants.py"' in (HERE.parent / "runtime-app" / "prepare.py").read_text()
+    prepare = (HERE.parent / "runtime-app" / "prepare.py").read_text()
+    assert '"size_variants.py"' in prepare and '"size_phase1.py"' in prepare
+    assert '"lcc-main-sizes.json"' in prepare
 
 
-def test_fal_toml_stays_within_control_centers_app_limit():
-    """Control Center accepts up to 1,024 entries in a definition."""
-    active = (row for row in MODELS.values() if row.get("capacity") != 0)
-    apps = sum(1 + len(row.get("size", {}).get("variants", [])) for row in active)
-    assert apps <= 1024, f"fal.toml would list {apps} apps; Control Center allows 1,024"
+def test_a_fal_host_registers_at_most_250_apps():
+    """One runner per app; livepeer/node keeps at most 256 per orchestrator, so the rest are silently dropped.
+    The base apps plus every rung stay at or under 250, 6 under the limit (owner, 2026-12-11). A Control Center
+    runtime host (fal.toml) lists the same apps less the zero-capacity and unpriced ones."""
+    import build_rates as br
+
+    assert br.MAX_APPS_PER_HOST == 250 and br.MAX_APPS_PER_HOST <= NODE_MAX_RUNNERS - 6
+    everything = fal_app.with_variants(fal_app._load_models(str(HERE / "models.json")), True)
+    assert len(everything) <= br.MAX_APPS_PER_HOST
+    assert len(everything) == len(ACTIVE) + sum(
+        len(e["size"].get("variants") or []) for c, e in SIZED.items() if c in ACTIVE and not e["size"].get("exception"))
