@@ -134,6 +134,8 @@ def local_quote(item: dict, tables: dict) -> dict:
         if isinstance(tables["retired"][name], str):  # no replacement key when the row names none
             out["replacement"] = tables["retired"][name]
         return out
+    if entry is not None and entry.get("offered") is False:  # the release refuses it before payment (offered:false)
+        return {"capability": cap, "offered": False, "reason": "not_offered", "why": entry.get("offered_why")}
     if entry is None or entry["size"].get("exception"):
         if cap not in tables["listed"]:
             return {"capability": cap, "offered": False, "reason": "unknown_capability"}
@@ -417,6 +419,10 @@ def generate_sample(models=MODELS, table=TABLE, fal_input=FAL_INPUT) -> dict:
             continue  # not sold: no item (sdk-service answers retired and names the replacement)
         entry, schema = sized.get(cap), schemas.get(cap) or {}
         base = _base_params(schema)
+        if entry is not None and entry.get("offered") is False:
+            items.append({"capability": cap, "params": base, "note": f"not offered: {entry.get('offered_why')}",
+                          "expect": "unoffered"})
+            continue
         if entry is None or entry["size"].get("exception"):
             if not float((names[cap] or {}).get("price") or 0.0) > 0:
                 items.append({"capability": cap, "params": base, "note": "no listed price: refused",

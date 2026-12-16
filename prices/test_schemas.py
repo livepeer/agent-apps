@@ -331,7 +331,9 @@ def test_unit_kind_is_the_unit_quote_bills_in():
         flat = (tables["sized"].get(cap) or {"size": {"exception": True}})["size"].get("exception")
         if flat:
             listed += 1
-            assert cq.local_quote({"capability": cap}, tables)["how"] == "listed"
+            q = cq.local_quote({"capability": cap}, tables)
+            # an exception cap the release marks offered:false is refused before payment, else quoted flat
+            assert q["how"] == "listed" if q["offered"] else q["reason"] == "not_offered", cap
             assert SCHEMAS[cap]["unit_kind"] == "call", cap
         else:
             assert SCHEMAS[cap]["unit_kind"] == row["cost"]["unit"], cap
