@@ -266,6 +266,28 @@ def _tiers(cap: str, row: dict, agent: dict, fields: dict):
     return tier, unpriced
 
 
+def _is_auto(value) -> bool:
+    return isinstance(value, str) and value.strip().lower() == "auto"
+
+
+# LPA-819 v5, no `auto`: a request without a length is filled with the default, and "auto" has no cost (fal picks
+# the length), so a default of "auto" is replaced. fal's schema states no concrete default for any of these
+# models, so the default is the shortest common length, 5 s, where fal accepts it, else fal's shortest length.
+AUTO_DEFAULT_SECONDS = 5.0
+
+
+def _concrete_default(enum: list):
+    """(fal's own enum value for the default length, why) for a duration whose schema default is "auto"."""
+    lengths = [(sv._number(v), v) for v in enum if not _is_auto(v) and sv._number(v) is not None]
+    if not lengths:
+        raise Unverified("duration defaults to auto and fal's schema lists no length to use instead")
+    five = [v for n, v in lengths if abs(n - AUTO_DEFAULT_SECONDS) <= sv.EPSILON]
+    if five:
+        return five[0], "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)"
+    n, v = min(lengths, key=lambda t: t[0])
+    return v, f"fal's default is auto (no cost) and 5 s is not offered; {n:g} s, fal's shortest (LPA-819 v5)"
+
+
 def _duration_rule(cap: str, fields: dict, row: dict):
     """(rule, max, why) for a model billed per second with a duration-like parameter, else None."""
     for param in ("duration", "append_duration"):
@@ -275,10 +297,14 @@ def _duration_rule(cap: str, fields: dict, row: dict):
         return None
     f = fields[param]
     rule = {"kind": "duration", "param": param}
-    if "default" in f:
-        rule["default"] = f["default"]
     enum = f.get("enum")
     numbers = [sv._number(v) for v in enum or [] if sv._number(v) is not None]
+    if "default" in f:
+        rule["default"] = f["default"]
+        if _is_auto(f["default"]):
+            # fal_default: what fal renders when the parameter is absent (a host that does not inject defaults)
+            rule["default"], rule["default_why"] = _concrete_default(enum or [])
+            rule["fal_default"] = f["default"]
     if numbers:
         # "auto" lets fal pick the length: its size is unknown (sdk-service routes it to the largest payable app).
         return rule, max(numbers), "fal's largest duration"

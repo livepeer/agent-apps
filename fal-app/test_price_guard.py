@@ -109,10 +109,25 @@ def test_refuse_mode_refuses_auto_which_has_no_length(refuse):
     """`duration: "auto"` lets fal pick the length, so its cost is unknown (LPA-819 v5: the schemas no longer offer
     it, and the Agent always sends a length)."""
     meta = _at("seedance-25-t2v", 4.25)
-    body = fal_app.size_check(meta, {"model_id": meta["model_id"], "prompt": "p", "resolution": "480p"})
+    body = fal_app.size_check(meta, {"model_id": meta["model_id"], "prompt": "p", "resolution": "480p",
+                                     "duration": "auto"})
     assert body["code"] == "size_unknown"
+    # no duration at all: the release's default, 5 s, is injected and priced (no "auto" default)
+    assert fal_app.size_check(meta, {"model_id": meta["model_id"], "prompt": "p", "resolution": "480p"}) is None
     assert fal_app.size_check(meta, {"model_id": meta["model_id"], "prompt": "p", "resolution": "480p",
                                      "duration": "5"}) is None
+
+
+def test_a_host_that_sends_no_default_duration_is_priced_at_fals_own_default(refuse):
+    """An LCC base app does not inject defaults: fal renders its own default length ("auto"), not the release's 5 s,
+    so the guard prices "auto" (unknown) there; a fleet registration injects 5 s and prices it."""
+    lcc = fal_app.managed_variants(MODELS)["seedance-25-t2v"]
+    payload = {"model_id": lcc["model_id"], "prompt": "p", "resolution": "480p"}
+    assert "duration" not in fal_app.build_input(payload, lcc)
+    assert fal_app.price_guard_refusal({**lcc, "price": 4.25}, payload)["code"] == "size_unknown"
+    fleet = fal_app.with_variants(MODELS)["seedance-25-t2v"]
+    assert fal_app.build_input(payload, fleet)["duration"] == "5"
+    assert fal_app.price_guard_refusal({**fleet, "price": 4.25}, payload) is None
 
 
 def test_refuse_mode_refuses_an_unrated_tier(refuse):

@@ -331,23 +331,16 @@ def test_the_charge_is_the_cheapest_covering_app():
     assert _fields(got) == ("storyboard/fal-veo-t2v", 0.9)  # the base app covers it (veo-t2v--6s was dropped)
 
 
-def test_a_missing_duration_is_offered_at_the_bound_on_the_top_app():
-    """fal's default duration is `auto`: the size cannot be read, so the item is offered (not invalid_params) at
-    the largest job allowed, on the top app of the ladder."""
-    for cap, params in (("seedance-25-t2v", {"prompt": "p", "resolution": "720p"}),
-                        ("seedance-25-t2v", {"prompt": "p", "resolution": "480p"})):
-        entry = TABLES["sized"][cap]
-        size = entry["size"]
-        args = sv.inject_defaults(size, sv.fal_arguments(entry, params))
-        assert sv.request_cost(size, args, None, limits=False)[2] == sv.UNKNOWN  # nothing to read
+def test_a_missing_duration_is_priced_at_the_default_length():
+    """LPA-819 v5, no `auto`: fal's default duration is `auto`; the release's default is 5 s, so a request without
+    a duration is priced (and rendered) at 5 s, not bounded at the longest job."""
+    for cap, params, cost in (("seedance-25-t2v", {"prompt": "p", "resolution": "720p"}, 2.365),
+                              ("seedance-25-t2v", {"prompt": "p", "resolution": "480p"}, 1.102524)):
         got = _quote(cap, params)
-        top, price = sv.ladder(cap, entry)[-1]
-        assert got["offered"] and got["how"] == "bound" and got["quantity"] == size["max"], cap
-        assert got["cost_usd"] == sv.bound_cost(size, args) and got["cost_usd"] > 0
-        assert _fields(got) == (f"storyboard/fal-{top}", price), cap
-    tables = cq.load_tables(size_variants=cq.parse_size_variants("flux-schnell"))  # not sized here: the base app
-    got = _quote("seedance-25-t2v", {"prompt": "p", "resolution": "720p"}, tables)
-    assert got["how"] == "bound" and got["app"] == "storyboard/fal-seedance-25-t2v"
+        assert got["offered"] and got["quantity"] == 5 and got["how"] != "bound", cap
+        assert got["cost_usd"] == pytest.approx(cost, abs=1e-6), (cap, params)
+    got = _quote("seedance-25-t2v", {"prompt": "p", "resolution": "720p", "duration": "auto"})
+    assert not got["offered"] or got["how"] == "bound"  # "auto" itself still has no length
 
 
 def test_charge_below_cost_is_reported_not_asserted():

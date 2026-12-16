@@ -120,11 +120,19 @@ def test_a_cost_never_carries_the_agents_margin():
 
 
 def test_every_injected_default_is_fals_schema_default():
+    """fal's default, except a duration fal defaults to "auto" (no cost): 5 s where fal offers it, else fal's
+    shortest length (LPA-819 v5), recorded with its reason as the rule's default_why."""
     for cap, e in MODELS.items():
         for name, value in (e.get("size") or {}).get("defaults", {}).items():
             field = SCHEMA[cap]["fields"].get(name)
             assert field is not None and "default" in field, (cap, name)
-            assert field["default"] == value, (cap, name, value, field["default"])
+            if field["default"] == "auto":
+                assert value in field["enum"] and value != "auto", (cap, name, value)
+                assert PRICED[cap]["rule"]["default_why"], cap
+                assert sv._number(value) == 5 or sv._number(value) == min(
+                    sv._number(v) for v in field["enum"] if sv._number(v) is not None), (cap, value)
+            else:
+                assert field["default"] == value, (cap, name, value, field["default"])
 
 
 def test_the_default_tier_of_every_tiered_model_is_priced():

@@ -70,6 +70,8 @@ def _base_max(size: dict, price: float) -> float:
 def size_block(rec: dict) -> tuple[float, dict]:
     """(base price, models.json size block) for one rates.json model."""
     size = {k: rec[k] for k in ("rule", "cost", "defaults", "max", "tier_max") if k in rec}
+    if "default_why" in size.get("rule", {}):  # rates.json's note on a replaced "auto" default, not a pricing input
+        size["rule"] = {k: v for k, v in size["rule"].items() if k != "default_why"}
     if "max_count" in rec:
         size["max_count"] = rec["max_count"]
     base = rec["base"]

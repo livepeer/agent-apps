@@ -366,6 +366,9 @@ def build(models: dict, fal_input: dict, tool_input: dict, tools: list, custom: 
             if name in props:
                 limit = size.get("max") if sized and rule.get("kind") == "duration" and rule.get("param") == name else None
                 props[name] = without_auto(props[name], limit)
+                default = (size.get("defaults") or {}).get(name) if sized else None
+                if default is not None and default in props[name].get("enum", [default]):
+                    props[name]["default"] = default  # the release's concrete default (no "auto", LPA-819 v5)
         bound = COUNT_BOUND.get(cap)
         if bound is not None:
             count = ((row.get("input_schema") or {}).get("properties") or {}).get("num_images")

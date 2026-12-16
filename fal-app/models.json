@@ -360,13 +360,14 @@
         "rule": {
           "kind": "duration",
           "param": "duration",
-          "default": "auto"
+          "default": 5,
+          "fal_default": "auto"
         },
         "cost": {
           "unit_usd": 0.12
         },
         "defaults": {
-          "duration": "auto"
+          "duration": 5
         },
         "max": 20.0,
         "base_max": 5.0,
@@ -386,13 +387,14 @@
         "rule": {
           "kind": "duration",
           "param": "duration",
-          "default": "auto"
+          "default": 5,
+          "fal_default": "auto"
         },
         "cost": {
           "unit_usd": 0.06
         },
         "defaults": {
-          "duration": "auto"
+          "duration": 5
         },
         "max": 20.0,
         "base_max": 20.0,
@@ -433,13 +435,14 @@
         "rule": {
           "kind": "duration",
           "param": "duration",
-          "default": "auto"
+          "default": 5,
+          "fal_default": "auto"
         },
         "cost": {
           "unit_usd": 0.06
         },
         "defaults": {
-          "duration": "auto"
+          "duration": 5
         },
         "max": 20.0,
         "base_max": 20.0,
@@ -480,7 +483,8 @@
         "rule": {
           "kind": "duration",
           "param": "duration",
-          "default": "auto"
+          "default": 5,
+          "fal_default": "auto"
         },
         "cost": {
           "tier": {
@@ -492,7 +496,7 @@
           }
         },
         "defaults": {
-          "duration": "auto",
+          "duration": 5,
           "resolution": "720p"
         },
         "max": 10.0,
@@ -516,7 +520,8 @@
         "rule": {
           "kind": "duration",
           "param": "duration",
-          "default": "auto"
+          "default": 5,
+          "fal_default": "auto"
         },
         "cost": {
           "tier": {
@@ -528,7 +533,7 @@
           }
         },
         "defaults": {
-          "duration": "auto",
+          "duration": 5,
           "resolution": "720p"
         },
         "max": 20.0,
@@ -635,7 +640,8 @@
         "rule": {
           "kind": "duration",
           "param": "duration",
-          "default": "auto"
+          "default": 5,
+          "fal_default": "auto"
         },
         "cost": {
           "tier": {
@@ -647,7 +653,7 @@
           }
         },
         "defaults": {
-          "duration": "auto",
+          "duration": 5,
           "resolution": "720p"
         },
         "max": 20.0,
@@ -2216,7 +2222,8 @@
         "rule": {
           "kind": "duration",
           "param": "duration",
-          "default": "auto"
+          "default": 6,
+          "fal_default": "auto"
         },
         "cost": {
           "tier": {
@@ -2230,7 +2237,7 @@
           }
         },
         "defaults": {
-          "duration": "auto",
+          "duration": 6,
           "resolution": "1080p"
         },
         "max": 20.0,
@@ -2249,7 +2256,8 @@
         "rule": {
           "kind": "duration",
           "param": "duration",
-          "default": "auto"
+          "default": 6,
+          "fal_default": "auto"
         },
         "cost": {
           "tier": {
@@ -2261,7 +2269,7 @@
           }
         },
         "defaults": {
-          "duration": "auto",
+          "duration": 6,
           "resolution": "1080p"
         },
         "max": 10.0,
@@ -2277,7 +2285,8 @@
         "rule": {
           "kind": "duration",
           "param": "duration",
-          "default": "auto"
+          "default": 6,
+          "fal_default": "auto"
         },
         "cost": {
           "tier": {
@@ -2291,7 +2300,7 @@
           }
         },
         "defaults": {
-          "duration": "auto",
+          "duration": 6,
           "resolution": "1080p"
         },
         "max": 20.0,
@@ -2310,7 +2319,8 @@
         "rule": {
           "kind": "duration",
           "param": "duration",
-          "default": "auto"
+          "default": 6,
+          "fal_default": "auto"
         },
         "cost": {
           "tier": {
@@ -2322,7 +2332,7 @@
           }
         },
         "defaults": {
-          "duration": "auto",
+          "duration": 6,
           "resolution": "1080p"
         },
         "max": 10.0,
@@ -3664,7 +3674,8 @@
         "rule": {
           "kind": "duration",
           "param": "duration",
-          "default": "auto"
+          "default": "5",
+          "fal_default": "auto"
         },
         "cost": {
           "tier": {
@@ -3676,7 +3687,7 @@
           }
         },
         "defaults": {
-          "duration": "auto",
+          "duration": "5",
           "resolution": "720p"
         },
         "max": 19.0,
@@ -3712,7 +3723,8 @@
         "rule": {
           "kind": "duration",
           "param": "duration",
-          "default": "auto"
+          "default": "5",
+          "fal_default": "auto"
         },
         "cost": {
           "tier": {
@@ -3724,7 +3736,7 @@
           }
         },
         "defaults": {
-          "duration": "auto",
+          "duration": "5",
           "resolution": "720p"
         },
         "max": 19.0,
@@ -3748,7 +3760,8 @@
         "rule": {
           "kind": "duration",
           "param": "duration",
-          "default": "auto"
+          "default": "5",
+          "fal_default": "auto"
         },
         "cost": {
           "tier": {
@@ -3760,7 +3773,7 @@
           }
         },
         "defaults": {
-          "duration": "auto",
+          "duration": "5",
           "resolution": "720p"
         },
         "max": 19.0,
@@ -3788,13 +3801,14 @@
         "rule": {
           "kind": "duration",
           "param": "duration",
-          "default": "auto"
+          "default": "5",
+          "fal_default": "auto"
         },
         "cost": {
           "unit_usd": 0.3024
         },
         "defaults": {
-          "duration": "auto"
+          "duration": "5"
         },
         "max": 14.0,
         "base_max": 4.0,
@@ -3809,13 +3823,14 @@
         "rule": {
           "kind": "duration",
           "param": "duration",
-          "default": "auto"
+          "default": "5",
+          "fal_default": "auto"
         },
         "cost": {
           "unit_usd": 0.2419047619
         },
         "defaults": {
-          "duration": "auto"
+          "duration": "5"
         },
         "max": 15.0,
         "base_max": 4.0,
@@ -3830,13 +3845,14 @@
         "rule": {
           "kind": "duration",
           "param": "duration",
-          "default": "auto"
+          "default": "5",
+          "fal_default": "auto"
         },
         "cost": {
           "unit_usd": 0.1547047619
         },
         "defaults": {
-          "duration": "auto"
+          "duration": "5"
         },
         "max": 15.0,
         "base_max": 15.0,
@@ -3851,13 +3867,14 @@
         "rule": {
           "kind": "duration",
           "param": "duration",
-          "default": "auto"
+          "default": "5",
+          "fal_default": "auto"
         },
         "cost": {
           "unit_usd": 0.1512
         },
         "defaults": {
-          "duration": "auto"
+          "duration": "5"
         },
         "max": 15.0,
         "phase1_rule": {
@@ -3884,13 +3901,14 @@
         "rule": {
           "kind": "duration",
           "param": "duration",
-          "default": "auto"
+          "default": "5",
+          "fal_default": "auto"
         },
         "cost": {
           "unit_usd": 0.1547047619
         },
         "defaults": {
-          "duration": "auto"
+          "duration": "5"
         },
         "max": 15.0,
         "base_max": 6.0,

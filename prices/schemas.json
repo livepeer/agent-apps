@@ -1812,6 +1812,7 @@
       "type": "string"
      },
      "duration": {
+      "default": 5,
       "enum": [
        5,
        6,
@@ -1854,7 +1855,7 @@
    "output_kind": "video",
    "size": {
     "defaults": {
-     "duration": "auto"
+     "duration": 5
     },
     "max": 20.0,
     "offered_tiers": null,
@@ -1881,6 +1882,7 @@
       "type": "string"
      },
      "duration": {
+      "default": 5,
       "enum": [
        5,
        6,
@@ -1923,7 +1925,7 @@
    "output_kind": "video",
    "size": {
     "defaults": {
-     "duration": "auto"
+     "duration": 5
     },
     "max": 20.0,
     "offered_tiers": null,
@@ -2027,6 +2029,7 @@
       "type": "string"
      },
      "duration": {
+      "default": 5,
       "enum": [
        5,
        6,
@@ -2067,7 +2070,7 @@
    "output_kind": "video",
    "size": {
     "defaults": {
-     "duration": "auto"
+     "duration": 5
     },
     "max": 20.0,
     "offered_tiers": null,
@@ -2166,6 +2169,7 @@
       "type": "string"
      },
      "duration": {
+      "default": 5,
       "enum": [
        5,
        6,
@@ -2206,7 +2210,7 @@
    "output_kind": "video",
    "size": {
     "defaults": {
-     "duration": "auto",
+     "duration": 5,
      "resolution": "720p"
     },
     "max": 10.0,
@@ -2240,6 +2244,7 @@
       "type": "string"
      },
      "duration": {
+      "default": 5,
       "enum": [
        5,
        6,
@@ -2290,7 +2295,7 @@
    "output_kind": "video",
    "size": {
     "defaults": {
-     "duration": "auto",
+     "duration": 5,
      "resolution": "720p"
     },
     "max": 20.0,
@@ -2585,6 +2590,7 @@
       "type": "string"
      },
      "duration": {
+      "default": 5,
       "enum": [
        5,
        6,
@@ -2633,7 +2639,7 @@
    "output_kind": "video",
    "size": {
     "defaults": {
-     "duration": "auto",
+     "duration": 5,
      "resolution": "720p"
     },
     "max": 20.0,
@@ -7836,6 +7842,7 @@
       "type": "string"
      },
      "duration": {
+      "default": 6,
       "enum": [
        6,
        8,
@@ -7890,7 +7897,7 @@
    "replacement": "ltx-q-i2v",
    "size": {
     "defaults": {
-     "duration": "auto",
+     "duration": 6,
      "resolution": "1080p"
     },
     "max": 20.0,
@@ -7934,6 +7941,7 @@
       "type": "string"
      },
      "duration": {
+      "default": 6,
       "enum": [
        6,
        8,
@@ -7980,7 +7988,7 @@
    "replacement": "ltx-q-i2v",
    "size": {
     "defaults": {
-     "duration": "auto",
+     "duration": 6,
      "resolution": "1080p"
     },
     "max": 10.0,
@@ -8018,6 +8026,7 @@
       "type": "string"
      },
      "duration": {
+      "default": 6,
       "enum": [
        6,
        8,
@@ -8069,7 +8078,7 @@
    "replacement": "ltx-q-t2v",
    "size": {
     "defaults": {
-     "duration": "auto",
+     "duration": 6,
      "resolution": "1080p"
     },
     "max": 20.0,
@@ -8112,6 +8121,7 @@
       "type": "string"
      },
      "duration": {
+      "default": 6,
       "enum": [
        6,
        8,
@@ -8155,7 +8165,7 @@
    "replacement": "ltx-q-t2v",
    "size": {
     "defaults": {
-     "duration": "auto",
+     "duration": 6,
      "resolution": "1080p"
     },
     "max": 10.0,
@@ -12671,6 +12681,7 @@
       "type": "boolean"
      },
      "duration": {
+      "default": "5",
       "enum": [
        "4",
        "5",
@@ -12718,7 +12729,7 @@
    "output_kind": "video",
    "size": {
     "defaults": {
-     "duration": "auto",
+     "duration": "5",
      "resolution": "720p"
     },
     "max": 19.0,
@@ -12778,6 +12789,7 @@
       "type": "boolean"
      },
      "duration": {
+      "default": "5",
       "enum": [
        "4",
        "5",
@@ -12843,7 +12855,7 @@
    "output_kind": "video",
    "size": {
     "defaults": {
-     "duration": "auto",
+     "duration": "5",
      "resolution": "720p"
     },
     "max": 19.0,
@@ -12897,6 +12909,7 @@
       "type": "boolean"
      },
      "duration": {
+      "default": "5",
       "enum": [
        "4",
        "5",
@@ -12942,7 +12955,7 @@
    "output_kind": "video",
    "size": {
     "defaults": {
-     "duration": "auto",
+     "duration": "5",
      "resolution": "720p"
     },
     "max": 19.0,
@@ -12992,6 +13005,7 @@
       "type": "string"
      },
      "duration": {
+      "default": "5",
       "enum": [
        "4",
        "5",
@@ -13038,7 +13052,7 @@
    "replacement": "seedance-25-i2v",
    "size": {
     "defaults": {
-     "duration": "auto"
+     "duration": "5"
     },
     "max": 14.0,
     "offered_tiers": null,
@@ -13081,6 +13095,7 @@
       "type": "string"
      },
      "duration": {
+      "default": "5",
       "enum": [
        "4",
        "5",
@@ -13126,7 +13141,7 @@
    "replacement": "seedance-25-i2v",
    "size": {
     "defaults": {
-     "duration": "auto"
+     "duration": "5"
     },
     "max": 15.0,
     "offered_tiers": null,
@@ -13161,6 +13176,7 @@
       "type": "string"
      },
      "duration": {
+      "default": "5",
       "enum": [
        "4",
        "5",
@@ -13205,7 +13221,7 @@
    "output_kind": "video",
    "size": {
     "defaults": {
-     "duration": "auto"
+     "duration": "5"
     },
     "max": 15.0,
     "offered_tiers": null,
@@ -13247,6 +13263,7 @@
       "type": "string"
      },
      "duration": {
+      "default": "5",
       "enum": [
        "4",
        "5",
@@ -13302,7 +13319,7 @@
    "output_kind": "video",
    "size": {
     "defaults": {
-     "duration": "auto"
+     "duration": "5"
     },
     "max": 15.0,
     "offered_tiers": null,
@@ -13337,6 +13354,7 @@
       "type": "string"
      },
      "duration": {
+      "default": "5",
       "enum": [
        "4",
        "5",
@@ -13378,7 +13396,7 @@
    "output_kind": "video",
    "size": {
     "defaults": {
-     "duration": "auto"
+     "duration": "5"
     },
     "max": 15.0,
     "offered_tiers": null,

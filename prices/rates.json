@@ -417,13 +417,15 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": "auto"
+    "default": 5,
+    "default_why": "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)",
+    "fal_default": "auto"
    },
    "cost": {
     "unit_usd": 0.12
    },
    "defaults": {
-    "duration": "auto"
+    "duration": 5
    },
    "max": 20.0,
    "max_why": "fal's largest duration",
@@ -464,13 +466,15 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": "auto"
+    "default": 5,
+    "default_why": "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)",
+    "fal_default": "auto"
    },
    "cost": {
     "unit_usd": 0.06
    },
    "defaults": {
-    "duration": "auto"
+    "duration": 5
    },
    "max": 20.0,
    "max_why": "fal's largest duration",
@@ -553,13 +557,15 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": "auto"
+    "default": 5,
+    "default_why": "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)",
+    "fal_default": "auto"
    },
    "cost": {
     "unit_usd": 0.06
    },
    "defaults": {
-    "duration": "auto"
+    "duration": 5
    },
    "max": 20.0,
    "max_why": "fal's largest duration",
@@ -642,7 +648,9 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": "auto"
+    "default": 5,
+    "default_why": "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)",
+    "fal_default": "auto"
    },
    "cost": {
     "tier": {
@@ -654,7 +662,7 @@
     }
    },
    "defaults": {
-    "duration": "auto",
+    "duration": 5,
     "resolution": "720p"
    },
    "max": 10.0,
@@ -706,7 +714,9 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": "auto"
+    "default": 5,
+    "default_why": "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)",
+    "fal_default": "auto"
    },
    "cost": {
     "tier": {
@@ -718,7 +728,7 @@
     }
    },
    "defaults": {
-    "duration": "auto",
+    "duration": 5,
     "resolution": "720p"
    },
    "max": 20.0,
@@ -892,7 +902,9 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": "auto"
+    "default": 5,
+    "default_why": "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)",
+    "fal_default": "auto"
    },
    "cost": {
     "tier": {
@@ -904,7 +916,7 @@
     }
    },
    "defaults": {
-    "duration": "auto",
+    "duration": 5,
     "resolution": "720p"
    },
    "max": 20.0,
@@ -3098,7 +3110,9 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": "auto"
+    "default": 6,
+    "default_why": "fal's default is auto (no cost) and 5 s is not offered; 6 s, fal's shortest (LPA-819 v5)",
+    "fal_default": "auto"
    },
    "cost": {
     "tier": {
@@ -3112,7 +3126,7 @@
     }
    },
    "defaults": {
-    "duration": "auto",
+    "duration": 6,
     "resolution": "1080p"
    },
    "max": 20.0,
@@ -3144,7 +3158,9 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": "auto"
+    "default": 6,
+    "default_why": "fal's default is auto (no cost) and 5 s is not offered; 6 s, fal's shortest (LPA-819 v5)",
+    "fal_default": "auto"
    },
    "cost": {
     "tier": {
@@ -3156,7 +3172,7 @@
     }
    },
    "defaults": {
-    "duration": "auto",
+    "duration": 6,
     "resolution": "1080p"
    },
    "max": 10.0,
@@ -3179,7 +3195,9 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": "auto"
+    "default": 6,
+    "default_why": "fal's default is auto (no cost) and 5 s is not offered; 6 s, fal's shortest (LPA-819 v5)",
+    "fal_default": "auto"
    },
    "cost": {
     "tier": {
@@ -3193,7 +3211,7 @@
     }
    },
    "defaults": {
-    "duration": "auto",
+    "duration": 6,
     "resolution": "1080p"
    },
    "max": 20.0,
@@ -3225,7 +3243,9 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": "auto"
+    "default": 6,
+    "default_why": "fal's default is auto (no cost) and 5 s is not offered; 6 s, fal's shortest (LPA-819 v5)",
+    "fal_default": "auto"
    },
    "cost": {
     "tier": {
@@ -3237,7 +3257,7 @@
     }
    },
    "defaults": {
-    "duration": "auto",
+    "duration": 6,
     "resolution": "1080p"
    },
    "max": 10.0,
@@ -4804,7 +4824,9 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": "auto"
+    "default": "5",
+    "default_why": "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)",
+    "fal_default": "auto"
    },
    "cost": {
     "tier": {
@@ -4816,7 +4838,7 @@
     }
    },
    "defaults": {
-    "duration": "auto",
+    "duration": "5",
     "resolution": "720p"
    },
    "max": 19.0,
@@ -4901,7 +4923,9 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": "auto"
+    "default": "5",
+    "default_why": "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)",
+    "fal_default": "auto"
    },
    "cost": {
     "tier": {
@@ -4913,7 +4937,7 @@
     }
    },
    "defaults": {
-    "duration": "auto",
+    "duration": "5",
     "resolution": "720p"
    },
    "max": 19.0,
@@ -4977,7 +5001,9 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": "auto"
+    "default": "5",
+    "default_why": "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)",
+    "fal_default": "auto"
    },
    "cost": {
     "tier": {
@@ -4989,7 +5015,7 @@
     }
    },
    "defaults": {
-    "duration": "auto",
+    "duration": "5",
     "resolution": "720p"
    },
    "max": 19.0,
@@ -5060,13 +5086,15 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": "auto"
+    "default": "5",
+    "default_why": "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)",
+    "fal_default": "auto"
    },
    "cost": {
     "unit_usd": 0.3024
    },
    "defaults": {
-    "duration": "auto"
+    "duration": "5"
    },
    "max": 14.0,
    "max_why": "fal's largest duration; lowered from 15 so the biggest job fits one payment ($4.25, LPA-819 v5)",
@@ -5098,13 +5126,15 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": "auto"
+    "default": "5",
+    "default_why": "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)",
+    "fal_default": "auto"
    },
    "cost": {
     "unit_usd": 0.2419047619
    },
    "defaults": {
-    "duration": "auto"
+    "duration": "5"
    },
    "max": 15.0,
    "max_why": "fal's largest duration",
@@ -5136,13 +5166,15 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": "auto"
+    "default": "5",
+    "default_why": "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)",
+    "fal_default": "auto"
    },
    "cost": {
     "unit_usd": 0.1547047619
    },
    "defaults": {
-    "duration": "auto"
+    "duration": "5"
    },
    "max": 15.0,
    "max_why": "fal's largest duration",
@@ -5174,13 +5206,15 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": "auto"
+    "default": "5",
+    "default_why": "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)",
+    "fal_default": "auto"
    },
    "cost": {
     "unit_usd": 0.1512
    },
    "defaults": {
-    "duration": "auto"
+    "duration": "5"
    },
    "max": 15.0,
    "max_why": "fal's largest duration",
@@ -5225,13 +5259,15 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": "auto"
+    "default": "5",
+    "default_why": "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)",
+    "fal_default": "auto"
    },
    "cost": {
     "unit_usd": 0.1547047619
    },
    "defaults": {
-    "duration": "auto"
+    "duration": "5"
    },
    "max": 15.0,
    "max_why": "fal's largest duration",

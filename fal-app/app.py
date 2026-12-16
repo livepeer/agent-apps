@@ -1367,6 +1367,11 @@ def price_guard_refusal(meta: dict, payload: dict) -> dict | None:
     price = float(meta.get("price") or 0.0)
     try:
         args = build_input(payload, meta)
+        rule = size.get("rule") or {}
+        if isinstance(rule.get("param"), str) and "fal_default" in rule and rule["param"] not in args:
+            # This host sends no default (an LCC base app): fal renders its own default ("auto"), not the release's
+            # concrete default, so that is what is priced (LPA-819 v5).
+            args = {**args, rule["param"]: rule["fal_default"]}
         cost, quantity, reason = size_variants.request_cost(size, args, limits=False)
         if reason == size_variants.UNKNOWN and size_variants.needs_measuring(size, args):
             bound = size_variants.bound_cost(size, args)  # the longest input allowed: covered whatever its length

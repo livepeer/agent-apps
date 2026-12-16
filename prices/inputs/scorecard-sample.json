@@ -122,8 +122,7 @@
    "capability": "flux-3-draft-i2v",
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 5
+    "prompt": "A short sample request for the LPA-850 price scorecard."
    },
    "note": "sized (duration)"
   },
@@ -152,8 +151,7 @@
   {
    "capability": "flux-3-draft-t2v",
    "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 5
+    "prompt": "A short sample request for the LPA-850 price scorecard."
    },
    "note": "sized (duration)"
   },
@@ -182,8 +180,7 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "resolution": "720p",
-    "duration": 5
+    "resolution": "720p"
    },
    "note": "rated tier 720p"
   },
@@ -192,8 +189,7 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "resolution": "1080p",
-    "duration": 5
+    "resolution": "1080p"
    },
    "note": "rated tier 1080p"
   },
@@ -222,8 +218,7 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "resolution": "720p",
-    "duration": 5
+    "resolution": "720p"
    },
    "note": "rated tier 720p"
   },
@@ -232,8 +227,7 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "resolution": "1080p",
-    "duration": 5
+    "resolution": "1080p"
    },
    "note": "rated tier 1080p"
   },
@@ -321,8 +315,7 @@
    "capability": "flux-3-t2v",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "resolution": "720p",
-    "duration": 5
+    "resolution": "720p"
    },
    "note": "rated tier 720p"
   },
@@ -330,8 +323,7 @@
    "capability": "flux-3-t2v",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "resolution": "1080p",
-    "duration": 5
+    "resolution": "1080p"
    },
    "note": "rated tier 1080p"
   },
@@ -2377,8 +2369,7 @@
    "capability": "seedance-25-i2v",
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
-    "resolution": "480p",
-    "duration": "4"
+    "resolution": "480p"
    },
    "note": "rated tier 480p"
   },
@@ -2386,8 +2377,7 @@
    "capability": "seedance-25-i2v",
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
-    "resolution": "720p",
-    "duration": "4"
+    "resolution": "720p"
    },
    "note": "rated tier 720p"
   },
@@ -2439,16 +2429,14 @@
   {
    "capability": "seedance-25-ref2v",
    "params": {
-    "resolution": "480p",
-    "duration": "4"
+    "resolution": "480p"
    },
    "note": "rated tier 480p"
   },
   {
    "capability": "seedance-25-ref2v",
    "params": {
-    "resolution": "720p",
-    "duration": "4"
+    "resolution": "720p"
    },
    "note": "rated tier 720p"
   },
@@ -2472,8 +2460,7 @@
    "capability": "seedance-25-t2v",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "resolution": "480p",
-    "duration": "4"
+    "resolution": "480p"
    },
    "note": "rated tier 480p"
   },
@@ -2481,8 +2468,7 @@
    "capability": "seedance-25-t2v",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "resolution": "720p",
-    "duration": "4"
+    "resolution": "720p"
    },
    "note": "rated tier 720p"
   },
@@ -2517,8 +2503,7 @@
    "capability": "seedance-mini-i2v",
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": "4"
+    "prompt": "A short sample request for the LPA-850 price scorecard."
    },
    "note": "sized (duration)"
   },

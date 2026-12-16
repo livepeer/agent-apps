@@ -205,7 +205,7 @@ def test_an_enum_mixing_json_types_gives_no_type():
     # LPA-819 v5: the published schemas drop "auto", so the remaining lengths share one type.
     for cap in ("ltx-25-i2v-fast", "ltx-25-i2v-pro", "ltx-25-t2v-fast", "ltx-25-t2v-pro"):
         prop = SCHEMAS[cap]["input_schema"]["properties"]["duration"]
-        assert "auto" not in prop["enum"] and prop["type"] == "number" and "default" not in prop, cap
+        assert "auto" not in prop["enum"] and prop["type"] == "number" and prop["default"] == 6, cap  # fal's shortest
 
 
 def test_no_duration_offers_auto_or_a_length_above_the_max():
