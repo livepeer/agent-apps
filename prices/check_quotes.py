@@ -25,6 +25,25 @@ list from this release (LPA-850 PR 3), the SDK's tool prices come from its own c
 compared, but its tier still is.
 --offline prints the local costs only (no network), and still fails on a stale sample.
 
+Each offered answer carries these, all compared (within 1e-6 for the prices):
+  cost_usd   fal's cost of the job (request_cost / bound_cost), or a tool's listed (release) price.
+  charge_usd the price of `app`, the first app dispatch picks with every app advertised: the cheapest app of the
+             model's ladder (prices/size_variants.py ladder and covering) whose price covers cost_usd and that the
+             phase-1 check accepts; the top app when the size is unknown, or above max, or when none covers; the base
+             app when the model is not sized on the stack or has no ladder.
+  app        that app's id (storyboard/fal-<name>, or the capability name for a tool).
+  charge_expected_usd and app_max no longer exist (an SDK that still answers them fails the check).
+  A request whose size cannot be read (a duration left to fal, `auto`, or an input this script cannot measure and
+  the SDK cannot either) is OFFERED at the bound price (how: bound, the largest job allowed) on the top app; it is
+  not invalid_params. charge_usd may be below cost_usd (selling unchanged): that is not asserted, and the run
+  reports how many items are priced so, as information.
+  A tool's charge_usd is the price of the live SDK row (the host is paid what it advertises) while its cost_usd is
+  the release's listed price, so for a tool the charge may differ from this release: that is a warning
+  (--strict-listed: a failure), and app must be the tool's own name.
+--size-variants all|<a,b,c>|@file mirrors the stack's LR_SIZE_VARIANTS ("all" is the default): a model outside the
+list is not size-routed there, so it charges the base app. The staging run passes staging's list.
+An SDK that answers an offered item without charge_usd or app fails the check.
+
 --generate-sample writes the sample from the table: every rated tier of every tiered model, one item per rung of
 every laddered model (the largest request that rung covers), one item for every other sized model, every
 exception model, one ffmpeg tool, and the five negatives (tiers fal offers that the table does not rate).
@@ -49,6 +68,7 @@ TABLE = HERE / "size_variants.json"
 SAMPLE = HERE / "inputs" / "scorecard-sample.json"
 FAL_INPUT = HERE / "inputs" / "fal-input-schemas.json"
 MODELS = HERE.parent / "fal-app" / "models.json"
+SCHEMAS = HERE / "schemas.json"
 TOOLS = HERE.parent / "tool-app" / "capabilities.ffmpeg.json"
 TOLERANCE_USD = 1e-6
 UNPRICED_REASON = "unpriced"  # sdk-service /quote must answer offered: false with this reason
@@ -56,26 +76,73 @@ MAX_ITEMS = 50
 CATALOG_ARGS = ("default_args", "extra_args", "source_key", "source_is_list")
 
 
-def load_tables(table=TABLE, models=MODELS, tools=TOOLS) -> dict:
+def parse_size_variants(value: str | None):
+    """True ("all", the default) or the set of sized model names, as sdk-service reads LR_SIZE_VARIANTS: a comma list,
+    or @file holding names separated by commas or newlines."""
+    value = (value or "all").strip()
+    if value.startswith("@"):
+        value = pathlib.Path(value[1:]).read_text().replace("\n", ",")
+    if value.lower() in ("1", "true", "yes", "all"):
+        return True
+    return {c.strip() for c in value.split(",") if c.strip()}
+
+
+def load_tables(table=TABLE, models=MODELS, tools=TOOLS, size_variants=True, schemas=SCHEMAS) -> dict:
     load = lambda p: json.loads(pathlib.Path(p).read_text())  # noqa: E731
+    retired = {c: r.get("replacement") for c, r in load(schemas)["caps"].items() if r.get("status") == "retired"}
     listed = {cap: float(e.get("price") or 0.0) for cap, e in load(models)["models"].items()}
     for row in load(tools):
         if row.get("kind", "tool") == "tool":
             listed[row["name"]] = float(row.get("price_usd") or 0.0)
-    return {"sized": load(table)["models"], "listed": listed, "fal": set(load(models)["models"])}
+    sized = load(table)["models"]
+    if size_variants is not True and (unknown := sorted(set(size_variants) - set(sized))):
+        print(f"WARN --size-variants names no sized model, ignored: {', '.join(unknown)}", file=sys.stderr)
+    return {"sized": sized, "retired": retired, "listed": listed, "fal": set(load(models)["models"]), "size_variants": size_variants}
+
+
+def routed_app(cap: str, entry: dict, cost: float | None, above_max: bool, unknown: bool, raw: dict,
+               size_variants) -> tuple[str, float]:
+    """(app, its price): the app dispatch picks first when every app is advertised, as sdk-service `_quote_charge`
+    decides it: the base app when the model is not sized on the stack or its base app covers the job; else the first
+    covering app the phase-1 check accepts (the cheapest covering app; the top app for an unknown size or a job
+    above max or above the top). The ladder, covering and phase-1 check are size_variants.py's."""
+    prices = dict(sv.ladder(cap, entry))
+    base = f"storyboard/fal-{cap}"
+    base_only = (base, prices[cap])
+    if size_variants is not True and cap not in size_variants:
+        return base_only
+    ladder = sv.ladder(cap, entry)
+    if unknown or cost is None or above_max:
+        covering = ladder[-1:]
+    else:
+        covering = sv.covering(cap, entry, cost) or ladder[-1:]
+    if any(name == cap for name, _ in covering):
+        return base_only
+    variants = {v["name"]: v for v in sv.variants_of(cap, entry)}
+    apps = [(f"storyboard/fal-{name}", price) for name, price in covering
+            if sv.phase1_accepts(entry["size"], variants.get(name), raw)]
+    return apps[0] if apps else base_only
 
 
 def local_quote(item: dict, tables: dict) -> dict:
     """One /quote answer for `item`, worked out here: the same fields the SDK returns."""
     cap, params = item.get("capability"), item.get("params") or {}
     entry = tables["sized"].get(cap)
+    name = cap.strip() if isinstance(cap, str) else cap  # sdk-service looks a name up stripped
+    if name in (tables.get("retired") or {}):  # a retired cap is not sold: sdk-service /quote names its replacement
+        out = {"capability": cap, "offered": False, "reason": "retired"}
+        if isinstance(tables["retired"][name], str):  # no replacement key when the row names none
+            out["replacement"] = tables["retired"][name]
+        return out
     if entry is None or entry["size"].get("exception"):
         if cap not in tables["listed"]:
             return {"capability": cap, "offered": False, "reason": "unknown_capability"}
         if not tables["listed"][cap] > 0:  # a model or tool with no listed price is refused, never quoted at $0
             return {"capability": cap, "offered": False, "reason": UNPRICED_REASON}
-        return {"capability": cap, "offered": True, "cost_usd": tables["listed"][cap], "quantity": None,
-                "tier": None, "how": "listed"}
+        price = tables["listed"][cap]
+        app_name = f"storyboard/fal-{cap}" if cap in tables["fal"] else cap
+        return {"capability": cap, "offered": True, "cost_usd": price, "charge_usd": price,
+                "app": app_name, "quantity": None, "tier": None, "how": "listed"}
     if not isinstance(params, dict):
         return {"capability": cap, "offered": False, "reason": "invalid_params"}
     size = entry["size"]
@@ -83,20 +150,57 @@ def local_quote(item: dict, tables: dict) -> dict:
     raw = sv.fal_arguments(meta, params)
     args = sv.inject_defaults(size, raw)
     tier_param = ((size.get("cost") or {}).get("tier") or {}).get("param")
-    tier = args.get(tier_param) if tier_param else None
+    tier = quote_tier(size, args)
     names = sv.needs_measuring(size, args)
     cost, quantity, reason = sv.request_cost(size, args, None, limits=False)
     if reason == sv.UNPRICED:
         return {"capability": cap, "offered": False, "reason": "tier_unpriced"}
     how = "read"
-    if reason == sv.UNKNOWN and names:
+    above_max = False
+    unknown = False  # the size cannot be read: dispatch sends the job to the top app
+    if reason == sv.UNKNOWN and names:  # an input this script does not measure: the SDK bounds it when it cannot
         cost, quantity, reason, how = sv.bound_cost(size, args), size.get("max"), None, "bound"
         if cost is None:
             reason = sv.UNKNOWN
+    elif reason is None:
+        above_max = sv.request_cost(size, args, None)[2] == sv.ABOVE_MAX
     if reason is not None:
-        return {"capability": cap, "offered": False, "reason": "invalid_params", "detail": reason}
-    return {"capability": cap, "offered": True, "cost_usd": cost, "quantity": quantity,
-            "tier": None if tier is None else str(tier), "how": how}
+        # e.g. a duration left to fal ("auto"): offered at the largest job allowed, on the top app.
+        cost = sv.bound_cost(size, args)
+        if cost is None:
+            return {"capability": cap, "offered": False, "reason": "invalid_params", "detail": reason}
+        quantity, how, unknown = size.get("max"), "bound", True
+    app, charge = routed_app(cap, entry, cost, above_max, unknown, raw, tables.get("size_variants", True))
+    return {"capability": cap, "offered": True, "cost_usd": cost, "charge_usd": charge, "app": app,
+            "quantity": quantity, "tier": tier, "how": how}
+
+
+def quote_tier(size: dict, args: dict) -> str | None:
+    """The tier the SDK reports, mirroring sdk-service `_quote_tier`: None for a non-scalar value (a bool, a dict),
+    else the rates key it matches case-insensitively (`768P`, not `768p`), else the value as a string."""
+    tier = (size.get("cost") or {}).get("tier") or {}
+    param = tier.get("param")
+    if not param:
+        return None
+    value = args.get(param)
+    if isinstance(value, bool) or not isinstance(value, (str, int, float)):
+        return None
+    key = str(value).strip().lower()
+    return next((str(name) for name in tier.get("rates") or {} if str(name).strip().lower() == key), str(value))
+
+
+def _missing_charges(cap: str, remote: dict) -> list[str]:
+    """Failures for an offered answer whose charge or app is absent or unusable."""
+    out = []
+    value = remote.get("charge_usd")
+    if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(value) or not value > 0:
+        out.append(f"{cap}: the SDK answers an offered item without a usable charge_usd ({value!r})")
+    if not isinstance(remote.get("app"), str) or not remote["app"]:
+        out.append(f"{cap}: the SDK answers an offered item without app ({remote.get('app')!r})")
+    for field in ("charge_expected_usd", "app_max"):
+        if field in remote:
+            out.append(f"{cap}: the SDK still answers {field}, which the final /quote contract no longer has")
+    return out
 
 
 def compare(item: dict, local: dict, remote: dict | None, *, strict_listed: bool,
@@ -126,16 +230,27 @@ def compare(item: dict, local: dict, remote: dict | None, *, strict_listed: bool
             warnings.append(f"{cap}: measured, not comparable (the SDK measured the input, this script bounds it)")
             if remote.get("tier") != local.get("tier"):
                 failures.append(f"{cap}: the SDK reads tier {remote.get('tier')!r}, this release {local.get('tier')!r}")
+            # The charges and apps depend on the measured length: only their presence is checked.
+            failures.extend(_missing_charges(cap, remote))
             return failures, warnings
+        tool = local["how"] == "listed" and cap not in fal  # a tool: cost from the release, charge from the live row
         got = remote.get("cost_usd")
         if (not isinstance(got, (int, float)) or isinstance(got, bool) or not math.isfinite(got)
                 or not abs(got - local["cost_usd"]) <= TOLERANCE_USD):  # NaN and inf are never within tolerance
             message = (f"{cap}: the SDK quotes {got!r} ({remote.get('how')}), this release costs it "
                        f"${local['cost_usd']:.6f} ({local['how']})")
-            tool_listed = local["how"] == "listed" and cap not in fal
-            (warnings if tool_listed and not strict_listed else failures).append(message)
+            (warnings if tool and not strict_listed else failures).append(message)
         if remote.get("tier") != local.get("tier"):
             failures.append(f"{cap}: the SDK reads tier {remote.get('tier')!r}, this release {local.get('tier')!r}")
+        missing = _missing_charges(cap, remote)
+        failures.extend(missing)
+        if not missing:
+            if not abs(remote["charge_usd"] - local["charge_usd"]) <= TOLERANCE_USD:
+                message = (f"{cap}: the SDK says charge_usd ${remote['charge_usd']:.6f}, this release "
+                           f"${local['charge_usd']:.6f} (app {local['app']})")
+                (warnings if tool and not strict_listed else failures).append(message)
+            if remote["app"] != local["app"]:
+                failures.append(f"{cap}: the SDK says app {remote['app']!r}, this release {local['app']!r}")
     return failures, warnings
 
 
@@ -197,6 +312,9 @@ def _base_params(schema: dict) -> dict:
     return {name: _placeholder(name, fields.get(name) or {}) for name in schema.get("required") or []}
 
 
+CUSTOM_SIZE = {"width": 1024, "height": 768}
+
+
 def _tiers(entry: dict, schema: dict) -> list:
     tier = (entry["size"].get("cost") or {}).get("tier")
     if not tier:
@@ -255,9 +373,12 @@ def _rung_items(cap: str, entry: dict, schema: dict, base: dict) -> list[dict]:
     param, values = _quantities(entry, schema)
     ladder = sv.ladder(cap, entry)
     best: dict = {}
-    for tier in _tiers(entry, schema):
+    tiers = _tiers(entry, schema)
+    if tier_param and isinstance((size["cost"]["tier"]).get("custom"), (int, float)):
+        tiers = [*tiers, CUSTOM_SIZE]  # a custom size has its own rate, so its own rung (qwen-image-3: 2K)
+    for tier in tiers:
         for value in values:
-            params = {**base, param: value, **({tier_param: tier} if tier_param else {})}
+            params = {**base, **({param: value} if param else {}), **({tier_param: tier} if tier_param else {})}
             args = sv.inject_defaults(size, sv.fal_arguments(entry, params))
             cost, _, reason = sv.request_cost(size, args)
             if reason is not None:
@@ -273,8 +394,11 @@ def generate_sample(models=MODELS, table=TABLE, fal_input=FAL_INPUT) -> dict:
     load = lambda p: json.loads(pathlib.Path(p).read_text())  # noqa: E731
     sized, schemas = load(table)["models"], load(fal_input)["caps"]
     names = load(models)["models"]
+    retired = {c for c, r in load(SCHEMAS)["caps"].items() if r.get("status") == "retired"}
     items: list[dict] = []
     for cap in sorted(names):
+        if cap in retired:
+            continue  # not sold: no item (sdk-service answers retired and names the replacement)
         entry, schema = sized.get(cap), schemas.get(cap) or {}
         base = _base_params(schema)
         if entry is None or entry["size"].get("exception"):
@@ -291,9 +415,11 @@ def generate_sample(models=MODELS, table=TABLE, fal_input=FAL_INPUT) -> dict:
                 items.append({"capability": cap, "params": _complete(entry, schema, {**base, tier_param: tier}),
                               "note": f"rated tier {tier}"})
             if isinstance(size["cost"]["tier"].get("custom"), (int, float)):
-                custom = {"width": 1024, "height": 768}
-                items.append({"capability": cap, "params": _complete(entry, schema, {**base, tier_param: custom}),
+                items.append({"capability": cap, "params": _complete(entry, schema, {**base, tier_param: CUSTOM_SIZE}),
                               "note": "rated custom size"})
+            if isinstance(size["cost"]["tier"].get("absent"), (int, float)):
+                items.append({"capability": cap, "params": _complete(
+                    entry, schema, {k: v for k, v in base.items() if k != tier_param}), "note": "rated absent size"})
         if size.get("variants") and size["rule"]["kind"] != "input":
             items.extend(_rung_items(cap, entry, schema, base))
         elif not tier_param:
@@ -348,6 +474,8 @@ def run(sample: dict, tables: dict, remote: list[dict] | None, *, strict_listed:
     for message in failures:
         print(f"FAIL {message}", file=out)
     mode = "offline" if remote is None else "online"
+    below = sum(1 for item in items if (q := local_quote(item, tables))["offered"] and q["charge_usd"] < q["cost_usd"] - 1e-9)
+    print(f"info: {below} offered items have charge_usd below cost_usd (selling unchanged)", file=out)
     print(f"{mode}: {len(items)} items, {len(failures)} failed, {len(warnings)} warnings", file=out)
     return 1 if failures else 0
 
@@ -360,6 +488,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--strict-listed", action="store_true", help="fail, not warn, on a listed-price difference")
     parser.add_argument("--generate-sample", action="store_true", help="write the sample from the table")
     parser.add_argument("--check", action="store_true", help="with --generate-sample: fail if the sample is stale")
+    parser.add_argument("--size-variants", default="all", help="mirror the stack's LR_SIZE_VARIANTS: all (default), "
+                        "a comma list of sized models, or @file; a model outside it charges its base app")
     parser.add_argument("--bearer-env", help="name of an env var holding a bearer token for the SDK, if it needs one")
     args = parser.parse_args(argv)
     if args.generate_sample:
@@ -375,7 +505,7 @@ def main(argv: list[str] | None = None) -> int:
     if not args.offline and not args.sdk:
         parser.error("give --sdk <url>, or --offline")
     sample = json.loads(args.sample.read_text())
-    tables = load_tables()
+    tables = load_tables(size_variants=parse_size_variants(args.size_variants))
     remote = None
     if not args.offline:
         bearer = os.environ.get(args.bearer_env, "") if args.bearer_env else None

@@ -652,6 +652,7 @@
      },
      "num_images": {
       "default": 1,
+      "maximum": 1,
       "type": "number"
      },
      "num_inference_steps": {
@@ -3146,6 +3147,7 @@
      "image_url": {},
      "num_images": {
       "default": 1,
+      "maximum": 1,
       "type": "number"
      },
      "output_format": {
@@ -3330,13 +3332,14 @@
    },
    "modality": "vto",
    "output_kind": "image",
+   "replacement": "fashn-tryon",
    "size": {
     "defaults": {},
     "max": 1,
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "image"
   },
   "gemini-38-flash-lite-tts": {
@@ -3712,6 +3715,7 @@
      },
      "num_images": {
       "default": 1,
+      "maximum": 1,
       "type": "number"
      },
      "output_compression": {},
@@ -3800,6 +3804,7 @@
      "mask_url": {},
      "num_images": {
       "default": 1,
+      "maximum": 1,
       "type": "number"
      },
      "output_compression": {},
@@ -3881,6 +3886,7 @@
      },
      "num_images": {
       "default": 1,
+      "maximum": 1,
       "type": "number"
      },
      "output_format": {
@@ -3977,6 +3983,7 @@
      },
      "num_images": {
       "default": 1,
+      "maximum": 1,
       "type": "number"
      },
      "output_format": {
@@ -4071,6 +4078,7 @@
      },
      "num_images": {
       "default": 1,
+      "maximum": 1,
       "type": "number"
      },
      "output_format": {
@@ -4257,6 +4265,7 @@
      },
      "num_images": {
       "default": 1,
+      "maximum": 1,
       "type": "number"
      },
      "output_format": {
@@ -5792,6 +5801,7 @@
      },
      "num_images": {
       "default": 1,
+      "maximum": 1,
       "type": "number"
      },
      "prompt": {
@@ -5877,6 +5887,7 @@
      "mask_url": {},
      "num_images": {
       "default": 1,
+      "maximum": 1,
       "type": "number"
      },
      "prompt": {
@@ -6911,6 +6922,7 @@
      "image_url": {},
      "num_images": {
       "default": 1,
+      "maximum": 1,
       "type": "number"
      },
      "output_format": {
@@ -9416,6 +9428,7 @@
      },
      "num_images": {
       "default": 1,
+      "maximum": 1,
       "type": "number"
      },
      "output_format": {
@@ -10299,6 +10312,7 @@
      "max_output_tokens": {},
      "num_images": {
       "default": 1,
+      "maximum": 1,
       "type": "number"
      },
      "output_format": {
@@ -11233,6 +11247,7 @@
      },
      "num_images": {
       "default": 1,
+      "maximum": 1,
       "type": "number"
      },
      "output_format": {
@@ -11333,6 +11348,7 @@
      },
      "num_images": {
       "default": 1,
+      "maximum": 1,
       "type": "number"
      },
      "output_format": {
@@ -12901,6 +12917,7 @@
      },
      "num_images": {
       "default": 1,
+      "maximum": 1,
       "type": "number"
      },
      "output_format": {
@@ -13395,13 +13412,14 @@
    },
    "modality": "i3d",
    "output_kind": "3d",
+   "replacement": "meshy-v7-mv3d",
    "size": {
     "defaults": {},
     "max": 1,
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "mesh"
   },
   "tripo-p1-i3d": {

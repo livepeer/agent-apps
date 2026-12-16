@@ -149,6 +149,10 @@ def resolve_quantities(args: argparse.Namespace, schema: dict) -> list[str]:
     if args.default_quantity is None:
         default = ((schema.get("fields") or {}).get(choices[0] if choices else "", {}) or {}).get("default")
         args.default_quantity = _number(default) if _number(default) is not None else args.min_quantity
+    if choices and args.min_quantity < choices[1][0]:
+        errors.append(f"--min-quantity {args.min_quantity:g} is below the smallest {choices[0]} fal accepts "
+                      f"({choices[1][0]:g}): the base price would be too low; use {choices[1][0]:g} or more, "
+                      "or leave --min-quantity out to read it from the schema")
     if errors:
         return errors
     if args.default_quantity < args.min_quantity:

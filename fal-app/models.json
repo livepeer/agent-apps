@@ -311,7 +311,7 @@
       "model_id": "fal-ai/flux-2-trainer",
       "capacity": 1,
       "size": {
-        "exception": "no catalogue price: no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null"
+        "exception": "no catalogue price: fal's cost of one run ($6.40) is above MAX_APP_USD $4.25, the payment ceiling of one call (LPA-850 decision D2 (a)); not offered until the owner raises the ceiling or splits the run"
       }
     },
     "flux-3-draft-enhance": {
@@ -727,7 +727,7 @@
       "model_id": "fal-ai/flux-lora-portrait-trainer",
       "capacity": 0,
       "size": {
-        "exception": "no catalogue price: no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null"
+        "exception": "no catalogue price: fal's cost of one run ($6.00) is above MAX_APP_USD $4.25, the payment ceiling of one call (LPA-850 decision D2 (a)); not offered until the owner raises the ceiling or splits the run"
       }
     },
     "flux-pro": {
@@ -777,7 +777,7 @@
     "flux-vto": {
       "model_id": "fal-ai/flux-pro/v1/vto",
       "price": 0.037505,
-      "capacity": 2,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "fixed"
@@ -3190,7 +3190,7 @@
     },
     "qwen-image-3-edit": {
       "model_id": "alibaba/qwen-image-3/edit",
-      "price": 0.081,
+      "price": 0.04,
       "capacity": 12,
       "size": {
         "rule": {
@@ -3201,15 +3201,15 @@
           "tier": {
             "param": "image_size",
             "rates": {
-              "square_hd": 0.081,
-              "square": 0.081,
-              "portrait_4_3": 0.081,
-              "portrait_16_9": 0.081,
-              "landscape_4_3": 0.081,
-              "landscape_16_9": 0.081
+              "square_hd": 0.04,
+              "square": 0.04,
+              "portrait_4_3": 0.04,
+              "portrait_16_9": 0.04,
+              "landscape_4_3": 0.04,
+              "landscape_16_9": 0.04
             },
-            "custom": 0.1519047619,
-            "absent": 0.1519047619
+            "custom": 0.075,
+            "absent": 0.075
           }
         },
         "defaults": {
@@ -3218,7 +3218,12 @@
         "max": 1,
         "max_count": 1,
         "base_max": 1.0,
-        "variants": []
+        "variants": [
+          {
+            "label": "2k",
+            "price": 0.075
+          }
+        ]
       }
     },
     "qwen-image-3-t2i": {
@@ -3251,7 +3256,12 @@
         "max": 1,
         "max_count": 1,
         "base_max": 1.0,
-        "variants": []
+        "variants": [
+          {
+            "label": "2k",
+            "price": 0.075
+          }
+        ]
       }
     },
     "ray-32-i2v": {
@@ -3911,7 +3921,7 @@
     "tripo-mv3d": {
       "model_id": "tripo3d/h3.1/multiview-to-3d",
       "price": 0.3,
-      "capacity": 2,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "fixed"
@@ -4336,14 +4346,14 @@
       "model_id": "fal-ai/whisper",
       "capacity": 12,
       "size": {
-        "exception": "no catalogue price: no static-pricing.json row; creative v2 prices it by an ASR ceiling per audio second of the given input, which has no default (estimateCost returns null without audioSeconds)"
+        "exception": "no catalogue price: per-second network charge needs variant rungs; 250-app cap full"
       }
     },
     "wizper": {
       "model_id": "fal-ai/wizper",
       "capacity": 12,
       "size": {
-        "exception": "no catalogue price: no static-pricing.json row; creative v2 prices it by an ASR ceiling per audio second of the given input, which has no default (estimateCost returns null without audioSeconds)"
+        "exception": "no catalogue price: per-second network charge needs variant rungs; 250-app cap full"
       }
     },
     "kling-45-t2v": {

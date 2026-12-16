@@ -433,5 +433,4 @@ def test_a_fal_host_registers_at_most_250_apps():
     everything = fal_app.with_variants(fal_app._load_models(str(HERE / "models.json")), True)
     assert len(everything) <= br.MAX_APPS_PER_HOST
     assert len(everything) == len(ACTIVE) + sum(
-        len(e["size"].get("variants") or []) for cap, e in SIZED.items()
-        if cap in ACTIVE and not e["size"].get("exception"))
+        len(e["size"].get("variants") or []) for c, e in SIZED.items() if c in ACTIVE and not e["size"].get("exception"))

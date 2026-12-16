@@ -1491,13 +1491,13 @@
       "default_per_call_usd": 0.035
     },
     "qwen-image-3-edit": {
-      "per_call_usd": 0.081,
-      "cost_basis": "provider_published (assumption)",
-      "unit_usd": 0.081,
+      "per_call_usd": 0.04,
+      "cost_basis": "provider_published (verified on fal.ai/models/alibaba/qwen-image-3/edit 2026-12-16: $0.04 per generated image at 1K, $0.075 at 2K)",
+      "unit_usd": 0.04,
       "unit": "image",
       "min_quantity": 1,
       "default_quantity": 1,
-      "default_per_call_usd": 0.081
+      "default_per_call_usd": 0.04
     },
     "qwen-image-3-t2i": {
       "per_call_usd": 0.04,
@@ -2039,12 +2039,12 @@
     }
   },
   "unpriced": {
-    "flux-2-lora-training": "no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null",
-    "flux-portrait-lora-training": "no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null",
+    "flux-2-lora-training": "fal's cost of one run ($6.40) is above MAX_APP_USD $4.25, the payment ceiling of one call (LPA-850 decision D2 (a)); not offered until the owner raises the ceiling or splits the run",
+    "flux-portrait-lora-training": "fal's cost of one run ($6.00) is above MAX_APP_USD $4.25, the payment ceiling of one call (LPA-850 decision D2 (a)); not offered until the owner raises the ceiling or splits the run",
     "qwen-2512-lora-training": "no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null",
     "wan-22-i2v-lora-training": "no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null",
     "wan-22-t2v-lora-training": "no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null",
-    "whisper-word": "no static-pricing.json row; creative v2 prices it by an ASR ceiling per audio second of the given input, which has no default (estimateCost returns null without audioSeconds)",
-    "wizper": "no static-pricing.json row; creative v2 prices it by an ASR ceiling per audio second of the given input, which has no default (estimateCost returns null without audioSeconds)"
+    "whisper-word": "per-second network charge needs variant rungs; 250-app cap full",
+    "wizper": "per-second network charge needs variant rungs; 250-app cap full"
   }
 }

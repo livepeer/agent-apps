@@ -46,6 +46,14 @@ MODELS = REPO / "fal-app" / "models.json"
 TOOLS = REPO / "tool-app" / "capabilities.ffmpeg.json"
 CAPS = REPO / "caps.json"
 
+# Caps whose `num_images` the schema bounds, so a request for more is refused instead of run at a price below its
+# cost: the host bills per generated image and the table prices one (owner rule: never underpay hosts). Policy, not
+# fal's own bound (fal accepts up to 4).
+COUNT_BOUND = {cap: 1 for cap in (
+    "qwen-image-3-t2i", "qwen-image-3-edit", "cosmos-3-image", "flux-pro", "gpt-image", "gpt-image-edit",
+    "grok-image-2", "grok-image-2-edit", "grok-imagine-edit", "grok-imagine-quality", "ideogram-v45",
+    "ideogram-v45-edit", "kontext-edit", "mai-image-2.5", "nano-banana", "seedream-5-lite")}
+
 # What a cap is, from its caps.json row (LPA-855), published with its schema so the sdk-service lists it and the
 # agent reads it instead of guessing from the name. unit_kind is the billing unit of its cost row.
 # A tool's sdk-service row already says kind "tool" (its adapter), which the agent reads as a finishing step.
@@ -253,6 +261,12 @@ def build(models: dict, fal_input: dict, tool_input: dict, tools: list, custom: 
             props = (row.get("input_schema") or {}).get("properties") or {}
             if param != "image_size" and cap in custom and prices_custom_size(size, props.get("image_size")):
                 props["image_size"] = custom_size_property(props["image_size"], props["image_size"]["enum"], custom[cap])
+        bound = COUNT_BOUND.get(cap)
+        if bound is not None:
+            count = ((row.get("input_schema") or {}).get("properties") or {}).get("num_images")
+            if count is None:
+                raise SystemExit(f"{cap}: COUNT_BOUND names a cap whose schema has no num_images")
+            count["maximum"] = bound
         caps[cap] = row
     for tool in tools:
         name = tool["name"]

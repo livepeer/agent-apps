@@ -183,6 +183,20 @@
      null
     ]
    ],
+   "qwen-image-3-edit": [
+    [
+     1,
+     "custom",
+     "2k"
+    ]
+   ],
+   "qwen-image-3-t2i": [
+    [
+     1,
+     "custom",
+     "2k"
+    ]
+   ],
    "seedance-25-i2v": [
     [
      5,
@@ -4245,8 +4259,8 @@
   },
   "qwen-image-3-edit": {
    "unit": "image",
-   "basis": "provider_published (assumption)",
-   "catalogue_per_call_usd": 0.081,
+   "basis": "provider_published (verified on fal.ai/models/alibaba/qwen-image-3/edit 2026-12-16: $0.04 per generated image at 1K, $0.075 at 2K)",
+   "catalogue_per_call_usd": 0.04,
    "max_count": 1,
    "rule": {
     "kind": "count",
@@ -4256,15 +4270,15 @@
     "tier": {
      "param": "image_size",
      "rates": {
-      "square_hd": 0.081,
-      "square": 0.081,
-      "portrait_4_3": 0.081,
-      "portrait_16_9": 0.081,
-      "landscape_4_3": 0.081,
-      "landscape_16_9": 0.081
+      "square_hd": 0.04,
+      "square": 0.04,
+      "portrait_4_3": 0.04,
+      "portrait_16_9": 0.04,
+      "landscape_4_3": 0.04,
+      "landscape_16_9": 0.04
      },
-     "custom": 0.1519047619,
-     "absent": 0.1519047619
+     "custom": 0.075,
+     "absent": 0.075
     }
    },
    "defaults": {
@@ -4274,9 +4288,20 @@
    "max_why": "num_images above 1 has no traffic in 30 days; refused rather than priced at 2-4x for every job",
    "base": {
     "rule": "catalogue smallest call",
-    "price": 0.081
+    "price": 0.04
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "2k",
+     "quantity": 1.0,
+     "args": {
+      "image_size": {
+       "width": 1024,
+       "height": 1024
+      }
+     }
+    }
+   ]
   },
   "qwen-image-3-t2i": {
    "unit": "image",
@@ -4311,7 +4336,18 @@
     "rule": "catalogue smallest call",
     "price": 0.04
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "2k",
+     "quantity": 1.0,
+     "args": {
+      "image_size": {
+       "width": 1024,
+       "height": 1024
+      }
+     }
+    }
+   ]
   },
   "ray-32-i2v": {
    "unit": "second",
@@ -5729,9 +5765,9 @@
  },
  "exceptions": {
   "bria-video-bg-remove-rt": "input video_url is not a parameter in fal's schema",
-  "flux-2-lora-training": "no catalogue price: no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null",
+  "flux-2-lora-training": "no catalogue price: fal's cost of one run ($6.40) is above MAX_APP_USD $4.25, the payment ceiling of one call (LPA-850 decision D2 (a)); not offered until the owner raises the ceiling or splits the run",
   "flux-3-draft-enhance": "billed per second, but no duration, frame count or input decides the length",
-  "flux-portrait-lora-training": "no catalogue price: no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null",
+  "flux-portrait-lora-training": "no catalogue price: fal's cost of one run ($6.00) is above MAX_APP_USD $4.25, the payment ceiling of one call (LPA-850 decision D2 (a)); not offered until the owner raises the ceiling or splits the run",
   "gemini-image": "not in fal's schema snapshot, so its defaults cannot be checked",
   "gemini-text": "not in fal's schema snapshot, so its defaults cannot be checked",
   "marlin-video": "billed per 1000 tokens including the input video's tokens, which a request cannot bound",
@@ -5743,7 +5779,7 @@
   "wan-22-i2v-lora-training": "no catalogue price: no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null",
   "wan-22-t2v-lora-training": "no catalogue price: no static-pricing.json row (no verified cost basis in upstream-costs.ts), so estimateCost returns null",
   "wan-vace-outpaint": "fal's default resolution='auto' has no established rate",
-  "whisper-word": "no catalogue price: no static-pricing.json row; creative v2 prices it by an ASR ceiling per audio second of the given input, which has no default (estimateCost returns null without audioSeconds)",
-  "wizper": "no catalogue price: no static-pricing.json row; creative v2 prices it by an ASR ceiling per audio second of the given input, which has no default (estimateCost returns null without audioSeconds)"
+  "whisper-word": "no catalogue price: per-second network charge needs variant rungs; 250-app cap full",
+  "wizper": "no catalogue price: per-second network charge needs variant rungs; 250-app cap full"
  }
 }
