@@ -26,6 +26,19 @@ read-only and set `LR_MODELS_FILE` to its path inside the container. The path
 may also be passed with `--models`. Startup stops if an explicit catalog is
 missing, unreadable, or has invalid model entries.
 
+Registration: the app registers every catalog app through as few runners as the
+Node allows, each runner heartbeat carrying many apps (Node v1.0.7 or later), so a
+host is not limited by the Node's 256 runners. A runner carries at most 512 apps
+by default, which every multi-app Node accepts; set `LR_MAX_APPS_PER_RUNNER=1024`
+when the Node is v1.0.12 or later. A Node allows 1,024 apps in all. A runner the
+Node refuses (for example "app capacity reached") is retried every 30 s and logged.
+On shutdown (SIGTERM included) every runner is unregistered at once. The runners
+are recorded in `LR_RUNNER_STATE_FILE` (default `/tmp/livepeer-fal-app-runners.json`,
+mode 600), so a restart after a crash unregisters them first instead of being
+refused until the Node's heartbeat TTL expires. A Node older than v1.0.7 gets one
+runner per app: base apps first, then each model's cheapest size variants, up to
+240 apps; the rest are logged as not registered.
+
 Set capacities in `models.json`. Prices and size blocks in `models.json` are generated:
 edit the inputs under `../prices/inputs/` and run `prices/build_rates.py` and
 `prices/sync_prices.py` (see `prices/` for the cost function the image copies).

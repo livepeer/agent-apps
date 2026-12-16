@@ -8,13 +8,14 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends git \
     && rm -rf /var/lib/apt/lists/*
 
-# Gateway session-token caching and registration.stop_session work with Node v1.0.5.
+# Gateway session-token caching and registration.stop_session work with Node v1.0.5; many apps per runner
+# (register_apps / LiveRunnerAppGroup) needs Node v1.0.7+, and app.py falls back to one runner per app before that.
 COPY live-runner /src/live-runner
 RUN pip install --no-cache-dir /src/live-runner \
     "fal-client>=1.0.3,<2" \
-    "livepeer-gateway @ git+https://github.com/livepeer/livepeer-python-gateway@61061410ce760eee4e680f3447cc6982cae667d7"
+    "livepeer-gateway @ git+https://github.com/livepeer/livepeer-python-gateway@37514e796b2e7ed6d1c08d779bf5c2cc36c8d994"
 
-RUN python -c "import livepeer_live_runner.routes; from livepeer_gateway.live_runner import register_runner, LiveRunnerRegistration; assert callable(LiveRunnerRegistration.stop_session); from fal_client import submit_async"
+RUN python -c "import livepeer_live_runner.routes; from livepeer_gateway.live_runner import register_runner, LiveRunnerRegistration; assert callable(LiveRunnerRegistration.stop_session); from livepeer_gateway.live_runner_apps import LiveRunnerAppGroup, LiveRunnerAppsUnsupported; assert callable(LiveRunnerAppGroup.handle); from fal_client import submit_async"
 
 WORKDIR /app
 COPY fal-app/app.py ./
@@ -32,5 +33,6 @@ USER livepeer
 
 EXPOSE 8990
 
-# FAL_KEY, ORCH_SECRET and LR_PRICE_OVERRIDE come from the container environment.
+# FAL_KEY, ORCH_SECRET and LR_PRICE_OVERRIDE come from the container environment. The registered runners are
+# recorded in /tmp (LR_RUNNER_STATE_FILE) so a restart of the same container after a crash unregisters them.
 ENTRYPOINT ["python", "app.py", "--host=0.0.0.0"]

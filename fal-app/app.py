@@ -30,6 +30,8 @@ from livepeer_live_runner.sessions import Result, Sessions, cancel_quietly
 import size_variants
 
 APP_ID = "storyboard/fal-app"
+# What this process registered: `.group` (many apps per runner) or `.registrations` (one runner per app).
+REGISTRATION_KEY = web.AppKey("registration", object)
 # Per-model apps are advertised as storyboard/fal-<cap>, which is exactly what
 # lr_offerings.fal_app_for() builds SDK-side, so the offerings table needs no
 # per-deployment override once the catalog is in use.
@@ -513,6 +515,67 @@ async def register_missing(
             len(pending),
             f" (first error: {errors[0]})" if errors else "",
         )
+
+
+# livepeer/node keeps at most 256 runners per orchestrator (orchestrator/registry.go maxRunners), and the
+# orchestrator also hosts the ffmpeg and blender runners. On a node too old for multi-app heartbeats (before
+# v1.0.7) each app needs its own runner, so only this many apps, the most important first, are registered.
+LEGACY_MAX_RUNNERS = 240
+# Node v1.0.7-v1.0.11 accept 512 apps per runner heartbeat; v1.0.12+ accept 1,024 (LR_MAX_APPS_PER_RUNNER).
+MAX_APPS_PER_RUNNER = 512
+STATE_FILE_DEFAULT = "/tmp/livepeer-fal-app-runners.json"
+
+
+def registration_order(catalog: dict) -> list[str]:
+    """The catalog's app names, most important first (pure).
+
+    Base apps first, in catalog order: they serve every request size the base price covers. Then the size
+    variants rung by rung: every model's cheapest variant, then every model's second cheapest, and so on. When
+    an orchestrator cannot take every app (an old node, or the 1,024-app limit), the apps left out are the
+    priciest rungs, never a model's only app."""
+    bases = [name for name, meta in catalog.items() if not (isinstance(meta, dict) and meta.get("variant_of"))]
+    rungs: dict[str, list[str]] = {}
+    for name, meta in catalog.items():
+        if isinstance(meta, dict) and meta.get("variant_of"):
+            rungs.setdefault(str(meta["variant_of"]), []).append(name)
+    for names in rungs.values():
+        names.sort(key=lambda n: (float(catalog[n].get("price") or 0), n))
+    order = list(bases)
+    for depth in range(max((len(v) for v in rungs.values()), default=0)):
+        order.extend(names[depth] for _, names in sorted(rungs.items()) if depth < len(names))
+    return order
+
+
+def _env_int(name: str, default: int, minimum: int, maximum: int) -> int:
+    raw = os.getenv(name, "").strip()
+    if not raw:
+        return default
+    try:
+        value = int(raw)
+    except ValueError:
+        raise SystemExit(f"{name} must be an integer, got {raw!r}") from None
+    if not minimum <= value <= maximum:
+        raise SystemExit(f"{name} must be between {minimum} and {maximum}, got {value}")
+    return value
+
+
+async def retry_pending_apps(group, *, delay: float = RETRY_DELAY_S,
+                             sleep: Callable[[float], Awaitable[None]] = asyncio.sleep) -> None:
+    """Try the group's refused runners again every `delay` seconds until every app is registered.
+
+    One line per round: how many apps are still missing and the orchestrator's first refusal."""
+    rounds = 0
+    while group.pending:
+        rounds += 1
+        await sleep(delay)
+        try:
+            still = await group.retry_pending()
+        except Exception as exc:  # noqa: BLE001 - try again next round
+            log.warning("registration retry %d failed: %s", rounds, exc)
+            continue
+        first = next(iter(group.last_errors.values()), "")
+        log.info("registration retry %d: %d apps still missing%s", rounds, len(still),
+                 f" (orchestrator said: {first})" if still and first else "")
 
 
 def is_trainer(model_id: str) -> bool:
@@ -1445,13 +1508,25 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--price", type=float, default=float(os.getenv("LR_PRICE", "0")))
     p.add_argument("--capacity", type=int, default=int(os.getenv("LR_CAPACITY", "4")))
     p.add_argument("--models", default=os.getenv("LR_MODELS_FILE"))
+    # The runners this process registered, so a restart after a crash can unregister them at once.
+    p.add_argument("--state-file", default=os.getenv("LR_RUNNER_STATE_FILE", STATE_FILE_DEFAULT))
     args = p.parse_args()
     if not args.orchSecret or not args.orchSecret.strip():
         p.error("set ORCH_SECRET or pass --orchSecret")
     return args
 
 
-def create_app(args, catalog, override=None, *, lease_s=LEASE_S, register_runner=None):
+def create_app(args, catalog, override=None, *, lease_s=LEASE_S, register_runner=None, app_group=None):
+    """The runner app. Its apps are registered at startup and unregistered at shutdown.
+
+    The catalog's apps are registered through as few runners as the orchestrator allows, each runner carrying
+    many apps (livepeer/node v1.0.7+), so a host is not limited to the node's 256 runners. A node older than
+    that gets one runner per app, the most important apps first (LEGACY_MAX_RUNNERS).
+
+    Tests inject `app_group(specs)` (a group double), or `register_runner` alone to select one runner per app.
+    """
+    one_per_app = register_runner is not None and app_group is None
+    max_apps_per_runner = _env_int("LR_MAX_APPS_PER_RUNNER", MAX_APPS_PER_RUNNER, 1, 1024)
     if register_runner is None:
         from livepeer_gateway.live_runner import register_runner
 
@@ -1467,8 +1542,11 @@ def create_app(args, catalog, override=None, *, lease_s=LEASE_S, register_runner
     if override is not None:
         log.warning("LR_PRICE_OVERRIDE set: every capability is advertised at %s USD", override)
 
+    def _app_id(name):
+        return f"{APP_PREFIX}{name}" if name else APP_ID
+
     async def _register(name, meta):
-        app_id = f"{APP_PREFIX}{name}" if name else APP_ID
+        app_id = _app_id(name)
         reg = None
         reg = await register_runner(  # Livepeer: 1
             args.orchestrator,
@@ -1487,16 +1565,46 @@ def create_app(args, catalog, override=None, *, lease_s=LEASE_S, register_runner
 
     registrations = []
     registration_retry = None
+    group = None
+    registered = argparse.Namespace(group=None, registrations=registrations)
 
-    async def _on_startup(app: web.Application) -> None:
+    def _new_group(specs):
+        if app_group is not None:
+            return app_group(specs)
+        from livepeer_gateway.live_runner_apps import LiveRunnerAppGroup
+
+        return LiveRunnerAppGroup(
+            orchestrator_url=args.orchestrator,
+            secret=args.orchSecret,
+            apps=specs,
+            max_apps_per_runner=max_apps_per_runner,
+            state_path=getattr(args, "state_file", None) or None,
+        )
+
+    def _specs(names):
+        from livepeer_gateway.live_runner import LiveRunnerPriceInfo
+        from livepeer_gateway.live_runner_apps import LiveRunnerApp
+
+        specs = []
+        for name in names:
+            app_id = _app_id(name)
+            meta = catalog[name]
+            specs.append(LiveRunnerApp(
+                app=app_id,
+                runner_url=args.runner_url,
+                # per-call fixed price, matching echo-app/runners-offchain.json
+                price_info=LiveRunnerPriceInfo(effective_price(meta, args.price, override), "usd", "fixed"),
+                mode="persistent",
+                capacity=effective_capacity(name, meta, args.capacity, capacity),
+                # A reserve event can arrive while the group is still registering; the handle exists by then.
+                **sessions.standalone_callbacks(app_id, lambda app_id=app_id: group.handle(app_id)),
+            ))
+        return specs
+
+    async def _register_one_per_app(names) -> None:
+        """One runner per app (node older than v1.0.7, or a test's register_runner)."""
         nonlocal registration_retry
-        if not catalog:
-            # No catalog: retain the shared app name and default price/capacity.
-            reg = await _register(None, {})
-            registrations.append(reg)
-            log.info("registered runner_id=%s app=%s (shared, no catalog)", reg.runner_id, APP_ID)
-            return
-        # Bounded concurrency: 170 sequential registrations is minutes of startup,
+        # Bounded concurrency: hundreds of sequential registrations is minutes of startup,
         # and an unbounded gather stampedes the orchestrator.
         sem = asyncio.Semaphore(8)
 
@@ -1508,26 +1616,75 @@ def create_app(args, catalog, override=None, *, lease_s=LEASE_S, register_runner
                     log.warning("register failed for %s: %s", n, exc)
                     return n, None
 
-        results = await asyncio.gather(*(_guarded(n, m) for n, m in catalog.items()))
+        results = await asyncio.gather(*(_guarded(n, catalog[n]) for n in names))
         ok = [(n, r) for n, r in results if r is not None]
         registrations.extend(r for _, r in ok)
-        log.info("registered %d/%d per-model apps (prefix %s)", len(ok), len(catalog), APP_PREFIX)
+        log.info("registered %d/%d per-model apps, one runner each (prefix %s)", len(ok), len(names), APP_PREFIX)
         missing = {n: catalog[n] for n, r in results if r is None}
         if missing:
             log.warning("%d apps were refused; retrying every %ss", len(missing), RETRY_DELAY_S)
             registration_retry = asyncio.create_task(register_missing(missing, _register, registrations))
+
+    async def _on_startup(app: web.Application) -> None:
+        nonlocal registration_retry, group
+        if not catalog:
+            # No catalog: retain the shared app name and default price/capacity.
+            reg = await _register(None, {})
+            registrations.append(reg)
+            log.info("registered runner_id=%s app=%s (shared, no catalog)", reg.runner_id, APP_ID)
+            return
+        order = registration_order(catalog)
+        if one_per_app:
+            await _register_one_per_app(order)
+            return
+        from livepeer_gateway.live_runner_apps import LiveRunnerAppsUnsupported
+
+        group = _new_group(_specs(order))
+        registered.group = group
+        try:
+            await group.start()
+        except LiveRunnerAppsUnsupported as exc:
+            group = registered.group = None
+            kept, dropped = order[:LEGACY_MAX_RUNNERS], order[LEGACY_MAX_RUNNERS:]
+            log.error("orchestrator does not take multi-app runners (%s); registering one runner per app", exc)
+            if dropped:
+                log.error(
+                    "only the %d most important of %d apps fit the node's 256-runner limit; NOT registered: %d "
+                    "(first %s). Upgrade the node to v1.0.7+ to serve every app.",
+                    len(kept), len(order), len(dropped), ", ".join(dropped[:5]),
+                )
+            await _register_one_per_app(kept)
+            return
+        log.info(
+            "registered %d/%d apps in %d runners (prefix %s; heartbeat bytes %s)",
+            len(order) - len(group.pending), len(order), len(group.runners), APP_PREFIX,
+            ", ".join(str(r.last_body_bytes) for r in group.runners) or "-",
+        )
+        if group.pending:
+            first = next(iter(group.last_errors.values()), "")
+            log.warning(
+                "%d apps were refused by the orchestrator (%s); retrying every %ss",
+                len(group.pending), first or "no reason given", RETRY_DELAY_S,
+            )
+            registration_retry = asyncio.create_task(retry_pending_apps(group))
 
     async def _on_shutdown(app: web.Application) -> None:
         await cancel_quietly(registration_retry)
         await sessions.close()
 
     async def _on_cleanup(app: web.Application) -> None:
+        # Unregister at once (SIGTERM included: aiohttp's run_app turns it into this cleanup), so the next
+        # process's apps are not refused "app capacity reached" while these wait for the heartbeat TTL.
+        if group is not None:
+            with suppress(Exception):
+                await group.close()  # Livepeer: 2
         for reg in registrations:
             with suppress(Exception):
                 await reg.close()  # Livepeer: 2
 
     app = web.Application()
     app[SESSIONS_KEY] = sessions
+    app[REGISTRATION_KEY] = registered
     add_fal_routes(app, sessions)
     app.router.add_get("/health", _handle_health)
     app.on_startup.append(_on_startup)
