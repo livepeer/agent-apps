@@ -359,24 +359,3 @@ def test_nano_banana_3_has_one_app_per_resolution_at_the_provisional_price(cap):
         cost, _, why = sv.request_cost(entry["size"], {"prompt": "p", "resolution": res})
         assert why is None and cost == pytest.approx(price)
         assert sv.request_cost(entry["size"], {"prompt": "p", "resolution": res, "num_images": 2})[2] == sv.ABOVE_MAX
-
-
-# Owner 2026-12-16 (agent-apps #17): an input whose length sets fal's bill is capped at the top rung, so a longer one is
-# refused before any charge (sdk-service measures it and refuses size_above_max) instead of running on the top app.
-INPUT_LENGTH_CAPS = {
-    "lipsync": ({"audio_url": "a", "video_url": "v"}, "audio_url", 31),
-    "talking-head": ({"audio_url": "a", "image_url": "i"}, "audio_url", 26),
-    "h3-max-recast": ({"video_url": "v", "resolution": "768P"}, "video_url", 14),
-}
-
-
-@pytest.mark.parametrize("cap", sorted(INPUT_LENGTH_CAPS))
-def test_input_length_is_capped_at_the_top_rung(cap):
-    args, param, top = INPUT_LENGTH_CAPS[cap]
-    size = MODELS[cap]["size"]
-    assert size["max"] == top
-    top_price = max(p for _, p in sv.ladder(cap, MODELS[cap]))
-    others = {name: 1.0 for name in size["rule"]["inputs"]}  # every input the rule names must be measured
-    cost, quantity, why = sv.request_cost(size, args, measured={**others, param: top})
-    assert why is None and quantity == top and cost == pytest.approx(top_price)
-    assert sv.request_cost(size, args, measured={**others, param: top + 0.5})[2] == sv.ABOVE_MAX

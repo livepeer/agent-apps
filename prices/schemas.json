@@ -4834,7 +4834,7 @@
     "defaults": {
      "resolution": "1080P"
     },
-    "max": 14,
+    "max": 15,
     "offered_tiers": [
      "768P",
      "1080P"
@@ -7718,7 +7718,7 @@
    "output_kind": "video",
    "size": {
     "defaults": {},
-    "max": 31,
+    "max": 60,
     "offered_tiers": null,
     "tier_param": null
    },
@@ -13711,7 +13711,7 @@
    "output_kind": "video",
    "size": {
     "defaults": {},
-    "max": 26,
+    "max": 60,
     "offered_tiers": null,
     "tier_param": null
    },
