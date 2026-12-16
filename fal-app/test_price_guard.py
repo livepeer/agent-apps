@@ -459,6 +459,88 @@ def drip_server(monkeypatch):
     srv.close()
 
 
+@pytest.fixture
+def tls_drip_server(monkeypatch, tmp_path):
+    """drip_server over TLS: a self-signed certificate the probe is told to trust (fal_app._PROBE_SSL_CONTEXT); the
+    handshake completes at once, then the response headers drip one byte every 0.2 s. Yields its https URL."""
+    import ssl
+    import subprocess
+
+    import net_guard
+
+    key, cert = tmp_path / "k.pem", tmp_path / "c.pem"
+    subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1", "-subj", "/CN=localhost",
+                    "-addext", "subjectAltName=IP:127.0.0.1", "-keyout", str(key), "-out", str(cert)],
+                   check=True, capture_output=True)
+    server_ctx = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
+    server_ctx.load_cert_chain(cert, key)
+    monkeypatch.setattr(fal_app, "_PROBE_SSL_CONTEXT", ssl.create_default_context(cafile=str(cert)))
+    monkeypatch.setattr(net_guard, "check_public_http_url", lambda url, resolve=None: None)
+    srv = socket.socket()
+    srv.bind(("127.0.0.1", 0))
+    srv.listen(8)
+    srv.settimeout(0.2)
+    stop = threading.Event()
+
+    def drip(conn):
+        try:
+            tls = server_ctx.wrap_socket(conn, server_side=True)
+            tls.recv(4096)
+            for ch in b"HTTP/1.1 206 OK\r\nX-Pad: " + b"a" * 200:
+                if stop.is_set():
+                    break
+                tls.send(bytes([ch]))
+                time.sleep(0.2)
+        except OSError:
+            pass
+        finally:
+            conn.close()
+
+    def serve():
+        while not stop.is_set():
+            try:
+                conn, _ = srv.accept()
+            except OSError:
+                continue
+            threading.Thread(target=drip, args=(conn,), daemon=True).start()
+
+    threading.Thread(target=serve, daemon=True).start()
+    yield f"https://127.0.0.1:{srv.getsockname()[1]}/v.mp4"
+    stop.set()
+    srv.close()
+
+
+def test_a_dripping_https_server_frees_the_probe_thread_at_the_deadline(tls_drip_server):
+    """The deadline also ends an https probe: the TLS wrap detaches the socket the probe tracked, so the deadline
+    keeps a duplicate of it (ProbeDeadline.track) and shuts that (review of 151e7f9)."""
+    started = time.monotonic()
+    assert fal_app.measure_inputs({"video_url": tls_drip_server}, ["video_url"], "seconds", started + 0.6) == {}
+    assert time.monotonic() - started < 1.5
+
+
+@pytest.mark.asyncio
+async def test_a_probe_cancelled_before_it_runs_gives_its_slot_back(monkeypatch):
+    """A work item cancelled while still queued never runs _measure_in_slot; its slot comes back anyway."""
+    import concurrent.futures
+
+    class Queued(concurrent.futures.Future):
+        pass
+
+    class Pool:
+        def submit(self, *a, **k):
+            work = Queued()
+            work.cancel()  # still queued: cancel() succeeds and the done callbacks run
+            return work
+
+    free_before = fal_app._GUARD_PROBE_SLOTS._value
+    monkeypatch.setattr(fal_app, "_guard_probe_pool", lambda: Pool())
+    try:
+        await fal_app.guard_measure(_at(EDIT, 0.40), _edit("https://example.com/v.mp4"), budget_s=0.5)
+    except BaseException:  # noqa: BLE001 - a cancelled future may surface as CancelledError; the slot is what matters
+        pass
+    assert fal_app._GUARD_PROBE_SLOTS._value == free_before
+
+
 def test_a_dripping_server_frees_the_probe_thread_at_the_deadline(drip_server):
     """urllib's timeout bounds each recv, not the request: the deadline shuts the socket, so the thread is back at
     once (the dripped headers alone would take 40 s)."""

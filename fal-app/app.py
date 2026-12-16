@@ -1390,11 +1390,22 @@ class ProbeDeadline:
             _shut(sock)
 
     def track(self, sock) -> None:
+        """Shut `sock` at the deadline. A duplicate of its descriptor is kept too: an https connection's TLS wrap
+        detaches `sock` itself (its fileno becomes -1), and shutdown() on the duplicate still ends the connection, so a
+        blocked TLS handshake or read returns at the deadline as a plain one does."""
+        try:
+            dup = sock.dup()
+        except OSError:
+            dup = None
         with self._lock:
             if not self.expired:
                 self._socks.add(sock)
+                if dup is not None:
+                    self._socks.add(dup)
                 return
         _shut(sock)
+        if dup is not None:
+            _shut(dup)
         raise TimeoutError("guard probe budget spent")
 
     def resolve(self, host, port, *args, **kwargs):
@@ -1466,6 +1477,9 @@ def _probe_connection(base, deadline: ProbeDeadline):
     return Connection
 
 
+_PROBE_SSL_CONTEXT = None  # tests only: a context trusting a local certificate; None = the default verifying one
+
+
 def _probe_opener(deadline: ProbeDeadline):
     import http.client
     import urllib.request
@@ -1484,7 +1498,8 @@ def _probe_opener(deadline: ProbeDeadline):
 
     class HTTPS(urllib.request.HTTPSHandler):
         def https_open(self, req):
-            return self.do_open(_probe_connection(http.client.HTTPSConnection, deadline), req, context=self._context)
+            return self.do_open(_probe_connection(http.client.HTTPSConnection, deadline), req,
+                                context=_PROBE_SSL_CONTEXT or self._context)
 
     return urllib.request.build_opener(Redirect, HTTP, HTTPS)
 
@@ -1576,10 +1591,13 @@ async def guard_measure(meta: dict, payload: dict, budget_s: float | None = None
     loop = asyncio.get_running_loop()
     stop_at = time.monotonic() + budget
     try:
-        future = loop.run_in_executor(_guard_probe_pool(), _measure_in_slot, args, names, unit, stop_at)
+        work = _guard_probe_pool().submit(_measure_in_slot, args, names, unit, stop_at)
     except BaseException:
         _GUARD_PROBE_SLOTS.release()
         raise
+    # A work item cancelled before a thread picked it up never runs _measure_in_slot: give its slot back here.
+    work.add_done_callback(lambda done: done.cancelled() and _GUARD_PROBE_SLOTS.release())
+    future = asyncio.wrap_future(work, loop=loop)
     try:
         return await asyncio.wait_for(future, timeout=budget + GUARD_PROBE_GRACE_S)
     except asyncio.TimeoutError:
