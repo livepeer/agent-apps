@@ -54,6 +54,9 @@ def main():
         # The cost function lives in prices/ (LPA-850); size_variants imports size_phase1 for phase-1 names.
         "size_variants.py": repo / "prices/size_variants.py",
         "size_phase1.py": repo / "prices/size_phase1.py",
+        # The price guard's input-length reader and its SSRF guard (LPA-819 S37): fal_app imports them.
+        "media_probe.py": repo / "fal-app/media_probe.py",
+        "net_guard.py": repo / "fal-app/net_guard.py",
         "tools.json": args.tools,
     })
     for dest, package, source_dir in (

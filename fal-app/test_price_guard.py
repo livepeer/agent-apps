@@ -137,8 +137,9 @@ def test_refuse_mode_refuses_an_unrated_tier(refuse):
 
 
 def test_an_input_length_job_runs_only_where_the_price_covers_the_longest_input(refuse):
-    """fal-app cannot measure an input file: a job sized by one runs only on an app whose price covers the longest
-    input allowed (the model's top app), and is refused `size_unknown` elsewhere."""
+    """An input file whose length was not measured (no probe, or the probe could not read it): a job sized by one
+    runs only on an app whose price covers the longest input allowed (the model's top app), and is refused
+    `size_unknown` elsewhere."""
     cap = "lipsync"
     payload = {"model_id": MODELS[cap]["model_id"], "video_url": "https://x/v.mp4", "audio_url": "https://x/a.mp3"}
     body = fal_app.size_check(_at(cap, MODELS[cap]["price"]), payload)
@@ -227,5 +228,180 @@ async def test_over_http_an_lcc_base_app_refuses_before_fal(monkeypatch):
         resp = await client.post("/generate", json={"model_id": MODELS[cap]["model_id"], "text": "x" * 2000})
         assert resp.status == 413 and (await resp.json())["code"] == "size_above_price"
         assert provider.calls == 0
+    finally:
+        await client.close()
+
+
+# --- LPA-819 S37: the guard measures an input file's length itself ---------------------------------------------------
+# Staging 2026-12-16: happywan-edit 480p with a 3.04 s source (6.084 billed seconds, $0.3042) was routed by
+# sdk-service to happywan-edit--1080p2s ($0.40), the cheapest covering app; the guard could not measure the source
+# and refused it `size_unknown` everywhere but the top app, so the job ended paid_no_work.
+
+import hashlib  # noqa: E402
+import struct  # noqa: E402
+
+import media_probe  # noqa: E402
+
+# media_probe.py and net_guard.py are byte-identical copies of livepeer/simple-infra
+# agent-fleet/images/sdk-service/{media_probe,net_guard}.py at 142c8eb1: the guard reads a length exactly as
+# sdk-service routes by it. Change them there first, then copy them here with the new hashes.
+PROBE_COPIES = {
+    "media_probe.py": "f6cdfce4aeb29a7e6d8be024812707959b139ecabe02b654c024df0d675962ef",
+    "net_guard.py": "89efbe3df310bffae5a9139c9dd27900d642e1984426fd0b422251013a669870",
+}
+EDIT = "happywan-edit"
+SOURCE = "https://storage.googleapis.com/b/source.mp4?sig=x"
+SOURCE_S = 73 / 24  # 3.0417 s, the staging source (a 3 s happywan-t2v take)
+
+
+def _mp4(seconds: float, timescale: int = 24000) -> bytes:
+    def box(kind: bytes, body: bytes) -> bytes:
+        return struct.pack(">I4s", 8 + len(body), kind) + body
+
+    mvhd = b"\0" * 12 + struct.pack(">II", timescale, round(seconds * timescale)) + b"\0" * 80
+    return box(b"ftyp", b"isom\0\0\0\0isom") + box(b"moov", box(b"mvhd", mvhd))
+
+
+@pytest.fixture
+def served(monkeypatch):
+    """media_probe reads `files` ({url: bytes}) instead of the network; any other URL fails as unreachable."""
+    files: dict = {}
+    reads: list = []
+
+    def fetch_range(url, start, length, timeout=10.0):
+        reads.append(url)
+        if url not in files:
+            raise OSError("unreachable")
+        data = files[url]
+        return data[start:start + length], len(data)
+
+    monkeypatch.setattr(media_probe, "fetch_range", fetch_range)
+    return files, reads
+
+
+def _edit(url: str = SOURCE) -> dict:
+    return {"model_id": MODELS[EDIT]["model_id"], "prompt": "p", "video_url": url, "resolution": "480p"}
+
+
+def test_the_probe_files_are_sdk_services_copies():
+    for name, digest in PROBE_COPIES.items():
+        assert hashlib.sha256((HERE / name).read_bytes()).hexdigest() == digest, name
+    dockerfile = (HERE / "Dockerfile").read_text()
+    assert "COPY fal-app/media_probe.py fal-app/net_guard.py ./" in dockerfile
+    prepare = (HERE.parent / "runtime-app" / "prepare.py").read_text()
+    assert '"media_probe.py": repo / "fal-app/media_probe.py"' in prepare
+    assert '"net_guard.py": repo / "fal-app/net_guard.py"' in prepare
+
+
+def test_s37_a_measured_source_runs_on_the_cheapest_covering_app(refuse):
+    """The staging job: 3.04 s source + 3.04 s edit = 6.08 billed seconds at 480p, $0.304; the $0.40 app covers it."""
+    meta = _at(EDIT, 0.40)
+    cost, quantity, reason = sv.request_cost(MODELS[EDIT]["size"], sv.fal_arguments(MODELS[EDIT], _edit()),
+                                             {"video_url": SOURCE_S}, limits=False)
+    assert reason is None and quantity == pytest.approx(2 * SOURCE_S) and cost == pytest.approx(0.3042, abs=1e-4)
+    assert fal_app.size_check(meta, _edit())["code"] == "size_unknown"  # unmeasured: the staging refusal
+    assert fal_app.size_check(meta, _edit(), {"video_url": (SOURCE, SOURCE_S)}) is None
+
+
+def test_a_measured_source_above_the_price_is_refused_size_above_price(refuse):
+    body = fal_app.size_check(_at(EDIT, 0.40), _edit(), {"video_url": (SOURCE, 5.0)})  # 10 s billed: $0.50
+    assert body["code"] == "size_above_price" and body["cost"] == pytest.approx(0.50)
+    assert body["quantity"] == pytest.approx(10.0)
+
+
+def test_a_length_read_from_another_url_never_sizes_the_job(refuse):
+    measured = {"video_url": ("https://storage.googleapis.com/b/short.mp4", 1.0)}
+    assert fal_app.size_check(_at(EDIT, 0.40), _edit(), measured)["code"] == "size_unknown"
+
+
+def test_every_input_must_be_measured(refuse):
+    """lipsync bills the longer of video and audio: one measured input is not enough."""
+    cap = "lipsync"
+    payload = {"model_id": MODELS[cap]["model_id"], "video_url": "https://x/v.mp4", "audio_url": "https://x/a.mp3"}
+    meta = _at(cap, 0.40)  # covers 3 s
+    assert fal_app.size_check(meta, payload, {"video_url": ("https://x/v.mp4", 2.0)})["code"] == "size_unknown"
+    both = {"video_url": ("https://x/v.mp4", 2.0), "audio_url": ("https://x/a.mp3", 2.9)}
+    assert fal_app.size_check(meta, payload, both) is None
+    longer = {"video_url": ("https://x/v.mp4", 2.0), "audio_url": ("https://x/a.mp3", 3.5)}
+    assert fal_app.size_check(meta, payload, longer)["code"] == "size_above_price"
+
+
+def test_log_mode_ignores_measured_lengths(monkeypatch):
+    monkeypatch.delenv("FAL_PRICE_GUARD", raising=False)
+    assert fal_app.size_check(_at(EDIT, 0.40), _edit(), {"video_url": (SOURCE, 14.0)}) is None
+
+
+@pytest.mark.asyncio
+async def test_guard_measure_reads_the_header_with_sdk_services_reader(served):
+    files, reads = served
+    files[SOURCE] = _mp4(SOURCE_S)
+    measured = await fal_app.guard_measure(_at(EDIT, 0.40), _edit(), budget_s=2.0)
+    assert measured == {"video_url": (SOURCE, pytest.approx(SOURCE_S))} and reads == [SOURCE]
+
+
+@pytest.mark.asyncio
+async def test_guard_measure_leaves_out_what_it_cannot_read(served):
+    files, _ = served
+    files[SOURCE] = b"not a media file" * 10
+    assert await fal_app.guard_measure(_at(EDIT, 0.40), _edit(), budget_s=2.0) == {}
+    assert await fal_app.guard_measure(_at(EDIT, 0.40), _edit("https://gone.example/v.mp4"), budget_s=2.0) == {}
+
+
+@pytest.mark.asyncio
+async def test_guard_measure_skips_jobs_with_no_input_and_a_zero_budget(served):
+    _, reads = served
+    meta = _at("kling-o3-t2v", 10.0)
+    assert await fal_app.guard_measure(meta, {"model_id": meta["model_id"], "prompt": "p"}) is None
+    assert await fal_app.guard_measure(_at(EDIT, 0.40), _edit(), budget_s=0) == {}
+    assert reads == []
+
+
+@pytest.mark.asyncio
+async def test_guard_measure_gives_up_at_its_budget(monkeypatch):
+    import time
+
+    def slow(url, start, length, timeout=10.0):
+        time.sleep(1.0)
+        raise OSError("slow")
+
+    monkeypatch.setattr(media_probe, "fetch_range", slow)
+    started = time.monotonic()
+    assert await fal_app.guard_measure(_at(EDIT, 0.40), _edit(), budget_s=0.2) == {}
+    assert time.monotonic() - started < 0.9
+
+
+def test_the_real_reader_never_fetches_an_internal_address():
+    """net_guard refuses the metadata server before any connection: the length is unknown, never read."""
+    assert media_probe.measure("http://169.254.169.254/computeMetadata/v1/", "seconds") is None
+    assert media_probe.measure("http://localhost:8990/health", "seconds") is None
+
+
+@pytest.mark.parametrize("raw,budget", [("", 5.0), ("2.5", 2.5), ("0", 0.0), ("-1", 0.0), ("99", 30.0),
+                                        ("x", 5.0), ("nan", 5.0)])
+def test_the_probe_budget_flag(raw, budget):
+    assert fal_app.guard_probe_budget(raw) == budget
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("header,status,calls", [("mp4", 202, 1), ("junk", 413, 0)])
+async def test_over_http_the_s37_job_runs_on_the_1080p2s_app_once_measured(monkeypatch, served, header, status,
+                                                                            calls):
+    files, _ = served
+    files[SOURCE] = _mp4(SOURCE_S) if header == "mp4" else b"junk" * 64
+    monkeypatch.setenv("FAL_PRICE_GUARD", "refuse")
+    monkeypatch.setenv("FAL_SIZE_VARIANTS", "1")
+    provider = Provider()
+    monkeypatch.setattr(fal_app.fal_client, "submit_async", provider.submit, raising=False)
+    app_name = sv.variant_name(EDIT, "1080p2s")
+    catalog = fal_app.with_variants({EDIT: MODELS[EDIT]})
+    assert catalog[app_name]["price"] == pytest.approx(0.40)
+    client, _ = await _client(catalog, app_name)
+    try:
+        resp = await client.post("/generate", json=_edit())
+        assert resp.status == status, await resp.text()
+        if status == 413:
+            assert (await resp.json())["code"] == "size_unknown"
+        await asyncio.sleep(0.05)
+        assert provider.calls == calls
     finally:
         await client.close()

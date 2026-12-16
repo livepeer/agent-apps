@@ -21,6 +21,9 @@ WORKDIR /app
 COPY fal-app/app.py ./
 # One runner carries every app (LPA-819; livepeer/node >= v1.0.13).
 COPY fal-app/multi_app_runner.py ./
+# The price guard reads an input file's length from its header (LPA-819 S37): sdk-service's reader and SSRF guard,
+# byte-identical copies (test_price_guard.py pins their sha256). Pure Python, no new package or binary.
+COPY fal-app/media_probe.py fal-app/net_guard.py ./
 # The cost function (LPA-819 phase 2), from prices/: the same files sdk-service is built with (LPA-850).
 # size_variants imports size_phase1 for phase-1 app names.
 COPY prices/size_variants.py prices/size_phase1.py ./

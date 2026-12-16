@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import contextvars
 import json
 import logging
 import math
@@ -25,6 +26,7 @@ from aiohttp import web
 from livepeer_live_runner.routes import SESSIONS_KEY, add_routes, submit_request
 from livepeer_live_runner.sessions import Result, Sessions
 
+import media_probe
 import size_variants
 
 APP_ID = "storyboard/fal-app"
@@ -1298,7 +1300,115 @@ def price_guard_mode(raw: str | None = None) -> str:
 _WARNED_GUARD_VALUES: set[str] = set()
 
 
-def price_guard_refusal(meta: dict, payload: dict) -> dict | None:
+# --- input lengths for the price guard (LPA-819 S37) ---------------------------------------------------------------
+# A model priced by an input file's length (lip sync, HappyWan edit, background removal...) cannot be priced from the
+# request alone. sdk-service reads each input's length from the file header (media_probe) and routes the job to the
+# cheapest app whose price covers it; the guard reads the same header here, with the same reader (media_probe.py and
+# net_guard.py are byte-identical copies of sdk-service's), so it admits the job on that app. Probes run on their own
+# small pool, off the event loop, under one wall-clock budget per job; an input not measured in time is unknown, and
+# the guard bounds it at the longest input allowed (the top app), as before.
+GUARD_PROBE_BUDGET_S = 5.0
+_GUARD_PROBE_POOL = None
+_GUARD_MEASURED: contextvars.ContextVar = contextvars.ContextVar("fal_guard_measured", default=None)
+
+
+def guard_probe_budget(raw: str | None = None) -> float:
+    """FAL_PRICE_GUARD_PROBE_S: seconds the guard may spend reading a job's input headers (default 5, sdk-service's
+    budget; 0 turns measuring off: an input-length job then runs only on its top app)."""
+    value = os.getenv("FAL_PRICE_GUARD_PROBE_S", "") if raw is None else raw
+    try:
+        budget = float(value) if str(value).strip() else GUARD_PROBE_BUDGET_S
+    except ValueError:
+        return GUARD_PROBE_BUDGET_S
+    return min(max(budget, 0.0), 30.0) if math.isfinite(budget) else GUARD_PROBE_BUDGET_S
+
+
+def _guard_probe_pool():
+    global _GUARD_PROBE_POOL
+    if _GUARD_PROBE_POOL is None:
+        from concurrent.futures import ThreadPoolExecutor
+
+        _GUARD_PROBE_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="guard-probe")
+    return _GUARD_PROBE_POOL
+
+
+def _input_url(value: Any) -> str | None:
+    if isinstance(value, list):
+        value = value[0] if len(value) == 1 else None
+    return value if isinstance(value, str) else None
+
+
+def measure_inputs(args: dict, names: list, unit: str, stop_at: float | None = None) -> dict:
+    """{input name: (url, length in `unit`)} for each input of `names` media_probe could read (through net_guard:
+    public hosts only). Blocking: run it on the probe pool. `stop_at` (time.monotonic()) ends the probing: no read
+    starts after it, and each read's timeout ends at it. Mirrors sdk-service's _size_measure."""
+    import time
+
+    out = {}
+    for name in names:
+        left = None if stop_at is None else stop_at - time.monotonic()
+        if left is not None and left <= 0:
+            break
+        url = _input_url(args.get(name))
+        if url is None:
+            continue
+
+        def fetch(u, start, length):
+            rest = media_probe.TIMEOUT_S if stop_at is None else stop_at - time.monotonic()
+            if rest <= 0:
+                raise TimeoutError("guard probe budget spent")
+            return media_probe.fetch_range(u, start, length, timeout=min(media_probe.TIMEOUT_S, rest))
+
+        length = media_probe.measure(url, unit, fetch)
+        if length is not None:
+            out[name] = (url, length)
+    return out
+
+
+async def guard_measure(meta: dict, payload: dict, budget_s: float | None = None) -> dict | None:
+    """The input lengths the price guard prices `payload` by on `meta`'s app ({name: (url, length)}), or None when
+    the job has no input to measure. Never raises: an input that cannot be read is left out (unknown)."""
+    import time
+
+    size = meta.get("size") if isinstance(meta, dict) else None
+    if not isinstance(size, dict) or size.get("exception") or not isinstance(payload, dict):
+        return None
+    try:
+        args = build_input(payload, meta)
+        names = size_variants.needs_measuring(size, args)
+    except Exception:  # noqa: BLE001 - the guard then bounds the job, as before
+        log.exception("price guard of %s could not read its inputs", meta.get("model_id"))
+        return None
+    if not names:
+        return None
+    budget = guard_probe_budget() if budget_s is None else budget_s
+    if budget <= 0:
+        return {}
+    unit = (size.get("rule") or {}).get("input_unit", "seconds")
+    loop = asyncio.get_running_loop()
+    stop_at = time.monotonic() + budget
+    try:
+        return await asyncio.wait_for(
+            loop.run_in_executor(_guard_probe_pool(), measure_inputs, args, names, unit, stop_at), timeout=budget)
+    except asyncio.TimeoutError:
+        log.warning("price guard probe timeout model=%s inputs=%s budget=%.1fs", meta.get("model_id"),
+                    ",".join(names), budget)
+    except Exception:  # noqa: BLE001
+        log.exception("price guard probe of %s failed", meta.get("model_id"))
+    return {}
+
+
+def _lengths_for(args: dict, measured: dict | None) -> dict:
+    """{name: length} of the inputs in `measured` whose URL is the one `args` sends to fal (a length read from
+    another file never sizes this job)."""
+    out = {}
+    for name, entry in (measured or {}).items():
+        if isinstance(entry, tuple) and len(entry) == 2 and _input_url(args.get(name)) == entry[0]:
+            out[name] = entry[1]
+    return out
+
+
+def price_guard_refusal(meta: dict, payload: dict, measured: dict | None = None) -> dict | None:
     """With FAL_PRICE_GUARD=refuse: None when this registration's price covers fal's cost of the request, else the
     413 body. It holds on every registration, the base app and each variant, on fleet and LCC hosts alike, so no
     host is paid less than fal charges for the job it runs (LPA-819 rule 2).
@@ -1306,11 +1416,16 @@ def price_guard_refusal(meta: dict, payload: dict) -> dict | None:
     The cost is size_variants.request_cost on the arguments fal will receive (build_input), with our size limits
     off: the guard asks only whether the price covers the job. Refused:
       size_above_price  the cost is above the price;
-      size_unknown      the size cannot be read from the request, or it follows an input file's length (which only
-                        sdk-service measures) and even the longest length allowed costs more than the price;
+      size_unknown      the size cannot be read from the request, or it follows an input file's length that could not
+                        be measured here and even the longest length allowed costs more than the price;
       size_unpriced     a tier value with no established rate.
     A model whose cost cannot be proven at all (a size `exception`, not offered) runs, logged, as today; so does a
-    catalog entry with no size block."""
+    catalog entry with no size block.
+
+    `measured` ({input name: (url, length)}, guard_measure) is the length of each input file as this host read it
+    from the file's header, with media_probe, the reader sdk-service routes by (LPA-819 S37). A length counts only
+    for the URL it was read from. With every input measured, the job is priced at its real size, so it runs on the
+    cheapest app whose price covers it, the app sdk-service picked; never on a length the caller states."""
     size = meta.get("size")
     if not isinstance(size, dict) or size.get("exception"):
         if isinstance(size, dict):
@@ -1324,7 +1439,11 @@ def price_guard_refusal(meta: dict, payload: dict) -> dict | None:
             # This host sends no default (an LCC base app): fal renders its own default ("auto"), not the release's
             # concrete default, so that is what is priced (LPA-819 v5).
             args = {**args, rule["param"]: rule["fal_default"]}
-        cost, quantity, reason = size_variants.request_cost(size, args, limits=False)
+        lengths = _lengths_for(args, measured)
+        cost, quantity, reason = size_variants.request_cost(size, args, lengths or None, limits=False)
+        if lengths and reason is None:
+            log.info("price guard model=%s price=%g cost=%g quantity=%g input_measured fits=%s", meta.get("model_id"),
+                     price, cost, quantity, size_variants.covers(price, cost))
         if reason == size_variants.UNKNOWN and size_variants.needs_measuring(size, args):
             bound = size_variants.bound_cost(size, args)  # the longest input allowed: covered whatever its length
             if bound is not None and size_variants.covers(price, bound):
@@ -1345,11 +1464,11 @@ def price_guard_refusal(meta: dict, payload: dict) -> dict | None:
             "quantity": quantity, **({"variant": meta["variant"]["name"]} if meta.get("variant") else {})}
 
 
-def size_check(meta: dict, payload: dict) -> dict | None:
+def size_check(meta: dict, payload: dict, measured: dict | None = None) -> dict | None:
     """The size check of one job: with FAL_PRICE_GUARD=refuse, first the price guard (price_guard_refusal) on every
     registration; then the fleet's phase-2 check (size_refusal) when size_checked, else, on an LCC host, main's
     (managed_size_refusal for a variant, main's base log line for a base app). None, or the 413 body."""
-    if price_guard_mode() == "refuse" and (refusal := price_guard_refusal(meta, payload)) is not None:
+    if price_guard_mode() == "refuse" and (refusal := price_guard_refusal(meta, payload, measured)) is not None:
         return refusal
     if size_checked(meta):
         return size_refusal(meta, payload)
@@ -1369,14 +1488,29 @@ def add_fal_routes(app, sessions, route=None):
             raise web.HTTPBadRequest(text="model_id does not match the reserved offering")
         if (refusal := guard_refusal(backend.meta, payload)) is not None:
             raise GuardRefused(text=json.dumps(refusal), content_type="application/json")
-        if (refusal := size_check(backend.meta, payload)) is not None:
+        if (refusal := size_check(backend.meta, payload, _GUARD_MEASURED.get())) is not None:
             raise SizeAboveVariant(text=json.dumps(refusal), content_type="application/json")
 
+    async def measure(request):
+        """The guard's input lengths for this request (guard_measure), read off the event loop before validate,
+        which is synchronous. Anything that fails here fails again, with its own answer, in submit_request."""
+        try:
+            job = await sessions.lookup(request, route)
+            payload = await request.json()
+        except Exception:  # noqa: BLE001
+            return None
+        return await guard_measure(job.backend.meta, payload)
+
     async def generate(request):
-        return await submit_request(
-            request, sessions, route=route, validate=validate,
-            conflict="session already has different generation parameters",
-        )
+        measured = await measure(request) if price_guard_mode() == "refuse" else None
+        token = _GUARD_MEASURED.set(measured)
+        try:
+            return await submit_request(
+                request, sessions, route=route, validate=validate,
+                conflict="session already has different generation parameters",
+            )
+        finally:
+            _GUARD_MEASURED.reset(token)
 
     app.router.add_post((route.path if route else "") + "/generate", generate)
 
