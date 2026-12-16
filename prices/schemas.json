@@ -10942,12 +10942,12 @@
        {
         "properties": {
          "height": {
-          "maximum": 2048,
+          "maximum": 14142,
           "minimum": 1,
           "type": "integer"
          },
          "width": {
-          "maximum": 2048,
+          "maximum": 14142,
           "minimum": 1,
           "type": "integer"
          }
@@ -10973,6 +10973,7 @@
      },
      "num_images": {
       "default": 1,
+      "maximum": 1,
       "type": "number"
      },
      "output_format": {
@@ -11047,12 +11048,12 @@
        {
         "properties": {
          "height": {
-          "maximum": 2048,
+          "maximum": 14142,
           "minimum": 1,
           "type": "integer"
          },
          "width": {
-          "maximum": 2048,
+          "maximum": 14142,
           "minimum": 1,
           "type": "integer"
          }
@@ -11073,6 +11074,7 @@
      },
      "num_images": {
       "default": 1,
+      "maximum": 1,
       "type": "number"
      },
      "output_format": {

@@ -1,5 +1,5 @@
 {
- "_what": "Models whose fal input schema accepts a custom image_size {width, height} besides the named presets, with fal's bounds (exclusiveMinimum 0, maximum 14142, integers; written here as minimum 1). Read by hand from fal's per-model OpenAPI (https://fal.ai/api/openapi/queue/openapi.json?endpoint_id=<endpoint>) on 2026-12-15 (LPA-850). The two qwen-image-3 caps are capped at 2048 per side: fal bills them at most at 2K ($0.075) and says: Total number of pixels must be between 512x512 and 2048x2048, which OpenAPI cannot express as a bound on the two sides together, so each side is held at 2048 (a shape such as 4096x1024 that fal accepts is refused here; the price never exceeds fal's bill). fal-ai/instant-character (instant-id) publishes no OpenAPI there, so it is not listed. prices/build_schemas.py offers the object form only for a model listed here whose cost function prices it.",
+ "_what": "Models whose fal input schema accepts a custom image_size {width, height} besides the named presets, with fal's bounds (exclusiveMinimum 0, maximum 14142, integers; written here as minimum 1). Read by hand from fal's per-model OpenAPI (https://fal.ai/api/openapi/queue/openapi.json?endpoint_id=<endpoint>) on 2026-12-15 (LPA-850). Every custom size on the two qwen-image-3 caps is priced at the 2K rung ($0.075), and fal refuses a size above its 4 MP total, so the per-side bound stays fal's own. fal-ai/instant-character (instant-id) publishes no OpenAPI there, so it is not listed. prices/build_schemas.py offers the object form only for a model listed here whose cost function prices it.",
  "caps": {
   "flux-2-lora": {
    "endpoint": "fal-ai/flux-2/lora",
@@ -110,12 +110,12 @@
    "width": {
     "type": "integer",
     "minimum": 1,
-    "maximum": 2048
+    "maximum": 14142
    },
    "height": {
     "type": "integer",
     "minimum": 1,
-    "maximum": 2048
+    "maximum": 14142
    }
   },
   "qwen-image-3-t2i": {
@@ -123,12 +123,12 @@
    "width": {
     "type": "integer",
     "minimum": 1,
-    "maximum": 2048
+    "maximum": 14142
    },
    "height": {
     "type": "integer",
     "minimum": 1,
-    "maximum": 2048
+    "maximum": 14142
    }
   }
  }

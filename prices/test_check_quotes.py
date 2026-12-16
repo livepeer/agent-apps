@@ -128,6 +128,14 @@ def test_a_retired_cap_is_quoted_as_retired_with_its_replacement():
         assert not TABLES["retired"] or TABLES["retired"][cap] == replacement
 
 
+def test_a_retired_cap_is_found_by_its_stripped_name_and_omits_a_missing_replacement():
+    got = cq.local_quote({"capability": " tripo-mv3d ", "params": {}}, TABLES)
+    assert got == {"capability": " tripo-mv3d ", "offered": False, "reason": "retired", "replacement": "meshy-v7-mv3d"}
+    tables = {**TABLES, "retired": {"gone-cap": None}}
+    got = cq.local_quote({"capability": "gone-cap", "params": {}}, tables)
+    assert got == {"capability": "gone-cap", "offered": False, "reason": "retired"}
+
+
 def test_a_stale_sample_fails_offline():
     stale = {"items": [{"capability": "flux-3-image-edit", "params": {"prompt": "p", "resolution": "4k"}}]}
     assert cq.run(stale, TABLES, None, out=io.StringIO()) == 1

@@ -128,8 +128,12 @@ def local_quote(item: dict, tables: dict) -> dict:
     """One /quote answer for `item`, worked out here: the same fields the SDK returns."""
     cap, params = item.get("capability"), item.get("params") or {}
     entry = tables["sized"].get(cap)
-    if cap in (tables.get("retired") or {}):  # a retired cap is not sold: sdk-service /quote names its replacement
-        return {"capability": cap, "offered": False, "reason": "retired", "replacement": tables["retired"][cap]}
+    name = cap.strip() if isinstance(cap, str) else cap  # sdk-service looks a name up stripped
+    if name in (tables.get("retired") or {}):  # a retired cap is not sold: sdk-service /quote names its replacement
+        out = {"capability": cap, "offered": False, "reason": "retired"}
+        if isinstance(tables["retired"][name], str):  # no replacement key when the row names none
+            out["replacement"] = tables["retired"][name]
+        return out
     if entry is None or entry["size"].get("exception"):
         if cap not in tables["listed"]:
             return {"capability": cap, "offered": False, "reason": "unknown_capability"}

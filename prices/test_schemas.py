@@ -238,10 +238,24 @@ def test_custom_image_size_is_offered_only_where_fals_openapi_shows_it_with_fals
     assert "anyOf" not in SCHEMAS["instant-id"]["input_schema"]["properties"]["image_size"]
     for cap in offered:
         obj = SCHEMAS[cap]["input_schema"]["properties"]["image_size"]["anyOf"][1]
-        side = 2048 if cap.startswith("qwen-image-3") else 14142  # fal bills qwen-image-3 at most at 2K (2048x2048)
-        assert obj["properties"]["width"] == {"type": "integer", "minimum": 1, "maximum": side}, cap
-        assert obj["properties"]["height"] == {"type": "integer", "minimum": 1, "maximum": side}, cap
+        assert obj["properties"]["width"] == {"type": "integer", "minimum": 1, "maximum": 14142}, cap
+        assert obj["properties"]["height"] == {"type": "integer", "minimum": 1, "maximum": 14142}, cap
         assert MODELS[cap]["model_id"] == evidence[cap]["endpoint"], cap
+
+
+def test_qwen_image_3_takes_one_image_so_two_are_refused_not_run_below_cost():
+    """Never underpay hosts: the table prices one image, so the schema bounds num_images at 1 (policy COUNT_BOUND)."""
+    assert bs.COUNT_BOUND == {"qwen-image-3-t2i": 1, "qwen-image-3-edit": 1}
+    for cap in bs.COUNT_BOUND:
+        count = SCHEMAS[cap]["input_schema"]["properties"]["num_images"]
+        assert count["maximum"] == 1 and count["default"] == 1, cap
+
+
+def test_every_custom_size_cap_keeps_fals_per_side_bound():
+    """fal's 4 MP total refuses an oversize shape; a 2048 per-side cap would also refuse 2560x1440 and 4096x1024."""
+    for cap in ("qwen-image-3-t2i", "qwen-image-3-edit"):
+        obj = SCHEMAS[cap]["input_schema"]["properties"]["image_size"]["anyOf"][1]
+        assert obj["properties"]["width"]["maximum"] == obj["properties"]["height"]["maximum"] == 14142, cap
 
 
 # ---- what every cap says it is (LPA-855 M1 review) ----
