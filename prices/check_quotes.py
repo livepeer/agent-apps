@@ -386,6 +386,10 @@ def _rung_items(cap: str, entry: dict, schema: dict, base: dict) -> list[dict]:
     for o in (size.get("cost") or {}).get("options") or []:
         options = [{**c, o["param"]: v} for c in options for v in (o["when"], not o["when"])] \
             if isinstance(o.get("when"), bool) else options
+    item = (size.get("cost") or {}).get("per_item")
+    if item:  # billed reference items (minimax-h3-ref2v): none, and the most allowed, which only the top rung covers
+        options = [*options, *({**c, item["param"]: [f"https://example.com/ref{k}.png" for k in range(int(item["max"]))]}
+                               for c in options)]
     for tier, value, option in ((t, v, o) for t in tiers for v in values for o in options):
         params = {**base, **option, **({param: value} if param else {}),
                   **({tier_param: tier} if tier_param else {})}

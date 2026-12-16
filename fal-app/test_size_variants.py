@@ -405,7 +405,7 @@ def test_main_registers_variants_only_with_the_flag(monkeypatch):
 
 # --- the image and the app limits -------------------------------------------------------------------------------
 
-NODE_MAX_RUNNERS = 256  # livepeer/node orchestrator/registry.go `maxRunners`: runners one orchestrator registers
+NODE_MAX_APPS = 1024  # livepeer/node v1.0.13 orchestrator/registry.go: apps one orchestrator registers (node#132)
 
 
 def test_dockerfile_copies_the_sizing_module():
@@ -423,13 +423,14 @@ def test_the_runtime_context_carries_the_sizing_module():
     assert '"lcc-main-sizes.json"' in prepare
 
 
-def test_a_fal_host_registers_at_most_250_apps():
-    """One runner per app; livepeer/node keeps at most 256 per orchestrator, so the rest are silently dropped.
-    The base apps plus every rung stay at or under 250, 6 under the limit (owner, 2026-12-11). A Control Center
-    runtime host (fal.toml) lists the same apps less the zero-capacity and unpriced ones."""
+def test_a_fal_host_registers_at_most_the_build_limit_of_apps():
+    """livepeer/node >= v1.0.13 (node#132) holds at most 1,024 apps per orchestrator (and 256 runners: a fal host
+    registers many apps per runner, lpa-819/multi-app-register). The base apps plus every rung stay at or under 920,
+    leaving ~100 for sessions draining during a deploy (owner, 2026-12-16). A Control Center runtime host (fal.toml)
+    lists the same apps less the zero-capacity and unpriced ones."""
     import build_rates as br
 
-    assert br.MAX_APPS_PER_HOST == 250 and br.MAX_APPS_PER_HOST <= NODE_MAX_RUNNERS - 6
+    assert br.MAX_APPS_PER_HOST == 920 and br.MAX_APPS_PER_HOST <= NODE_MAX_APPS - 100
     everything = fal_app.with_variants(fal_app._load_models(str(HERE / "models.json")), True)
     assert len(everything) <= br.MAX_APPS_PER_HOST
     assert len(everything) == len(ACTIVE) + sum(

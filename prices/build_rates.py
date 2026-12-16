@@ -49,21 +49,26 @@ SCHEMA = INPUTS / "fal-input-schemas.json"
 PHASE1 = INPUTS / "phase1-variants.json"
 RATES = HERE / "rates.json"
 
-# Every app's price stays at or under this. One paid call carries at most 100 tickets x 3e13 wei = 0.003 ETH, $4.32
-# at ETH $1,440 (plan section 3, decision D2 (a): no ceiling raise in this release); $4.25 leaves a margin.
-MAX_APP_USD = 4.25
-# Each fal host registers one runner per app, and livepeer/node's orchestrator registry holds at most 256
-# (`maxRunners`, orchestrator/registry.go). The base apps plus every rung stay at or under this, 6 under the limit
-# (owner, 2026-12-11); test_rates checks it the way fal-app registers them (with_variants).
-MAX_APPS_PER_HOST = 250
-# Each model's apps (LPA-819 plan v5, design item 7), chosen by prices/place_rungs.py from 30 days of real fal jobs
-# and written to inputs/rungs-v5.json, which this builder reads (the job history itself is not committed). Every
-# offered, priced model starts with one app at its biggest allowed job; then each step adds, over all models, the
-# rung that cuts the 30-day overpay most, until the host registers MAX_APPS_PER_HOST apps. Since 2026-12-16 the
-# host-pay rule (RULE_RATIO, below) takes the slots first and base prices stay put, so a variant may be cheaper than
-# the base app (`storyboard/fal-<cap>`); the variants (`--<label>`) are each priced at one job. A model
-# with no traffic keeps main's base price where it covers its default request, plus one top variant. A model not
-# offered (NOT_OFFERED), an exception, or a retired cap keeps main's base price alone.
+# Every app's price stays at or under this: one paid call carries at most 100 tickets x 3e13 wei = 0.003 ETH, which is
+# $4.01 at ETH $1,338 (Chainlink ETH/USD on Arbitrum, 2026-12-16); 3.80 is that less a 5% margin for ETH moving. An
+# app priced above what one call can carry is refused by every orchestrator ("quote cannot be paid within ticket EV
+# and funding limits": staging, happywan-edit--1080p21s at $4.20). A job that costs more than this is above max (the
+# Agent repairs it down); no app is priced above it (plan section 3, decision D2 (a): no ceiling raise).
+MAX_APP_USD = 3.80
+# livepeer/node's orchestrator registry (orchestrator/registry.go) holds at most 256 RUNNERS (`maxRunners`) and, since
+# node#132 (v1.0.13), at most 1,024 APPS per orchestrator and 1,024 per runner. A fal host registers many apps per
+# runner (lpa-819/multi-app-register), so the app cap is what bounds the ladder: NODE_MAX_APPS. The build limit
+# leaves about 100 apps of headroom for sessions still draining on the old apps during a deploy (owner, 2026-12-16);
+# test_rates checks it the way fal-app registers them (with_variants). Needs node >= v1.0.13.
+NODE_MAX_APPS = 1024
+MAX_APPS_PER_HOST = 920
+# Each model's apps (LPA-819 plan v5, design item 7), chosen by prices/place_rungs.py and written to
+# inputs/rungs-v5.json, which this builder reads (the 30-day job history itself is not committed). Every offered,
+# priced model keeps its base price and gets one app at its biggest allowed job; then the fewest rungs that meet the
+# host-pay rule (RULE_RATIO, below) for every model, owner 2026-12-16 (among equal counts, the least 30-day overpay);
+# then rungs that cut the 30-day overpay, while they are worth a slot. A rung may be cheaper than the base app
+# (`storyboard/fal-<cap>`); the variants (`--<label>`) are each priced at one job. A model not offered
+# (NOT_OFFERED), an exception, or a retired cap keeps main's base price alone.
 RUNGS = INPUTS / "rungs-v5.json"
 
 # A custom image_size, as a priced job (any width x height is one rate).
@@ -539,7 +544,7 @@ def _price(c: float) -> float:
 # The host-pay rule (owner, LPA-819 v5, 2026-12-16): for every job size of an offered, size-priced model, the cheapest
 # app whose price covers the job is paid at most max(RULE_RATIO x its cost, its cost + RULE_SLACK_USD). A job size is
 # every tier value x every allowed quantity (fal's enum, or the quantity grid up to the max), fal's defaults otherwise.
-# place_rungs.py adds the fewest rungs that meet it, within MAX_APPS_PER_HOST, and lists the models it could not fit.
+# place_rungs.py adds the fewest rungs that meet it for every model (refusing to build past MAX_APPS_PER_HOST).
 RULE_RATIO = 1.25
 RULE_SLACK_USD = 0.02
 # Nano Banana 3 runs at 1K only and keeps its base app (owner): the rule does not apply to it.

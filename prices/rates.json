@@ -15,9 +15,9 @@
   "rungs": "prices/inputs/rungs-v5.json"
  },
  "_policy": {
-  "max_app_usd": 4.25,
-  "max_apps_per_host": 250,
-  "apps_per_host": 250,
+  "max_app_usd": 3.8,
+  "max_apps_per_host": 920,
+  "apps_per_host": 920,
   "not_offered": {
    "bria-video-bg-remove-rt": "cost unknown before the job runs (no provable size)",
    "flux-3-draft-enhance": "cost unknown before the job runs (no provable size)",
@@ -32,104 +32,16 @@
    "whisper-word": "cost unknown before the job runs (no provable size)"
   },
   "placement": {
-   "apps_per_host": 250,
+   "apps_per_host": 920,
    "fal_usd_30d": 6192.21,
    "jobs_30d": 43721,
-   "overpay_usd_30d": 444.31,
+   "overpay_usd_30d": 11.1,
    "rule": {
-    "left_over": [
-     "bria-video-bg-remove",
-     "chatterbox-tts",
-     "cosmos-3-i2v",
-     "eleven-v4-tts",
-     "eleven-v4-turbo-tts",
-     "flux-2-lora",
-     "flux-3-draft-extend",
-     "flux-3-draft-i2v",
-     "flux-3-draft-keyframes",
-     "flux-3-draft-t2v",
-     "flux-3-draft-transition",
-     "flux-3-extend",
-     "flux-3-i2v",
-     "flux-3-keyframes",
-     "flux-3-t2v",
-     "flux-3-transition",
-     "flux-dev",
-     "flux-fill",
-     "flux-schnell",
-     "gemini-38-flash-tts",
-     "gemini-tts",
-     "grok-imagine-lite-i2v",
-     "grok-imagine-lite-t2v",
-     "grok-imagine-video",
-     "grok-imagine-video-ref2v",
-     "grok-imagine-video-t2v",
-     "grok-tts",
-     "h3-max-3d2v",
-     "h3-max-extend",
-     "h3-max-insert",
-     "h3-max-recast",
-     "happywan-edit",
-     "happywan-extend",
-     "happywan-i2v",
-     "happywan-ref2v",
-     "happywan-t2v",
-     "heygen-filler-removal",
-     "heygen-translate-speed",
-     "heygen-twin",
-     "ideogram-v45",
-     "ideogram-v45-edit",
-     "kling-45-i2v",
-     "kling-45-t2v",
-     "kling-v3-turbo-i2v",
-     "kling-v3-turbo-pro-i2v",
-     "kling-v3-turbo-pro-t2v",
-     "krea-2-os",
-     "lipsync",
-     "ltx-q-a2v",
-     "ltx-q-extend",
-     "ltx-q-hdr",
-     "ltx-q-i2v",
-     "ltx-q-ingredient",
-     "ltx-q-ref2v",
-     "ltx-q-t2v",
-     "minimax-h3-i2v",
-     "minimax-h3-ref2v",
-     "minimax-h3-t2v",
-     "minimax-music-3",
-     "mirelo-sfx",
-     "mirelo-sfx-extend",
-     "mirelo-sfx-inpaint",
-     "mirelo-sfx-v2v",
-     "pixelcut-loop",
-     "pixverse-i2v",
-     "pixverse-ref2v",
-     "pixverse-t2v",
-     "pixverse-transition",
-     "qwen-2512-lora",
-     "qwen-image-3-edit",
-     "ray-32-reframe",
-     "seedance-25-ref2v",
-     "seedance-25-t2v",
-     "seedance-mini-i2v",
-     "seedance-mini-ref2v",
-     "seedance-mini-t2v",
-     "sonilo-t2m",
-     "sonilo-v2m",
-     "sync-lipsync-v3",
-     "talking-head",
-     "veed-clean-audio",
-     "veed-lipsync-v2",
-     "veo-t2v",
-     "veo-transition",
-     "wan-22-i2v-lora",
-     "wan-22-t2v-lora"
-    ],
-    "met": 13,
+    "met": 99,
     "ratio": 1.25,
     "slack_usd": 0.02
    },
-   "rungs_added": 0
+   "rungs_added": 76
   }
  },
  "models": {
@@ -304,6 +216,66 @@
    },
    "apps": [
     {
+     "label": "1s",
+     "quantity": 1.0,
+     "args": {}
+    },
+    {
+     "label": "2s",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "3s",
+     "quantity": 3.0,
+     "args": {}
+    },
+    {
+     "label": "7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "10s",
+     "quantity": 10.0,
+     "args": {}
+    },
+    {
+     "label": "13s",
+     "quantity": 13.0,
+     "args": {}
+    },
+    {
+     "label": "17s",
+     "quantity": 17.0,
+     "args": {}
+    },
+    {
+     "label": "22s",
+     "quantity": 22.0,
+     "args": {}
+    },
+    {
+     "label": "28s",
+     "quantity": 28.0,
+     "args": {}
+    },
+    {
+     "label": "36s",
+     "quantity": 36.0,
+     "args": {}
+    },
+    {
+     "label": "46s",
+     "quantity": 46.0,
+     "args": {}
+    },
+    {
+     "label": "58s",
+     "quantity": 58.0,
+     "args": {}
+    },
+    {
      "label": "60s",
      "quantity": 60.0,
      "args": {}
@@ -330,7 +302,33 @@
     "price": 0.125,
     "catalogue_price": 0.025
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "200c",
+     "quantity": 0.2,
+     "args": {}
+    },
+    {
+     "label": "1200c",
+     "quantity": 1.2,
+     "args": {}
+    },
+    {
+     "label": "2100c",
+     "quantity": 2.1,
+     "args": {}
+    },
+    {
+     "label": "3000c",
+     "quantity": 3.0,
+     "args": {}
+    },
+    {
+     "label": "3900c",
+     "quantity": 3.9,
+     "args": {}
+    }
+   ]
   },
   "cosmos-3-i2v": {
    "unit": "second",
@@ -355,7 +353,38 @@
     "price": 0.5,
     "catalogue_price": 0.05
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "1s",
+     "quantity": 1.0,
+     "args": {}
+    },
+    {
+     "label": "2s",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "3s",
+     "quantity": 3.0,
+     "args": {}
+    },
+    {
+     "label": "5s",
+     "quantity": 5.0,
+     "args": {}
+    },
+    {
+     "label": "7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "c40",
+     "quantity": 7.875,
+     "args": {}
+    }
+   ]
   },
   "cosmos-3-image": {
    "unit": "image",
@@ -401,6 +430,52 @@
    },
    "apps": [
     {
+     "label": "200c",
+     "quantity": 0.2,
+     "args": {}
+    },
+    {
+     "label": "700c",
+     "quantity": 0.7,
+     "args": {}
+    },
+    {
+     "label": "1000c",
+     "quantity": 1.0,
+     "args": {},
+     "phase1_max": 1.0
+    },
+    {
+     "label": "1200c",
+     "quantity": 1.2,
+     "args": {}
+    },
+    {
+     "label": "1600c",
+     "quantity": 1.6,
+     "args": {}
+    },
+    {
+     "label": "2100c",
+     "quantity": 2.1,
+     "args": {}
+    },
+    {
+     "label": "2700c",
+     "quantity": 2.7,
+     "args": {}
+    },
+    {
+     "label": "3500c",
+     "quantity": 3.5,
+     "args": {}
+    },
+    {
+     "label": "4500c",
+     "quantity": 4.5,
+     "args": {}
+    },
+    {
      "label": "5000c",
      "quantity": 5.0,
      "args": {},
@@ -432,6 +507,36 @@
     "catalogue_price": 4e-05
    },
    "apps": [
+    {
+     "label": "800c",
+     "quantity": 0.8,
+     "args": {}
+    },
+    {
+     "label": "1400c",
+     "quantity": 1.4,
+     "args": {}
+    },
+    {
+     "label": "2000c",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "2600c",
+     "quantity": 2.6,
+     "args": {}
+    },
+    {
+     "label": "3300c",
+     "quantity": 3.3,
+     "args": {}
+    },
+    {
+     "label": "4200c",
+     "quantity": 4.2,
+     "args": {}
+    },
     {
      "label": "5000c",
      "quantity": 5.0,
@@ -495,6 +600,16 @@
    },
    "apps": [
     {
+     "label": "2mp",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "3mp",
+     "quantity": 3.0,
+     "args": {}
+    },
+    {
      "label": "4mp",
      "quantity": 4.0,
      "args": {}
@@ -544,6 +659,26 @@
    },
    "apps": [
     {
+     "label": "7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "10s",
+     "quantity": 10.0,
+     "args": {}
+    },
+    {
+     "label": "13s",
+     "quantity": 13.0,
+     "args": {}
+    },
+    {
+     "label": "17s",
+     "quantity": 17.0,
+     "args": {}
+    },
+    {
      "label": "20s",
      "quantity": 20.0,
      "args": {}
@@ -592,7 +727,33 @@
     "price": 1.2,
     "catalogue_price": 0.3
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "5s",
+     "quantity": 5.0,
+     "args": {}
+    },
+    {
+     "label": "6s",
+     "quantity": 6.0,
+     "args": {}
+    },
+    {
+     "label": "8s",
+     "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "11s",
+     "quantity": 11.0,
+     "args": {}
+    },
+    {
+     "label": "15s",
+     "quantity": 15.0,
+     "args": {}
+    }
+   ]
   },
   "flux-3-draft-keyframes": {
    "unit": "second",
@@ -634,6 +795,26 @@
     "price": 0.3
    },
    "apps": [
+    {
+     "label": "7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "10s",
+     "quantity": 10.0,
+     "args": {}
+    },
+    {
+     "label": "13s",
+     "quantity": 13.0,
+     "args": {}
+    },
+    {
+     "label": "17s",
+     "quantity": 17.0,
+     "args": {}
+    },
     {
      "label": "20s",
      "quantity": 20.0,
@@ -683,7 +864,33 @@
     "price": 1.2,
     "catalogue_price": 0.3
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "5s",
+     "quantity": 5.0,
+     "args": {}
+    },
+    {
+     "label": "6s",
+     "quantity": 6.0,
+     "args": {}
+    },
+    {
+     "label": "8s",
+     "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "11s",
+     "quantity": 11.0,
+     "args": {}
+    },
+    {
+     "label": "15s",
+     "quantity": 15.0,
+     "args": {}
+    }
+   ]
   },
   "flux-3-draft-transition": {
    "unit": "second",
@@ -726,6 +933,26 @@
    },
    "apps": [
     {
+     "label": "7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "10s",
+     "quantity": 10.0,
+     "args": {}
+    },
+    {
+     "label": "13s",
+     "quantity": 13.0,
+     "args": {}
+    },
+    {
+     "label": "17s",
+     "quantity": 17.0,
+     "args": {}
+    },
+    {
      "label": "20s",
      "quantity": 20.0,
      "args": {}
@@ -756,8 +983,8 @@
     "duration": 5,
     "resolution": "720p"
    },
-   "max": 10.0,
-   "max_why": "fal's largest duration; lowered from 20 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max": 9.0,
+   "max_why": "fal's largest duration; lowered from 20 so the biggest job fits one payment ($3.8, LPA-819 v5)",
    "unpriced_tiers": [
     "1440p",
     "2160p"
@@ -782,7 +1009,7 @@
    ],
    "max_lowered_from": 20.0,
    "tier_max": {
-    "1080p": 8.0
+    "1080p": 7.0
    },
    "base": {
     "rule": "no traffic in 30 days: main's price",
@@ -790,8 +1017,13 @@
    },
    "apps": [
     {
-     "label": "1080p8s",
-     "quantity": 8.0,
+     "label": "720p7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "1080p7s",
+     "quantity": 7.0,
      "args": {
       "resolution": "1080p"
      }
@@ -823,7 +1055,7 @@
     "resolution": "720p"
    },
    "max": 20.0,
-   "max_why": "fal's largest duration; lowered from 20 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max_why": "fal's largest duration; lowered from 20 so the biggest job fits one payment ($3.8, LPA-819 v5)",
    "unpriced_tiers": [
     "1440p",
     "2160p"
@@ -848,7 +1080,7 @@
    ],
    "max_lowered_from": 20.0,
    "tier_max": {
-    "1080p": 14.0
+    "1080p": 13.0
    },
    "base": {
     "rule": "30-day placement: the cheapest rung",
@@ -857,8 +1089,35 @@
    },
    "apps": [
     {
-     "label": "1080p14s",
+     "label": "720p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "720p6s",
+     "quantity": 6.0,
+     "args": {}
+    },
+    {
+     "label": "720p11s",
+     "quantity": 11.0,
+     "args": {}
+    },
+    {
+     "label": "720p14s",
      "quantity": 14.0,
+     "args": {}
+    },
+    {
+     "label": "720p18s",
+     "quantity": 18.0,
+     "args": {}
+    },
+    {
+     "label": "1080p13s",
+     "quantity": 13.0,
      "args": {
       "resolution": "1080p"
      }
@@ -952,7 +1211,7 @@
     "resolution": "720p"
    },
    "max": 20.0,
-   "max_why": "fal's largest duration; lowered from 20 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max_why": "fal's largest duration; lowered from 20 so the biggest job fits one payment ($3.8, LPA-819 v5)",
    "unpriced_tiers": [
     "1440p",
     "2160p"
@@ -977,14 +1236,42 @@
    ],
    "max_lowered_from": 20.0,
    "tier_max": {
-    "1080p": 14.0
+    "1080p": 13.0
    },
    "base": {
-    "rule": "30-day placement: one app at the biggest allowed job (no rung cut more overpay)",
-    "price": 4.06,
+    "rule": "the biggest allowed job (the base, $4.06, is above one payment, $3.8)",
+    "price": 3.77,
     "catalogue_price": 0.85
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "720p6s",
+     "quantity": 6.0,
+     "args": {}
+    },
+    {
+     "label": "1080p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
+     "label": "720p11s",
+     "quantity": 11.0,
+     "args": {}
+    },
+    {
+     "label": "720p14s",
+     "quantity": 14.0,
+     "args": {}
+    },
+    {
+     "label": "720p18s",
+     "quantity": 18.0,
+     "args": {}
+    }
+   ]
   },
   "flux-3-t2v": {
    "unit": "second",
@@ -1011,7 +1298,7 @@
     "resolution": "720p"
    },
    "max": 20.0,
-   "max_why": "fal's largest duration; lowered from 20 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max_why": "fal's largest duration; lowered from 20 so the biggest job fits one payment ($3.8, LPA-819 v5)",
    "unpriced_tiers": [
     "1440p",
     "2160p"
@@ -1036,7 +1323,7 @@
    ],
    "max_lowered_from": 20.0,
    "tier_max": {
-    "1080p": 14.0
+    "1080p": 13.0
    },
    "base": {
     "rule": "30-day placement: the cheapest rung",
@@ -1045,8 +1332,28 @@
    },
    "apps": [
     {
-     "label": "1080p14s",
+     "label": "720p6s",
+     "quantity": 6.0,
+     "args": {}
+    },
+    {
+     "label": "720p11s",
+     "quantity": 11.0,
+     "args": {}
+    },
+    {
+     "label": "720p14s",
      "quantity": 14.0,
+     "args": {}
+    },
+    {
+     "label": "720p18s",
+     "quantity": 18.0,
+     "args": {}
+    },
+    {
+     "label": "1080p13s",
+     "quantity": 13.0,
      "args": {
       "resolution": "1080p"
      }
@@ -1076,7 +1383,7 @@
     "resolution": "720p"
    },
    "max": 20.0,
-   "max_why": "fal's largest duration; lowered from 20 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max_why": "fal's largest duration; lowered from 20 so the biggest job fits one payment ($3.8, LPA-819 v5)",
    "unpriced_tiers": [
     "1440p",
     "2160p"
@@ -1101,7 +1408,7 @@
    ],
    "max_lowered_from": 20.0,
    "tier_max": {
-    "1080p": 14.0
+    "1080p": 13.0
    },
    "base": {
     "rule": "30-day placement: the cheapest rung",
@@ -1110,8 +1417,28 @@
    },
    "apps": [
     {
-     "label": "1080p14s",
+     "label": "720p6s",
+     "quantity": 6.0,
+     "args": {}
+    },
+    {
+     "label": "720p11s",
+     "quantity": 11.0,
+     "args": {}
+    },
+    {
+     "label": "720p14s",
      "quantity": 14.0,
+     "args": {}
+    },
+    {
+     "label": "720p18s",
+     "quantity": 18.0,
+     "args": {}
+    },
+    {
+     "label": "1080p13s",
+     "quantity": 13.0,
      "args": {
       "resolution": "1080p"
      }
@@ -1144,6 +1471,36 @@
     "catalogue_price": 0.00625
    },
    "apps": [
+    {
+     "label": "2mp",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "3mp",
+     "quantity": 3.0,
+     "args": {}
+    },
+    {
+     "label": "5mp",
+     "quantity": 5.0,
+     "args": {}
+    },
+    {
+     "label": "7mp",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "10mp",
+     "quantity": 10.0,
+     "args": {}
+    },
+    {
+     "label": "13mp",
+     "quantity": 13.0,
+     "args": {}
+    },
     {
      "label": "16mp",
      "quantity": 16.0,
@@ -1204,6 +1561,21 @@
     "price": 0.0125
    },
    "apps": [
+    {
+     "label": "1mp",
+     "quantity": 1.0,
+     "args": {}
+    },
+    {
+     "label": "2mp",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "3mp",
+     "quantity": 3.0,
+     "args": {}
+    },
     {
      "label": "4mp",
      "quantity": 4.0,
@@ -1303,6 +1675,16 @@
    },
    "apps": [
     {
+     "label": "8mp",
+     "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "15mp",
+     "quantity": 15.0,
+     "args": {}
+    },
+    {
      "label": "16mp",
      "quantity": 16.0,
      "args": {},
@@ -1375,6 +1757,41 @@
    },
    "apps": [
     {
+     "label": "400c",
+     "quantity": 0.4,
+     "args": {}
+    },
+    {
+     "label": "900c",
+     "quantity": 0.9,
+     "args": {}
+    },
+    {
+     "label": "1400c",
+     "quantity": 1.4,
+     "args": {}
+    },
+    {
+     "label": "1900c",
+     "quantity": 1.9,
+     "args": {}
+    },
+    {
+     "label": "2500c",
+     "quantity": 2.5,
+     "args": {}
+    },
+    {
+     "label": "3200c",
+     "quantity": 3.2,
+     "args": {}
+    },
+    {
+     "label": "4100c",
+     "quantity": 4.1,
+     "args": {}
+    },
+    {
      "label": "5000c",
      "quantity": 5.0,
      "args": {},
@@ -1406,6 +1823,91 @@
     "catalogue_price": 5e-05
    },
    "apps": [
+    {
+     "label": "200c",
+     "quantity": 0.2,
+     "args": {}
+    },
+    {
+     "label": "900c",
+     "quantity": 0.9,
+     "args": {}
+    },
+    {
+     "label": "1400c",
+     "quantity": 1.4,
+     "args": {}
+    },
+    {
+     "label": "1900c",
+     "quantity": 1.9,
+     "args": {}
+    },
+    {
+     "label": "2500c",
+     "quantity": 2.5,
+     "args": {}
+    },
+    {
+     "label": "3100c",
+     "quantity": 3.1,
+     "args": {}
+    },
+    {
+     "label": "4000c",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
+     "label": "5100c",
+     "quantity": 5.1,
+     "args": {}
+    },
+    {
+     "label": "6500c",
+     "quantity": 6.5,
+     "args": {}
+    },
+    {
+     "label": "8200c",
+     "quantity": 8.2,
+     "args": {}
+    },
+    {
+     "label": "10300c",
+     "quantity": 10.3,
+     "args": {}
+    },
+    {
+     "label": "13000c",
+     "quantity": 13.0,
+     "args": {}
+    },
+    {
+     "label": "16300c",
+     "quantity": 16.3,
+     "args": {}
+    },
+    {
+     "label": "20500c",
+     "quantity": 20.5,
+     "args": {}
+    },
+    {
+     "label": "25700c",
+     "quantity": 25.7,
+     "args": {}
+    },
+    {
+     "label": "32200c",
+     "quantity": 32.2,
+     "args": {}
+    },
+    {
+     "label": "40300c",
+     "quantity": 40.3,
+     "args": {}
+    },
     {
      "label": "50000c",
      "quantity": 50.0,
@@ -1533,7 +2035,16 @@
     "price": 0.09,
     "catalogue_price": 0.07
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "1k1x",
+     "quantity": 1.0,
+     "args": {
+      "num_images": 1,
+      "resolution": "1k"
+     }
+    }
+   ]
   },
   "grok-imagine-edit": {
    "unit": "image",
@@ -1590,6 +2101,110 @@
    },
    "apps": [
     {
+     "label": "720p1s",
+     "quantity": 1.0,
+     "args": {}
+    },
+    {
+     "label": "720p2s",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "c10",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "720p5s",
+     "quantity": 5.0,
+     "args": {}
+    },
+    {
+     "label": "720p6s",
+     "quantity": 6.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "480p10s",
+     "quantity": 10.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "720p7s",
+     "quantity": 7.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "480p12s",
+     "quantity": 12.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p13s",
+     "quantity": 13.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "720p9s",
+     "quantity": 9.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "c30",
+     "quantity": 15.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "720p14s",
+     "quantity": 14.0,
+     "args": {}
+    },
+    {
+     "label": "1080p4s",
+     "quantity": 4.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
+     "label": "1080p6s",
+     "quantity": 6.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
+     "label": "1080p8s",
+     "quantity": 8.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
+     "label": "1080p11s",
+     "quantity": 11.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
      "label": "1080p15s",
      "quantity": 15.0,
      "args": {
@@ -1628,6 +2243,84 @@
     "price": 0.02
    },
    "apps": [
+    {
+     "label": "480p2s",
+     "quantity": 2.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p4s",
+     "quantity": 4.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "720p5s",
+     "quantity": 5.0,
+     "args": {}
+    },
+    {
+     "label": "480p10s",
+     "quantity": 10.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p13s",
+     "quantity": 13.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "720p11s",
+     "quantity": 11.0,
+     "args": {}
+    },
+    {
+     "label": "720p15s",
+     "quantity": 15.0,
+     "args": {}
+    },
+    {
+     "label": "1080p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
+     "label": "1080p7s",
+     "quantity": 7.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
+     "label": "1080p10s",
+     "quantity": 10.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
+     "label": "1080p13s",
+     "quantity": 13.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
     {
      "label": "1080p15s",
      "quantity": 15.0,
@@ -1694,6 +2387,55 @@
    },
    "apps": [
     {
+     "label": "720p1s",
+     "quantity": 1.0,
+     "args": {}
+    },
+    {
+     "label": "720p2s",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "1080p2s",
+     "quantity": 2.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
+     "label": "720p5s",
+     "quantity": 5.0,
+     "args": {}
+    },
+    {
+     "label": "720p6s",
+     "quantity": 6.0,
+     "args": {}
+    },
+    {
+     "label": "720p8s",
+     "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "720p11s",
+     "quantity": 11.0,
+     "args": {}
+    },
+    {
+     "label": "720p15s",
+     "quantity": 15.0,
+     "args": {}
+    },
+    {
+     "label": "1080p11s",
+     "quantity": 11.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
      "label": "1080p15s",
      "quantity": 15.0,
      "args": {
@@ -1725,6 +2467,36 @@
     "catalogue_price": 0.14
    },
    "apps": [
+    {
+     "label": "1s",
+     "quantity": 1.0,
+     "args": {}
+    },
+    {
+     "label": "2s",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "3s",
+     "quantity": 3.0,
+     "args": {}
+    },
+    {
+     "label": "7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "10s",
+     "quantity": 10.0,
+     "args": {}
+    },
+    {
+     "label": "13s",
+     "quantity": 13.0,
+     "args": {}
+    },
     {
      "label": "15s",
      "quantity": 15.0,
@@ -1766,6 +2538,55 @@
    },
    "apps": [
     {
+     "label": "720p1s",
+     "quantity": 1.0,
+     "args": {}
+    },
+    {
+     "label": "720p2s",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "1080p2s",
+     "quantity": 2.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
+     "label": "720p5s",
+     "quantity": 5.0,
+     "args": {}
+    },
+    {
+     "label": "720p6s",
+     "quantity": 6.0,
+     "args": {}
+    },
+    {
+     "label": "720p8s",
+     "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "720p11s",
+     "quantity": 11.0,
+     "args": {}
+    },
+    {
+     "label": "720p15s",
+     "quantity": 15.0,
+     "args": {}
+    },
+    {
+     "label": "1080p11s",
+     "quantity": 11.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
      "label": "1080p15s",
      "quantity": 15.0,
      "args": {
@@ -1793,7 +2614,48 @@
     "price": 0.225,
     "catalogue_price": 1.5e-05
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "400c",
+     "quantity": 0.4,
+     "args": {}
+    },
+    {
+     "label": "1800c",
+     "quantity": 1.8,
+     "args": {}
+    },
+    {
+     "label": "3200c",
+     "quantity": 3.2,
+     "args": {}
+    },
+    {
+     "label": "4600c",
+     "quantity": 4.6,
+     "args": {}
+    },
+    {
+     "label": "6000c",
+     "quantity": 6.0,
+     "args": {}
+    },
+    {
+     "label": "7600c",
+     "quantity": 7.6,
+     "args": {}
+    },
+    {
+     "label": "9600c",
+     "quantity": 9.6,
+     "args": {}
+    },
+    {
+     "label": "12100c",
+     "quantity": 12.1,
+     "args": {}
+    }
+   ]
   },
   "h3-max-3d2v": {
    "unit": "second",
@@ -1829,6 +2691,42 @@
    },
    "apps": [
     {
+     "label": "768p2s",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "480p7s",
+     "quantity": 7.0,
+     "args": {
+      "resolution": "480P"
+     }
+    },
+    {
+     "label": "768p6s",
+     "quantity": 6.0,
+     "args": {}
+    },
+    {
+     "label": "768p11s",
+     "quantity": 11.0,
+     "args": {}
+    },
+    {
+     "label": "1080p8s",
+     "quantity": 8.0,
+     "args": {
+      "resolution": "1080P"
+     }
+    },
+    {
+     "label": "1080p12s",
+     "quantity": 12.0,
+     "args": {
+      "resolution": "1080P"
+     }
+    },
+    {
      "label": "1080p15s",
      "quantity": 15.0,
      "args": {
@@ -1862,10 +2760,10 @@
     "resolution": "768P"
    },
    "max": 15,
-   "max_why": "one shot is 3-15 s (creative rule); lowered from 15 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max_why": "one shot is 3-15 s (creative rule); lowered from 15 so the biggest job fits one payment ($3.8, LPA-819 v5)",
    "max_lowered_from": 15,
    "tier_max": {
-    "2K": 13.0
+    "2K": 11.0
    },
    "base": {
     "rule": "30-day placement: the cheapest rung",
@@ -1874,8 +2772,95 @@
    },
    "apps": [
     {
-     "label": "2k13s",
+     "label": "480p1s",
+     "quantity": 1.0,
+     "args": {
+      "resolution": "480P"
+     }
+    },
+    {
+     "label": "480p2s",
+     "quantity": 2.0,
+     "args": {
+      "resolution": "480P"
+     }
+    },
+    {
+     "label": "768p2s",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "480p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "480P"
+     }
+    },
+    {
+     "label": "480p7s",
+     "quantity": 7.0,
+     "args": {
+      "resolution": "480P"
+     }
+    },
+    {
+     "label": "768p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "768P"
+     }
+    },
+    {
+     "label": "480p9s",
+     "quantity": 9.0,
+     "args": {
+      "resolution": "480P"
+     }
+    },
+    {
+     "label": "480p12s",
+     "quantity": 12.0,
+     "args": {
+      "resolution": "480P"
+     }
+    },
+    {
+     "label": "768p13s",
      "quantity": 13.0,
+     "args": {}
+    },
+    {
+     "label": "2k4s",
+     "quantity": 4.0,
+     "args": {
+      "resolution": "2K"
+     }
+    },
+    {
+     "label": "1080p11s",
+     "quantity": 11.0,
+     "args": {
+      "resolution": "1080P"
+     }
+    },
+    {
+     "label": "1080p15s",
+     "quantity": 15.0,
+     "args": {
+      "resolution": "1080P"
+     }
+    },
+    {
+     "label": "2k10s",
+     "quantity": 10.0,
+     "args": {
+      "resolution": "2K"
+     }
+    },
+    {
+     "label": "2k11s",
+     "quantity": 11.0,
      "args": {
       "resolution": "2K"
      }
@@ -1913,6 +2898,47 @@
    },
    "apps": [
     {
+     "label": "768p1s",
+     "quantity": 1.0,
+     "args": {}
+    },
+    {
+     "label": "768p2s",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "768p3s",
+     "quantity": 3.0,
+     "args": {}
+    },
+    {
+     "label": "480p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "768p7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "480p11s",
+     "quantity": 11.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p15s",
+     "quantity": 15.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
      "label": "768p15s",
      "quantity": 15.0,
      "args": {}
@@ -1942,18 +2968,60 @@
    "defaults": {
     "resolution": "1080P"
    },
-   "max": 14,
-   "max_why": "one shot is 3-15 s (creative rule); 30-day max 15 s; lowered from 15 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max": 12,
+   "max_why": "one shot is 3-15 s (creative rule); 30-day max 15 s; lowered from 15 so the biggest job fits one payment ($3.8, LPA-819 v5)",
    "max_lowered_from": 15,
    "tier_max": {
-    "1080P": 9.0
+    "1080P": 8.0
    },
    "base": {
-    "rule": "30-day placement: one app at the biggest allowed job (no rung cut more overpay)",
-    "price": 4.2,
+    "rule": "the biggest allowed job (the base, $4.2, is above one payment, $3.8)",
+    "price": 3.6,
     "catalogue_price": 0.3
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "768p1s",
+     "quantity": 1.0,
+     "args": {
+      "resolution": "768P"
+     }
+    },
+    {
+     "label": "1080p1s",
+     "quantity": 1.0,
+     "args": {}
+    },
+    {
+     "label": "768p2s",
+     "quantity": 2.0,
+     "args": {
+      "resolution": "768P"
+     }
+    },
+    {
+     "label": "1080p2s",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "768p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "768P"
+     }
+    },
+    {
+     "label": "1080p5s",
+     "quantity": 5.0,
+     "args": {}
+    },
+    {
+     "label": "1080p6s",
+     "quantity": 6.0,
+     "args": {}
+    }
+   ]
   },
   "happywan-edit": {
    "unit": "second",
@@ -1981,10 +3049,10 @@
     "resolution": "1080p"
    },
    "max": 30,
-   "max_why": "a 15 s source (one shot, creative rule) and its 15 s edit; fal allows 45 s of input; lowered from 30 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max_why": "a 15 s source (one shot, creative rule) and its 15 s edit; fal allows 45 s of input; lowered from 30 so the biggest job fits one payment ($3.8, LPA-819 v5)",
    "max_lowered_from": 30,
    "tier_max": {
-    "1080p": 21.0
+    "1080p": 19.0
    },
    "base": {
     "rule": "no traffic in 30 days: main's price",
@@ -1992,8 +3060,91 @@
    },
    "apps": [
     {
-     "label": "1080p21s",
+     "label": "480p1s",
+     "quantity": 1.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "720p1s",
+     "quantity": 1.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "480p3s",
+     "quantity": 3.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "720p3s",
+     "quantity": 3.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "1080p2s",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "480p11s",
+     "quantity": 11.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p15s",
+     "quantity": 15.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "1080p5s",
+     "quantity": 5.0,
+     "args": {}
+    },
+    {
+     "label": "720p13s",
+     "quantity": 13.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "1080p8s",
+     "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "720p21s",
      "quantity": 21.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "720p27s",
+     "quantity": 27.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "1080p17s",
+     "quantity": 17.0,
+     "args": {}
+    },
+    {
+     "label": "1080p19s",
+     "quantity": 19.0,
      "args": {}
     }
    ]
@@ -2026,10 +3177,10 @@
     "resolution": "1080p"
    },
    "max": 30,
-   "max_why": "a 15 s source plus a 15 s new segment (one shot each, creative rule); lowered from 30 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max_why": "a 15 s source plus a 15 s new segment (one shot each, creative rule); lowered from 30 so the biggest job fits one payment ($3.8, LPA-819 v5)",
    "max_lowered_from": 30,
    "tier_max": {
-    "1080p": 21.0
+    "1080p": 19.0
    },
    "base": {
     "rule": "no traffic in 30 days: main's price",
@@ -2037,8 +3188,91 @@
    },
    "apps": [
     {
-     "label": "1080p21s",
+     "label": "480p1s",
+     "quantity": 1.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "720p1s",
+     "quantity": 1.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "480p3s",
+     "quantity": 3.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "720p3s",
+     "quantity": 3.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "1080p2s",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "480p11s",
+     "quantity": 11.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p15s",
+     "quantity": 15.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "1080p5s",
+     "quantity": 5.0,
+     "args": {}
+    },
+    {
+     "label": "720p13s",
+     "quantity": 13.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "1080p8s",
+     "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "720p21s",
      "quantity": 21.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "720p27s",
+     "quantity": 27.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "1080p17s",
+     "quantity": 17.0,
+     "args": {}
+    },
+    {
+     "label": "1080p19s",
+     "quantity": 19.0,
      "args": {}
     }
    ]
@@ -2074,6 +3308,77 @@
     "catalogue_price": 0.1
    },
    "apps": [
+    {
+     "label": "480p1s",
+     "quantity": 1.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "720p1s",
+     "quantity": 1.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "480p3s",
+     "quantity": 3.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p7s",
+     "quantity": 7.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "720p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "480p13s",
+     "quantity": 13.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "1080p4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
+     "label": "720p13s",
+     "quantity": 13.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "1080p8s",
+     "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "1080p11s",
+     "quantity": 11.0,
+     "args": {}
+    },
     {
      "label": "1080p15s",
      "quantity": 15.0,
@@ -2113,6 +3418,77 @@
    },
    "apps": [
     {
+     "label": "480p1s",
+     "quantity": 1.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "720p1s",
+     "quantity": 1.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "480p3s",
+     "quantity": 3.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p7s",
+     "quantity": 7.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "720p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "480p13s",
+     "quantity": 13.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "1080p4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
+     "label": "720p13s",
+     "quantity": 13.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "1080p8s",
+     "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "1080p11s",
+     "quantity": 11.0,
+     "args": {}
+    },
+    {
      "label": "1080p15s",
      "quantity": 15.0,
      "args": {}
@@ -2151,6 +3527,77 @@
    },
    "apps": [
     {
+     "label": "480p1s",
+     "quantity": 1.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "720p1s",
+     "quantity": 1.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "480p3s",
+     "quantity": 3.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p7s",
+     "quantity": 7.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "720p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "480p13s",
+     "quantity": 13.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "1080p4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
+     "label": "720p13s",
+     "quantity": 13.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "1080p8s",
+     "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "1080p11s",
+     "quantity": 11.0,
+     "args": {}
+    },
+    {
      "label": "1080p15s",
      "quantity": 15.0,
      "args": {}
@@ -2181,6 +3628,36 @@
    },
    "apps": [
     {
+     "label": "80s",
+     "quantity": 80.0,
+     "args": {}
+    },
+    {
+     "label": "105s",
+     "quantity": 105.0,
+     "args": {}
+    },
+    {
+     "label": "135s",
+     "quantity": 135.0,
+     "args": {}
+    },
+    {
+     "label": "175s",
+     "quantity": 175.0,
+     "args": {}
+    },
+    {
+     "label": "225s",
+     "quantity": 225.0,
+     "args": {}
+    },
+    {
+     "label": "285s",
+     "quantity": 285.0,
+     "args": {}
+    },
+    {
      "label": "300s",
      "quantity": 300.0,
      "args": {}
@@ -2202,8 +3679,8 @@
     "unit_usd": 0.1
    },
    "defaults": {},
-   "max": 42,
-   "max_why": "a one-minute clip; lowered from 60 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max": 38,
+   "max_why": "a one-minute clip; lowered from 60 so the biggest job fits one payment ($3.8, LPA-819 v5)",
    "max_lowered_from": 60,
    "base": {
     "rule": "catalogue smallest call",
@@ -2234,6 +3711,66 @@
    },
    "apps": [
     {
+     "label": "2s",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "3s",
+     "quantity": 3.0,
+     "args": {}
+    },
+    {
+     "label": "5s",
+     "quantity": 5.0,
+     "args": {}
+    },
+    {
+     "label": "7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "10s",
+     "quantity": 10.0,
+     "args": {}
+    },
+    {
+     "label": "13s",
+     "quantity": 13.0,
+     "args": {}
+    },
+    {
+     "label": "17s",
+     "quantity": 17.0,
+     "args": {}
+    },
+    {
+     "label": "22s",
+     "quantity": 22.0,
+     "args": {}
+    },
+    {
+     "label": "28s",
+     "quantity": 28.0,
+     "args": {}
+    },
+    {
+     "label": "36s",
+     "quantity": 36.0,
+     "args": {}
+    },
+    {
+     "label": "46s",
+     "quantity": 46.0,
+     "args": {}
+    },
+    {
+     "label": "58s",
+     "quantity": 58.0,
+     "args": {}
+    },
+    {
      "label": "60s",
      "quantity": 60.0,
      "args": {}
@@ -2255,8 +3792,8 @@
     "unit_usd": 0.1
    },
    "defaults": {},
-   "max": 42,
-   "max_why": "a one-minute clip; lowered from 60 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max": 38,
+   "max_why": "a one-minute clip; lowered from 60 so the biggest job fits one payment ($3.8, LPA-819 v5)",
    "max_lowered_from": 60,
    "base": {
     "rule": "30-day placement: the cheapest rung",
@@ -2265,8 +3802,58 @@
    },
    "apps": [
     {
-     "label": "42s",
-     "quantity": 42.0,
+     "label": "1s",
+     "quantity": 1.0,
+     "args": {}
+    },
+    {
+     "label": "2s",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "3s",
+     "quantity": 3.0,
+     "args": {}
+    },
+    {
+     "label": "7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "10s",
+     "quantity": 10.0,
+     "args": {}
+    },
+    {
+     "label": "13s",
+     "quantity": 13.0,
+     "args": {}
+    },
+    {
+     "label": "17s",
+     "quantity": 17.0,
+     "args": {}
+    },
+    {
+     "label": "22s",
+     "quantity": 22.0,
+     "args": {}
+    },
+    {
+     "label": "28s",
+     "quantity": 28.0,
+     "args": {}
+    },
+    {
+     "label": "36s",
+     "quantity": 36.0,
+     "args": {}
+    },
+    {
+     "label": "38s",
+     "quantity": 38.0,
      "args": {}
     }
    ]
@@ -2347,6 +3934,13 @@
    },
    "apps": [
     {
+     "label": "medium1x",
+     "quantity": 1.0,
+     "args": {
+      "num_images": 1
+     }
+    },
+    {
      "label": "high1x",
      "quantity": 1.0,
      "args": {
@@ -2387,7 +3981,31 @@
     "price": 0.22,
     "catalogue_price": 0.008
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "verylow1x",
+     "quantity": 1.0,
+     "args": {
+      "num_images": 1,
+      "quality": "very_low"
+     }
+    },
+    {
+     "label": "low1x",
+     "quantity": 1.0,
+     "args": {
+      "num_images": 1,
+      "quality": "low"
+     }
+    },
+    {
+     "label": "medium1x",
+     "quantity": 1.0,
+     "args": {
+      "num_images": 1
+     }
+    }
+   ]
   },
   "illusion-diffusion": {
    "unit": "image",
@@ -2517,6 +4135,75 @@
    },
    "apps": [
     {
+     "label": "480p1s",
+     "quantity": 1.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p2s",
+     "quantity": 2.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p3s",
+     "quantity": 3.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p7s",
+     "quantity": 7.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p10s",
+     "quantity": 10.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p13s",
+     "quantity": 13.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "1080p4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
+     "label": "1080p6s",
+     "quantity": 6.0,
+     "args": {}
+    },
+    {
+     "label": "1080p8s",
+     "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "1080p13s",
+     "quantity": 13.0,
+     "args": {}
+    },
+    {
      "label": "1080p15s",
      "quantity": 15.0,
      "args": {}
@@ -2553,6 +4240,75 @@
     "catalogue_price": 0.147
    },
    "apps": [
+    {
+     "label": "480p1s",
+     "quantity": 1.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p2s",
+     "quantity": 2.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p3s",
+     "quantity": 3.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p7s",
+     "quantity": 7.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p10s",
+     "quantity": 10.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p13s",
+     "quantity": 13.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "1080p4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
+     "label": "1080p6s",
+     "quantity": 6.0,
+     "args": {}
+    },
+    {
+     "label": "1080p8s",
+     "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "1080p13s",
+     "quantity": 13.0,
+     "args": {}
+    },
     {
      "label": "1080p15s",
      "quantity": 15.0,
@@ -2598,6 +4354,11 @@
    },
    "apps": [
     {
+     "label": "4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
      "label": "5s",
      "quantity": 5.0,
      "args": {},
@@ -2609,10 +4370,25 @@
      "args": {}
     },
     {
+     "label": "7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
      "label": "8s",
      "quantity": 8.0,
      "args": {},
      "phase1_max": 8.0
+    },
+    {
+     "label": "9s",
+     "quantity": 9.0,
+     "args": {}
+    },
+    {
+     "label": "10s",
+     "quantity": 10.0,
+     "args": {}
     },
     {
      "label": "11s",
@@ -2675,8 +4451,19 @@
      "args": {}
     },
     {
+     "label": "5s",
+     "quantity": 5.0,
+     "args": {},
+     "phase1_max": 5.0
+    },
+    {
      "label": "6s",
      "quantity": 6.0,
+     "args": {}
+    },
+    {
+     "label": "7s",
+     "quantity": 7.0,
      "args": {}
     },
     {
@@ -2688,6 +4475,11 @@
     {
      "label": "11s",
      "quantity": 11.0,
+     "args": {}
+    },
+    {
+     "label": "12s",
+     "quantity": 12.0,
      "args": {}
     },
     {
@@ -2741,10 +4533,20 @@
    },
    "apps": [
     {
+     "label": "4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
      "label": "5s",
      "quantity": 5.0,
      "args": {},
      "phase1_max": 5.0
+    },
+    {
+     "label": "6s",
+     "quantity": 6.0,
+     "args": {}
     },
     {
      "label": "7s",
@@ -2752,13 +4554,34 @@
      "args": {}
     },
     {
+     "label": "8s",
+     "quantity": 8.0,
+     "args": {},
+     "phase1_max": 8.0
+    },
+    {
      "label": "10s",
      "quantity": 10.0,
      "args": {}
     },
     {
+     "label": "11s",
+     "quantity": 11.0,
+     "args": {}
+    },
+    {
+     "label": "12s",
+     "quantity": 12.0,
+     "args": {}
+    },
+    {
      "label": "13s",
      "quantity": 13.0,
+     "args": {}
+    },
+    {
+     "label": "14s",
+     "quantity": 14.0,
      "args": {}
     },
     {
@@ -2813,6 +4636,52 @@
    },
    "apps": [
     {
+     "label": "3s",
+     "quantity": 3.0,
+     "args": {}
+    },
+    {
+     "label": "4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
+     "label": "6s",
+     "quantity": 6.0,
+     "args": {}
+    },
+    {
+     "label": "7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "8s",
+     "quantity": 8.0,
+     "args": {},
+     "phase1_max": 8.0
+    },
+    {
+     "label": "9s",
+     "quantity": 9.0,
+     "args": {}
+    },
+    {
+     "label": "10s",
+     "quantity": 10.0,
+     "args": {}
+    },
+    {
+     "label": "11s",
+     "quantity": 11.0,
+     "args": {}
+    },
+    {
+     "label": "12s",
+     "quantity": 12.0,
+     "args": {}
+    },
+    {
      "label": "15s",
      "quantity": 15.0,
      "args": {},
@@ -2863,6 +4732,31 @@
    },
    "apps": [
     {
+     "label": "4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
+     "label": "5s",
+     "quantity": 5.0,
+     "args": {}
+    },
+    {
+     "label": "6s",
+     "quantity": 6.0,
+     "args": {}
+    },
+    {
+     "label": "8s",
+     "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "11s",
+     "quantity": 11.0,
+     "args": {}
+    },
+    {
      "label": "15s",
      "quantity": 15.0,
      "args": {}
@@ -2908,6 +4802,26 @@
    },
    "apps": [
     {
+     "label": "3s",
+     "quantity": 3.0,
+     "args": {}
+    },
+    {
+     "label": "7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "10s",
+     "quantity": 10.0,
+     "args": {}
+    },
+    {
+     "label": "13s",
+     "quantity": 13.0,
+     "args": {}
+    },
+    {
      "label": "15s",
      "quantity": 15.0,
      "args": {}
@@ -2952,6 +4866,11 @@
    },
    "apps": [
     {
+     "label": "4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
      "label": "5s",
      "quantity": 5.0,
      "args": {}
@@ -2962,8 +4881,18 @@
      "args": {}
     },
     {
+     "label": "7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
      "label": "8s",
      "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "10s",
+     "quantity": 10.0,
      "args": {}
     },
     {
@@ -3116,7 +5045,13 @@
     "price": 0.032,
     "catalogue_price": 0.002
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "1mp",
+     "quantity": 1.0,
+     "args": {}
+    }
+   ]
   },
   "krea-2-turbo": {
    "unit": "image",
@@ -3153,8 +5088,8 @@
     "unit_usd": 0.1333333333
    },
    "defaults": {},
-   "max": 31,
-   "max_why": "a one-minute clip; 30-day max 5 s; lowered from 60 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max": 28,
+   "max_why": "a one-minute clip; 30-day max 5 s; lowered from 60 so the biggest job fits one payment ($3.8, LPA-819 v5)",
    "max_lowered_from": 60,
    "base": {
     "rule": "30-day placement: the cheapest rung",
@@ -3163,8 +5098,58 @@
    },
    "apps": [
     {
-     "label": "31s",
-     "quantity": 31.0,
+     "label": "1s",
+     "quantity": 1.0,
+     "args": {}
+    },
+    {
+     "label": "2s",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "3s",
+     "quantity": 3.0,
+     "args": {}
+    },
+    {
+     "label": "4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
+     "label": "5s",
+     "quantity": 5.0,
+     "args": {}
+    },
+    {
+     "label": "8s",
+     "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "11s",
+     "quantity": 11.0,
+     "args": {}
+    },
+    {
+     "label": "15s",
+     "quantity": 15.0,
+     "args": {}
+    },
+    {
+     "label": "19s",
+     "quantity": 19.0,
+     "args": {}
+    },
+    {
+     "label": "24s",
+     "quantity": 24.0,
+     "args": {}
+    },
+    {
+     "label": "28s",
+     "quantity": 28.0,
      "args": {}
     }
    ]
@@ -3184,8 +5169,9 @@
     "unit_usd": 0.13
    },
    "defaults": {},
-   "max": 30,
-   "max_why": "a 30 s clip",
+   "max": 29,
+   "max_why": "a 30 s clip; lowered from 30 so the biggest job fits one payment ($3.8, LPA-819 v5)",
+   "max_lowered_from": 30,
    "base": {
     "rule": "catalogue smallest call",
     "price": 0.13
@@ -3207,8 +5193,8 @@
     "unit_usd": 0.17
    },
    "defaults": {},
-   "max": 25,
-   "max_why": "a 30 s clip; lowered from 30 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max": 22,
+   "max_why": "a 30 s clip; lowered from 30 so the biggest job fits one payment ($3.8, LPA-819 v5)",
    "max_lowered_from": 30,
    "base": {
     "rule": "catalogue smallest call",
@@ -3243,7 +5229,7 @@
     "resolution": "1080p"
    },
    "max": 20.0,
-   "max_why": "fal's largest duration; lowered from 20 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max_why": "fal's largest duration; lowered from 20 so the biggest job fits one payment ($3.8, LPA-819 v5)",
    "quantities": [
     6.0,
     8.0,
@@ -3256,7 +5242,7 @@
    ],
    "max_lowered_from": 20.0,
    "tier_max": {
-    "2160p": 14.0
+    "2160p": 12.0
    },
    "base": {
     "rule": "catalogue smallest call",
@@ -3328,7 +5314,7 @@
     "resolution": "1080p"
    },
    "max": 20.0,
-   "max_why": "fal's largest duration; lowered from 20 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max_why": "fal's largest duration; lowered from 20 so the biggest job fits one payment ($3.8, LPA-819 v5)",
    "quantities": [
     6.0,
     8.0,
@@ -3341,7 +5327,7 @@
    ],
    "max_lowered_from": 20.0,
    "tier_max": {
-    "2160p": 14.0
+    "2160p": 12.0
    },
    "base": {
     "rule": "catalogue smallest call",
@@ -3472,7 +5458,48 @@
     "price": 0.799572,
     "catalogue_price": 0.053305
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "1s",
+     "quantity": 1.0,
+     "args": {}
+    },
+    {
+     "label": "2s",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "3s",
+     "quantity": 3.0,
+     "args": {}
+    },
+    {
+     "label": "4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
+     "label": "c27",
+     "quantity": 5.041666666666667,
+     "args": {}
+    },
+    {
+     "label": "7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "9s",
+     "quantity": 9.0,
+     "args": {}
+    },
+    {
+     "label": "12s",
+     "quantity": 12.0,
+     "args": {}
+    }
+   ]
   },
   "ltx-q-a2v-lora": {
    "unit": "second",
@@ -3525,7 +5552,48 @@
     "price": 0.799572,
     "catalogue_price": 0.108831
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "1s",
+     "quantity": 1.0,
+     "args": {}
+    },
+    {
+     "label": "2s",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "3s",
+     "quantity": 3.0,
+     "args": {}
+    },
+    {
+     "label": "4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
+     "label": "c33",
+     "quantity": 6.041666666666667,
+     "args": {}
+    },
+    {
+     "label": "8s",
+     "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "11s",
+     "quantity": 11.0,
+     "args": {}
+    },
+    {
+     "label": "14s",
+     "quantity": 14.0,
+     "args": {}
+    }
+   ]
   },
   "ltx-q-hdr": {
    "unit": "second",
@@ -3551,6 +5619,41 @@
     "catalogue_price": 0.059886
    },
    "apps": [
+    {
+     "label": "1s",
+     "quantity": 1.0,
+     "args": {}
+    },
+    {
+     "label": "2s",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "3s",
+     "quantity": 3.0,
+     "args": {}
+    },
+    {
+     "label": "4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
+     "label": "7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "9s",
+     "quantity": 9.0,
+     "args": {}
+    },
+    {
+     "label": "12s",
+     "quantity": 12.0,
+     "args": {}
+    },
     {
      "label": "15s",
      "quantity": 15.0,
@@ -3607,6 +5710,51 @@
    },
    "apps": [
     {
+     "label": "c6",
+     "quantity": 1.0416666666666667,
+     "args": {}
+    },
+    {
+     "label": "2s",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "c17",
+     "quantity": 3.0416666666666665,
+     "args": {}
+    },
+    {
+     "label": "c22",
+     "quantity": 4.041666666666667,
+     "args": {}
+    },
+    {
+     "label": "c27",
+     "quantity": 5.041666666666667,
+     "args": {}
+    },
+    {
+     "label": "8s",
+     "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "c49",
+     "quantity": 9.041666666666666,
+     "args": {}
+    },
+    {
+     "label": "c54",
+     "quantity": 10.041666666666666,
+     "args": {}
+    },
+    {
+     "label": "13s",
+     "quantity": 13.0,
+     "args": {}
+    },
+    {
      "label": "15s",
      "quantity": 15.0,
      "args": {}
@@ -3662,6 +5810,41 @@
    },
    "apps": [
     {
+     "label": "1s",
+     "quantity": 1.0,
+     "args": {}
+    },
+    {
+     "label": "2s",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "3s",
+     "quantity": 3.0,
+     "args": {}
+    },
+    {
+     "label": "4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
+     "label": "7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "9s",
+     "quantity": 9.0,
+     "args": {}
+    },
+    {
+     "label": "12s",
+     "quantity": 12.0,
+     "args": {}
+    },
+    {
      "label": "15s",
      "quantity": 15.0,
      "args": {}
@@ -3692,6 +5875,41 @@
     "catalogue_price": 0.053305
    },
    "apps": [
+    {
+     "label": "1s",
+     "quantity": 1.0,
+     "args": {}
+    },
+    {
+     "label": "2s",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "3s",
+     "quantity": 3.0,
+     "args": {}
+    },
+    {
+     "label": "4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
+     "label": "7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "9s",
+     "quantity": 9.0,
+     "args": {}
+    },
+    {
+     "label": "12s",
+     "quantity": 12.0,
+     "args": {}
+    },
     {
      "label": "15s",
      "quantity": 15.0,
@@ -3747,6 +5965,46 @@
     "catalogue_price": 0.053305
    },
    "apps": [
+    {
+     "label": "c6",
+     "quantity": 1.0416666666666667,
+     "args": {}
+    },
+    {
+     "label": "2s",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "c17",
+     "quantity": 3.0416666666666665,
+     "args": {}
+    },
+    {
+     "label": "c22",
+     "quantity": 4.041666666666667,
+     "args": {}
+    },
+    {
+     "label": "c27",
+     "quantity": 5.041666666666667,
+     "args": {}
+    },
+    {
+     "label": "c43",
+     "quantity": 8.041666666666666,
+     "args": {}
+    },
+    {
+     "label": "c54",
+     "quantity": 10.041666666666666,
+     "args": {}
+    },
+    {
+     "label": "13s",
+     "quantity": 13.0,
+     "args": {}
+    },
     {
      "label": "15s",
      "quantity": 15.0,
@@ -3882,7 +6140,18 @@
     "price": 1.72,
     "catalogue_price": 0.8
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "c120",
+     "quantity": 1.0,
+     "args": {
+      "enable_animation": false,
+      "enable_rigging": false,
+      "should_texture": true,
+      "ultra_mode": false
+     }
+    }
+   ]
   },
   "meshy-v7-mv3d": {
    "unit": "mesh",
@@ -3969,6 +6238,75 @@
    },
    "apps": [
     {
+     "label": "768p1s",
+     "quantity": 1.0,
+     "args": {
+      "resolution": "768P"
+     }
+    },
+    {
+     "label": "2k1s",
+     "quantity": 1.0,
+     "args": {}
+    },
+    {
+     "label": "768p3s",
+     "quantity": 3.0,
+     "args": {
+      "resolution": "768P"
+     }
+    },
+    {
+     "label": "768p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "768P"
+     }
+    },
+    {
+     "label": "768p7s",
+     "quantity": 7.0,
+     "args": {
+      "resolution": "768P"
+     }
+    },
+    {
+     "label": "768p8s",
+     "quantity": 8.0,
+     "args": {
+      "resolution": "768P"
+     }
+    },
+    {
+     "label": "768p10s",
+     "quantity": 10.0,
+     "args": {
+      "resolution": "768P"
+     }
+    },
+    {
+     "label": "2k6s",
+     "quantity": 6.0,
+     "args": {}
+    },
+    {
+     "label": "2k8s",
+     "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "2k10s",
+     "quantity": 10.0,
+     "args": {
+      "resolution": "2K"
+     }
+    },
+    {
+     "label": "2k11s",
+     "quantity": 11.0,
+     "args": {}
+    },
+    {
      "label": "2k15s",
      "quantity": 15.0,
      "args": {}
@@ -4015,6 +6353,82 @@
     "catalogue_price": 0.06
    },
    "apps": [
+    {
+     "label": "768p1s",
+     "quantity": 1.0,
+     "args": {
+      "resolution": "768P"
+     }
+    },
+    {
+     "label": "2k1s",
+     "quantity": 1.0,
+     "args": {}
+    },
+    {
+     "label": "768p3s",
+     "quantity": 3.0,
+     "args": {
+      "resolution": "768P"
+     }
+    },
+    {
+     "label": "768p7s",
+     "quantity": 7.0,
+     "args": {
+      "resolution": "768P"
+     }
+    },
+    {
+     "label": "768p10s",
+     "quantity": 10.0,
+     "args": {
+      "resolution": "768P"
+     }
+    },
+    {
+     "label": "2k5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "2K"
+     }
+    },
+    {
+     "label": "768p12s",
+     "quantity": 12.0,
+     "args": {
+      "resolution": "768P"
+     }
+    },
+    {
+     "label": "768p15s",
+     "quantity": 15.0,
+     "args": {
+      "resolution": "768P"
+     }
+    },
+    {
+     "label": "2k7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "2k10s",
+     "quantity": 10.0,
+     "args": {}
+    },
+    {
+     "label": "2k13s",
+     "quantity": 13.0,
+     "args": {}
+    },
+    {
+     "label": "2k15s",
+     "quantity": 15.0,
+     "args": {
+      "resolution": "2K"
+     }
+    },
     {
      "label": "c227",
      "quantity": 15.0,
@@ -4069,6 +6483,68 @@
    },
    "apps": [
     {
+     "label": "768p1s",
+     "quantity": 1.0,
+     "args": {
+      "resolution": "768P"
+     }
+    },
+    {
+     "label": "2k1s",
+     "quantity": 1.0,
+     "args": {}
+    },
+    {
+     "label": "768p3s",
+     "quantity": 3.0,
+     "args": {
+      "resolution": "768P"
+     }
+    },
+    {
+     "label": "768p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "768P"
+     }
+    },
+    {
+     "label": "768p7s",
+     "quantity": 7.0,
+     "args": {
+      "resolution": "768P"
+     }
+    },
+    {
+     "label": "768p8s",
+     "quantity": 8.0,
+     "args": {
+      "resolution": "768P"
+     }
+    },
+    {
+     "label": "768p10s",
+     "quantity": 10.0,
+     "args": {
+      "resolution": "768P"
+     }
+    },
+    {
+     "label": "2k6s",
+     "quantity": 6.0,
+     "args": {}
+    },
+    {
+     "label": "2k8s",
+     "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "2k11s",
+     "quantity": 11.0,
+     "args": {}
+    },
+    {
      "label": "2k15s",
      "quantity": 15.0,
      "args": {}
@@ -4097,6 +6573,51 @@
     "price": 0.12
    },
    "apps": [
+    {
+     "label": "10s",
+     "quantity": 10.0,
+     "args": {}
+    },
+    {
+     "label": "25s",
+     "quantity": 25.0,
+     "args": {}
+    },
+    {
+     "label": "40s",
+     "quantity": 40.0,
+     "args": {}
+    },
+    {
+     "label": "55s",
+     "quantity": 55.0,
+     "args": {}
+    },
+    {
+     "label": "80s",
+     "quantity": 80.0,
+     "args": {}
+    },
+    {
+     "label": "100s",
+     "quantity": 100.0,
+     "args": {}
+    },
+    {
+     "label": "130s",
+     "quantity": 130.0,
+     "args": {}
+    },
+    {
+     "label": "165s",
+     "quantity": 165.0,
+     "args": {}
+    },
+    {
+     "label": "210s",
+     "quantity": 210.0,
+     "args": {}
+    },
     {
      "label": "240s",
      "quantity": 240.0,
@@ -4131,6 +6652,102 @@
     "catalogue_price": 0.02
    },
    "apps": [
+    {
+     "label": "2s",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "3s",
+     "quantity": 3.0,
+     "args": {}
+    },
+    {
+     "label": "4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
+     "label": "5s",
+     "quantity": 5.0,
+     "args": {},
+     "phase1_max": 5.0
+    },
+    {
+     "label": "6s",
+     "quantity": 6.0,
+     "args": {}
+    },
+    {
+     "label": "8s",
+     "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "9s",
+     "quantity": 9.0,
+     "args": {}
+    },
+    {
+     "label": "10s",
+     "quantity": 10.0,
+     "args": {}
+    },
+    {
+     "label": "12s",
+     "quantity": 12.0,
+     "args": {}
+    },
+    {
+     "label": "13s",
+     "quantity": 13.0,
+     "args": {}
+    },
+    {
+     "label": "14s",
+     "quantity": 14.0,
+     "args": {}
+    },
+    {
+     "label": "16s",
+     "quantity": 16.0,
+     "args": {}
+    },
+    {
+     "label": "18s",
+     "quantity": 18.0,
+     "args": {}
+    },
+    {
+     "label": "20s",
+     "quantity": 20.0,
+     "args": {}
+    },
+    {
+     "label": "26s",
+     "quantity": 26.0,
+     "args": {}
+    },
+    {
+     "label": "31s",
+     "quantity": 31.0,
+     "args": {}
+    },
+    {
+     "label": "35s",
+     "quantity": 35.0,
+     "args": {}
+    },
+    {
+     "label": "39s",
+     "quantity": 39.0,
+     "args": {}
+    },
+    {
+     "label": "47s",
+     "quantity": 47.0,
+     "args": {}
+    },
     {
      "label": "60s",
      "quantity": 60.0,
@@ -4170,7 +6787,48 @@
     "price": 0.6,
     "catalogue_price": 0.02
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "2s",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
+     "label": "6s",
+     "quantity": 6.0,
+     "args": {}
+    },
+    {
+     "label": "8s",
+     "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "11s",
+     "quantity": 11.0,
+     "args": {}
+    },
+    {
+     "label": "15s",
+     "quantity": 15.0,
+     "args": {}
+    },
+    {
+     "label": "20s",
+     "quantity": 20.0,
+     "args": {}
+    },
+    {
+     "label": "26s",
+     "quantity": 26.0,
+     "args": {}
+    }
+   ]
   },
   "mirelo-sfx-inpaint": {
    "unit": "second",
@@ -4199,6 +6857,41 @@
     "price": 0.01
    },
    "apps": [
+    {
+     "label": "4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
+     "label": "7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "10s",
+     "quantity": 10.0,
+     "args": {}
+    },
+    {
+     "label": "13s",
+     "quantity": 13.0,
+     "args": {}
+    },
+    {
+     "label": "17s",
+     "quantity": 17.0,
+     "args": {}
+    },
+    {
+     "label": "22s",
+     "quantity": 22.0,
+     "args": {}
+    },
+    {
+     "label": "28s",
+     "quantity": 28.0,
+     "args": {}
+    },
     {
      "label": "30s",
      "quantity": 30.0,
@@ -4232,7 +6925,53 @@
     "price": 0.6,
     "catalogue_price": 0.02
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "2s",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
+     "label": "5s",
+     "quantity": 5.0,
+     "args": {}
+    },
+    {
+     "label": "6s",
+     "quantity": 6.0,
+     "args": {}
+    },
+    {
+     "label": "8s",
+     "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "11s",
+     "quantity": 11.0,
+     "args": {}
+    },
+    {
+     "label": "15s",
+     "quantity": 15.0,
+     "args": {}
+    },
+    {
+     "label": "20s",
+     "quantity": 20.0,
+     "args": {}
+    },
+    {
+     "label": "26s",
+     "quantity": 26.0,
+     "args": {}
+    }
+   ]
   },
   "music": {
    "unit": "track",
@@ -4416,10 +7155,10 @@
     "resolution": "1080p"
    },
    "max": 15,
-   "max_why": "one shot is 3-15 s (creative rule); lowered from 15 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max_why": "one shot is 3-15 s (creative rule); lowered from 15 so the biggest job fits one payment ($3.8, LPA-819 v5)",
    "max_lowered_from": 15,
    "tier_max": {
-    "1080p": 13.0
+    "1080p": 11.0
    },
    "base": {
     "rule": "30-day placement: the cheapest rung",
@@ -4428,8 +7167,74 @@
    },
    "apps": [
     {
-     "label": "1080p13s",
+     "label": "480p1s",
+     "quantity": 1.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "768p1s",
+     "quantity": 1.0,
+     "args": {
+      "resolution": "768p"
+     }
+    },
+    {
+     "label": "480p3s",
+     "quantity": 3.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p7s",
+     "quantity": 7.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "768p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "768p"
+     }
+    },
+    {
+     "label": "480p13s",
      "quantity": 13.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "1080p4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
+     "label": "768p11s",
+     "quantity": 11.0,
+     "args": {
+      "resolution": "768p"
+     }
+    },
+    {
+     "label": "768p15s",
+     "quantity": 15.0,
+     "args": {
+      "resolution": "768p"
+     }
+    },
+    {
+     "label": "1080p10s",
+     "quantity": 10.0,
+     "args": {}
+    },
+    {
+     "label": "1080p11s",
+     "quantity": 11.0,
      "args": {}
     }
    ]
@@ -4499,6 +7304,36 @@
    },
    "apps": [
     {
+     "label": "2s",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "3s",
+     "quantity": 3.0,
+     "args": {}
+    },
+    {
+     "label": "5s",
+     "quantity": 5.0,
+     "args": {}
+    },
+    {
+     "label": "7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "10s",
+     "quantity": 10.0,
+     "args": {}
+    },
+    {
+     "label": "13s",
+     "quantity": 13.0,
+     "args": {}
+    },
+    {
      "label": "15s",
      "quantity": 15.0,
      "args": {}
@@ -4529,6 +7364,36 @@
    },
    "apps": [
     {
+     "label": "1s",
+     "quantity": 1.0,
+     "args": {}
+    },
+    {
+     "label": "2s",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "3s",
+     "quantity": 3.0,
+     "args": {}
+    },
+    {
+     "label": "7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "10s",
+     "quantity": 10.0,
+     "args": {}
+    },
+    {
+     "label": "13s",
+     "quantity": 13.0,
+     "args": {}
+    },
+    {
      "label": "15s",
      "quantity": 15.0,
      "args": {}
@@ -4557,6 +7422,36 @@
     "price": 0.065
    },
    "apps": [
+    {
+     "label": "2s",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "3s",
+     "quantity": 3.0,
+     "args": {}
+    },
+    {
+     "label": "5s",
+     "quantity": 5.0,
+     "args": {}
+    },
+    {
+     "label": "7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "10s",
+     "quantity": 10.0,
+     "args": {}
+    },
+    {
+     "label": "13s",
+     "quantity": 13.0,
+     "args": {}
+    },
     {
      "label": "15s",
      "quantity": 15.0,
@@ -4587,6 +7482,37 @@
     "catalogue_price": 0.065
    },
    "apps": [
+    {
+     "label": "1s",
+     "quantity": 1.0,
+     "args": {}
+    },
+    {
+     "label": "2s",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "3s",
+     "quantity": 3.0,
+     "args": {}
+    },
+    {
+     "label": "6s",
+     "quantity": 6.0,
+     "args": {}
+    },
+    {
+     "label": "8s",
+     "quantity": 8.0,
+     "args": {},
+     "phase1_max": 8.0
+    },
+    {
+     "label": "11s",
+     "quantity": 11.0,
+     "args": {}
+    },
     {
      "label": "15s",
      "quantity": 15.0,
@@ -4626,6 +7552,16 @@
     "catalogue_price": 0.00875
    },
    "apps": [
+    {
+     "label": "2mp",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "3mp",
+     "quantity": 3.0,
+     "args": {}
+    },
     {
      "label": "4mp",
      "quantity": 4.0,
@@ -4667,7 +7603,16 @@
     "price": 0.075,
     "catalogue_price": 0.04
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "squarehd1x",
+     "quantity": 1.0,
+     "args": {
+      "image_size": "square_hd",
+      "num_images": 1
+     }
+    }
+   ]
   },
   "qwen-image-3-t2i": {
    "unit": "image",
@@ -4786,7 +7731,32 @@
     "price": 3.6,
     "catalogue_price": 0.06
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "540p5s",
+     "quantity": 5.0,
+     "args": {}
+    },
+    {
+     "label": "540p10s",
+     "quantity": 10.0,
+     "args": {}
+    },
+    {
+     "label": "720p10s",
+     "quantity": 10.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "1080p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    }
+   ]
   },
   "ray-32-t2v": {
    "unit": "second",
@@ -4941,8 +7911,8 @@
     "duration": "5",
     "resolution": "720p"
    },
-   "max": 19.0,
-   "max_why": "fal's largest duration; lowered from 30 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max": 17.0,
+   "max_why": "fal's largest duration; lowered from 30 so the biggest job fits one payment ($3.8, LPA-819 v5)",
    "unpriced_tiers": [
     "1080p",
     "4k"
@@ -4994,11 +7964,30 @@
      }
     },
     {
+     "label": "480p6s",
+     "quantity": 6.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
      "label": "480p7s",
      "quantity": 7.0,
      "args": {
       "resolution": "480p"
      }
+    },
+    {
+     "label": "480p8s",
+     "quantity": 8.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "720p4s",
+     "quantity": 4.0,
+     "args": {}
     },
     {
      "label": "480p9s",
@@ -5008,8 +7997,28 @@
      }
     },
     {
-     "label": "480p12s",
-     "quantity": 12.0,
+     "label": "10s",
+     "quantity": 10.0,
+     "args": {
+      "resolution": "480p"
+     },
+     "phase1_max": 10.0
+    },
+    {
+     "label": "720p5s",
+     "quantity": 5.0,
+     "args": {}
+    },
+    {
+     "label": "720p6s",
+     "quantity": 6.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "480p13s",
+     "quantity": 13.0,
      "args": {
       "resolution": "480p"
      }
@@ -5017,16 +8026,29 @@
     {
      "label": "720p7s",
      "quantity": 7.0,
-     "args": {}
+     "args": {
+      "resolution": "720p"
+     }
     },
     {
-     "label": "480p19s",
-     "quantity": 19.0,
-     "args": {
-      "resolution": "480p"
-     }
+     "label": "720p8s",
+     "quantity": 8.0,
+     "args": {}
     }
-   ]
+   ],
+   "phase1_rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": "auto",
+    "auto": 30.0,
+    "tier": {
+     "param": "resolution",
+     "allowed": [
+      "480p"
+     ],
+     "default": "480p"
+    }
+   }
   },
   "seedance-25-ref2v": {
    "unit": "second",
@@ -5052,8 +8074,8 @@
     "duration": "5",
     "resolution": "720p"
    },
-   "max": 19.0,
-   "max_why": "fal's largest duration; lowered from 30 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max": 17.0,
+   "max_why": "fal's largest duration; lowered from 30 so the biggest job fits one payment ($3.8, LPA-819 v5)",
    "unpriced_tiers": [
     "1080p",
     "4k"
@@ -5098,11 +8120,42 @@
    },
    "apps": [
     {
-     "label": "480p19s",
-     "quantity": 19.0,
+     "label": "480p4s",
+     "quantity": 4.0,
      "args": {
       "resolution": "480p"
      }
+    },
+    {
+     "label": "480p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "720p4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
+     "label": "480p11s",
+     "quantity": 11.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p14s",
+     "quantity": 14.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "720p8s",
+     "quantity": 8.0,
+     "args": {}
     }
    ]
   },
@@ -5130,8 +8183,8 @@
     "duration": "5",
     "resolution": "720p"
    },
-   "max": 19.0,
-   "max_why": "fal's largest duration; lowered from 30 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max": 17.0,
+   "max_why": "fal's largest duration; lowered from 30 so the biggest job fits one payment ($3.8, LPA-819 v5)",
    "unpriced_tiers": [
     "1080p",
     "4k"
@@ -5176,11 +8229,49 @@
    },
    "apps": [
     {
-     "label": "480p19s",
-     "quantity": 19.0,
+     "label": "480p4s",
+     "quantity": 4.0,
      "args": {
       "resolution": "480p"
      }
+    },
+    {
+     "label": "480p6s",
+     "quantity": 6.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p8s",
+     "quantity": 8.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "720p5s",
+     "quantity": 5.0,
+     "args": {}
+    },
+    {
+     "label": "480p13s",
+     "quantity": 13.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "720p7s",
+     "quantity": 7.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "720p8s",
+     "quantity": 8.0,
+     "args": {}
     }
    ]
   },
@@ -5201,8 +8292,8 @@
    "defaults": {
     "duration": "5"
    },
-   "max": 14.0,
-   "max_why": "fal's largest duration; lowered from 15 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max": 12.0,
+   "max_why": "fal's largest duration; lowered from 15 so the biggest job fits one payment ($3.8, LPA-819 v5)",
    "quantities": [
     4.0,
     5.0,
@@ -5302,7 +8393,33 @@
     "price": 2.320572,
     "catalogue_price": 0.618819
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
+     "label": "6s",
+     "quantity": 6.0,
+     "args": {}
+    },
+    {
+     "label": "8s",
+     "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "11s",
+     "quantity": 11.0,
+     "args": {}
+    },
+    {
+     "label": "14s",
+     "quantity": 14.0,
+     "args": {}
+    }
+   ]
   },
   "seedance-mini-ref2v": {
    "unit": "second",
@@ -5343,6 +8460,37 @@
     "catalogue_price": 0.6048
    },
    "apps": [
+    {
+     "label": "4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
+     "label": "c76",
+     "quantity": 5.0,
+     "args": {}
+    },
+    {
+     "label": "8s",
+     "quantity": 8.0,
+     "args": {},
+     "phase1_max": 8.0
+    },
+    {
+     "label": "10s",
+     "quantity": 10.0,
+     "args": {}
+    },
+    {
+     "label": "11s",
+     "quantity": 11.0,
+     "args": {}
+    },
+    {
+     "label": "12s",
+     "quantity": 12.0,
+     "args": {}
+    },
     {
      "label": "15s",
      "quantity": 15.0,
@@ -5396,6 +8544,31 @@
     "catalogue_price": 0.618819
    },
    "apps": [
+    {
+     "label": "4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
+     "label": "5s",
+     "quantity": 5.0,
+     "args": {}
+    },
+    {
+     "label": "8s",
+     "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "11s",
+     "quantity": 11.0,
+     "args": {}
+    },
+    {
+     "label": "14s",
+     "quantity": 14.0,
+     "args": {}
+    },
     {
      "label": "15s",
      "quantity": 15.0,
@@ -5496,6 +8669,102 @@
    },
    "apps": [
     {
+     "label": "7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "10s",
+     "quantity": 10.0,
+     "args": {},
+     "phase1_max": 10.0
+    },
+    {
+     "label": "15s",
+     "quantity": 15.0,
+     "args": {}
+    },
+    {
+     "label": "20s",
+     "quantity": 20.0,
+     "args": {}
+    },
+    {
+     "label": "40s",
+     "quantity": 40.0,
+     "args": {}
+    },
+    {
+     "label": "44s",
+     "quantity": 44.0,
+     "args": {}
+    },
+    {
+     "label": "50s",
+     "quantity": 50.0,
+     "args": {}
+    },
+    {
+     "label": "61s",
+     "quantity": 61.0,
+     "args": {}
+    },
+    {
+     "label": "80s",
+     "quantity": 80.0,
+     "args": {}
+    },
+    {
+     "label": "90s",
+     "quantity": 90.0,
+     "args": {}
+    },
+    {
+     "label": "102s",
+     "quantity": 102.0,
+     "args": {}
+    },
+    {
+     "label": "126s",
+     "quantity": 126.0,
+     "args": {}
+    },
+    {
+     "label": "160s",
+     "quantity": 160.0,
+     "args": {}
+    },
+    {
+     "label": "190s",
+     "quantity": 190.0,
+     "args": {}
+    },
+    {
+     "label": "210s",
+     "quantity": 210.0,
+     "args": {}
+    },
+    {
+     "label": "240s",
+     "quantity": 240.0,
+     "args": {}
+    },
+    {
+     "label": "310s",
+     "quantity": 310.0,
+     "args": {}
+    },
+    {
+     "label": "390s",
+     "quantity": 390.0,
+     "args": {}
+    },
+    {
+     "label": "490s",
+     "quantity": 490.0,
+     "args": {}
+    },
+    {
      "label": "600s",
      "quantity": 600.0,
      "args": {},
@@ -5537,6 +8806,56 @@
    },
    "apps": [
     {
+     "label": "4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
+     "label": "5s",
+     "quantity": 5.0,
+     "args": {}
+    },
+    {
+     "label": "10s",
+     "quantity": 10.0,
+     "args": {}
+    },
+    {
+     "label": "15s",
+     "quantity": 15.0,
+     "args": {}
+    },
+    {
+     "label": "25s",
+     "quantity": 25.0,
+     "args": {}
+    },
+    {
+     "label": "35s",
+     "quantity": 35.0,
+     "args": {}
+    },
+    {
+     "label": "50s",
+     "quantity": 50.0,
+     "args": {}
+    },
+    {
+     "label": "65s",
+     "quantity": 65.0,
+     "args": {}
+    },
+    {
+     "label": "85s",
+     "quantity": 85.0,
+     "args": {}
+    },
+    {
+     "label": "110s",
+     "quantity": 110.0,
+     "args": {}
+    },
+    {
      "label": "120s",
      "quantity": 120.0,
      "args": {}
@@ -5558,8 +8877,8 @@
     "unit_usd": 0.1333047619
    },
    "defaults": {},
-   "max": 31,
-   "max_why": "a one-minute clip; lowered from 60 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max": 28,
+   "max_why": "a one-minute clip; lowered from 60 so the biggest job fits one payment ($3.8, LPA-819 v5)",
    "max_lowered_from": 60,
    "base": {
     "rule": "30-day placement: the cheapest rung",
@@ -5568,8 +8887,58 @@
    },
    "apps": [
     {
-     "label": "31s",
-     "quantity": 31.0,
+     "label": "1s",
+     "quantity": 1.0,
+     "args": {}
+    },
+    {
+     "label": "2s",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "3s",
+     "quantity": 3.0,
+     "args": {}
+    },
+    {
+     "label": "4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
+     "label": "7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "9s",
+     "quantity": 9.0,
+     "args": {}
+    },
+    {
+     "label": "12s",
+     "quantity": 12.0,
+     "args": {}
+    },
+    {
+     "label": "16s",
+     "quantity": 16.0,
+     "args": {}
+    },
+    {
+     "label": "21s",
+     "quantity": 21.0,
+     "args": {}
+    },
+    {
+     "label": "27s",
+     "quantity": 27.0,
+     "args": {}
+    },
+    {
+     "label": "28s",
+     "quantity": 28.0,
      "args": {}
     }
    ]
@@ -5589,8 +8958,8 @@
     "unit_usd": 0.16
    },
    "defaults": {},
-   "max": 26,
-   "max_why": "a one-minute clip; lowered from 60 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max": 23,
+   "max_why": "a one-minute clip; lowered from 60 so the biggest job fits one payment ($3.8, LPA-819 v5)",
    "max_lowered_from": 60,
    "base": {
     "rule": "30-day placement: the cheapest rung",
@@ -5599,8 +8968,48 @@
    },
    "apps": [
     {
-     "label": "26s",
-     "quantity": 26.0,
+     "label": "1s",
+     "quantity": 1.0,
+     "args": {}
+    },
+    {
+     "label": "2s",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "3s",
+     "quantity": 3.0,
+     "args": {}
+    },
+    {
+     "label": "5s",
+     "quantity": 5.0,
+     "args": {}
+    },
+    {
+     "label": "8s",
+     "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "11s",
+     "quantity": 11.0,
+     "args": {}
+    },
+    {
+     "label": "15s",
+     "quantity": 15.0,
+     "args": {}
+    },
+    {
+     "label": "20s",
+     "quantity": 20.0,
+     "args": {}
+    },
+    {
+     "label": "23s",
+     "quantity": 23.0,
      "args": {}
     }
    ]
@@ -5842,7 +9251,68 @@
     "price": 0.754286,
     "catalogue_price": 0.012571
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "1s",
+     "quantity": 1.0,
+     "args": {}
+    },
+    {
+     "label": "180s",
+     "quantity": 180.0,
+     "args": {}
+    },
+    {
+     "label": "300s",
+     "quantity": 300.0,
+     "args": {}
+    },
+    {
+     "label": "420s",
+     "quantity": 420.0,
+     "args": {}
+    },
+    {
+     "label": "540s",
+     "quantity": 540.0,
+     "args": {}
+    },
+    {
+     "label": "720s",
+     "quantity": 720.0,
+     "args": {}
+    },
+    {
+     "label": "960s",
+     "quantity": 960.0,
+     "args": {}
+    },
+    {
+     "label": "1260s",
+     "quantity": 1260.0,
+     "args": {}
+    },
+    {
+     "label": "1620s",
+     "quantity": 1620.0,
+     "args": {}
+    },
+    {
+     "label": "2040s",
+     "quantity": 2040.0,
+     "args": {}
+    },
+    {
+     "label": "2580s",
+     "quantity": 2580.0,
+     "args": {}
+    },
+    {
+     "label": "3240s",
+     "quantity": 3240.0,
+     "args": {}
+    }
+   ]
   },
   "veed-lipsync-v2": {
    "unit": "second",
@@ -5860,8 +9330,9 @@
     "unit_usd": 0.07
    },
    "defaults": {},
-   "max": 60,
-   "max_why": "a one-minute clip",
+   "max": 54,
+   "max_why": "a one-minute clip; lowered from 60 so the biggest job fits one payment ($3.8, LPA-819 v5)",
+   "max_lowered_from": 60,
    "base": {
     "rule": "30-day placement: the cheapest rung",
     "price": 0.42,
@@ -5869,8 +9340,68 @@
    },
    "apps": [
     {
-     "label": "60s",
-     "quantity": 60.0,
+     "label": "1s",
+     "quantity": 1.0,
+     "args": {}
+    },
+    {
+     "label": "2s",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "3s",
+     "quantity": 3.0,
+     "args": {}
+    },
+    {
+     "label": "5s",
+     "quantity": 5.0,
+     "args": {}
+    },
+    {
+     "label": "8s",
+     "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "11s",
+     "quantity": 11.0,
+     "args": {}
+    },
+    {
+     "label": "15s",
+     "quantity": 15.0,
+     "args": {}
+    },
+    {
+     "label": "20s",
+     "quantity": 20.0,
+     "args": {}
+    },
+    {
+     "label": "26s",
+     "quantity": 26.0,
+     "args": {}
+    },
+    {
+     "label": "33s",
+     "quantity": 33.0,
+     "args": {}
+    },
+    {
+     "label": "42s",
+     "quantity": 42.0,
+     "args": {}
+    },
+    {
+     "label": "53s",
+     "quantity": 53.0,
+     "args": {}
+    },
+    {
+     "label": "54s",
+     "quantity": 54.0,
      "args": {}
     }
    ]
@@ -5899,7 +9430,7 @@
     "resolution": "720p"
    },
    "max": 8.0,
-   "max_why": "fal's largest duration; lowered from 8 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max_why": "fal's largest duration; lowered from 8 so the biggest job fits one payment ($3.8, LPA-819 v5)",
    "quantities": [
     4.0,
     6.0,
@@ -5920,13 +9451,34 @@
      "args": {}
     },
     {
+     "label": "8s",
+     "quantity": 8.0,
+     "args": {
+      "resolution": "1080p"
+     },
+     "phase1_max": 8.0
+    },
+    {
      "label": "4k6s",
      "quantity": 6.0,
      "args": {
       "resolution": "4k"
      }
     }
-   ]
+   ],
+   "phase1_rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": "8s",
+    "tier": {
+     "param": "resolution",
+     "allowed": [
+      "1080p",
+      "720p"
+     ],
+     "default": "1080p"
+    }
+   }
   },
   "veo-t2v": {
    "unit": "second",
@@ -5965,13 +9517,53 @@
    },
    "apps": [
     {
+     "label": "720p4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
+     "label": "8s",
+     "quantity": 8.0,
+     "args": {
+      "resolution": "1080p"
+     },
+     "phase1_max": 8.0
+    },
+    {
+     "label": "4k4s",
+     "quantity": 4.0,
+     "args": {
+      "resolution": "4k"
+     }
+    },
+    {
+     "label": "4k6s",
+     "quantity": 6.0,
+     "args": {
+      "resolution": "4k"
+     }
+    },
+    {
      "label": "4k8s",
      "quantity": 8.0,
      "args": {
       "resolution": "4k"
      }
     }
-   ]
+   ],
+   "phase1_rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": "8s",
+    "tier": {
+     "param": "resolution",
+     "allowed": [
+      "1080p",
+      "720p"
+     ],
+     "default": "1080p"
+    }
+   }
   },
   "veo-transition": {
    "unit": "second",
@@ -5997,7 +9589,7 @@
     "resolution": "720p"
    },
    "max": 8.0,
-   "max_why": "fal's largest duration; lowered from 8 so the biggest job fits one payment ($4.25, LPA-819 v5)",
+   "max_why": "fal's largest duration; lowered from 8 so the biggest job fits one payment ($3.8, LPA-819 v5)",
    "quantities": [
     4.0,
     6.0,
@@ -6013,13 +9605,39 @@
    },
    "apps": [
     {
+     "label": "720p6s",
+     "quantity": 6.0,
+     "args": {}
+    },
+    {
+     "label": "8s",
+     "quantity": 8.0,
+     "args": {
+      "resolution": "1080p"
+     },
+     "phase1_max": 8.0
+    },
+    {
      "label": "4k6s",
      "quantity": 6.0,
      "args": {
       "resolution": "4k"
      }
     }
-   ]
+   ],
+   "phase1_rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": "8s",
+    "tier": {
+     "param": "resolution",
+     "allowed": [
+      "1080p",
+      "720p"
+     ],
+     "default": "1080p"
+    }
+   }
   },
   "void-inpaint": {
    "unit": "video",
@@ -6084,6 +9702,31 @@
    },
    "apps": [
     {
+     "label": "1s",
+     "quantity": 1.0,
+     "args": {}
+    },
+    {
+     "label": "2s",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "3s",
+     "quantity": 3.0,
+     "args": {}
+    },
+    {
+     "label": "5s",
+     "quantity": 5.0,
+     "args": {}
+    },
+    {
+     "label": "7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
      "label": "10s",
      "quantity": 10.0,
      "args": {}
@@ -6114,6 +9757,31 @@
     "catalogue_price": 0.10625
    },
    "apps": [
+    {
+     "label": "1s",
+     "quantity": 1.0,
+     "args": {}
+    },
+    {
+     "label": "2s",
+     "quantity": 2.0,
+     "args": {}
+    },
+    {
+     "label": "3s",
+     "quantity": 3.0,
+     "args": {}
+    },
+    {
+     "label": "5s",
+     "quantity": 5.0,
+     "args": {}
+    },
+    {
+     "label": "7s",
+     "quantity": 7.0,
+     "args": {}
+    },
     {
      "label": "10s",
      "quantity": 10.0,

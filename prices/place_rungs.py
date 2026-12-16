@@ -15,11 +15,9 @@ Placement (plan v5, then the host-pay rule, owner 2026-12-16):
     is left without an app;
   - the host-pay rule (build_rates.RULE_RATIO, RULE_SLACK_USD): for every job size (tier value x allowed quantity,
     fal's defaults otherwise), the cheapest app whose price covers the job is paid at most max(1.25 x its cost, its
-    cost + $0.02). Each model gets the fewest rungs that meet it (and, among those, the ones that leave the least
-    30-day overpay), model by model in the owner's order: models with 30-day traffic (most overpay removed per rung
-    first), then NEW_MODELS, then the rest (fewest rungs first). A model whose rungs do not fit under
-    MAX_APPS_PER_HOST is left over (recorded in `_placement.rule.left_over`) and the next one is tried. A rung may
-    sit below the base app (routing takes the cheapest covering app of the sorted ladder);
+    cost + $0.02). Every model it covers gets the fewest rungs that meet it and, among those, the ones that leave the
+    least 30-day overpay (an exact dynamic program). A placement that cannot fit them under MAX_APPS_PER_HOST fails.
+    A rung may sit below the base app (routing takes the cheapest covering app of the sorted ladder);
   - slots still free go, one at a time, to the rung that cuts the 30-day overpay most. Overpay = sum of n x (price
     of the cheapest app whose price covers the job - its cost); any app whose price covers a job may run it
     (sdk-service routes by cost, fal-app's guard checks cost against price), and a job above its tier's max is
@@ -153,11 +151,6 @@ def _phase1_apps(rec: dict, names: list) -> list[dict]:
     return out
 
 
-# The models the owner added in LPA-819/LPA-855 (second in the rule's priority, after models with 30-day traffic).
-NEW_MODELS = ("kling-45-t2v", "kling-45-i2v", "happywan-t2v", "happywan-i2v", "happywan-edit", "happywan-extend",
-              "happywan-ref2v")
-
-
 def _base(cap: str, x: Model, recs: dict, previous: dict) -> dict:
     """The model's base app: its price in the rungs file today (base prices do not move, owner 2026-12-16), else
     main's price where it covers the default request, else the default request's cost."""
@@ -165,6 +158,10 @@ def _base(cap: str, x: Model, recs: dict, previous: dict) -> dict:
         base = dict(previous[cap]["base"])
         if "job" in base:
             base["job"] = {"quantity": float(base["job"]["quantity"]), "args": base["job"]["args"]}
+        if float(base["price"]) > br.MAX_APP_USD + sv.EPSILON:  # one payment cannot carry it: the new biggest job
+            return {"price": x.top["price"], "job": x.top["job"],
+                    "why": f"the biggest allowed job (the base, ${float(base['price']):g}, is above one payment, "
+                           f"${br.MAX_APP_USD:g})"}
         return base
     main = float(recs[cap]["base"]["price"])
     if x.default and not sv.covers(main, x.default["cost"]):
@@ -228,6 +225,53 @@ def _rule_rungs(rec: dict, fixed: list[float], x: "Model | None" = None) -> dict
     return added
 
 
+def _phase1_names_safe(cap: str, rec: dict, entry: dict, base_price: float, variants: list, rule: dict | None,
+                       taken: set, earlier: list) -> None:
+    """A kept phase-1 name must accept every job whose cheapest covering app it is: an sdk-service still on main skips
+    a phase-1 name for a job main's phase-1 check refuses, and the job then overpays on the next rung. A kept name
+    that would refuse one is renamed by its price (and loses its phase-1 max) instead; checked as
+    test_size_pricing.test_no_job_skips_its_cheapest_covering_app_because_it_is_a_phase1_name checks it."""
+    if not rule or not any("phase1_max" in v for v in variants):
+        return
+    import phase1_payloads  # noqa: PLC0415 (a test helper, loaded only here)
+
+    size = {**br._size(rec), "phase1_rule": rule}
+    tiers = list(((rec["cost"].get("tier") or {}).get("rates")) or {})
+    allowed = rec.get("quantities")
+    labels = {v["label"] for v in variants}
+    while True:
+        size["variants"] = [{"label": v["label"], "price": v["price"],
+                             **({"phase1_max": v["phase1_max"]} if "phase1_max" in v else {})} for v in variants]
+        e = {**entry, "price": base_price, "size": size}
+        bad = None
+        for payload in phase1_payloads.payloads(size, tiers):
+            raw = sv.fal_arguments(e, payload)
+            cost, quantity, reason = sv.request_cost(size, sv.inject_defaults(size, raw), limits=False)
+            if reason is not None or (allowed and quantity not in allowed):
+                continue
+            covering = sv.covering(cap, e, cost)
+            if not covering or covering[0][0] == cap:
+                continue
+            first = next(v for v in sv.variants_of(cap, e) if v["name"] == covering[0][0])
+            if not sv.phase1_accepts(size, first, raw):
+                bad = first["label"]
+                break
+        if bad is None:
+            return
+        v = next(v for v in variants if v["label"] == bad)
+        v.pop("phase1_max")
+        # the price name this file gave the same job before (so a rerun keeps it), else a new one
+        same = next((a["label"] for a in earlier if "phase1_max" not in a and a["label"].startswith("c")
+                     and _same_job(rec, a, v) and a["label"] not in labels), None)
+        label = same or (base_label := f"c{math.ceil(v['price'] * 100 - 1e-9)}")
+        k = 2
+        while not same and (label in taken or label in labels):
+            label, k = f"{base_label}r{k}", k + 1
+        labels.discard(bad)
+        labels.add(label)
+        v["label"] = label
+
+
 def place(models: dict, recs: dict, traffic: list, existing: dict, pinned: dict,
           phase1: dict, previous: dict) -> tuple[dict, dict]:
     offered = br.offered_caps(models, recs)
@@ -246,27 +290,21 @@ def place(models: dict, recs: dict, traffic: list, existing: dict, pinned: dict,
             apps[cap][x.top["price"]] = x.top["job"]
             x.prices.append(x.top["price"])
             count += 1
-    # The host-pay rule, model by model, in the owner's order: models with 30-day traffic (most 30-day overpay
-    # removed per rung first), then the new models, then the rest (fewest rungs first). A model whose rungs do not fit
-    # in the slots left is left over, and the next one is tried.
-    need = {cap: _rule_rungs(recs[cap], x.prices, x) for cap, x in m.items() if br.rule_applies(cap, recs[cap])}
-
-    def order(cap: str):
-        x, n = m[cap], len(need[cap])
-        group = 0 if x.jobs else 1 if cap in NEW_MODELS else 2
-        saved = (x.overpay() - x.overpay(x.prices + list(need[cap]))) / n if n else math.inf
-        return (group, -saved, n, cap)
-
-    met, left = [], []
-    for cap in sorted(need, key=order):
-        n = len(need[cap])
-        if count + n <= br.MAX_APPS_PER_HOST:
-            apps[cap].update(need[cap])
-            m[cap].prices += list(need[cap])
-            count += n
-            met.append(cap)
-        else:
-            left.append(cap)
+    # The host-pay rule, for every model (owner, 2026-12-16): its fewest rungs that meet it (among those, the least
+    # 30-day overpay). A placement that cannot fit them all under MAX_APPS_PER_HOST is an error, not a left-over.
+    # Base prices do not move (owner): a stack that does not size a model sends every job to its base app, so the base
+    # stays at or above the catalogue's smallest call (test_catalogue_prices). A rung may therefore sit below the base
+    # app; size_variants.ladder sorts them, and sdk-service must route a job to the cheapest covering app (not to the
+    # base app whenever the base covers it, as `_quote_charge` and check_quotes.routed_app do today) for those rungs
+    # to be used. Until then such a job runs on the base app, overpaid as before, never underpaid.
+    met = sorted(cap for cap in m if br.rule_applies(cap, recs[cap]))
+    for cap in met:
+        rungs = _rule_rungs(recs[cap], m[cap].prices, m[cap])
+        apps[cap].update(rungs)
+        m[cap].prices += list(rungs)
+        count += len(rungs)
+    if count > br.MAX_APPS_PER_HOST:
+        raise SystemExit(f"the host-pay rule needs {count} apps per host, above {br.MAX_APPS_PER_HOST}")
     # Slots still free: the rung that cuts the 30-day overpay most, over the models with traffic (plan v5's greedy).
     steps = []
     busy = {cap: x for cap, x in m.items() if x.jobs}
@@ -309,9 +347,12 @@ def place(models: dict, recs: dict, traffic: list, existing: dict, pinned: dict,
             labels.add(label)
             variants.append({"label": label, "quantity": float(job["quantity"]), "args": job["args"],
                              "price": price, **extra})
+        _phase1_names_safe(cap, rec, models["models"][cap], bases[cap]["price"], variants,
+                           (phase1.get("_rules") or {}).get(cap), taken,
+                           (previous.get(cap) or {}).get("variants") or [])
         out[cap] = {"base": bases[cap], "variants": variants}
-    stats = {"steps": len(steps), "apps_per_host": count, "rule_met": met, "rule_left": left}
-    return out, {"models": m, "steps": steps, **stats}
+    stats = {"steps": len(steps), "apps_per_host": count, "rule_met": met}
+    return out, {"models": m, "rungs": steps, **stats}
 
 
 def _best(busy: dict):
@@ -347,7 +388,7 @@ def main(argv: list[str] | None = None) -> int:
     recs, _, _ = br.records(models, load(br.CATALOGUE), load(br.AGENT), br.load_schema(), load(br.PHASE1))
     traffic = load(args.traffic)
     placed, stats = place(models, recs, traffic, load(args.existing)["models"], load(PINNED)["fal"],
-                          load(br.PHASE1)["models"],
+                          {**load(br.PHASE1)["models"], "_rules": load(br.PHASE1)["rules"]},
                           load(br.RUNGS)["models"] if br.RUNGS.exists() else {})
     jobs = sum(r["n"] for r in traffic)
     fal = sum(r["n"] * (r["cost"] or 0) for r in traffic)
@@ -360,12 +401,12 @@ def main(argv: list[str] | None = None) -> int:
         "_placement": {"jobs_30d": jobs, "fal_usd_30d": round(fal, 2), "overpay_usd_30d": round(over, 2),
                        "apps_per_host": stats["apps_per_host"], "rungs_added": stats["steps"],
                        "rule": {"ratio": br.RULE_RATIO, "slack_usd": br.RULE_SLACK_USD,
-                                "met": len(stats["rule_met"]), "left_over": sorted(stats["rule_left"])}},
+                                "met": len(stats["rule_met"])}},
         "models": placed,
     }
     want = render(doc)
     current = br.RUNGS.read_text() if br.RUNGS.exists() else ""
-    print(f"{len(stats['rule_met'])} models meet the host-pay rule, {len(stats['rule_left'])} left over; "
+    print(f"{len(stats['rule_met'])} models meet the host-pay rule; "
           f"{stats['steps']} overpay rungs; {stats['apps_per_host']} apps per host; 30-day overpay ${over:.2f}",
           file=sys.stderr)
     if current == want:

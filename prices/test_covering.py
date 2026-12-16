@@ -138,15 +138,16 @@ def test_covering_every_biggest_job_fits_one_payment():
 
 def test_covering_tier_max_lowers_only_the_tiers_it_names():
     size = MODELS["seedance-25-i2v"]["size"]
-    assert size["max"] == 19 and size["tier_max"] == {"720p": 8.0}
-    assert sv.request_cost(size, {"duration": "19", "resolution": "480p"})[2] is None
+    assert size["max"] == 17 and size["tier_max"] == {"720p": 8.0}  # $3.80 a payment (2026-12-16)
+    assert sv.request_cost(size, {"duration": "17", "resolution": "480p"})[2] is None
+    assert sv.request_cost(size, {"duration": "18", "resolution": "480p"})[2] == sv.ABOVE_MAX
     assert sv.request_cost(size, {"duration": "8", "resolution": "720p"})[2] is None
     assert sv.request_cost(size, {"duration": "9", "resolution": "720p"})[2] == sv.ABOVE_MAX
-    assert sv.tier_limit(size, {"resolution": "720P"}) == 8.0 and sv.tier_limit(size, {"resolution": "480p"}) == 19
+    assert sv.tier_limit(size, {"resolution": "720P"}) == 8.0 and sv.tier_limit(size, {"resolution": "480p"}) == 17
     # an input that could not be measured is bounded at its own tier's max
     lip = MODELS["happywan-extend"]["size"]
     args = {"prompt": "p", "video_url": "v", "resolution": "1080p", "duration": 5}
-    assert sv.bound_cost(lip, args) == pytest.approx(0.2 * 21)
+    assert sv.bound_cost(lip, args) == pytest.approx(0.2 * 19)  # 1080p stops at 19 billed seconds ($3.80)
 
 
 def test_covering_prices_are_rounded_up_to_the_micro_dollar():
