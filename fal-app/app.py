@@ -965,8 +965,10 @@ def extract_usage(result: Any) -> dict[str, Any] | None:
         return None
     counts = {}
     for key, alias in (("input_tokens", "prompt_tokens"), ("output_tokens", "completion_tokens")):
-        count = usage.get(key, usage.get(alias))
-        if isinstance(count, int):
+        count = usage.get(key)
+        if type(count) is not int:
+            count = usage.get(alias)
+        if type(count) is int:
             counts[key] = count
     return counts or None
 

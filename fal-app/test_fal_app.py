@@ -371,6 +371,9 @@ def test_openrouter_returns_text_and_normalized_token_usage():
     usage = {"input_tokens": 40, "output_tokens": 7}
     assert fal_app.build_response(model, result) == {"text": "hello", "model_id": model, "usage": usage}
     assert fal_app.billed_units(result) == {"usage": usage}
+    mixed = {"usage": {"input_tokens": None, "prompt_tokens": 40, "output_tokens": 0, "completion_tokens": 7}}
+    assert fal_app.extract_usage(mixed) == {"input_tokens": 40, "output_tokens": 0}
+    assert fal_app.extract_usage({"usage": {"input_tokens": True}}) is None
 
 
 def test_build_input_without_extra_args_is_unchanged():

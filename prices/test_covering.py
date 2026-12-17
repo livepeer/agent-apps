@@ -175,8 +175,8 @@ def test_covering_not_offered_is_published_for_sdk_service():
     at the measured price) carry "offered": false in size_variants.json; every other entry is
     offered (the key is absent)."""
     marked = {c for c, e in SDK.items() if e.get("offered") is False}
-    assert marked == set(br.NOT_OFFERED)
-    assert "gemini-text-openrouter" in marked
+    assert marked == set(br.NOT_OFFERED) and len(marked) == 12
+    assert {"gemini-text", "gemini-text-openrouter"} <= marked
     assert all(SDK[c]["offered_why"] for c in marked)
     assert not [c for c, e in SDK.items() if "offered" in e and e["offered"] is not False]
 
