@@ -76,13 +76,17 @@ def test_the_local_cost_is_the_sdk_size_cost():
     assert got["offered"] and got["cost_usd"] == want and got["how"] == "read" and got["tier"] == "768P"
 
 
-def test_an_unmeasured_input_is_refused_size_unknown_and_a_measured_one_is_priced():
-    """agent-apps#29: sdk-service refuses an input it cannot measure (never paid at the model's biggest size)."""
+def test_an_unmeasured_input_is_offered_at_its_bound_and_a_measured_one_is_priced():
+    """sdk-service /quote (simple-infra lpa-819/quote-chained-bound): an input it cannot measure at plan time (a
+    placeholder, or one left out by a chained step) is offered at its bound, a plan-time estimate; dispatch still
+    refuses it unmeasured (D3, payment). A measured one is priced; one longer than max is refused."""
     entry = {"price": 0.1, "size": {"rule": {"kind": "input", "inputs": ["audio_url"], "input_unit": "seconds"},
                                     "cost": {"unit_usd": 0.01}, "defaults": {}, "max": 60}}
     tables = {"sized": {"m": entry}, "listed": {"m": 0.1}}
-    got = cq.local_quote({"capability": "m", "params": {"audio_url": "https://x/a.mp3"}}, tables)
-    assert got == {"capability": "m", "offered": False, "reason": "size_unknown", "why": "input_unmeasured"}
+    for params in ({"audio_url": "https://x/a.mp3"}, {"audio_url": "$s1"}, {}):
+        got = cq.local_quote({"capability": "m", "params": params}, tables)
+        assert got["offered"] and (got["how"], got["plan_estimate"]) == ("bound", True), params
+        assert got["cost_usd"] == pytest.approx(0.6) and got["quantity"] == 60, params
     got = cq.local_quote({"capability": "m", "params": {"audio_url": "https://x/a.mp3"},
                           "measured": {"audio_url": 12.0}}, tables)
     assert got["offered"] and got["how"] == "measured" and got["cost_usd"] == pytest.approx(0.12)
@@ -227,17 +231,22 @@ def test_a_fal_listed_price_difference_fails_even_for_an_exception_model():
     assert local["how"] == "listed"
     assert cq.run(sample, tables, [_remote(local, cost_usd=local["cost_usd"] + 0.01)], out=io.StringIO()) == 1
 
-def test_an_sdk_that_prices_an_unmeasurable_input_fails():
-    """The sample's placeholder inputs cannot be probed: a quote for one means the SDK paid at a guessed size."""
-    n = next(k for k, i in enumerate(SAMPLE["items"]) if i.get("unmeasured"))
-    item = SAMPLE["items"][n]
+def test_an_unmeasurable_input_must_be_quoted_at_its_bound_as_a_plan_estimate():
+    """The sample's placeholder inputs cannot be probed: the SDK must offer them at the bound with plan_estimate
+    (a chained plan is not refused, run 5 U3). Refusing it, or quoting it without the flag, fails."""
+    unmeasured = [i for i in SAMPLE["items"] if i.get("unmeasured")]
+    assert len(unmeasured) >= 18
+    item = unmeasured[0]
     local = cq.local_quote(item, TABLES)
-    assert local["reason"] == "size_unknown"
-    quoted = {"capability": item["capability"], "offered": True, "cost_usd": 0.5, "charge_usd": 0.5, "app": "x",
-              "how": "bound"}
-    assert cq.compare(item, local, quoted, strict_listed=False)[0]
+    assert local["offered"] and local["how"] == "bound" and local["plan_estimate"] is True
+    assert cq.compare(item, local, _remote(local), strict_listed=False) == ([], [])
     refused = {"capability": item["capability"], "offered": False, "reason": "size_unknown"}
-    assert cq.compare(item, local, refused, strict_listed=False) == ([], [])
+    assert cq.compare(item, local, refused, strict_listed=False)[0]
+    unflagged = {k: v for k, v in _remote(local).items() if k != "plan_estimate"}
+    assert cq.compare(item, local, unflagged, strict_listed=False)[0]
+    for item in unmeasured:  # every one: the charge covers the bound, within the host-pay rule
+        q = cq.local_quote(item, TABLES)
+        assert q["offered"] and q["cost_usd"] - 1e-9 <= q["charge_usd"], (item["capability"], q)
 
 
 def test_a_measured_item_still_compares_its_tier():

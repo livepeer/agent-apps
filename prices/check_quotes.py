@@ -33,9 +33,12 @@ Each offered answer carries these, all compared (within 1e-6 for the prices):
              app when the model is not sized on the stack or has no ladder.
   app        that app's id (storyboard/fal-<name>, or the capability name for a tool).
   charge_expected_usd and app_max no longer exist (an SDK that still answers them fails the check).
-  A request whose size cannot be read (a duration left to fal, `auto`, or an input this script cannot measure and
-  the SDK cannot either) is OFFERED at the bound price (how: bound, the largest job allowed) on the top app; it is
-  not invalid_params. charge_usd may be below cost_usd (selling unchanged): that is not asserted, and the run
+  A request with an input the SDK cannot measure at plan time (the sample's placeholder URLs, or an input left out:
+  a chained step's `$s1`) is OFFERED at its bound (how: bound, plan_estimate: true): cost_usd is bound_cost (the
+  largest job allowed, the longest input read as measured), on the cheapest app covering that within the host-pay
+  rule (covering_candidates). Dispatch measures it and refuses it before payment if it still cannot (D3). Any other
+  size that cannot be read (a duration left to fal) is offered at the bound price on the top app; it is not
+  invalid_params. charge_usd may be below cost_usd (selling unchanged): that is not asserted, and the run
   reports how many items are priced so, as information.
   A tool's charge_usd is the price of the live SDK row (the host is paid what it advertises) while its cost_usd is
   the release's listed price, so for a tool the charge may differ from this release: that is a warning
@@ -126,6 +129,17 @@ def routed_app(cap: str, entry: dict, cost: float | None, above_max: bool, unkno
     return apps[0] if apps else base_only
 
 
+# What an input left out at plan time stands for while its bound is computed (sdk-service _QUOTE_UNMEASURED_INPUT).
+UNMEASURED_INPUT = "unmeasured:chained-input"
+
+
+def _absent_inputs(size: dict, raw: dict) -> list:
+    """The inputs the size rule reads a length from that the request leaves out (a chained step not sent yet)."""
+    rule = size.get("rule") or {}
+    names = list(rule.get("inputs") or []) + ([rule["output_follows"]] if rule.get("output_follows") else [])
+    return [n for n in dict.fromkeys(names) if raw.get(n) in (None, "", [])]
+
+
 def local_quote(item: dict, tables: dict) -> dict:
     """One /quote answer for `item`, worked out here: the same fields the SDK returns."""
     cap, params = item.get("capability"), item.get("params") or {}
@@ -163,11 +177,20 @@ def local_quote(item: dict, tables: dict) -> dict:
     how = "measured" if measured else "read"
     above_max = False
     unknown = False  # the size cannot be read: dispatch sends the job to the top app
-    if reason == sv.UNKNOWN and names and len(measured or {}) < len(names):
-        # An input this script was not given a length for. sdk-service probes it; when it cannot (the sample's
-        # placeholder URLs) it refuses before payment, size_unknown: a job is never paid at the model's biggest
-        # size (agent-apps#29, sdk-service _size_route). Mirror that refusal.
-        return {"capability": cap, "offered": False, "reason": "size_unknown", "why": "input_unmeasured"}
+    absent = _absent_inputs(size, raw) if reason == sv.UNKNOWN and not names else []
+    if reason == sv.UNKNOWN and (absent or (names and len(measured or {}) < len(names))):
+        # An input this script was not given a length for, or one not sent yet (a chained plan step's `$s1`).
+        # sdk-service /quote (simple-infra lpa-819/quote-chained-bound) offers it at its bound for the plan
+        # (plan_estimate): the cost of the largest job we allow, on the cheapest app covering that within the
+        # host-pay rule. Dispatch measures it and refuses it before payment if it still cannot (D3).
+        filled = {**raw, **dict.fromkeys(absent, UNMEASURED_INPUT)} if absent else raw
+        bound = sv.bound_cost(size, sv.inject_defaults(size, filled))
+        if bound is None:
+            return {"capability": cap, "offered": False, "reason": "size_unknown", "why": "input_unmeasured"}
+        app, charge = routed_app(cap, entry, bound, False, False, raw, tables.get("size_variants", True),
+                                 tables.get("shared"))
+        return {"capability": cap, "offered": True, "cost_usd": bound, "charge_usd": charge, "app": app,
+                "quantity": size.get("max"), "tier": tier, "how": "bound", "plan_estimate": True}
     if reason == sv.ABOVE_MAX:  # a measured input longer than the largest allowed job: refused even unlimited
         return {"capability": cap, "offered": False, "reason": "size_above_max"}
     if reason is None:
@@ -260,6 +283,9 @@ def compare(item: dict, local: dict, remote: dict | None, *, strict_listed: bool
                 (warnings if tool and not strict_listed else failures).append(message)
             if remote["app"] != local["app"]:
                 failures.append(f"{cap}: the SDK says app {remote['app']!r}, this release {local['app']!r}")
+        if bool(remote.get("plan_estimate")) != bool(local.get("plan_estimate")):
+            failures.append(f"{cap}: the SDK says plan_estimate={remote.get('plan_estimate')!r}, this release "
+                            f"{local.get('plan_estimate', False)!r} (an unmeasured input is a plan-time estimate)")
     return failures, warnings
 
 
@@ -475,21 +501,22 @@ def _generate_sample(models=MODELS, table=TABLE, fal_input=FAL_INPUT) -> dict:
     for cap, extra in NEGATIVES:
         items.append({"capability": cap, "params": {**_base_params(schemas.get(cap) or {}), **extra},
                       "note": "fal offers this tier, the table does not rate it", "expect": "unoffered"})
-    for item in items:  # sdk-service cannot probe a placeholder: such an item is refused before payment
+    for item in items:  # sdk-service cannot probe a placeholder: /quote prices it at its bound (a plan-time estimate)
         entry = sized.get(item["capability"])
         if item.get("expect") or entry is None or entry["size"].get("exception"):
             continue
         meta = {k: entry.get(k) for k in CATALOG_ARGS}
         args = sv.inject_defaults(entry["size"], sv.fal_arguments(meta, item["params"]))
         if sv.needs_measuring(entry["size"], args):
-            item["expect"], item["unmeasured"] = "refused", True
-            item["note"] = (item.get("note") or "") + "; placeholder input: refused size_unknown (give --media to price it)"
+            item["unmeasured"] = True
+            item["note"] = ((item.get("note") or "") + "; placeholder input: offered at its bound, plan_estimate "
+                            "(dispatch refuses it unmeasured; give --media to price it measured)")
     return {"_what": "LPA-850 staging scorecard sample for prices/check_quotes.py, generated by "
                      "`prices/check_quotes.py --generate-sample` from the table; do not edit. Each item is POSTed "
                      "to sdk-service /quote and compared with prices/size_variants.py run here. Items marked "
                      "expect=unoffered or expect=refused must come back offered:false. Media URLs are placeholders: /quote makes "
-                     "no fal call, and an input it must measure is refused size_unknown unless --media gives a real "
-                     "file and its length.",
+                     "no fal call, and an input it must measure is offered at its bound (plan_estimate: a plan-time "
+                     "price, re-priced when dispatch measures it) unless --media gives a real file and its length.",
             "items": items}
 
 
@@ -557,8 +584,7 @@ def with_media(sample: dict, tables: dict, media: dict) -> dict:
             names = sv.needs_measuring(entry["size"], sv.inject_defaults(entry["size"], sv.fal_arguments(meta, swapped)))
             if names and all(n in lengths for n in names):
                 new["measured"] = {n: lengths[n] for n in names}
-                if new.pop("unmeasured", None):
-                    new.pop("expect", None)
+                new.pop("unmeasured", None)  # priced on the given length, not at its bound
         items.append(new)
     return {**sample, "items": items}
 
