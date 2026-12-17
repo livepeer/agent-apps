@@ -5265,8 +5265,8 @@
     },
     "mirelo-sfx": {
       "model_id": "Mirelo-AI/sfx1.6/text-to-audio",
-      "price": 0.14,
-      "capacity": 4,
+      "price": 0.02,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "duration",
@@ -5284,65 +5284,14 @@
           "num_samples": 2
         },
         "max": 60,
-        "phase1_rule": {
-          "kind": "duration",
-          "param": "duration",
-          "default": 10
-        },
-        "base_max": 7.0,
-        "variants": [
-          {
-            "label": "4s",
-            "price": 0.08
-          },
-          {
-            "label": "6s",
-            "price": 0.12
-          },
-          {
-            "label": "10s",
-            "price": 0.2
-          },
-          {
-            "label": "13s",
-            "price": 0.26
-          },
-          {
-            "label": "16s",
-            "price": 0.32
-          },
-          {
-            "label": "20s",
-            "price": 0.4
-          },
-          {
-            "label": "26s",
-            "price": 0.52
-          },
-          {
-            "label": "31s",
-            "price": 0.62
-          },
-          {
-            "label": "39s",
-            "price": 0.78
-          },
-          {
-            "label": "47s",
-            "price": 0.94
-          },
-          {
-            "label": "60s",
-            "price": 1.2,
-            "phase1_max": 60.0
-          }
-        ]
+        "base_max": 1.0,
+        "variants": []
       }
     },
     "mirelo-sfx-extend": {
       "model_id": "Mirelo-AI/sfx1.6/extend-audio",
-      "price": 0.6,
-      "capacity": 4,
+      "price": 0.02,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "duration",
@@ -5360,47 +5309,14 @@
           "num_samples": 2
         },
         "max": 30,
-        "base_max": 30.0,
-        "variants": [
-          {
-            "label": "2s",
-            "price": 0.04
-          },
-          {
-            "label": "4s",
-            "price": 0.08
-          },
-          {
-            "label": "6s",
-            "price": 0.12
-          },
-          {
-            "label": "8s",
-            "price": 0.16
-          },
-          {
-            "label": "11s",
-            "price": 0.22
-          },
-          {
-            "label": "15s",
-            "price": 0.3
-          },
-          {
-            "label": "20s",
-            "price": 0.4
-          },
-          {
-            "label": "26s",
-            "price": 0.52
-          }
-        ]
+        "base_max": 1.0,
+        "variants": []
       }
     },
     "mirelo-sfx-inpaint": {
       "model_id": "Mirelo-AI/sfx1.6/inpaint-audio",
       "price": 0.01,
-      "capacity": 2,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "input",
@@ -5420,46 +5336,13 @@
         },
         "max": 30,
         "base_max": 1.0,
-        "variants": [
-          {
-            "label": "4s",
-            "price": 0.04
-          },
-          {
-            "label": "7s",
-            "price": 0.07
-          },
-          {
-            "label": "10s",
-            "price": 0.1
-          },
-          {
-            "label": "13s",
-            "price": 0.13
-          },
-          {
-            "label": "17s",
-            "price": 0.17
-          },
-          {
-            "label": "22s",
-            "price": 0.22
-          },
-          {
-            "label": "28s",
-            "price": 0.28
-          },
-          {
-            "label": "30s",
-            "price": 0.3
-          }
-        ]
+        "variants": []
       }
     },
     "mirelo-sfx-v2v": {
       "model_id": "Mirelo-AI/sfx1.6/video-to-video",
-      "price": 0.6,
-      "capacity": 4,
+      "price": 0.02,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "duration",
@@ -5477,41 +5360,8 @@
           "num_samples": 2
         },
         "max": 30,
-        "base_max": 30.0,
-        "variants": [
-          {
-            "label": "2s",
-            "price": 0.04
-          },
-          {
-            "label": "4s",
-            "price": 0.08
-          },
-          {
-            "label": "6s",
-            "price": 0.12
-          },
-          {
-            "label": "8s",
-            "price": 0.16
-          },
-          {
-            "label": "11s",
-            "price": 0.22
-          },
-          {
-            "label": "15s",
-            "price": 0.3
-          },
-          {
-            "label": "20s",
-            "price": 0.4
-          },
-          {
-            "label": "26s",
-            "price": 0.52
-          }
-        ]
+        "base_max": 1.0,
+        "variants": []
       }
     },
     "music": {
@@ -8961,10 +8811,6 @@
       "minimax-h3-ref2v",
       "minimax-h3-t2v",
       "minimax-music-3",
-      "mirelo-sfx",
-      "mirelo-sfx-extend",
-      "mirelo-sfx-inpaint",
-      "mirelo-sfx-v2v",
       "music",
       "nano-banana",
       "nano-banana-3",

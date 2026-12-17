@@ -1195,7 +1195,9 @@ def apply_rungs(models: dict, recs: dict, rungs: dict, phase1: dict) -> None:
     missing = sorted(set(offered) - set(placed))
     if missing:
         raise SystemExit(f"rungs-v5.json places no apps for {missing}; run prices/place_rungs.py")
-    extra = sorted(set(placed) - set(offered))
+    # Keep the historical placement for withdrawn models, but never apply those rungs.
+    inactive = {cap for cap, entry in models["models"].items() if entry.get("capacity") == 0}
+    extra = sorted(set(placed) - set(offered) - inactive)
     if extra:
         raise SystemExit(f"rungs-v5.json places apps for models that are not offered and priced: {extra}")
     for cap in offered:

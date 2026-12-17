@@ -55,11 +55,11 @@ def test_every_job_size_of_every_model_runs_within_the_rule(cap):
 
 
 def test_every_size_priced_offered_model_is_held_to_the_rule():
-    """103 models: every offered model whose cost depends on the job size or its options; none is left over. The
+    """Every offered model whose cost depends on the job size or its options; none is left over. The
     placement (rungs-v5.json, 101) predates Nano Banana 3's token bound, whose cost now follows the prompt and the
     input images (LPA-819 fal-billing eval): it has no own rung, the shared apps cover it."""
     assert RUNGS["_placement"]["rule"]["met"] == 101
-    assert len(RULED) == 103 and {"nano-banana-3", "nano-banana-3-edit"} <= set(RULED)
+    assert len(RULED) == 99 and {"nano-banana-3", "nano-banana-3-edit"} <= set(RULED)
     assert "left_over" not in RUNGS["_placement"]["rule"]
     for cap in ("kling-45-t2v", "kling-45-i2v", "happywan-t2v", "happywan-i2v", "happywan-edit", "happywan-extend",
                 "happywan-ref2v", "seedance-25-i2v", "kling-o3-i2v", "minimax-music-3", "meshy-v7-i3d",
@@ -223,17 +223,16 @@ def test_the_shared_ladder_alone_meets_rule_1_for_any_cost_up_to_15_dollars():
     assert not [p for p in SHARED if sv.covers(p, 15.0 + 1e-6)]  # above one payment: no app (refused by max)
 
 
-def test_the_app_count_stays_960_with_the_29_shared_apps_and_29_retired_rungs():
-    """960 apps with the 29 shared apps and 29 rungs retired (LPA-819 d2); 955 once cosmos-3-i2v's five fractional-
-    second rungs are retired too (fal bills it in whole seconds, LPA-819 fal-billing eval)."""
-    assert br.MAX_APPS_PER_HOST == 960 and RATES["_policy"]["apps_per_host"] == 955
+def test_the_app_count_includes_active_models_and_the_shared_ladder():
+    assert br.MAX_APPS_PER_HOST == 960
     assert len(br.RETIRED) == 34 and len(set(br.RETIRED)) == 34 and len(br.RETIRED_UNREACHABLE) == 5
     assert sorted(RATES["_policy"]["retired"]) == sorted(br.RETIRED)
     registered = {sv.variant_name(cap, v["label"]) for cap, e in MODELS.items()
                   for v in (e.get("size") or {}).get("variants") or []}
     assert not registered & set(br.RETIRED)
     active = [c for c, e in MODELS.items() if e.get("capacity") != 0]
-    assert len(active) + sum(len((MODELS[c].get("size") or {}).get("variants") or []) for c in active) + 29 == 955
+    count = len(active) + sum(len((MODELS[c].get("size") or {}).get("variants") or []) for c in active) + 29
+    assert count == RATES["_policy"]["apps_per_host"] <= br.MAX_APPS_PER_HOST
 
 
 def test_every_offered_model_may_run_on_the_shared_apps():

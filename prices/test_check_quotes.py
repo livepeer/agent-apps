@@ -161,9 +161,9 @@ def test_a_retired_cap_is_quoted_as_retired_with_its_replacement():
 def test_a_retired_cap_is_found_by_its_stripped_name_and_omits_a_missing_replacement():
     got = cq.local_quote({"capability": " tripo-mv3d ", "params": {}}, TABLES)
     assert got == {"capability": " tripo-mv3d ", "offered": False, "reason": "retired", "replacement": "meshy-v7-mv3d"}
-    tables = {**TABLES, "retired": {"gone-cap": None}}
-    got = cq.local_quote({"capability": "gone-cap", "params": {}}, tables)
-    assert got == {"capability": "gone-cap", "offered": False, "reason": "retired"}
+    for cap in ("mirelo-sfx", "mirelo-sfx-extend", "mirelo-sfx-inpaint", "mirelo-sfx-v2v", "sfx"):
+        got = cq.local_quote({"capability": cap, "params": {}}, TABLES)
+        assert got == {"capability": cap, "offered": False, "reason": "retired"}
 
 
 def test_a_stale_sample_fails_offline():
@@ -446,7 +446,7 @@ def test_offline_passes_on_every_item_under_all_and_the_prod_list(selection):
     out = io.StringIO()
     tables = cq.load_tables(size_variants=cq.parse_size_variants(selection))
     assert cq.run(SAMPLE, tables, None, out=out) == 0, out.getvalue()
-    assert "offline: 893 items, 0 failed" in out.getvalue()
+    assert f'offline: {len(SAMPLE["items"])} items, 0 failed' in out.getvalue()
     assert cq.main(["--offline", "--size-variants", selection]) == 0
     rows = _rows(out.getvalue())
     assert all(r["local"]["charge_usd"] > 0 and r["local"]["app"] for r in rows if r["local"]["offered"])

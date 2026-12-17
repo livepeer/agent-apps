@@ -17,7 +17,7 @@
  "_policy": {
   "max_app_usd": 15.0,
   "max_apps_per_host": 960,
-  "apps_per_host": 955,
+  "apps_per_host": 916,
   "not_offered": {
    "bria-video-bg-remove-rt": "cost unknown before the job runs (no provable size)",
    "flux-3-draft-enhance": "cost unknown before the job runs (no provable size)",
@@ -289,10 +289,6 @@
    "minimax-h3-ref2v",
    "minimax-h3-t2v",
    "minimax-music-3",
-   "mirelo-sfx",
-   "mirelo-sfx-extend",
-   "mirelo-sfx-inpaint",
-   "mirelo-sfx-v2v",
    "music",
    "nano-banana",
    "nano-banana-3",
@@ -7720,73 +7716,10 @@
    "max": 60,
    "max_why": "one minute of effects; 30-day max 18 s",
    "base": {
-    "rule": "30-day placement: the cheapest rung",
-    "price": 0.14,
-    "catalogue_price": 0.02
+    "rule": "catalogue smallest call",
+    "price": 0.02
    },
-   "apps": [
-    {
-     "label": "4s",
-     "quantity": 4.0,
-     "args": {}
-    },
-    {
-     "label": "6s",
-     "quantity": 6.0,
-     "args": {}
-    },
-    {
-     "label": "10s",
-     "quantity": 10.0,
-     "args": {}
-    },
-    {
-     "label": "13s",
-     "quantity": 13.0,
-     "args": {}
-    },
-    {
-     "label": "16s",
-     "quantity": 16.0,
-     "args": {}
-    },
-    {
-     "label": "20s",
-     "quantity": 20.0,
-     "args": {}
-    },
-    {
-     "label": "26s",
-     "quantity": 26.0,
-     "args": {}
-    },
-    {
-     "label": "31s",
-     "quantity": 31.0,
-     "args": {}
-    },
-    {
-     "label": "39s",
-     "quantity": 39.0,
-     "args": {}
-    },
-    {
-     "label": "47s",
-     "quantity": 47.0,
-     "args": {}
-    },
-    {
-     "label": "60s",
-     "quantity": 60.0,
-     "args": {},
-     "phase1_max": 60.0
-    }
-   ],
-   "phase1_rule": {
-    "kind": "duration",
-    "param": "duration",
-    "default": 10
-   }
+   "apps": []
   },
   "mirelo-sfx-extend": {
    "unit": "second",
@@ -7810,52 +7743,10 @@
    "max": 30,
    "max_why": "30 s appended",
    "base": {
-    "rule": "30-day placement: one app at the biggest allowed job (no rung cut more overpay)",
-    "price": 0.6,
-    "catalogue_price": 0.02
+    "rule": "catalogue smallest call",
+    "price": 0.02
    },
-   "apps": [
-    {
-     "label": "2s",
-     "quantity": 2.0,
-     "args": {}
-    },
-    {
-     "label": "4s",
-     "quantity": 4.0,
-     "args": {}
-    },
-    {
-     "label": "6s",
-     "quantity": 6.0,
-     "args": {}
-    },
-    {
-     "label": "8s",
-     "quantity": 8.0,
-     "args": {}
-    },
-    {
-     "label": "11s",
-     "quantity": 11.0,
-     "args": {}
-    },
-    {
-     "label": "15s",
-     "quantity": 15.0,
-     "args": {}
-    },
-    {
-     "label": "20s",
-     "quantity": 20.0,
-     "args": {}
-    },
-    {
-     "label": "26s",
-     "quantity": 26.0,
-     "args": {}
-    }
-   ]
+   "apps": []
   },
   "mirelo-sfx-inpaint": {
    "unit": "second",
@@ -7880,51 +7771,10 @@
    "max": 30,
    "max_why": "a 30 s clip",
    "base": {
-    "rule": "no traffic in 30 days: main's price",
+    "rule": "catalogue smallest call",
     "price": 0.01
    },
-   "apps": [
-    {
-     "label": "4s",
-     "quantity": 4.0,
-     "args": {}
-    },
-    {
-     "label": "7s",
-     "quantity": 7.0,
-     "args": {}
-    },
-    {
-     "label": "10s",
-     "quantity": 10.0,
-     "args": {}
-    },
-    {
-     "label": "13s",
-     "quantity": 13.0,
-     "args": {}
-    },
-    {
-     "label": "17s",
-     "quantity": 17.0,
-     "args": {}
-    },
-    {
-     "label": "22s",
-     "quantity": 22.0,
-     "args": {}
-    },
-    {
-     "label": "28s",
-     "quantity": 28.0,
-     "args": {}
-    },
-    {
-     "label": "30s",
-     "quantity": 30.0,
-     "args": {}
-    }
-   ]
+   "apps": []
   },
   "mirelo-sfx-v2v": {
    "unit": "second",
@@ -7948,52 +7798,10 @@
    "max": 30,
    "max_why": "effects for a clip of up to 30 s; 30-day max 15 s",
    "base": {
-    "rule": "30-day placement: one app at the biggest allowed job (no rung cut more overpay)",
-    "price": 0.6,
-    "catalogue_price": 0.02
+    "rule": "catalogue smallest call",
+    "price": 0.02
    },
-   "apps": [
-    {
-     "label": "2s",
-     "quantity": 2.0,
-     "args": {}
-    },
-    {
-     "label": "4s",
-     "quantity": 4.0,
-     "args": {}
-    },
-    {
-     "label": "6s",
-     "quantity": 6.0,
-     "args": {}
-    },
-    {
-     "label": "8s",
-     "quantity": 8.0,
-     "args": {}
-    },
-    {
-     "label": "11s",
-     "quantity": 11.0,
-     "args": {}
-    },
-    {
-     "label": "15s",
-     "quantity": 15.0,
-     "args": {}
-    },
-    {
-     "label": "20s",
-     "quantity": 20.0,
-     "args": {}
-    },
-    {
-     "label": "26s",
-     "quantity": 26.0,
-     "args": {}
-    }
-   ]
+   "apps": []
   },
   "music": {
    "unit": "track",

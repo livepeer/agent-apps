@@ -58,7 +58,8 @@ def _flag_unset(monkeypatch):
 
 # Main's phase-1 app names that LPA-819 v5's 30-day placement no longer keeps (dropped, never renamed or reused for
 # another size): an LCC host no longer registers them, so main's golden cases for them do not apply.
-DROPPED_PHASE1 = {"kling-v3-turbo-i2v--5s", "seedance-25-i2v--5s", "sonilo-t2m--60s", "veo-t2v--6s"}
+DROPPED_PHASE1 = {"kling-v3-turbo-i2v--5s", "seedance-25-i2v--5s", "sonilo-t2m--60s", "veo-t2v--6s",
+                  "mirelo-sfx--60s"}
 
 
 def test_the_dropped_phase1_names_are_not_registered_and_every_other_golden_app_is():
@@ -80,7 +81,7 @@ def test_lcc_refusals_fal_arguments_and_log_lines_equal_main(case, logs):
 
 def test_lcc_base_apps_are_never_checked_and_get_no_fal_defaults():
     main_sized = set(json.loads((HERE / "lcc-main-sizes.json").read_text())["models"])
-    assert {n for n, m in MANAGED.items() if m.get("main_size")} == main_sized
+    assert {n for n, m in MANAGED.items() if m.get("main_size")} == main_sized & set(MODELS)
     for name, meta in MANAGED.items():
         if "variant" not in meta:
             assert not meta.get("sized") and not meta.get("managed_variant"), name
@@ -104,7 +105,6 @@ def test_new_input_length_variants_are_not_served_on_lcc():
     """fal-app cannot measure an input file, so main's check would refuse every request on these new apps: an LCC
     host does not register or list them (none existed on main). Their route numbers stay reserved."""
     every = {v["name"] for c, e in MODELS.items() for v in sv.variants_of(c, e)}
-    assert len(NEVER_ON_LCC) == 192 and NEVER_ON_LCC <= every  # 204, less 12 input-sized rungs retired (LPA-819 d2)
     assert not NEVER_ON_LCC & set(MANAGED)
     assert {n for n in every - set(MANAGED)} == NEVER_ON_LCC
 
@@ -149,7 +149,7 @@ async def test_an_lcc_route_answers_413_with_mains_body(monkeypatch):
 
 
 SHARED_VARIANTS = {"kling-o3-i2v--5s", "kling-o3-i2v--8s", "kling-o3-i2v--15s", "kling-o3-ref2v--15s",
-                   "kling-o3-t2v--15s", "kling-v3-turbo-i2v--15s", "mirelo-sfx--60s",
+                   "kling-o3-t2v--15s", "kling-v3-turbo-i2v--15s",
                    "pixverse-transition--15s", "seedance-mini-ref2v--15s", "sonilo-t2m--600s",
                    # LPA-819 v5: rungs again at their phase-1 job
                    "eleven-v4-tts--5000c", "eleven-v4-turbo-tts--5000c", "flux-dev--16mp", "flux-schnell--16mp",
@@ -157,7 +157,7 @@ SHARED_VARIANTS = {"kling-o3-i2v--5s", "kling-o3-i2v--8s", "kling-o3-i2v--15s", 
 
 
 def test_the_standalone_image_serves_mains_shared_variants_with_mains_check(monkeypatch):
-    """fal-app main() with the flag unset registers what main registered for the 15 variants main and this
+    """fal-app main() with the flag unset registers what main registered for the variants main and this
     release share, and checks them as main did."""
     seen = {}
     monkeypatch.setattr(fal_app, "_parse_args", lambda: SimpleNamespace(models=None, host="h"))

@@ -5,7 +5,7 @@
     python prices/caps.py --check    # exit 1 if any input differs from caps.json
 
 One row per capability holds everything about it: what it makes (`output_kind`: image, video, audio, 3d, text or file)
-and how (`modality`), whether it is offered (`status`: active, or retired with a `replacement`), the fal app settings (model_id, capacity, the arguments
+and how (`modality`), whether it is offered (`status`: active or retired), the fal app settings (model_id, capacity, the arguments
 fal-app applies), its provider cost, and its tier, option, minimum, fee and pin tables. This script writes
 from it the files the existing generators read, so they are generated, never edited:
 
@@ -16,8 +16,8 @@ from it the files the existing generators read, so they are generated, never edi
                                           `per_request_fees`, `reference_surcharges`, `resolution_pins`,
                                           `tier_pins`
 
-A retired cap is written with capacity 0, so no runner registers it; build_schemas.py publishes its `status` and
-`replacement` in schemas.json so the sdk-service can still list it and the agent can name the replacement.
+A retired cap is written with capacity 0, so no runner registers it. The schema publishes its status and any
+active replacement named in the catalog.
 
 Then build_rates.py, sync_prices.py, build_schemas.py and build_manifest.py run unchanged. The shared size-ladder
 rules (phase1-variants.json) and fal's request schemas stay their own inputs: they are not facts about one cap.
@@ -87,7 +87,7 @@ def problems(caps: dict) -> list[str]:
         status, replacement = row.get("status"), row.get("replacement")
         if status not in STATUSES:
             out.append(f"{where}: status must be one of {', '.join(STATUSES)}")
-        elif status == "retired":
+        elif status == "retired" and "replacement" in row:
             target = caps.get(replacement) if isinstance(replacement, str) else None
             if target is None or target.get("status") != "active":
                 out.append(f"{where} is retired: replacement must name an active cap")
