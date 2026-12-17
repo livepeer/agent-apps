@@ -149,10 +149,9 @@ that orphaned FFmpeg children are reaped.
 (
   checks=$(mktemp -d) || exit
   trap 'rm -rf "$checks"' EXIT
-  cp runtime-app/test_*.py runtime-app/generate.py runtime-app/openapi_spec.py \
-    runtime-app/daydream_schema.py "$checks" &&
+  cp runtime-app/test_*.py runtime-app/generate.py runtime-app/openapi_spec.py "$checks" &&
     chmod -R a+rX "$checks" &&
-    docker run --rm --network=none --entrypoint python \
+  docker run --rm --network=none -e PYTHONPATH=/app --entrypoint python \
       -v "$checks:/checks:ro" \
       "$image" -m unittest discover -s /checks -p 'test_*.py'
 )
