@@ -141,6 +141,7 @@ NOT_OFFERED = {
     "bria-video-bg-remove-rt": _COST_UNKNOWN,
     "flux-3-draft-enhance": _COST_UNKNOWN,
     "gemini-text": _COST_UNKNOWN,
+    "gemini-text-openrouter": _COST_UNKNOWN,
     "marlin-video": _COST_UNKNOWN,
     "nemotron-omni-audio": _COST_UNKNOWN,
     "nemotron-omni-video": _COST_UNKNOWN,

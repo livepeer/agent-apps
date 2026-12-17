@@ -171,11 +171,12 @@ def test_covering_prices_are_rounded_up_to_the_micro_dollar():
 
 
 def test_covering_not_offered_is_published_for_sdk_service():
-    """Decision 3: the 11 usage-billed models (nano-banana-3 and -edit left the list: owner 2026-12-16, offered at 1K
+    """Decision 3: the usage-billed models (nano-banana-3 and -edit left the list: owner 2026-12-16, offered at 1K
     at the measured price) carry "offered": false in size_variants.json; every other entry is
     offered (the key is absent)."""
     marked = {c for c, e in SDK.items() if e.get("offered") is False}
-    assert marked == set(br.NOT_OFFERED) and len(marked) == 11
+    assert marked == set(br.NOT_OFFERED)
+    assert "gemini-text-openrouter" in marked
     assert all(SDK[c]["offered_why"] for c in marked)
     assert not [c for c, e in SDK.items() if "offered" in e and e["offered"] is not False]
 

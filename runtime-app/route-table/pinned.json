@@ -1,7 +1,7 @@
 {
  "_what": "Every /apps/oN number ever given, per kind, and the high-water `next` (append only; LPA-850). route_table.py --check fails if routes.json drops, changes or swaps one of these, or lowers next. Only route_table.py --pin writes it, after a new app got its number.",
  "next": {
-  "fal": 1078,
+  "fal": 1079,
   "tools": 18,
   "daydream": 1,
   "daydream-livepeer": 1
@@ -1084,7 +1084,8 @@
   "storyboard/falpay-c891": 1074,
   "storyboard/falpay-c1113": 1075,
   "storyboard/falpay-c1391": 1076,
-  "storyboard/falpay-c1500": 1077
+  "storyboard/falpay-c1500": 1077,
+  "storyboard/fal-gemini-text-openrouter": 1078
  },
  "tools": {
   "ffmpeg-audio-arrange": 0,

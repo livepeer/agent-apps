@@ -1985,6 +1985,14 @@
       "default_quantity": 5.0625,
       "default_per_call_usd": 0.2025
     },
+    "gemini-text-openrouter": {
+      "per_call_usd": 1e-06,
+      "cost_basis": "none",
+      "unit": "call",
+      "min_quantity": 1,
+      "default_quantity": 1,
+      "default_per_call_usd": 1e-06
+    },
     "happywan-edit": {
       "per_call_usd": 0.2,
       "cost_basis": "provider_published",

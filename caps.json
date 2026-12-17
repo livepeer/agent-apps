@@ -1198,6 +1198,26 @@
         "default_per_call_usd": 7.9e-05
       }
     },
+    "gemini-text-openrouter": {
+      "output_kind": "text",
+      "modality": "text",
+      "status": "active",
+      "fal": {
+        "model_id": "openrouter/router",
+        "capacity": 12,
+        "extra_args": {
+          "model": "google/gemini-3.8-flash"
+        }
+      },
+      "cost": {
+        "per_call_usd": 1e-06,
+        "cost_basis": "none",
+        "unit": "call",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 1e-06
+      }
+    },
     "gemini-tts": {
       "output_kind": "audio",
       "modality": "tts",

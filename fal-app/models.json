@@ -1581,6 +1581,17 @@
         "exception": "not in fal's schema snapshot, so its defaults cannot be checked"
       }
     },
+    "gemini-text-openrouter": {
+      "model_id": "openrouter/router",
+      "capacity": 12,
+      "extra_args": {
+        "model": "google/gemini-3.8-flash"
+      },
+      "price": 1e-06,
+      "size": {
+        "exception": "not in fal's schema snapshot, so its defaults cannot be checked"
+      }
+    },
     "gemini-tts": {
       "model_id": "fal-ai/gemini-3.1-flash-tts",
       "price": 0.02,

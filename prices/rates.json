@@ -17,11 +17,12 @@
  "_policy": {
   "max_app_usd": 15.0,
   "max_apps_per_host": 960,
-  "apps_per_host": 955,
+  "apps_per_host": 956,
   "not_offered": {
    "bria-video-bg-remove-rt": "cost unknown before the job runs (no provable size)",
    "flux-3-draft-enhance": "cost unknown before the job runs (no provable size)",
    "gemini-text": "cost unknown before the job runs (no provable size)",
+   "gemini-text-openrouter": "cost unknown before the job runs (no provable size)",
    "marlin-video": "cost unknown before the job runs (no provable size)",
    "nemotron-omni": "billed by tokens; the upper bound overcharges the user (until per-job pricing)",
    "nemotron-omni-audio": "cost unknown before the job runs (no provable size)",
@@ -11160,6 +11161,7 @@
   "flux-portrait-lora-training": "no catalogue price: fal's cost of one run ($6.00) is above MAX_APP_USD $4.25, the payment ceiling of one call (LPA-850 decision D2 (a)); not offered until the owner raises the ceiling or splits the run",
   "gemini-image": "not in fal's schema snapshot, so its defaults cannot be checked",
   "gemini-text": "not in fal's schema snapshot, so its defaults cannot be checked",
+  "gemini-text-openrouter": "not in fal's schema snapshot, so its defaults cannot be checked",
   "marlin-video": "billed per 1000 tokens including the input video's tokens, which a request cannot bound",
   "nemotron-omni-audio": "billed per 1000 tokens including the input media's tokens, which a request cannot bound",
   "nemotron-omni-video": "billed per 1000 tokens including the input media's tokens, which a request cannot bound",

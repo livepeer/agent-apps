@@ -70,8 +70,8 @@ def test_the_prepared_config_serves_every_shared_app_on_mains_path(tmp_path):
     # LPA-819 d2 (2026-12-17): o1049-o1077 are the 29 shared price-step apps (storyboard/falpay-c<cents>); the 29
     # idle rungs they let go (17 of them listed here before) keep their numbers, reserved and not listed. The fal-billing
     # eval (2026-12-17): cosmos-3-i2v bills whole seconds, so its five fractional-second rungs are retired the same way.
-    assert len(fal & set(MAIN["fal"])) == 156 and len(fal - set(MAIN["fal"])) == 606
-    assert {n for n in fal if n.startswith("storyboard/falpay-")} == {n for n, v in TABLE["fal"].items() if v >= 1049}
+    assert len(fal & set(MAIN["fal"])) == 156 and len(fal - set(MAIN["fal"])) == 607
+    assert {n for n in fal if n.startswith("storyboard/falpay-")} == {n for n, v in TABLE["fal"].items() if 1049 <= v <= 1077}
     reserved = set(TABLE["fal"]) - fal - set(MAIN["fal"])
     assert len(reserved) == 236
     assert {TABLE["fal"][n] for n in reserved} >= {  # every number reserved before stays reserved
@@ -95,8 +95,8 @@ def test_an_app_without_a_number_fails_instead_of_shifting_others():
     else:
         raise AssertionError("an unassigned app must fail")
     grown = route_table.assign(TABLE, {"fal": ["storyboard/fal-not-assigned"]})
-    assert grown["fal"]["storyboard/fal-not-assigned"] == TABLE["next"]["fal"] == 1078
-    assert grown["next"]["fal"] == 1079
+    assert grown["fal"]["storyboard/fal-not-assigned"] == TABLE["next"]["fal"]
+    assert grown["next"]["fal"] == TABLE["next"]["fal"] + 1
     assert all(grown["fal"][n] == v for n, v in TABLE["fal"].items())
 
 
@@ -104,11 +104,11 @@ PINNED = route_table.load(route_table.PINNED)
 
 
 def test_every_number_already_given_is_pinned():
-    """pinned.json: main's numbers plus o236-o1077, and routes.json keeps every one of them."""
+    """pinned.json: all assigned route numbers, and routes.json keeps every one of them."""
     for kind in route_table.KINDS:
         assert {n: v for n, v in PINNED[kind].items() if n in MAIN[kind]} == MAIN[kind], kind
         assert PINNED[kind] == {n: TABLE[kind][n] for n in PINNED[kind]}, kind
-    assert sorted(PINNED["fal"].values()) == list(range(1078)) and PINNED["next"]["fal"] == 1078
+    assert sorted(PINNED["fal"].values()) == list(range(PINNED["next"]["fal"]))
     assert route_table.pin_problems(TABLE, PINNED) == []
 
 
@@ -117,7 +117,7 @@ def test_next_is_a_high_water_mark_a_dropped_top_number_is_not_given_again():
     top = max(table["fal"], key=table["fal"].get)
     del table["fal"][top]
     grown = route_table.assign(table, {"fal": ["storyboard/fal-brand-new"]})
-    assert grown["fal"]["storyboard/fal-brand-new"] == 1078
+    assert grown["fal"]["storyboard/fal-brand-new"] == table["next"]["fal"]
     assert route_table.pin_problems(grown, PINNED)  # and dropping a given number fails --check
 
 

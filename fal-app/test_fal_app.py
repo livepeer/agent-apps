@@ -357,12 +357,12 @@ def test_build_input_applies_extra_args_last_so_they_win():
     caller's payload could override `model`, the request would bill a different
     model than the capability advertises — so extra_args are applied last.
     """
-    out = fal_app.build_input(
-        {"prompt": "hi", "model": "someone-elses-model"},
-        {"extra_args": {"model": "google/gemini-2.5-flash"}},
-    )
-    assert out["model"] == "google/gemini-2.5-flash"
-    assert out["prompt"] == "hi"
+    catalog = fal_app._load_models(fal_app._MODELS_DEFAULT)
+    for name, model in (("gemini-text", "google/gemini-2.5-flash"),
+                        ("gemini-text-openrouter", "google/gemini-3.8-flash")):
+        out = fal_app.build_input({"prompt": "hi", "model": "someone-elses-model"}, catalog[name])
+        assert out["model"] == model
+        assert out["prompt"] == "hi"
 
 
 def test_build_input_without_extra_args_is_unchanged():
@@ -384,6 +384,8 @@ def test_gemini_capabilities_are_catalogued_via_fal():
     txt = cat.get("gemini-text")
     assert txt and txt["model_id"] == "fal-ai/any-llm"
     assert txt["extra_args"]["model"] == "google/gemini-2.5-flash"
+
+    assert cat["gemini-text-openrouter"]["model_id"] == "openrouter/router"
 
 
 def test_catalog_reaches_parity_with_what_the_retired_transport_served():
