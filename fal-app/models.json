@@ -8587,7 +8587,10 @@
       "guard": {
         "app_tier": "resolution",
         "require": {
-          "num_images": 1
+          "num_images": 1,
+          "thinking_level": "minimal",
+          "enable_web_search": false,
+          "enable_image_search": false
         },
         "reject": [
           "video_url",
@@ -8666,7 +8669,10 @@
       "guard": {
         "app_tier": "resolution",
         "require": {
-          "num_images": 1
+          "num_images": 1,
+          "thinking_level": "minimal",
+          "enable_web_search": false,
+          "enable_image_search": false
         },
         "reject": [
           "video_url",
@@ -8722,7 +8728,8 @@
             "output_image": 35.294
           },
           "image_params": [
-            "image_urls"
+            "image_urls",
+            "mask_url"
           ],
           "default_num_images": 1
         },

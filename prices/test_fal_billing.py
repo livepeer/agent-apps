@@ -19,7 +19,9 @@ import size_variants as sv
 HERE = pathlib.Path(__file__).resolve().parent
 MODELS = json.loads((HERE.parent / "fal-app" / "models.json").read_text())["models"]
 OFFER_END = br.HAPPYWAN_OFFER["until_unix"]
-DURING, AFTER = OFFER_END - 1, OFFER_END
+# the last admission at the offer rate, and the first at the list rate: a job is priced at the rate it may be billed
+# at when it ends, up to OFFER_END_HORIZON_S after admission (review 2026-12-17)
+DURING, AFTER = OFFER_END - sv.OFFER_END_HORIZON_S - 1, OFFER_END - sv.OFFER_END_HORIZON_S
 
 
 def _cost(cap, args, measured=None, now=None):
@@ -204,3 +206,98 @@ def test_flux_schnell_still_rounds_each_image_up_to_a_megapixel():
     assert sv.ROUND_UP_MEGAPIXELS is True
     assert _cost("flux-schnell", {"image_size": "landscape_4_3"})[0] == pytest.approx(0.003)
     assert _cost("flux-schnell", {"image_size": {"width": 1100, "height": 1000}})[0] == pytest.approx(0.006)
+
+
+# --- review 2026-12-17 ------------------------------------------------------------------------------------------------
+
+
+def _input_models():
+    for cap, e in sorted(MODELS.items()):
+        size = e.get("size") or {}
+        rule = size.get("rule") or {}
+        if e.get("capacity") != 0 and not size.get("exception") and (rule.get("inputs") or rule.get("output_follows")):
+            yield cap
+
+
+@pytest.mark.parametrize("cap", list(_input_models()))
+def test_the_bound_of_an_unmeasured_input_covers_every_length_we_allow(cap):
+    """bound_cost reads the inputs at their longest as measured ones are read (pad, round, combine, the caller's frame
+    rate): it was the cost at quantity = max, below the cost of a job at that length (ltx-q-a2v at 60 fps, $1.80 for
+    $4.49; talking-head, lipsync, sync-lipsync-v3 and sonilo at their max, a little below)."""
+    size = MODELS[cap]["size"]
+    rule = size["rule"]
+    names = list(rule.get("inputs") or []) + ([rule["output_follows"]] if rule.get("output_follows") else [])
+    tier = (size.get("cost") or {}).get("tier") or {}
+    tiers = [{tier["param"]: v} for v in tier.get("rates") or {}] or [{}]
+    rates = [{}] + ([{"frames_per_second": f} for f in (8, 30, sv.FPS_MAX)] if rule.get("fps") else [])
+    modes = [{}] + ([{"sync_mode": m} for m in ("cut_off", "loop")] if rule.get("combine") else [])
+    for extra in (dict(t, **r, **m) for t in tiers for r in rates for m in modes):
+        args = {**{n: "u" for n in names}, **extra}
+        bound = sv.bound_cost(size, args, now=AFTER)
+        limit = sv.tier_limit(size, sv.inject_defaults(size, args))
+        if bound is None or limit is None:
+            continue
+        for length in (0.5, limit / 3, limit - 0.04, limit):
+            for name in names:
+                measured = {n: (length if n == name else limit) for n in names}
+                cost, _, why = sv.request_cost(size, args, measured, limits=False, now=AFTER)
+                if why is None:
+                    assert cost <= bound + 1e-9, (cap, extra, measured, cost, bound)
+
+
+@pytest.mark.parametrize("cap,name,length", [("ray-32-reframe", "video_url", 30.0), ("talking-head", "audio_url", 61.0),
+                                             ("lipsync", "audio_url", 61.0), ("sonilo-v2m", "video_url", 121.0)])
+def test_an_input_longer_than_we_allow_is_refused_even_without_limits(cap, name, length):
+    size = MODELS[cap]["size"]
+    names = list(size["rule"].get("inputs") or [])
+    args = {n: "u" for n in names}
+    measured = {n: 1.0 for n in names}
+    for limits in (True, False):
+        assert sv.request_cost(size, args, {**measured, name: length}, limits=limits)[2] == sv.ABOVE_MAX, limits
+    assert sv.request_cost(size, args, {**measured, name: sv.tier_limit(size, sv.inject_defaults(size, args))},
+                           limits=False)[2] is None
+
+
+def test_the_offer_is_read_an_hour_ahead_so_a_job_billed_after_its_end_is_priced_at_the_list_rate():
+    """A job admitted at the offer rate may end, and be billed, after the offer ends: within OFFER_END_HORIZON_S of
+    the end it is priced at the list rate. The default clock (CLOCK unset: the current time) reads the same way."""
+    assert sv.OFFER_END_HORIZON_S >= 1800
+    size = MODELS["happywan-t2v"]["size"]
+    args = {"resolution": "720p", "duration": 5}
+    end = br.HAPPYWAN_OFFER["until_unix"]
+    assert sv.request_cost(size, args, now=end - sv.OFFER_END_HORIZON_S - 1)[0] == pytest.approx(0.25)
+    for t in (end - sv.OFFER_END_HORIZON_S, end - 60, end - 1, end):
+        assert sv.request_cost(size, args, now=t)[0] == pytest.approx(0.5), t
+
+
+def test_the_offer_follows_the_wall_clock_when_nothing_pins_it(monkeypatch):
+    import types
+
+    end = br.HAPPYWAN_OFFER["until_unix"]
+    monkeypatch.setattr(sv, "CLOCK", None)
+    size, args = MODELS["happywan-t2v"]["size"], {"resolution": "720p", "duration": 5}
+    for t, want in ((end - 2 * sv.OFFER_END_HORIZON_S, 0.25), (end - 600, 0.5), (end + 1, 0.5)):
+        monkeypatch.setattr(sv, "time", types.SimpleNamespace(time=lambda t=t: t))
+        assert sv.request_cost(size, args)[0] == pytest.approx(want), t
+
+
+@pytest.mark.parametrize("cap,args", [
+    ("cosmos-3-i2v", {"image_url": "i", "num_frames": 189}),
+    ("wan-22-t2v-lora", {"num_frames": 81}),
+    ("ltx-q-t2v", {"num_frames": 121, "resolution": "square"}),
+])
+def test_a_frame_rate_above_fals_largest_is_refused(cap, args):
+    size = MODELS[cap]["size"]
+    assert sv.request_cost(size, {**args, "frames_per_second": sv.FPS_MAX})[2] in (None, sv.ABOVE_MAX)
+    for fps in (61, 120, 1000):
+        for limits in (True, False):
+            assert sv.request_cost(size, {**args, "frames_per_second": fps}, limits=limits)[2] == sv.NOT_ACCEPTED
+        assert sv.fps_refusal(size["rule"], {**args, "frames_per_second": fps}) == sv.NOT_ACCEPTED
+    assert sv.fps_refusal(size["rule"], args) is None
+
+
+def test_nano_banana_edit_counts_a_mask_as_an_input_image():
+    size = MODELS["nano-banana-3-edit"]["size"]
+    one = sv.request_cost(size, {"prompt": "p", "image_urls": ["a"]})[0]
+    assert sv.request_cost(size, {"prompt": "p", "image_urls": ["a"], "mask_url": "m"})[0] == pytest.approx(
+        one + 1120 * 1.764e-6)

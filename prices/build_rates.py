@@ -214,7 +214,7 @@ SEEDANCE_SIZES = {
 # 1,120 tokens (staging and fal's sample), and 1,000 text/thinking tokens. fal-app sends thinking_level "minimal";
 # staging used 236-243. No request parameter caps text/thinking tokens, so that allowance is NOT a proof: a job that
 # thinks more than 1,000 tokens is billed above the bound (owner decision pending). At most 14 input images.
-NANO_BANANA = {"nano-banana-3": [], "nano-banana-3-edit": ["image_urls"]}
+NANO_BANANA = {"nano-banana-3": [], "nano-banana-3-edit": ["image_urls", "mask_url"]}  # a mask is one more input image
 NANO_RULE = {"kind": "token_bound", "text_params": ["prompt", "system_prompt"], "image_in_tokens": 1120,
              "max_images": 14, "out_image_tokens": {"param": "resolution", "tokens": {"1K": 1120}},
              "out_text_tokens": 1000, "usd_per_million": {"input": 1.764, "output_text": 8.823, "output_image": 35.294}}
@@ -996,7 +996,7 @@ def check_rule(models: dict, recs: dict) -> None:
         breaks = rule_breaks(cap, rec, own + shared)
         offer = rec["cost"].get("offer")
         if offer:  # and while fal's offer lasts (the apps keep their list prices)
-            with sv.clock_at(float(offer["until_unix"]) - 1):
+            with sv.clock_at(float(offer["until_unix"]) - sv.OFFER_END_HORIZON_S - 1):  # the last admission at the offer
                 breaks += [("OFFER", *b) for b in rule_breaks(cap, rec, own + shared)]
         if breaks:
             broken[cap] = breaks[:3]

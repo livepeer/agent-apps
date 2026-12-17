@@ -323,7 +323,8 @@ def test_an_input_rule_needs_its_measured_length_and_is_bounded_when_unmeasured(
     assert quantity == pytest.approx(4.3) and cost == pytest.approx(4.3 * size["cost"]["unit_usd"])
     cost, quantity, _ = sv.request_cost(size, {**args, "sync_mode": "loop"}, measured={"video_url": 4.2, "audio_url": 7})
     assert quantity == pytest.approx(7.1) and cost == pytest.approx(7.1 * size["cost"]["unit_usd"])
-    assert sv.bound_cost(size, args) == pytest.approx(size["max"] * size["cost"]["unit_usd"])
+    # both inputs at the longest we allow, read as measured ones are: the pad applies (review 2026-12-17)
+    assert sv.bound_cost(size, args) == pytest.approx((size["max"] + 0.1) * size["cost"]["unit_usd"])
 
 
 def test_a_seconds_rule_with_an_input_takes_the_longer():

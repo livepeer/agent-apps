@@ -354,7 +354,7 @@ def test_a_sum_rule_without_the_measured_source_is_unknown_and_bounded_at_the_ma
     args = {"prompt": "p", "video_url": "v", "resolution": "480p", "duration": 5}
     assert sv.request_cost(size, args)[2] == sv.UNKNOWN
     assert sv.needs_measuring(size, args) == ["video_url"]
-    assert sv.bound_cost(size, args) == pytest.approx(0.05 * 30)
+    assert sv.bound_cost(size, args) == pytest.approx(0.05 * 35)  # the longest source (30 s) plus the 5 s asked
     edit = MODELS["happywan-edit"]["size"]
     assert sv.request_quantity(edit["rule"], {"video_url": "v"}, {"video_url": 7}) == 14  # output follows the source
 

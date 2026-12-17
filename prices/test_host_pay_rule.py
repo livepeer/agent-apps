@@ -144,13 +144,13 @@ def test_happywan_edit_480p_with_a_6_second_input_runs_near_its_cost():
     assert sv.covering_candidates("happywan-edit", e, cost, doc=SIZES) == [
         ("storyboard/falpay-c63", 0.63), ("storyboard/fal-happywan-edit--480p15s", 0.75)]
     # during fal's 50% offer (until 2027-01-14 00:00 UTC) the same job costs $0.304 and runs on the $0.31 app
-    offer = br.HAPPYWAN_OFFER["until_unix"]
+    offer = br.HAPPYWAN_OFFER["until_unix"] - sv.OFFER_END_HORIZON_S  # the last hour is priced at the list rate
     cost = sv.request_cost(e["size"], {"resolution": "480p", "video_url": "u"}, measured={"video_url": 6.08},
                            now=offer - 1)[0]
     assert cost == pytest.approx(0.304)
     assert sv.covering_candidates("happywan-edit", e, cost, doc=SIZES)[0] == ("storyboard/falpay-c33", 0.33)
     assert sv.request_cost(e["size"], {"resolution": "480p", "video_url": "u"}, measured={"video_url": 6.08},
-                           now=offer)[0] == pytest.approx(0.608)  # the list rate from that instant, by itself
+                           now=offer)[0] == pytest.approx(0.608)  # the list rate from then, by itself
 
 
 # Review 2026-12-16: the rule was held on a coarse grid (every 100 characters, every whole second of a frame model,

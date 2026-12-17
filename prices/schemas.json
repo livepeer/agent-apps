@@ -10784,10 +10784,16 @@
      },
      "enable_image_search": {
       "default": false,
+      "enum": [
+       false
+      ],
       "type": "boolean"
      },
      "enable_web_search": {
       "default": false,
+      "enum": [
+       false
+      ],
       "type": "boolean"
      },
      "limit_generations": {
@@ -10851,9 +10857,7 @@
      "thinking_level": {
       "default": "medium",
       "enum": [
-       "minimal",
-       "medium",
-       "high"
+       "minimal"
       ],
       "type": "string"
      },
@@ -10919,10 +10923,16 @@
      },
      "enable_image_search": {
       "default": false,
+      "enum": [
+       false
+      ],
       "type": "boolean"
      },
      "enable_web_search": {
       "default": false,
+      "enum": [
+       false
+      ],
       "type": "boolean"
      },
      "image_urls": {
@@ -10997,9 +11007,7 @@
      "thinking_level": {
       "default": "medium",
       "enum": [
-       "minimal",
-       "medium",
-       "high"
+       "minimal"
       ],
       "type": "string"
      },

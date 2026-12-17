@@ -31,7 +31,8 @@ Rules (``size["rule"]["kind"]``) give a request's quantity in the billing unit, 
 
     duration    a seconds parameter (8, 8.0, "8", "8s"); "auto" means the largest allowed
     frames      a frame-count parameter / the frame rate: the caller's frames_per_second when it sends one, else the
-                priced (fal's default) rate (owner D4, 2026-12-17: fal bills num_frames / fps at the rate it renders)
+                priced (fal's default) rate (owner D4, 2026-12-17: fal bills num_frames / fps at the rate it renders).
+                A caller frame rate above the rule's `fps_max` (default FPS_MAX, fal's 60) is refused (fps_refusal)
     characters  the length of a text parameter, in thousands of characters
     tokens      an upper bound on input tokens (UTF-8 bytes + template overhead) + max_tokens, in thousands
     token_bound an upper bound on a token-billed image model's bill, in USD (unit rate 1): input text (UTF-8 bytes +
@@ -77,7 +78,9 @@ A cost block may also carry:
                    per-p1 upper bound for older readers)
     round_up_usd   the bill is rounded up to a whole multiple of this (ltx: whole megapixels of video)
     offer          {"factor", "until", "until_unix"}: fal's limited-time discount: every rate x factor until that
-                   time (UTC), the list rate from then on, switching by itself (CLOCK, request_cost's `now`)
+                   time (UTC), the list rate from then on, switching by itself (CLOCK, request_cost's `now`). A job
+                   admitted within OFFER_END_HORIZON_S of the end is priced at the list rate: it may still be billed
+                   after the end (review 2026-12-17)
 
 A duration or frames rule may also say which values of its parameter fal accepts (fal refuses any other, unbilled,
 so no host may be paid to run it, and it has no price): ``fal_values``, fal's enum of lengths (duration), and
@@ -127,6 +130,14 @@ ROUND_UP_MEGAPIXELS = True
 # it so a build does not depend on the day it runs; tests pin it to check both sides of an offer.
 CLOCK: float | None = None
 LIST_CLOCK = 4102444800.0  # 2100-01-01T00:00:00Z: after every dated offer, so the list rates (apps are priced at them)
+# A dated rate is read this long after the time asked (request_cost's `now`, CLOCK or the current time): a job
+# admitted now may be billed when it ends, and its longest wall time is fal-app's start timeout (at most 560 s, plus a
+# 60 s grace) plus its render, plus FAL_POLL_AFTER_TIMEOUT_S (600 s) polled after the client deadline, plus the time
+# from quote to admission. An hour covers that with room; within it of an offer's end, the list rate is charged.
+OFFER_END_HORIZON_S = 3600.0
+# fal's largest frame rate (frames_per_second) on its frame-priced video models (cosmos, wan-2.2 LoRA, ltx) where the
+# schema states none: a faster rate is refused (fps_refusal), so the frames billed are never more than priced.
+FPS_MAX = 60.0
 
 
 def _now(now: float | None = None) -> float:
@@ -202,7 +213,24 @@ def _caller_fps(payload: dict, rule: dict) -> float | None:
     if caller is None:
         return None
     n = _number(caller)
-    return n if n is not None and n > 0 else 0.0
+    return n if n is not None and n > 0 and n <= _fps_max(rule) + EPSILON else 0.0
+
+
+def _fps_max(rule: dict) -> float:
+    n = _number((rule or {}).get("fps_max"))
+    return n if n is not None and n > 0 else FPS_MAX
+
+
+def fps_refusal(rule: dict, args: Any) -> str | None:
+    """NOT_ACCEPTED when the request sends a frame rate above the rule's largest (`fps_max`, default FPS_MAX) to a
+    model whose rule reads frames at a frame rate (a frames rule, or an input counted in frames); else None."""
+    if not isinstance(rule, dict) or not isinstance(args, dict) or not rule.get("fps"):
+        return None
+    caller = args.get(rule.get("fps_param", "frames_per_second"))
+    n = _number(caller)
+    if caller is not None and n is not None and n > _fps_max(rule) + EPSILON:
+        return NOT_ACCEPTED
+    return None
 
 
 def _frames(payload: dict, rule: dict) -> float | None:
@@ -217,13 +245,10 @@ def _frames(payload: dict, rule: dict) -> float | None:
     # The caller's frame rate, when it sends one, is the rate fal renders and bills at (owner D4, 2026-12-17): the
     # same frames are a longer video at a lower rate and a shorter one at a higher rate. Absent, fal's default (the
     # priced rate) applies. An unreadable or non-positive rate is an unknown size.
-    caller = payload.get(rule.get("fps_param", "frames_per_second"))
-    if caller is not None:
-        caller_fps = _number(caller)
-        if caller_fps is None or caller_fps <= 0:
-            return None
-        fps = caller_fps
-    return frames / fps
+    caller = _caller_fps(payload, rule)
+    if caller == 0.0:
+        return None  # unreadable, not positive or above fps_max
+    return frames / (caller or fps)
 
 
 def _characters(payload: dict, rule: dict) -> float | None:
@@ -464,6 +489,8 @@ def fal_refusal(rule: dict, args: dict) -> str | None:
     """BELOW_MIN or NOT_ACCEPTED when fal itself refuses the rule's parameter as sent (``fal_min``, ``fal_values``),
     else None. Only the parameter is checked, not the quantity: a measured input may make a job longer than its
     parameter, and fal validates the parameter."""
+    if fps_refusal(rule, args):
+        return NOT_ACCEPTED  # a frame rate above fal's largest
     low, values = rule.get("fal_min"), rule.get("fal_values")
     if low is None and not values:
         return None
@@ -543,14 +570,15 @@ def _grid_rate(grid: dict, args: dict) -> float | None:
 
 
 def _offer_factor(cost: dict, now: float | None = None) -> float:
-    """fal's limited-time discount (cost `offer`): its factor before `until_unix`, 1 from then on."""
+    """fal's limited-time discount (cost `offer`): its factor while the job's whole life (OFFER_END_HORIZON_S from
+    the time asked) falls before `until_unix`, 1 from then on."""
     offer = cost.get("offer")
     if not isinstance(offer, dict):
         return 1.0
     until, factor = _number(offer.get("until_unix")), _number(offer.get("factor"))
     if until is None or factor is None or not 0 < factor <= 1:
         return 1.0
-    return factor if _now(now) < until else 1.0
+    return factor if _now(now) + OFFER_END_HORIZON_S < until else 1.0
 
 
 def _pinned_ok(cost: dict, args: dict) -> bool:
@@ -629,6 +657,8 @@ def request_cost(
     if quantity is None:
         return None, None, UNKNOWN
     limit = tier_limit(size, args)
+    if limit is not None and any(v > limit + EPSILON for v in _input_lengths(rule, args, measured)):
+        return None, quantity, ABOVE_MAX  # an input longer than we allow is refused, with or without limits
     if limits and limit is not None and quantity > limit + EPSILON:
         return None, quantity, ABOVE_MAX
     extra = 0.0
@@ -657,6 +687,17 @@ def request_cost(
     return total, quantity, None
 
 
+def _input_lengths(rule: dict, args: dict, measured: dict | None) -> list[float]:
+    """The measured lengths of the inputs this request sends that the rule reads (its `inputs`, `output_follows`)."""
+    names = list(rule.get("inputs") or []) + ([rule["output_follows"]] if rule.get("output_follows") else [])
+    out = []
+    for name in names:
+        value = _number((measured or {}).get(name)) if _present(args, name) else None
+        if value is not None:
+            out.append(value)
+    return out
+
+
 def needs_measuring(size: dict, args: Any) -> list[str]:
     """The input parameters of this request whose length sizes it (sdk-service probes them before routing)."""
     rule = (size or {}).get("rule") or {}
@@ -666,15 +707,29 @@ def needs_measuring(size: dict, args: Any) -> list[str]:
 
 
 def bound_cost(size: dict, args: Any, now: float | None = None) -> float | None:
-    """The cost at the largest quantity we allow (at the request's tier): an upper bound for a request whose size is unknown only because
-    an input could not be measured. None when even that cannot be priced."""
+    """An upper bound on the cost of a request whose size is unknown only because an input could not be measured: the
+    larger of the cost at the largest quantity we allow (at the request's tier) and the cost with every input it
+    sends at the longest length we allow, read as a measured one is (the rule's pad, round, combine and the caller's
+    frame rate apply: review 2026-12-17). None when even that cannot be priced. fal-app refuses an unmeasured input
+    in refuse mode; the bound serves quotes and plan-time estimates."""
     if not isinstance(args, dict):
         return None
-    limit = tier_limit(size, inject_defaults(size, args))
+    filled = inject_defaults(size, args)
+    limit = tier_limit(size, filled)
     if limit is None:
         return None
     cost, _, reason = request_cost(size, args, quantity=limit, now=now)
-    return None if reason else cost
+    if reason:
+        return None
+    rule = (size or {}).get("rule") or {}
+    names = needs_measuring(size, filled) + (
+        [rule["output_follows"]] if rule.get("output_follows") and _present(filled, rule["output_follows"]) else [])
+    if names:
+        at_limit, _, why = request_cost(size, args, {name: limit for name in names}, limits=False, now=now)
+        if why or at_limit is None:
+            return None
+        cost = max(cost, at_limit)
+    return cost
 
 
 def fal_arguments(meta: dict, payload: dict, source_key: str = "image_url") -> dict:

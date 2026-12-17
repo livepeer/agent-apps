@@ -152,9 +152,12 @@ def test_covering_tier_max_lowers_only_the_tiers_it_names():
     # an input that could not be measured is bounded at its own tier's max
     lip = MODELS["happywan-extend"]["size"]
     args = {"prompt": "p", "video_url": "v", "resolution": "1080p", "duration": 5}
-    # 30 billed seconds, fal's max: at the list rate, and at half of it during fal's offer (until 2027-01-14 00:00Z)
-    assert sv.bound_cost(lip, args, now=br.BUILD_CLOCK) == pytest.approx(0.2 * 30)
-    assert sv.bound_cost(lip, args, now=br.HAPPYWAN_OFFER["until_unix"] - 1) == pytest.approx(0.1 * 30)
+    # the source at its longest (30 s, fal's max) plus the 5 s extension: 35 billed seconds (review 2026-12-17: the
+    # bound reads the input as a measured one is), at the list rate, and at half of it during fal's offer (until
+    # 2027-01-14 00:00Z, less the hour a job may run)
+    assert sv.bound_cost(lip, args, now=br.BUILD_CLOCK) == pytest.approx(0.2 * 35)
+    assert sv.bound_cost(lip, args, now=br.HAPPYWAN_OFFER["until_unix"] - sv.OFFER_END_HORIZON_S - 1) == \
+        pytest.approx(0.1 * 35)
 
 
 def test_covering_prices_are_rounded_up_to_the_micro_dollar():

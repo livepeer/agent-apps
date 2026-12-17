@@ -8118,7 +8118,8 @@
      "output_image": 35.294
     },
     "image_params": [
-     "image_urls"
+     "image_urls",
+     "mask_url"
     ],
     "default_num_images": 1
    },
