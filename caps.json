@@ -1176,7 +1176,7 @@
     "gemini-text": {
       "output_kind": "text",
       "modality": "text",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/any-llm",
         "capacity": 12,
@@ -1196,7 +1196,8 @@
         },
         "default_quantity": 1,
         "default_per_call_usd": 7.9e-05
-      }
+      },
+      "replacement": "gemini-text-openrouter"
     },
     "gemini-text-openrouter": {
       "output_kind": "text",

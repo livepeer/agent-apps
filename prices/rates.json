@@ -17,7 +17,7 @@
  "_policy": {
   "max_app_usd": 15.0,
   "max_apps_per_host": 960,
-  "apps_per_host": 956,
+  "apps_per_host": 955,
   "not_offered": {
    "bria-video-bg-remove-rt": "cost unknown before the job runs (no provable size)",
    "flux-3-draft-enhance": "cost unknown before the job runs (no provable size)",

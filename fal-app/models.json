@@ -1573,7 +1573,7 @@
     "gemini-text": {
       "model_id": "fal-ai/any-llm",
       "price": 1e-06,
-      "capacity": 12,
+      "capacity": 0,
       "extra_args": {
         "model": "google/gemini-2.5-flash"
       },

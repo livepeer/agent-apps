@@ -70,7 +70,7 @@ def test_the_prepared_config_serves_every_shared_app_on_mains_path(tmp_path):
     # LPA-819 d2 (2026-12-17): o1049-o1077 are the 29 shared price-step apps (storyboard/falpay-c<cents>); the 29
     # idle rungs they let go (17 of them listed here before) keep their numbers, reserved and not listed. The fal-billing
     # eval (2026-12-17): cosmos-3-i2v bills whole seconds, so its five fractional-second rungs are retired the same way.
-    assert len(fal & set(MAIN["fal"])) == 156 and len(fal - set(MAIN["fal"])) == 607
+    assert len(fal & set(MAIN["fal"])) == 155 and len(fal - set(MAIN["fal"])) == 607
     assert {n for n in fal if n.startswith("storyboard/falpay-")} == {n for n, v in TABLE["fal"].items() if 1049 <= v <= 1077}
     reserved = set(TABLE["fal"]) - fal - set(MAIN["fal"])
     assert len(reserved) == 236
