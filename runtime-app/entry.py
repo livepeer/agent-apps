@@ -26,7 +26,11 @@ def _fal_app(app, routes, options):
         full = fal_app.with_variants(models)
     else:
         full = fal_app.managed_variants(models)
-    catalog = {name: meta for name, meta in full.items() if fal_app.APP_PREFIX + name in names}
+    # The shared price-step apps (LPA-819 d2) the bundled models.json lists, as fal.toml lists them (generate.py).
+    # They run only the models this host lists in fal.toml: any other capability is refused before fal.
+    offered = {name: meta for name, meta in full.items() if fal_app.app_id_for(name, meta) in names}
+    full = fal_app.with_shared(offered, fal_app.load_shared(HERE / "models.json"))
+    catalog = {name: meta for name, meta in full.items() if fal_app.app_id_for(name, meta) in names}
     if len(catalog) != len(names):
         raise RuntimeError("Fal catalog does not match Runtime apps")
     sessions = fal_app.fal_sessions(catalog, **options)

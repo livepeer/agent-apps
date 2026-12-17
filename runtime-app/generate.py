@@ -81,12 +81,24 @@ def load_catalog_files(models_path, tools_path):
             # LPA-819 phase 2: a variant has no size limit of its own. The runner refuses a request whose fal cost
             # (prices/size_variants.request_cost) its price does not cover.
             fal_models[f"{app}--{variant['label']}"] = {"model_id": model["model_id"], "price": variant["price"]}
+    for name, price in shared_apps(models_path, fal_models):
+        fal_models[name] = {"shared": True, "price": price}
     tool_rows = {
         row["name"]: row.get("price_usd", 0)
         for row in tools
         if row.get("kind", "tool") == "tool"
     }
     return fal_models, tool_rows
+
+
+def shared_apps(models_path, fal_models):
+    """[(app id, price)] of the shared price-step apps (LPA-819 d2) the models.json "shared" block lists, when any of
+    its models is listed here (fal_app.with_shared registers the same): a job names its model in `capability`."""
+    shared = json.loads(Path(models_path).read_text(), parse_float=Decimal).get("shared") or {}
+    if not any(f"storyboard/fal-{cap}" in fal_models for cap in shared.get("models") or []):
+        return []
+    prefix = shared.get("app_prefix", "storyboard/")
+    return [(f"{prefix}{app['name']}", app["price"]) for app in shared.get("apps") or []]
 
 
 def definition(kind, rows, config, image, openapi_url):

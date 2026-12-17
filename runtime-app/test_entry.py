@@ -148,6 +148,33 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
                 response = await self.call("GET", "/result", sid=job.session_id, path=path)
                 self.assertEqual(response.status, 200)
 
+    async def test_a_shared_app_runs_only_the_models_this_host_lists(self):
+        """LPA-819 d2: a shared price-step app on a Control Center host runs a model fal.toml lists here, at the
+        shared price, and refuses any other capability before fal (flux-schnell is in models.json, not listed)."""
+        await self.start("fal", apps={"veo": "storyboard/fal-veo-t2v", "shared": "storyboard/falpay-c121"})
+        import fal_app
+
+        calls = []
+
+        async def submit(model, arguments, **kwargs):
+            calls.append((model, arguments))
+            raise RuntimeError("provider not reachable in this test")
+
+        models = json.loads((entry.HERE / "models.json").read_text())["models"]
+        veo = {"model_id": models["veo-t2v"]["model_id"], "prompt": "p", "resolution": "720p", "duration": 8}
+        with patch.object(fal_app.fal_client, "submit_async", submit):
+            response = await self.call("POST", "/generate", sid="a", path="shared",
+                                       json={"model_id": models["flux-schnell"]["model_id"], "prompt": "p",
+                                             "capability": "flux-schnell"})
+            self.assertEqual(response.status, 422, await response.text())
+            self.assertEqual((await response.json())["code"], "shared_refused")
+            response = await self.call("POST", "/generate", sid="b", path="shared",
+                                       json={**veo, "capability": "veo-t2v"})
+            self.assertEqual(response.status, 202, await response.text())
+            await asyncio.sleep(0.05)
+        self.assertEqual([m for m, _ in calls], [models["veo-t2v"]["model_id"]])
+        self.assertNotIn("capability", calls[0][1])
+
     async def test_fal_keeps_capacity_until_late_cancellation_finishes(self):
         await self.start("fal", capacity=1)
         import fal_app
