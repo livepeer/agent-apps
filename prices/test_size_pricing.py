@@ -90,10 +90,16 @@ def test_an_unreadable_duration_is_unknown_not_zero(bad):
     )
 
 
-def test_frames_use_the_priced_frame_rate_not_the_callers():
+def test_frames_use_the_callers_frame_rate_both_ways():
+    """Owner D4 (2026-12-17): fal bills num_frames / the rate it renders at, the caller's when sent (a higher rate is
+    a shorter, cheaper job; a lower one a longer, dearer job); absent, the priced (fal's default) rate."""
     rule = {"kind": "frames", "param": "num_frames", "default": 121, "fps": 24}
-    assert sv.request_quantity(rule, {"num_frames": 240, "frames_per_second": 60}) == 10
+    assert sv.request_quantity(rule, {"num_frames": 240, "frames_per_second": 60}) == 4
+    assert sv.request_quantity(rule, {"num_frames": 240, "frames_per_second": 12}) == 20
+    assert sv.request_quantity(rule, {"num_frames": 240, "frames_per_second": 24.0}) == 10
     assert sv.request_quantity(rule, {}) == pytest.approx(121 / 24)
+    for bad in (0, -1, "fast", True):
+        assert sv.request_quantity(rule, {"num_frames": 240, "frames_per_second": bad}) is None
 
 
 def test_characters_count_text_or_dialogue_turns_in_thousands():

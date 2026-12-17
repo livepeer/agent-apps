@@ -94,32 +94,35 @@ def load_tables(table=TABLE, models=MODELS, tools=TOOLS, size_variants=True, sch
     for row in load(tools):
         if row.get("kind", "tool") == "tool":
             listed[row["name"]] = float(row.get("price_usd") or 0.0)
-    sized = load(table)["models"]
+    doc = load(table)
+    sized = doc["models"]
     if size_variants is not True and (unknown := sorted(set(size_variants) - set(sized))):
         print(f"WARN --size-variants names no sized model, ignored: {', '.join(unknown)}", file=sys.stderr)
-    return {"sized": sized, "retired": retired, "listed": listed, "fal": set(load(models)["models"]), "size_variants": size_variants}
+    return {"sized": sized, "retired": retired, "listed": listed, "fal": set(load(models)["models"]), "size_variants": size_variants,
+            "shared": {"shared": doc.get("shared") or {}}}
 
 
 def routed_app(cap: str, entry: dict, cost: float | None, above_max: bool, unknown: bool, raw: dict,
-               size_variants) -> tuple[str, float]:
+               size_variants, shared: dict | None = None) -> tuple[str, float]:
     """(app, its price): the app dispatch picks first when every app is advertised, as sdk-service `_quote_charge`
     decides it (simple-infra#1669): the base app when the model is not sized on the stack; else the cheapest covering
     app the phase-1 check accepts, the base app included (a rung may sit below the base app; prices never tie); the
-    top app for an unknown size or a job above max or above the top. The ladder, covering and phase-1 check are
-    size_variants.py's."""
+    top app for an unknown size or a job above max or above the top. With a known cost the candidates are
+    size_variants.covering_candidates: the model's own apps and the shared apps (`shared`: the table with its
+    "shared" block), within the host-pay rule. The ladder, candidates and phase-1 check are size_variants.py's."""
     prices = dict(sv.ladder(cap, entry))
     base = f"storyboard/fal-{cap}"
     base_only = (base, prices[cap])
     if size_variants is not True and cap not in size_variants:
         return base_only
-    ladder = sv.ladder(cap, entry)
+    ladder = [(f"{sv.FAL_APP_PREFIX}{name}", price) for name, price in sv.ladder(cap, entry)]
     if unknown or cost is None or above_max:
         covering = ladder[-1:]
     else:
-        covering = sv.covering(cap, entry, cost) or ladder[-1:]
-    variants = {v["name"]: v for v in sv.variants_of(cap, entry)}
-    apps = [(f"storyboard/fal-{name}", price) for name, price in covering
-            if sv.phase1_accepts(entry["size"], variants.get(name), raw)]
+        # The model's own apps and the shared apps, within the host-pay rule (LPA-819 d2): what sdk-service routes to.
+        covering = sv.covering_candidates(cap, entry, cost, ladder, doc=shared) or ladder[-1:]
+    variants = {f"{sv.FAL_APP_PREFIX}{v['name']}": v for v in sv.variants_of(cap, entry)}
+    apps = [(name, price) for name, price in covering if sv.phase1_accepts(entry["size"], variants.get(name), raw)]
     return apps[0] if apps else base_only
 
 
@@ -171,7 +174,8 @@ def local_quote(item: dict, tables: dict) -> dict:
         if cost is None:
             return {"capability": cap, "offered": False, "reason": "invalid_params", "detail": reason}
         quantity, how, unknown = size.get("max"), "bound", True
-    app, charge = routed_app(cap, entry, cost, above_max, unknown, raw, tables.get("size_variants", True))
+    app, charge = routed_app(cap, entry, cost, above_max, unknown, raw, tables.get("size_variants", True),
+                               tables.get("shared"))
     return {"capability": cap, "offered": True, "cost_usd": cost, "charge_usd": charge, "app": app,
             "quantity": quantity, "tier": tier, "how": how}
 

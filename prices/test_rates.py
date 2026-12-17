@@ -199,7 +199,8 @@ def test_the_apps_are_the_placed_rungs_and_a_model_not_offered_keeps_its_base_ap
             row = RUNGS["models"][cap]
             assert MODELS[cap]["price"] == row["base"]["price"], cap
             assert [(v["label"], v["price"]) for v in MODELS[cap]["size"]["variants"]] == \
-                [(v["label"], v["price"]) for v in row["variants"]], cap
+                [(v["label"], v["price"]) for v in row["variants"]
+                 if sv.variant_name(cap, v["label"]) not in br.RETIRED], cap  # less the retired rungs (d2)
         else:
             assert rec["apps"] == [] and MODELS[cap]["size"]["variants"] == [], cap
             rounded = rec["base"]["rule"].endswith("rounded up to the micro-dollar")

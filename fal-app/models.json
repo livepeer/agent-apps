@@ -155,10 +155,6 @@
         "base_max": 5.0,
         "variants": [
           {
-            "label": "1s",
-            "price": 0.05
-          },
-          {
             "label": "2s",
             "price": 0.1
           },
@@ -1621,10 +1617,6 @@
         "base_max": 0.4,
         "variants": [
           {
-            "label": "801c",
-            "price": 0.04005
-          },
-          {
             "label": "1202c",
             "price": 0.0601
           },
@@ -1853,10 +1845,6 @@
         "base_max": 11.0,
         "variants": [
           {
-            "label": "720p1s",
-            "price": 0.03
-          },
-          {
             "label": "720p2s",
             "price": 0.06
           },
@@ -1930,10 +1918,6 @@
         "max": 15,
         "base_max": 0.0,
         "variants": [
-          {
-            "label": "480p2s",
-            "price": 0.04
-          },
           {
             "label": "480p4s",
             "price": 0.08
@@ -2336,10 +2320,6 @@
         "base_max": 10.0,
         "variants": [
           {
-            "label": "480p1s",
-            "price": 0.05
-          },
-          {
             "label": "480p2s",
             "price": 0.1
           },
@@ -2619,10 +2599,6 @@
         "base_max": 1.0,
         "variants": [
           {
-            "label": "2s",
-            "price": 0.1
-          },
-          {
             "label": "3s",
             "price": 0.15
           },
@@ -2692,10 +2668,6 @@
         "max": 60,
         "base_max": 5.0,
         "variants": [
-          {
-            "label": "1s",
-            "price": 0.1
-          },
           {
             "label": "2s",
             "price": 0.2
@@ -3547,10 +3519,6 @@
         "base_max": 6.0,
         "variants": [
           {
-            "label": "1s",
-            "price": 0.133334
-          },
-          {
             "label": "2s",
             "price": 0.266667
           },
@@ -3875,10 +3843,6 @@
         "base_max": 15.0,
         "variants": [
           {
-            "label": "c4",
-            "price": 0.039979
-          },
-          {
             "label": "c7",
             "price": 0.062189
           },
@@ -3979,10 +3943,6 @@
         "base_max": 15.0,
         "variants": [
           {
-            "label": "c4",
-            "price": 0.039979
-          },
-          {
             "label": "c7",
             "price": 0.062189
           },
@@ -4054,10 +4014,6 @@
         "max": 15.041666666666666,
         "base_max": 5.0,
         "variants": [
-          {
-            "label": "c5",
-            "price": 0.04242
-          },
           {
             "label": "c7",
             "price": 0.064877
@@ -4154,10 +4110,6 @@
         "base_max": 6.0,
         "variants": [
           {
-            "label": "c4",
-            "price": 0.039979
-          },
-          {
             "label": "c7",
             "price": 0.062189
           },
@@ -4253,10 +4205,6 @@
         "base_max": 5.0,
         "variants": [
           {
-            "label": "c4",
-            "price": 0.039979
-          },
-          {
             "label": "c7",
             "price": 0.062189
           },
@@ -4324,10 +4272,6 @@
         "max": 15.041666666666666,
         "base_max": 5.0,
         "variants": [
-          {
-            "label": "c4",
-            "price": 0.039979
-          },
           {
             "label": "c7",
             "price": 0.062189
@@ -4419,10 +4363,6 @@
         "max": 15.041666666666666,
         "base_max": 6.0,
         "variants": [
-          {
-            "label": "c4",
-            "price": 0.039979
-          },
           {
             "label": "c7",
             "price": 0.062189
@@ -4975,10 +4915,6 @@
         },
         "base_max": 7.0,
         "variants": [
-          {
-            "label": "2s",
-            "price": 0.04
-          },
           {
             "label": "4s",
             "price": 0.08
@@ -6644,10 +6580,6 @@
             "price": 0.3156
           },
           {
-            "label": "158s",
-            "price": 0.395753
-          },
-          {
             "label": "196s",
             "price": 0.490934
           },
@@ -6700,10 +6632,6 @@
         "max": 120,
         "base_max": 1.0,
         "variants": [
-          {
-            "label": "4s",
-            "price": 0.036
-          },
           {
             "label": "7s",
             "price": 0.063
@@ -6779,10 +6707,6 @@
         "base_max": 5.0,
         "variants": [
           {
-            "label": "1s",
-            "price": 0.133305
-          },
-          {
             "label": "2s",
             "price": 0.26661
           },
@@ -6856,10 +6780,6 @@
         "max": 60,
         "base_max": 6.0,
         "variants": [
-          {
-            "label": "1s",
-            "price": 0.16
-          },
           {
             "label": "2s",
             "price": 0.32
@@ -7125,10 +7045,6 @@
         "base_max": 3600.0,
         "variants": [
           {
-            "label": "97s",
-            "price": 0.020324
-          },
-          {
             "label": "193s",
             "price": 0.040439
           },
@@ -7199,10 +7115,6 @@
         "max": 60,
         "base_max": 6.0,
         "variants": [
-          {
-            "label": "1s",
-            "price": 0.07
-          },
           {
             "label": "2s",
             "price": 0.14
@@ -7618,10 +7530,6 @@
         "base_max": 10.0,
         "variants": [
           {
-            "label": "480p1s",
-            "price": 0.049
-          },
-          {
             "label": "480p2s",
             "price": 0.098
           },
@@ -7695,10 +7603,6 @@
         "max": 15,
         "base_max": 10.0,
         "variants": [
-          {
-            "label": "480p1s",
-            "price": 0.049
-          },
           {
             "label": "480p2s",
             "price": 0.098
@@ -7774,10 +7678,6 @@
         "base_max": 5.0,
         "variants": [
           {
-            "label": "480p1s",
-            "price": 0.05
-          },
-          {
             "label": "720p1s",
             "price": 0.1
           },
@@ -7852,10 +7752,6 @@
         "max": 15,
         "base_max": 5.0,
         "variants": [
-          {
-            "label": "480p1s",
-            "price": 0.05
-          },
           {
             "label": "720p1s",
             "price": 0.1
@@ -7938,10 +7834,6 @@
         "max": 30,
         "base_max": 1.0,
         "variants": [
-          {
-            "label": "480p1s",
-            "price": 0.05
-          },
           {
             "label": "720p1s",
             "price": 0.1
@@ -8043,10 +7935,6 @@
         "base_max": 1.0,
         "variants": [
           {
-            "label": "480p1s",
-            "price": 0.05
-          },
-          {
             "label": "720p1s",
             "price": 0.1
           },
@@ -8141,10 +8029,6 @@
         "max": 15,
         "base_max": 5.0,
         "variants": [
-          {
-            "label": "480p1s",
-            "price": 0.05
-          },
           {
             "label": "720p1s",
             "price": 0.1
@@ -8321,5 +8205,269 @@
         "variants": []
       }
     }
+  },
+  "shared": {
+    "_what": "The shared price-step backstop (LPA-819 design d2, owner 2026-12-17): any offered model may run on these apps (storyboard/<name>), the model named in the payload's capability field. Each price is the floor to the cent of max(1.25 x the previous, the previous + $0.02), so the ladder alone meets the host-pay rule for every cost up to $15 (one payment).",
+    "app_prefix": "storyboard/",
+    "capability_field": "capability",
+    "rule": {
+      "ratio": 1.25,
+      "slack_usd": 0.02
+    },
+    "apps": [
+      {
+        "name": "falpay-c2",
+        "price": 0.02
+      },
+      {
+        "name": "falpay-c4",
+        "price": 0.04
+      },
+      {
+        "name": "falpay-c6",
+        "price": 0.06
+      },
+      {
+        "name": "falpay-c8",
+        "price": 0.08
+      },
+      {
+        "name": "falpay-c10",
+        "price": 0.1
+      },
+      {
+        "name": "falpay-c12",
+        "price": 0.12
+      },
+      {
+        "name": "falpay-c15",
+        "price": 0.15
+      },
+      {
+        "name": "falpay-c18",
+        "price": 0.18
+      },
+      {
+        "name": "falpay-c22",
+        "price": 0.22
+      },
+      {
+        "name": "falpay-c27",
+        "price": 0.27
+      },
+      {
+        "name": "falpay-c33",
+        "price": 0.33
+      },
+      {
+        "name": "falpay-c41",
+        "price": 0.41
+      },
+      {
+        "name": "falpay-c51",
+        "price": 0.51
+      },
+      {
+        "name": "falpay-c63",
+        "price": 0.63
+      },
+      {
+        "name": "falpay-c78",
+        "price": 0.78
+      },
+      {
+        "name": "falpay-c97",
+        "price": 0.97
+      },
+      {
+        "name": "falpay-c121",
+        "price": 1.21
+      },
+      {
+        "name": "falpay-c151",
+        "price": 1.51
+      },
+      {
+        "name": "falpay-c188",
+        "price": 1.88
+      },
+      {
+        "name": "falpay-c235",
+        "price": 2.35
+      },
+      {
+        "name": "falpay-c293",
+        "price": 2.93
+      },
+      {
+        "name": "falpay-c366",
+        "price": 3.66
+      },
+      {
+        "name": "falpay-c457",
+        "price": 4.57
+      },
+      {
+        "name": "falpay-c571",
+        "price": 5.71
+      },
+      {
+        "name": "falpay-c713",
+        "price": 7.13
+      },
+      {
+        "name": "falpay-c891",
+        "price": 8.91
+      },
+      {
+        "name": "falpay-c1113",
+        "price": 11.13
+      },
+      {
+        "name": "falpay-c1391",
+        "price": 13.91
+      },
+      {
+        "name": "falpay-c1500",
+        "price": 15.0
+      }
+    ],
+    "models": [
+      "bg-remove",
+      "bria-video-bg-remove",
+      "chatterbox-tts",
+      "cosmos-3-i2v",
+      "eleven-v4-tts",
+      "eleven-v4-turbo-tts",
+      "fashn-tryon",
+      "flux-2-lora",
+      "flux-3-draft-extend",
+      "flux-3-draft-i2v",
+      "flux-3-draft-keyframes",
+      "flux-3-draft-t2v",
+      "flux-3-draft-transition",
+      "flux-3-extend",
+      "flux-3-i2v",
+      "flux-3-image-edit",
+      "flux-3-image-t2i",
+      "flux-3-keyframes",
+      "flux-3-t2v",
+      "flux-3-transition",
+      "flux-dev",
+      "flux-erase",
+      "flux-fill",
+      "flux-pro",
+      "flux-schnell",
+      "gemini-38-flash-tts",
+      "gemini-tts",
+      "gpt-image",
+      "gpt-image-edit",
+      "grok-image-2",
+      "grok-image-2-edit",
+      "grok-imagine-lite-i2v",
+      "grok-imagine-lite-t2v",
+      "grok-imagine-video",
+      "grok-imagine-video-ref2v",
+      "grok-imagine-video-t2v",
+      "grok-tts",
+      "h3-max-3d2v",
+      "h3-max-extend",
+      "h3-max-insert",
+      "h3-max-recast",
+      "happywan-edit",
+      "happywan-extend",
+      "happywan-i2v",
+      "happywan-ref2v",
+      "happywan-t2v",
+      "heygen-filler-removal",
+      "heygen-translate-speed",
+      "heygen-twin",
+      "ideogram-v45",
+      "ideogram-v45-edit",
+      "illusion-diffusion",
+      "inworld-tts",
+      "kling-45-i2v",
+      "kling-45-t2v",
+      "kling-o3-i2v",
+      "kling-o3-ref2v",
+      "kling-o3-t2v",
+      "kling-v3-turbo-i2v",
+      "kling-v3-turbo-pro-i2v",
+      "kling-v3-turbo-pro-t2v",
+      "kling-v3-turbo-t2v",
+      "kontext-edit",
+      "krea-2",
+      "krea-2-large",
+      "krea-2-lora",
+      "krea-2-lora-training",
+      "krea-2-os",
+      "lipsync",
+      "ltx-q-a2v",
+      "ltx-q-extend",
+      "ltx-q-hdr",
+      "ltx-q-i2v",
+      "ltx-q-ingredient",
+      "ltx-q-ref2v",
+      "ltx-q-t2v",
+      "meshy-v7-i3d",
+      "meshy-v7-mv3d",
+      "minimax-h3-i2v",
+      "minimax-h3-ref2v",
+      "minimax-h3-t2v",
+      "minimax-music-3",
+      "mirelo-sfx",
+      "mirelo-sfx-extend",
+      "mirelo-sfx-inpaint",
+      "mirelo-sfx-v2v",
+      "music",
+      "nano-banana",
+      "nano-banana-3",
+      "nano-banana-3-edit",
+      "pixelcut-loop",
+      "pixelcut-product-photo",
+      "pixverse-i2v",
+      "pixverse-ref2v",
+      "pixverse-t2v",
+      "pixverse-transition",
+      "qwen-2512-lora",
+      "qwen-image-3-edit",
+      "qwen-image-3-t2i",
+      "ray-32-i2v",
+      "ray-32-reframe",
+      "ray-32-t2v",
+      "recraft-v4",
+      "recraft-v41-flash",
+      "rodin-i3d",
+      "rodin-t3d",
+      "sam3",
+      "seedance-25-i2v",
+      "seedance-25-ref2v",
+      "seedance-25-t2v",
+      "seedance-mini-i2v",
+      "seedance-mini-ref2v",
+      "seedance-mini-t2v",
+      "seedream-5-lite",
+      "sonilo-t2m",
+      "sonilo-v2m",
+      "sync-lipsync-v3",
+      "talking-head",
+      "topaz-upscale",
+      "tripo-i3d",
+      "tripo-p1-i3d",
+      "tripo-p1-t3d",
+      "tripo-t3d",
+      "uni-1-edit",
+      "uni-1-max",
+      "uni-1-max-edit",
+      "uni-1-t2i",
+      "veed-clean-audio",
+      "veed-lipsync-v2",
+      "veo-i2v",
+      "veo-t2v",
+      "veo-transition",
+      "void-inpaint",
+      "wan-22-i2v-lora",
+      "wan-22-t2v-lora"
+    ]
   }
 }

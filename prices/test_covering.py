@@ -27,6 +27,7 @@ import size_variants as sv  # noqa: E402
 MODELS = json.loads((HERE.parent / "fal-app" / "models.json").read_text())["models"]
 RATES = json.loads((HERE / "rates.json").read_text())
 SDK = json.loads((HERE / "size_variants.json").read_text())["models"]
+SIZES = json.loads((HERE / "size_variants.json").read_text())
 ACTIVE = {c: e for c, e in MODELS.items() if e.get("capacity") != 0}
 PRICED = {c: e for c, e in ACTIVE.items() if isinstance(e.get("size"), dict) and not e["size"].get("exception")}
 OFFERED = {c: e for c, e in PRICED.items() if c not in br.NOT_OFFERED}
@@ -113,7 +114,8 @@ def test_covering_summary_zero_uncovered_jobs(capsys):
     for cap, entry in sorted(OFFERED.items()):
         checked, missing = _uncovered(cap, entry)
         total, uncovered = total + checked, uncovered + len(missing)
-    apps = len(ACTIVE) + sum(len(e["size"].get("variants") or []) for e in PRICED.values())
+    apps = (len(ACTIVE) + sum(len(e["size"].get("variants") or []) for e in PRICED.values())
+            + len(sv.shared_ladder(SIZES)))  # and the shared price-step apps (LPA-819 d2)
     with capsys.disabled():
         print(f"\ntest A (covering): {len(OFFERED)} offered models, {total} allowed jobs checked, "
               f"{uncovered} uncovered; {apps} apps per host (max {br.MAX_APPS_PER_HOST})")

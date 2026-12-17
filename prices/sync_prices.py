@@ -120,7 +120,19 @@ def synced(models: dict, catalogue: dict, rates: dict | None = None) -> dict:
             meta["size"] = {"exception": exceptions[cap]}
         if cap in prices and not isinstance(prices[cap]["per_call_usd"], (int, float)):
             raise ValueError(f"{cap}: per_call_usd must be a number")
+    out.pop("shared", None)
+    if (rates or {}).get("shared"):
+        out["shared"] = shared_block(rates["shared"], out["models"])
     return out
+
+
+def shared_block(shared: dict, models: dict) -> dict:
+    """The shared price-step apps (rates.json `shared`) as fal-app and sdk-service read them: the app prefix, the
+    payload field naming the model, the rule, the apps (cheapest first) and the models a shared app may run."""
+    unknown = sorted(set(shared["models"]) - set(models))
+    if unknown:
+        raise ValueError(f"shared models names capabilities models.json lacks: {unknown}")
+    return {k: shared[k] for k in ("_what", "app_prefix", "capability_field", "rule", "apps", "models")}
 
 
 def sdk_sizes(models: dict, not_offered: dict | None = None) -> dict:
@@ -146,7 +158,7 @@ def sdk_sizes(models: dict, not_offered: dict | None = None) -> dict:
             entry["offered"] = False
             entry["offered_why"] = not_offered[cap]
         out[cap] = entry
-    return {
+    doc = {
         "_what": "Generated from fal-app/models.json by prices/sync_prices.py in livepeer/agent-apps (LPA-819, "
         "LPA-850): each size-priced model's base price, size block and the catalog arguments fal-app applies before "
         "it sizes a request. A model marked \"offered\": false is not offered (LPA-819 v5 decision 3: usage-billed, "
@@ -154,6 +166,9 @@ def sdk_sizes(models: dict, not_offered: dict | None = None) -> dict:
         "agent-apps release it is pinned to.",
         "models": out,
     }
+    if models.get("shared"):
+        doc["shared"] = models["shared"]  # the shared price-step apps (size_variants.shared_ladder reads it)
+    return doc
 
 
 def render_sdk(doc: dict) -> str:
@@ -162,7 +177,10 @@ def render_sdk(doc: dict) -> str:
     for i, (cap, entry) in enumerate(items):
         comma = "," if i < len(items) - 1 else ""
         lines.append(f"  {json.dumps(cap)}: {json.dumps(entry, sort_keys=True)}{comma}")
-    lines += [" }", "}"]
+    if "shared" in doc:
+        lines += [" },", f' "shared": {json.dumps(doc["shared"], sort_keys=True)}', "}"]
+    else:
+        lines += [" }", "}"]
     return "\n".join(lines) + "\n"
 
 
