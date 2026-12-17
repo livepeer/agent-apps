@@ -91,7 +91,13 @@ def size_block(rec: dict) -> tuple[float, dict]:
     return price, size
 
 
-def synced(models: dict, catalogue: dict, rates: dict | None = None) -> dict:
+def synced(models: dict, catalogue: dict, rates: dict | None = None):
+    """_synced at the list rates (size_variants.LIST_CLOCK): app prices never depend on the day a build runs."""
+    with sv.clock_at(sv.LIST_CLOCK):
+        return _synced(models, catalogue, rates)
+
+
+def _synced(models: dict, catalogue: dict, rates: dict | None = None) -> dict:
     """models.json with every priced capability's `price` and `size` set from rates.json (and, for a capability
     rates.json does not size, `price` from the catalogue's per-call price).
 

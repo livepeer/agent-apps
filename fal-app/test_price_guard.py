@@ -175,7 +175,9 @@ JOSH = [
     ("flux-dev", {"prompt": "p"}, 0.025, 0.00625),
     ("veo-t2v", {"prompt": "p", "duration": "8s", "resolution": "1080p", "generate_audio": True}, 1.20, 0.6),
     ("chatterbox-tts", {"text": "x" * 2000}, 0.05, 0.025),
-    ("ltx-q-i2v", {"prompt": "p", "image_url": "https://x/i.png", "num_frames": 121}, 0.2687, 0.053305),
+    # resolution auto (fal's default) at 1920x1080, the higher reading: 121 frames are 251 MP at $0.0024075 (fal's
+    # page; LPA-819 fal-billing eval). Josh's $0.2687 read 1280x720.
+    ("ltx-q-i2v", {"prompt": "p", "image_url": "https://x/i.png", "num_frames": 121}, 0.6042825, 0.053305),
 ]
 
 
@@ -373,7 +375,8 @@ def test_a_length_read_from_another_url_never_sizes_the_job(refuse):
 
 
 def test_every_input_must_be_measured(refuse):
-    """lipsync bills the longer of video and audio: one measured input is not enough."""
+    """lipsync bills its output, which sync_mode cut_off (the default) ends at the shorter input, plus 0.1 s (LPA-819
+    fal-billing eval); other modes run to the longer. Either way one measured input is not enough."""
     cap = "lipsync"
     payload = {"model_id": MODELS[cap]["model_id"], "video_url": "https://x/v.mp4", "audio_url": "https://x/a.mp3"}
     meta = _at(cap, 0.40)  # covers 3 s
@@ -381,7 +384,10 @@ def test_every_input_must_be_measured(refuse):
     both = {"video_url": ("https://x/v.mp4", 2.0), "audio_url": ("https://x/a.mp3", 2.9)}
     assert fal_app.size_check(meta, payload, both) is None
     longer = {"video_url": ("https://x/v.mp4", 2.0), "audio_url": ("https://x/a.mp3", 3.5)}
-    assert fal_app.size_check(meta, payload, longer)["code"] == "size_above_price"
+    assert fal_app.size_check(meta, payload, longer) is None  # cut_off: 2.1 s
+    assert fal_app.size_check(meta, {**payload, "sync_mode": "loop"}, longer)["code"] == "size_above_price"
+    both_long = {"video_url": ("https://x/v.mp4", 3.5), "audio_url": ("https://x/a.mp3", 4.0)}
+    assert fal_app.size_check(meta, payload, both_long)["code"] == "size_above_price"
 
 
 def test_log_mode_ignores_measured_lengths(monkeypatch):

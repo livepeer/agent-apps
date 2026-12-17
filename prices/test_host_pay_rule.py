@@ -55,9 +55,11 @@ def test_every_job_size_of_every_model_runs_within_the_rule(cap):
 
 
 def test_every_size_priced_offered_model_is_held_to_the_rule():
-    """101 models: every offered model whose cost depends on the job size or its options, Nano Banana 3 aside; none
-    is left over."""
-    assert len(RULED) == RUNGS["_placement"]["rule"]["met"] == 101
+    """103 models: every offered model whose cost depends on the job size or its options; none is left over. The
+    placement (rungs-v5.json, 101) predates Nano Banana 3's token bound, whose cost now follows the prompt and the
+    input images (LPA-819 fal-billing eval): it has no own rung, the shared apps cover it."""
+    assert RUNGS["_placement"]["rule"]["met"] == 101
+    assert len(RULED) == 103 and {"nano-banana-3", "nano-banana-3-edit"} <= set(RULED)
     assert "left_over" not in RUNGS["_placement"]["rule"]
     for cap in ("kling-45-t2v", "kling-45-i2v", "happywan-t2v", "happywan-i2v", "happywan-edit", "happywan-extend",
                 "happywan-ref2v", "seedance-25-i2v", "kling-o3-i2v", "minimax-music-3", "meshy-v7-i3d",
@@ -75,14 +77,25 @@ def test_the_owner_examples_now_run_on_an_app_priced_at_them():
 
 
 def test_nano_banana_3_has_no_exemption_and_runs_on_a_shared_app_within_the_rule():
-    """No exception (owner 2026-12-17): the $0.0416 1K job (bound $0.0616) was paid the $0.065 / $0.077 base app; it
-    now runs on the shared $0.06 app. Its base app stays (it carries the model's identity and capacity)."""
+    """No exception (owner 2026-12-17). The cost is an upper bound on fal's token bill (LPA-819 fal-billing eval: the
+    flat $0.0416 was 0.998x and 0.954x of fal's bill): the input text and images, the 1K output image (1,120 tokens)
+    and 1,000 text/thinking tokens. The staging jobs (fal $0.041694 and $0.043596) bound at $0.0486 / $0.0505 and
+    run on the shared $0.06 app, within the rule."""
     assert not hasattr(br, "RULE_EXEMPT")
-    for cap in ("nano-banana-3", "nano-banana-3-edit"):
+    for cap, payload, fal in (
+            ("nano-banana-3", {"prompt": "A small red fox in snowy woods, soft morning light."}, 0.041694),
+            ("nano-banana-3-edit", {"prompt": "Add a soft shadow.", "image_urls": ["u"]}, 0.043596)):
         assert cap in sv.shared_models(SIZES), cap
-        cost = sv.request_cost(MODELS[cap]["size"], {"prompt": "p"})[0]
-        assert cost == pytest.approx(0.0416)
+        cost = sv.request_cost(MODELS[cap]["size"], payload)[0]
+        assert fal < cost < 1.2 * fal
         assert sv.covering_candidates(cap, MODELS[cap], cost, doc=SIZES)[0] == ("storyboard/falpay-c6", 0.06)
+        # the base app covers the bound at the largest request allowed
+        assert sv.covers(MODELS[cap]["price"], MODELS[cap]["size"]["max"])
+    edit = MODELS["nano-banana-3-edit"]["size"]
+    one, two = (sv.request_cost(edit, {"prompt": "p", "image_urls": ["u"] * n})[0] for n in (1, 2))
+    assert two - one == pytest.approx(1120 * 1.764e-6)  # each input image: 1,120 tokens at the input rate
+    assert sv.request_cost(edit, {"prompt": "p", "image_urls": ["u"] * 15})[2] == sv.UNKNOWN  # above 14 images
+    assert sv.request_cost(edit, {"prompt": "p", "resolution": "2K"})[2] == sv.UNPRICED
 
 
 @pytest.mark.parametrize("cap", ["kling-45-t2v", "happywan-i2v", "seedance-25-i2v", "minimax-music-3"])
@@ -130,6 +143,14 @@ def test_happywan_edit_480p_with_a_6_second_input_runs_near_its_cost():
     # its own 480p 15 s rung ($0.75) is within the rule; the shared $0.63 app is cheaper (LPA-819 d2)
     assert sv.covering_candidates("happywan-edit", e, cost, doc=SIZES) == [
         ("storyboard/falpay-c63", 0.63), ("storyboard/fal-happywan-edit--480p15s", 0.75)]
+    # during fal's 50% offer (until 2027-01-14 00:00 UTC) the same job costs $0.304 and runs on the $0.31 app
+    offer = br.HAPPYWAN_OFFER["until_unix"]
+    cost = sv.request_cost(e["size"], {"resolution": "480p", "video_url": "u"}, measured={"video_url": 6.08},
+                           now=offer - 1)[0]
+    assert cost == pytest.approx(0.304)
+    assert sv.covering_candidates("happywan-edit", e, cost, doc=SIZES)[0] == ("storyboard/falpay-c33", 0.33)
+    assert sv.request_cost(e["size"], {"resolution": "480p", "video_url": "u"}, measured={"video_url": 6.08},
+                           now=offer)[0] == pytest.approx(0.608)  # the list rate from that instant, by itself
 
 
 # Review 2026-12-16: the rule was held on a coarse grid (every 100 characters, every whole second of a frame model,
@@ -203,14 +224,16 @@ def test_the_shared_ladder_alone_meets_rule_1_for_any_cost_up_to_15_dollars():
 
 
 def test_the_app_count_stays_960_with_the_29_shared_apps_and_29_retired_rungs():
-    assert br.MAX_APPS_PER_HOST == 960 and RATES["_policy"]["apps_per_host"] == 960
-    assert len(br.RETIRED) == 29 and len(set(br.RETIRED)) == 29
+    """960 apps with the 29 shared apps and 29 rungs retired (LPA-819 d2); 955 once cosmos-3-i2v's five fractional-
+    second rungs are retired too (fal bills it in whole seconds, LPA-819 fal-billing eval)."""
+    assert br.MAX_APPS_PER_HOST == 960 and RATES["_policy"]["apps_per_host"] == 955
+    assert len(br.RETIRED) == 34 and len(set(br.RETIRED)) == 34 and len(br.RETIRED_UNREACHABLE) == 5
     assert sorted(RATES["_policy"]["retired"]) == sorted(br.RETIRED)
     registered = {sv.variant_name(cap, v["label"]) for cap, e in MODELS.items()
                   for v in (e.get("size") or {}).get("variants") or []}
     assert not registered & set(br.RETIRED)
     active = [c for c, e in MODELS.items() if e.get("capacity") != 0]
-    assert len(active) + sum(len((MODELS[c].get("size") or {}).get("variants") or []) for c in active) + 29 == 960
+    assert len(active) + sum(len((MODELS[c].get("size") or {}).get("variants") or []) for c in active) + 29 == 955
 
 
 def test_every_offered_model_may_run_on_the_shared_apps():

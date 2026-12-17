@@ -7722,7 +7722,9 @@
    "modality": "t2v",
    "output_kind": "video",
    "size": {
-    "defaults": {},
+    "defaults": {
+     "sync_mode": "cut_off"
+    },
     "max": 60,
     "offered_tiers": null,
     "tier_param": null
@@ -8381,11 +8383,20 @@
    "output_kind": "video",
    "size": {
     "defaults": {
-     "num_frames": 121
+     "num_frames": 121,
+     "resolution": "auto"
     },
     "max": 15.041666666666666,
-    "offered_tiers": null,
-    "tier_param": null
+    "offered_tiers": [
+     "auto",
+     "square_hd",
+     "square",
+     "portrait_4_3",
+     "portrait_16_9",
+     "landscape_4_3",
+     "landscape_16_9"
+    ],
+    "tier_param": "resolution"
    },
    "status": "active",
    "unit_kind": "second"
@@ -8496,11 +8507,20 @@
    "replacement": "ltx-q-a2v",
    "size": {
     "defaults": {
-     "num_frames": 121
+     "num_frames": 121,
+     "resolution": "auto"
     },
     "max": 15.041666666666666,
-    "offered_tiers": null,
-    "tier_param": null
+    "offered_tiers": [
+     "auto",
+     "square_hd",
+     "square",
+     "portrait_4_3",
+     "portrait_16_9",
+     "landscape_4_3",
+     "landscape_16_9"
+    ],
+    "tier_param": "resolution"
    },
    "status": "retired",
    "unit_kind": "second"
@@ -8617,11 +8637,20 @@
    "output_kind": "video",
    "size": {
     "defaults": {
-     "num_frames": 121
+     "num_frames": 121,
+     "resolution": "auto"
     },
     "max": 15.041666666666666,
-    "offered_tiers": null,
-    "tier_param": null
+    "offered_tiers": [
+     "auto",
+     "square_hd",
+     "square",
+     "portrait_4_3",
+     "portrait_16_9",
+     "landscape_4_3",
+     "landscape_16_9"
+    ],
+    "tier_param": "resolution"
    },
    "status": "active",
    "unit_kind": "second"
@@ -8713,11 +8742,20 @@
    "output_kind": "video",
    "size": {
     "defaults": {
-     "num_frames": 121
+     "num_frames": 121,
+     "resolution": "auto"
     },
     "max": 15.041666666666666,
-    "offered_tiers": null,
-    "tier_param": null
+    "offered_tiers": [
+     "auto",
+     "square_hd",
+     "square",
+     "portrait_4_3",
+     "portrait_16_9",
+     "landscape_4_3",
+     "landscape_16_9"
+    ],
+    "tier_param": "resolution"
    },
    "status": "active",
    "unit_kind": "second"
@@ -8819,11 +8857,20 @@
    "replacement": "ltx-q-hdr",
    "size": {
     "defaults": {
-     "num_frames": 121
+     "num_frames": 121,
+     "resolution": "auto"
     },
     "max": 15.041666666666666,
-    "offered_tiers": null,
-    "tier_param": null
+    "offered_tiers": [
+     "auto",
+     "square_hd",
+     "square",
+     "portrait_4_3",
+     "portrait_16_9",
+     "landscape_4_3",
+     "landscape_16_9"
+    ],
+    "tier_param": "resolution"
    },
    "status": "retired",
    "unit_kind": "second"
@@ -8919,11 +8966,20 @@
    "output_kind": "video",
    "size": {
     "defaults": {
-     "num_frames": 121
+     "num_frames": 121,
+     "resolution": "auto"
     },
     "max": 15.041666666666666,
-    "offered_tiers": null,
-    "tier_param": null
+    "offered_tiers": [
+     "auto",
+     "square_hd",
+     "square",
+     "portrait_4_3",
+     "portrait_16_9",
+     "landscape_4_3",
+     "landscape_16_9"
+    ],
+    "tier_param": "resolution"
    },
    "status": "active",
    "unit_kind": "second"
@@ -9029,11 +9085,20 @@
    "replacement": "ltx-q-i2v",
    "size": {
     "defaults": {
-     "num_frames": 121
+     "num_frames": 121,
+     "resolution": "auto"
     },
     "max": 15.041666666666666,
-    "offered_tiers": null,
-    "tier_param": null
+    "offered_tiers": [
+     "auto",
+     "square_hd",
+     "square",
+     "portrait_4_3",
+     "portrait_16_9",
+     "landscape_4_3",
+     "landscape_16_9"
+    ],
+    "tier_param": "resolution"
    },
    "status": "retired",
    "unit_kind": "second"
@@ -9132,11 +9197,23 @@
    "output_kind": "video",
    "size": {
     "defaults": {
-     "num_frames": 121
+     "num_frames": 121,
+     "resolution": {
+      "height": 896,
+      "width": 1536
+     }
     },
     "max": 15.041666666666666,
-    "offered_tiers": null,
-    "tier_param": null
+    "offered_tiers": [
+     "auto",
+     "square_hd",
+     "square",
+     "portrait_4_3",
+     "portrait_16_9",
+     "landscape_4_3",
+     "landscape_16_9"
+    ],
+    "tier_param": "resolution"
    },
    "status": "active",
    "unit_kind": "second"
@@ -9248,11 +9325,20 @@
    "output_kind": "video",
    "size": {
     "defaults": {
-     "num_frames": 121
+     "num_frames": 121,
+     "resolution": "auto"
     },
     "max": 15.041666666666666,
-    "offered_tiers": null,
-    "tier_param": null
+    "offered_tiers": [
+     "auto",
+     "square_hd",
+     "square",
+     "portrait_4_3",
+     "portrait_16_9",
+     "landscape_4_3",
+     "landscape_16_9"
+    ],
+    "tier_param": "resolution"
    },
    "status": "active",
    "unit_kind": "second"
@@ -9374,11 +9460,20 @@
    "replacement": "ltx-q-ref2v",
    "size": {
     "defaults": {
-     "num_frames": 121
+     "num_frames": 121,
+     "resolution": "auto"
     },
     "max": 15.041666666666666,
-    "offered_tiers": null,
-    "tier_param": null
+    "offered_tiers": [
+     "auto",
+     "square_hd",
+     "square",
+     "portrait_4_3",
+     "portrait_16_9",
+     "landscape_4_3",
+     "landscape_16_9"
+    ],
+    "tier_param": "resolution"
    },
    "status": "retired",
    "unit_kind": "second"
@@ -9467,11 +9562,19 @@
    "output_kind": "video",
    "size": {
     "defaults": {
-     "num_frames": 121
+     "num_frames": 121,
+     "resolution": "landscape_16_9"
     },
     "max": 15.041666666666666,
-    "offered_tiers": null,
-    "tier_param": null
+    "offered_tiers": [
+     "square_hd",
+     "square",
+     "portrait_4_3",
+     "portrait_16_9",
+     "landscape_4_3",
+     "landscape_16_9"
+    ],
+    "tier_param": "resolution"
    },
    "status": "active",
    "unit_kind": "second"
@@ -9570,11 +9673,19 @@
    "replacement": "ltx-q-t2v",
    "size": {
     "defaults": {
-     "num_frames": 121
+     "num_frames": 121,
+     "resolution": "landscape_16_9"
     },
     "max": 15.041666666666666,
-    "offered_tiers": null,
-    "tier_param": null
+    "offered_tiers": [
+     "square_hd",
+     "square",
+     "portrait_4_3",
+     "portrait_16_9",
+     "landscape_4_3",
+     "landscape_16_9"
+    ],
+    "tier_param": "resolution"
    },
    "status": "retired",
    "unit_kind": "second"
@@ -10764,7 +10875,7 @@
      "num_images": 1,
      "resolution": "1K"
     },
-    "max": 1,
+    "max": 0.07669,
     "offered_tiers": [
      "1K"
     ],
@@ -10910,7 +11021,7 @@
      "num_images": 1,
      "resolution": "1K"
     },
-    "max": 1,
+    "max": 0.104349,
     "offered_tiers": [
      "1K"
     ],
@@ -12719,6 +12830,7 @@
    "output_kind": "video",
    "size": {
     "defaults": {
+     "aspect_ratio": "auto",
      "duration": "5",
      "resolution": "720p"
     },
@@ -12853,6 +12965,7 @@
    "output_kind": "video",
    "size": {
     "defaults": {
+     "aspect_ratio": "auto",
      "duration": "5",
      "resolution": "720p"
     },
@@ -12961,6 +13074,7 @@
    "output_kind": "video",
    "size": {
     "defaults": {
+     "aspect_ratio": "auto",
      "duration": "5",
      "resolution": "720p"
     },

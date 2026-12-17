@@ -416,6 +416,12 @@ def _laddered(size: dict) -> bool:
 
 
 def generate_sample(models=MODELS, table=TABLE, fal_input=FAL_INPUT) -> dict:
+    """_generate_sample at the list rates (size_variants.LIST_CLOCK): the sample never depends on the day it runs."""
+    with sv.clock_at(sv.LIST_CLOCK):
+        return _generate_sample(models, table, fal_input)
+
+
+def _generate_sample(models=MODELS, table=TABLE, fal_input=FAL_INPUT) -> dict:
     load = lambda p: json.loads(pathlib.Path(p).read_text())  # noqa: E731
     sized, schemas = load(table)["models"], load(fal_input)["caps"]
     names = load(models)["models"]

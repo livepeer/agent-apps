@@ -84,7 +84,9 @@ def _args_grid(size: dict):
 
 def _uncovered(cap: str, entry: dict) -> tuple[int, list]:
     size = entry["size"]
-    apps = sv.ladder(cap, entry)
+    # Its own apps and, for an offered model, the shared price-step apps (LPA-819 d2): those cover a job whose real
+    # cost rose above its own top app (fal-billing eval: ltx at its real output size).
+    apps = sv.ladder(cap, entry) + (sv.shared_ladder(SIZES) if cap in sv.shared_models(SIZES) else [])
     top = max(p for _, p in apps)
     checked, missing = 0, []
     for args in _args_grid(size):
@@ -150,7 +152,9 @@ def test_covering_tier_max_lowers_only_the_tiers_it_names():
     # an input that could not be measured is bounded at its own tier's max
     lip = MODELS["happywan-extend"]["size"]
     args = {"prompt": "p", "video_url": "v", "resolution": "1080p", "duration": 5}
-    assert sv.bound_cost(lip, args) == pytest.approx(0.2 * 30)  # 30 billed seconds, fal's max
+    # 30 billed seconds, fal's max: at the list rate, and at half of it during fal's offer (until 2027-01-14 00:00Z)
+    assert sv.bound_cost(lip, args, now=br.BUILD_CLOCK) == pytest.approx(0.2 * 30)
+    assert sv.bound_cost(lip, args, now=br.HAPPYWAN_OFFER["until_unix"] - 1) == pytest.approx(0.1 * 30)
 
 
 def test_covering_prices_are_rounded_up_to_the_micro_dollar():
@@ -180,7 +184,10 @@ JOSH = [
     ("flux-dev", {"prompt": "p"}, 0.025),
     ("veo-t2v", {"prompt": "p", "duration": "8s", "resolution": "1080p", "generate_audio": True}, 1.20),
     ("chatterbox-tts", {"text": "x" * 2000}, 0.05),
-    ("ltx-q-i2v", {"prompt": "p", "image_url": "https://x/i.png", "num_frames": 121}, 0.2687),
+    # fal's page: 121 frames at 1280 x 720, 111.5 megapixels rounded up to 112 x $0.0024075 (LPA-819 fal-billing eval);
+    # resolution "auto" (the default) is priced at its 1920 x 1080 bound instead
+    ("ltx-q-i2v", {"prompt": "p", "image_url": "https://x/i.png", "num_frames": 121,
+                   "resolution": {"width": 1280, "height": 720}}, 112 * 0.0024075),
 ]
 
 

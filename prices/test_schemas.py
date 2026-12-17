@@ -72,7 +72,9 @@ def test_offered_tiers_are_exactly_the_rated_ones_in_the_schema_too():
         unrated = [v for v in fal_enum if v not in size["offered_tiers"]]
         for value in unrated:
             assert sv.request_cost(MODELS[cap]["size"], {tier["param"]: value})[2] == sv.UNPRICED, (cap, value)
-    assert checked == 47  # LPA-855 M4: + kling-45-t2v/-i2v, happywan-t2v/-i2v/-edit/-extend/-ref2v, nano-banana-3(-edit)
+    # LPA-855 M4: + kling-45-t2v/-i2v, happywan-t2v/-i2v/-edit/-extend/-ref2v, nano-banana-3(-edit); LPA-819 fal-billing
+    # eval: + the 12 ltx-q models, priced by resolution (their real output size)
+    assert checked == 59
 
 
 @pytest.mark.parametrize("cap,unrated", [

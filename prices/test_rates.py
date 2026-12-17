@@ -32,8 +32,15 @@ def _jobs(cap):
     return list(br._jobs(PRICED[cap]))
 
 
+SIZES = json.loads((HERE / "size_variants.json").read_text()) if (HERE / "size_variants.json").exists() else {}
+
+
 def _cheapest_covering(cap, cost):
-    apps = sv.covering(cap, MODELS[cap], cost)
+    """The cheapest app whose price covers `cost`: the model's own, or a shared price-step app (LPA-819 d2), which
+    covers what its own top app does not (fal-billing eval: ltx at its real output size)."""
+    shared = [(name, p) for name, p in sv.shared_ladder(SIZES) if sv.covers(p, cost)] \
+        if cap in sv.shared_models(SIZES) else []
+    apps = sorted(sv.covering(cap, MODELS[cap], cost) + shared, key=lambda a: a[1])
     return apps[0] if apps else None
 
 
@@ -126,7 +133,7 @@ def test_every_injected_default_is_fals_schema_default():
         for name, value in (e.get("size") or {}).get("defaults", {}).items():
             field = SCHEMA[cap]["fields"].get(name)
             assert field is not None and "default" in field, (cap, name)
-            if field["default"] == "auto":
+            if field["default"] == "auto" and name == PRICED[cap]["rule"].get("param"):
                 assert value in field["enum"] and value != "auto", (cap, name, value)
                 assert PRICED[cap]["rule"]["default_why"], cap
                 assert sv._number(value) == 5 or sv._number(value) == min(
@@ -310,16 +317,21 @@ def test_an_input_rule_needs_its_measured_length_and_is_bounded_when_unmeasured(
     args = {"video_url": "https://x/v.mp4", "audio_url": "https://x/a.mp3"}
     assert sv.needs_measuring(size, args) == ["video_url", "audio_url"]
     assert sv.request_cost(size, args)[2] == sv.UNKNOWN
+    # sync_mode cut_off (fal's default): fal's output, and bill, stop at the shorter input, plus a frame's margin
+    # (LPA-819 fal-billing eval: 3.04 s video + 2.22 s audio billed 2.25 s); the other modes keep the longer
     cost, quantity, _ = sv.request_cost(size, args, measured={"video_url": 4.2, "audio_url": 7})
-    assert quantity == 7 and cost == pytest.approx(7 * size["cost"]["unit_usd"])
+    assert quantity == pytest.approx(4.3) and cost == pytest.approx(4.3 * size["cost"]["unit_usd"])
+    cost, quantity, _ = sv.request_cost(size, {**args, "sync_mode": "loop"}, measured={"video_url": 4.2, "audio_url": 7})
+    assert quantity == pytest.approx(7.1) and cost == pytest.approx(7.1 * size["cost"]["unit_usd"])
     assert sv.bound_cost(size, args) == pytest.approx(size["max"] * size["cost"]["unit_usd"])
 
 
 def test_a_seconds_rule_with_an_input_takes_the_longer():
     size = MODELS["sonilo-v2m"]["size"]
     args = {"video_url": "https://x/v.mp4", "duration": 10}
-    assert sv.request_cost(size, args, measured={"video_url": 30})[1] == 30
-    assert sv.request_cost(size, args, measured={"video_url": 3})[1] == 10
+    # plus fal's output padding margin: 3%, at least 0.1 s (LPA-819 fal-billing eval: 5.042 s in, 5.143 s out)
+    assert sv.request_cost(size, args, measured={"video_url": 30})[1] == pytest.approx(30.9)
+    assert sv.request_cost(size, args, measured={"video_url": 3})[1] == pytest.approx(10.3)
 
 
 def test_an_unknown_size_is_never_free():
@@ -349,7 +361,9 @@ def test_the_placement_fills_the_host_and_covers_every_offered_model():
     30-day overpay fell from main's $217.35 (3.5% of fal's bill) to $13.01 (0.21%) on a coarse rule grid; holding the
     rule for every character, frame (from fal's minimum), second and option (review, 2026-12-16) takes all but one of
     those overpay slots: $86.90 (1.4%), still well under main's."""
-    assert RATES["_policy"]["apps_per_host"] == RUNGS["_placement"]["apps_per_host"] == br.MAX_APPS_PER_HOST == 960
+    assert RUNGS["_placement"]["apps_per_host"] == br.MAX_APPS_PER_HOST == 960
+    # less cosmos-3-i2v's five fractional-second rungs, retired (fal bills whole seconds; LPA-819 fal-billing eval)
+    assert RATES["_policy"]["apps_per_host"] == 960 - len(br.RETIRED_UNREACHABLE) == 955
     assert br.MAX_APPS_PER_HOST == br.NODE_MAX_APPS - br.NON_FAL_APPS_ON_ORCHESTRATOR - br.APP_HEADROOM
     assert set(RUNGS["models"]) == set(OFFERED)
     assert RUNGS["_placement"]["overpay_usd_30d"] < RUNGS["_placement"]["fal_usd_30d"] * 0.015
@@ -358,7 +372,7 @@ def test_the_placement_fills_the_host_and_covers_every_offered_model():
 def test_the_30_day_commonest_jobs_route_to_a_rung_priced_at_them():
     """The audit's most frequent sizes get their own app (cheapest covering app = their own price), within the
     host-pay rule."""
-    common = {"seedance-25-i2v": ({"duration": "4", "resolution": "720p"}, 1.892),
+    common = {"seedance-25-i2v": ({"duration": "4", "resolution": "720p"}, 1.860613),
               "kling-o3-i2v": ({"duration": "5"}, 0.56)}
     for cap, (args, price) in common.items():
         cost = sv.request_cost(MODELS[cap]["size"], args)[0]

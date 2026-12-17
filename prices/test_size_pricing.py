@@ -372,23 +372,26 @@ def test_new_duration_caps_are_covered_at_every_tier_and_length(cap):
             assert app is not None or cost > MAX_APP_USD, (cap, res, d)
 
 
-# Offered at 1K only, at the lowest cost measured on staging (fal_job_cost, 2026-12-16; owner decision: measured
-# price). The base apps keep main's price ($0.065 / $0.077), which covers it; 2K, 4K and 8K are not rated.
-NANO_BANANA_3 = {"nano-banana-3": 0.0416, "nano-banana-3-edit": 0.0416}
-NANO_BANANA_3_BASE = {"nano-banana-3": 0.065, "nano-banana-3-edit": 0.077}
+# Offered at 1K only (owner 2026-12-16). The cost is an upper bound on fal's token bill (LPA-819 fal-billing eval,
+# 2026-12-17: the flat measured $0.0416 was BELOW fal's bill on the edit): the prompt's bytes + 64 and 1,120 tokens per
+# input image at $1.764/M, the 1K output image's 1,120 tokens at $35.294/M and 1,000 text/thinking tokens at $8.823/M.
+# Each base app covers the bound at the largest request allowed; 2K, 4K and 8K are not rated.
+NANO_BANANA_3_BASE = {"nano-banana-3": 0.07669, "nano-banana-3-edit": 0.104349}
 
 
-@pytest.mark.parametrize("cap", sorted(NANO_BANANA_3))
+@pytest.mark.parametrize("cap", sorted(NANO_BANANA_3_BASE))
 def test_nano_banana_3_is_offered_at_1k_at_the_measured_cost_and_refuses_the_rest(cap):
-    """Owner 2026-12-16: 1K only, charged at the measured cost; the base app (host pay) covers it; 2K+ are refused."""
+    """1K only, charged at the bound on fal's bill; the base app (host pay) covers the largest; 2K+ are refused."""
     entry = MODELS[cap]
     assert "offered" not in entry
     assert sv.ladder(cap, entry) == [(cap, NANO_BANANA_3_BASE[cap])]
     assert entry["size"]["defaults"]["resolution"] == "1K"
     cost, _, why = sv.request_cost(entry["size"], {"prompt": "p", "resolution": "1K"})
-    assert why is None and cost == pytest.approx(NANO_BANANA_3[cap])
-    assert sv.covers(NANO_BANANA_3_BASE[cap], cost)
-    assert sv.request_cost(entry["size"], {"prompt": "p"})[0] == pytest.approx(NANO_BANANA_3[cap])  # default tier 1K
+    out = (1120 * 35.294 + 1000 * 8.823) / 1e6
+    assert why is None and cost == pytest.approx((64 + 1) * 1.764 / 1e6 + out)
+    assert sv.covers(NANO_BANANA_3_BASE[cap], entry["size"]["max"])
+    assert sv.request_cost(entry["size"], {"prompt": "p"})[0] == pytest.approx(cost)  # default tier 1K
+    assert sv.request_cost(entry["size"], {"prompt": "p" * 101})[0] == pytest.approx(cost + 100 * 1.764 / 1e6)
     for res in ("2K", "4K", "8K"):
         assert sv.request_cost(entry["size"], {"prompt": "p", "resolution": res})[2] == sv.UNPRICED, res
     assert sv.request_cost(entry["size"], {"prompt": "p", "resolution": "1K", "num_images": 2})[2] == sv.ABOVE_MAX

@@ -34,6 +34,10 @@ Rules (``size["rule"]["kind"]``) give a request's quantity in the billing unit, 
                 priced (fal's default) rate (owner D4, 2026-12-17: fal bills num_frames / fps at the rate it renders)
     characters  the length of a text parameter, in thousands of characters
     tokens      an upper bound on input tokens (UTF-8 bytes + template overhead) + max_tokens, in thousands
+    token_bound an upper bound on a token-billed image model's bill, in USD (unit rate 1): input text (UTF-8 bytes +
+                template overhead) and input images (``image_in_tokens`` each) at the input rate, the output image
+                at its tier's tokens (``out_image_tokens``) and an allowance of text/thinking tokens
+                (``out_text_tokens``: no request parameter caps them) at their rates (nano-banana-3)
     megapixels  each image's megapixels (1024 x 1024 = 1), rounded UP to a whole megapixel (ROUND_UP_MEGAPIXELS),
                 times num_images
     count       num_images (per-image models)
@@ -48,6 +52,32 @@ Rules (``size["rule"]["kind"]``) give a request's quantity in the billing unit, 
 Any rule may also name ``inputs``: media parameters whose measured length also bounds the quantity (the larger
 wins). A missing parameter uses the rule's ``default``. A request whose size cannot be worked out has an unknown
 cost: callers treat it as unknown, never as 0.
+
+fal bills some models on what it outputs, not on what is asked (LPA-819 fal-billing eval, 2026-12-17). These rule
+keys turn the read quantity into the billed one (each only where the model's rule names it; an sdk-service or
+fal-app whose size_variants.py predates a key prices as before):
+
+    bills_frames   (frames) fal bills the frames, not seconds: the quantity is num_frames / the rule's fps, whatever
+                   frame rate the caller sends; an input-sized length is scaled up by the caller's rate over it
+    inputs_only    when an input is measured, it alone is the quantity (the rule's own parameter is not billed):
+                   ray reframe bills its source, not the requested duration
+    input_round    "ceil": each measured input is rounded up to a whole unit (per STARTED source second)
+    combine        {"param", "default", "min_when": [...]}: an input rule's quantity is the SHORTER input when the
+                   parameter (fal's default when absent) is one of these values (lip sync cut_off: the output stops
+                   at the shorter input); otherwise the longer
+    pad            {"s", "ratio"}: fal's output is longer than the input it follows (frame rounding, encoder
+                   padding): the quantity is raised by max(s, ratio x quantity)
+    round          "ceil": the quantity is rounded up to a whole unit (cosmos bills whole seconds)
+
+A cost block may also carry:
+
+    grid           {"params": [p1, p2?], "rates": {v1: rate or {v2: rate}}, "custom": {"usd_per_pixel"}}: the
+                   unit rate by one or two parameters (seedance: resolution x aspect_ratio; ltx: resolution, where
+                   a {width, height} value is priced by its pixels). It replaces `tier` (kept beside it as the
+                   per-p1 upper bound for older readers)
+    round_up_usd   the bill is rounded up to a whole multiple of this (ltx: whole megapixels of video)
+    offer          {"factor", "until", "until_unix"}: fal's limited-time discount: every rate x factor until that
+                   time (UTC), the list rate from then on, switching by itself (CLOCK, request_cost's `now`)
 
 A duration or frames rule may also say which values of its parameter fal accepts (fal refuses any other, unbilled,
 so no host may be paid to run it, and it has no price): ``fal_values``, fal's enum of lengths (duration), and
@@ -64,6 +94,8 @@ PURE: no network, no gateway imports. This file is byte-identical in fal-app and
 from __future__ import annotations
 
 import math
+import time
+from contextlib import contextmanager
 from typing import Any
 
 VARIANT_SEP = "--"
@@ -90,6 +122,29 @@ EPSILON = 1e-9
 # megapixels fractionally, a staging check flips this to False: the cost then follows the exact megapixels (the user
 # pays fal's real cost x the markup, and the host is paid within the rule). Both copies (fal-app, sdk-service) read it.
 ROUND_UP_MEGAPIXELS = True
+
+# The time (unix seconds) a dated rate (cost `offer`) is read at. None: the current time. prices/build_rates.py pins
+# it so a build does not depend on the day it runs; tests pin it to check both sides of an offer.
+CLOCK: float | None = None
+LIST_CLOCK = 4102444800.0  # 2100-01-01T00:00:00Z: after every dated offer, so the list rates (apps are priced at them)
+
+
+def _now(now: float | None = None) -> float:
+    if now is not None:
+        return float(now)
+    return float(CLOCK) if CLOCK is not None else time.time()
+
+
+@contextmanager
+def clock_at(at: float | None):
+    """Read dated rates at `at` (unix seconds; None: the current time) inside the block."""
+    global CLOCK
+    old, CLOCK = CLOCK, at
+    try:
+        yield
+    finally:
+        CLOCK = old
+
 
 # Why a request has no price. Each is also the refusal code sdk-service returns.
 UNKNOWN = "size_unknown"  # the size cannot be read from the request
@@ -141,11 +196,24 @@ def _duration(payload: dict, rule: dict) -> float | None:
     return n if n is not None and n > 0 else None
 
 
+def _caller_fps(payload: dict, rule: dict) -> float | None:
+    """The frame rate the caller sends (None: none sent; 0.0: unreadable or not positive)."""
+    caller = payload.get(rule.get("fps_param", "frames_per_second"))
+    if caller is None:
+        return None
+    n = _number(caller)
+    return n if n is not None and n > 0 else 0.0
+
+
 def _frames(payload: dict, rule: dict) -> float | None:
     frames = _number(_param(payload, rule))
     fps = _number(rule.get("fps"))
     if frames is None or frames <= 0 or not fps or fps <= 0:
         return None
+    if rule.get("bills_frames"):
+        # fal bills the frames themselves (ltx: width x height x frames): the quantity counts them at the rule's
+        # rate, whatever rate the caller asks for (which only changes how long the frames play).
+        return None if _caller_fps(payload, rule) == 0.0 else frames / fps
     # The caller's frame rate, when it sends one, is the rate fal renders and bills at (owner D4, 2026-12-17): the
     # same frames are a longer video at a lower rate and a shorter one at a higher rate. Absent, fal's default (the
     # priced rate) applies. An unreadable or non-positive rate is an unknown size.
@@ -195,6 +263,47 @@ def _tokens(payload: dict, rule: dict) -> float | None:
     if max_tokens is None or max_tokens <= 0:
         return None  # no output bound: the size is unknown
     return (tokens + max_tokens) / 1000.0
+
+
+def _token_bound(payload: dict, rule: dict) -> float | None:
+    """An upper bound on the bill in USD (rule `token_bound`), or None when the request cannot be bounded."""
+    rates = rule.get("usd_per_million") or {}
+    r_in, r_text, r_image = (_number(rates.get(k)) for k in ("input", "output_text", "output_image"))
+    if r_in is None or r_text is None or r_image is None:
+        return None
+    tokens_in = TOKEN_TEMPLATE_OVERHEAD
+    for name in rule.get("text_params", ["prompt"]):
+        value = payload.get(name)
+        if value is None:
+            continue
+        if not isinstance(value, str):
+            return None
+        tokens_in += len(value.encode("utf-8"))
+    images = 0
+    for name in rule.get("image_params") or []:
+        value = payload.get(name)
+        if value is None:
+            continue
+        if isinstance(value, str):
+            images += 1
+        elif isinstance(value, list):
+            images += len(value)
+        else:
+            return None
+    limit = _number(rule.get("max_images"))
+    if limit is not None and images > limit:
+        return None
+    per_image = _number(rule.get("image_in_tokens"))
+    if images and per_image is None:
+        return None
+    tokens_in += images * (per_image or 0.0)
+    tier = rule.get("out_image_tokens") or {}
+    out_image = _number(_key(tier.get("tokens"), payload.get(tier.get("param"))))
+    out_text = _number(rule.get("out_text_tokens"))
+    count = _count(payload, rule)  # each output image is billed, with its own text allowance
+    if out_image is None or out_text is None or count is None:
+        return None
+    return (tokens_in * r_in + count * (out_text * r_text + out_image * r_image)) / 1_000_000
 
 
 def _image_megapixels(size: Any) -> float | None:
@@ -255,6 +364,7 @@ _RULES = {
     "megapixels": _megapixels,
     "count": _count,
     "fixed": _one,
+    "token_bound": _token_bound,
     "input": lambda _p, _r: None,
     "sum": lambda _p, _r: None,
 }
@@ -270,6 +380,19 @@ def request_quantity(rule: dict, payload: Any, measured: dict | None = None) -> 
     sdk-service probed it. Every input the rule names that the request carries must be measured, else the size
     is unknown; the quantity is the larger of the rule's own reading and those lengths. An `input` rule has no
     reading of its own. A rule whose own parameter is absent and has no default is sized by its inputs alone."""
+    quantity = _read_quantity(rule, payload, measured)
+    if quantity is None:
+        return None
+    pad = rule.get("pad")
+    if isinstance(pad, dict):
+        quantity += max(_number(pad.get("s")) or 0.0, (_number(pad.get("ratio")) or 0.0) * quantity)
+    if rule.get("round") == "ceil":
+        quantity = float(math.ceil(quantity - EPSILON))
+    return quantity if math.isfinite(quantity) else None
+
+
+def _read_quantity(rule: dict, payload: Any, measured: dict | None) -> float | None:
+    """request_quantity before the rule's `pad` and `round`."""
     if not isinstance(rule, dict) or not isinstance(payload, dict):
         return None
     fn = _RULES.get(rule.get("kind"))
@@ -284,6 +407,14 @@ def request_quantity(rule: dict, payload: Any, measured: dict | None = None) -> 
             return None
         if rule.get("input_unit") == "megapixels" and ROUND_UP_MEGAPIXELS:
             value = float(math.ceil(value - EPSILON))
+        if rule.get("input_round") == "ceil":
+            value = float(math.ceil(value - EPSILON))
+        if rule.get("bills_frames") and rule.get("input_unit") == "seconds":
+            # The output follows this input's length at the caller's frame rate: frames = seconds x that rate.
+            caller, fps = _caller_fps(payload, rule), _number(rule.get("fps"))
+            if caller == 0.0 or not fps:
+                return None
+            value *= max(1.0, (caller or fps) / fps)
         lengths.append(value)
     if rule.get("kind") == "sum":
         if not lengths:
@@ -303,10 +434,18 @@ def request_quantity(rule: dict, payload: Any, measured: dict | None = None) -> 
             own += value
         total = own + sum(lengths)
         return total if math.isfinite(total) else None
+    if lengths and rule.get("inputs_only"):
+        return max(lengths)  # fal bills the measured input, not the rule's own parameter
     if rule.get("kind") == "input":
         if not lengths:
             return None
         quantity = max(lengths)
+        combine = rule.get("combine")
+        if isinstance(combine, dict):
+            mode = payload.get(combine.get("param"))
+            mode = combine.get("default") if mode is None else mode
+            if isinstance(mode, str) and mode in (combine.get("min_when") or []):
+                quantity = min(lengths)  # fal's output stops at the shorter input, and fal bills the output
         if rule.get("per_count"):
             count = _count(payload, rule)
             if count is None:
@@ -372,6 +511,48 @@ def _tier_rate(tier: dict, value: Any) -> float | None:
     return None
 
 
+def _key(table: Any, value: Any) -> Any:
+    if not isinstance(table, dict) or not isinstance(value, (str, int, float)) or isinstance(value, bool):
+        return None
+    key = str(value).strip().lower()
+    for name, entry in table.items():
+        if str(name).strip().lower() == key:
+            return entry
+    return None
+
+
+def _grid_rate(grid: dict, args: dict) -> float | None:
+    """The unit rate of a `grid` cost: by its first parameter (a {width, height} value priced by its pixels when the
+    grid has `custom`), then by its second. None when a value has no rate (refused: unpriced)."""
+    params = grid.get("params") or []
+    if not params or not isinstance(args, dict):
+        return None
+    first = args.get(params[0])
+    if isinstance(first, dict):
+        custom = grid.get("custom")
+        w, h = _number(first.get("width")), _number(first.get("height"))
+        per_pixel = _number(custom.get("usd_per_pixel")) if isinstance(custom, dict) else None
+        if not per_pixel or not w or not h or w <= 0 or h <= 0:
+            return None
+        rate = w * h * per_pixel
+        return rate if math.isfinite(rate) else None
+    node = _key(grid.get("rates"), first)
+    for name in params[1:]:
+        node = _key(node, args.get(name))
+    return _number(node)
+
+
+def _offer_factor(cost: dict, now: float | None = None) -> float:
+    """fal's limited-time discount (cost `offer`): its factor before `until_unix`, 1 from then on."""
+    offer = cost.get("offer")
+    if not isinstance(offer, dict):
+        return 1.0
+    until, factor = _number(offer.get("until_unix")), _number(offer.get("factor"))
+    if until is None or factor is None or not 0 < factor <= 1:
+        return 1.0
+    return factor if _now(now) < until else 1.0
+
+
 def _pinned_ok(cost: dict, args: dict) -> bool:
     """A pinned parameter is priced only at its default; a numeric one may also be lower (e.g. fewer samples)."""
     for name, value in (cost.get("pinned") or {}).items():
@@ -405,7 +586,8 @@ def tier_limit(size: dict, args: dict) -> float | None:
 
 
 def request_cost(
-    size: dict, args: Any, measured: dict | None = None, quantity: float | None = None, limits: bool = True
+    size: dict, args: Any, measured: dict | None = None, quantity: float | None = None, limits: bool = True,
+    now: float | None = None,
 ) -> tuple[float | None, float | None, str | None]:
     """(cost in USD, quantity, None) for one request as fal will receive it, or (None, quantity, reason).
 
@@ -415,7 +597,8 @@ def request_cost(
     (bound_cost: the largest we allow, for an input that could not be measured). `limits=False` prices a request
     above our chosen limits (max, max_count, per-item max) instead of answering ABOVE_MAX: routing uses it, so a
     job that runs today is paid by its cost, never refused for a limit that only shapes the ladder. A parameter fal
-    refuses (fal_refusal: BELOW_MIN, NOT_ACCEPTED) is refused with or without limits: such a job never runs."""
+    refuses (fal_refusal: BELOW_MIN, NOT_ACCEPTED) is refused with or without limits: such a job never runs. `now`
+    (unix seconds, default CLOCK or the current time) picks a dated rate (cost `offer`)."""
     if not isinstance(size, dict) or not isinstance(args, dict):
         return None, None, UNKNOWN
     if size.get("exception"):
@@ -424,14 +607,18 @@ def request_cost(
     args = inject_defaults(size, args)
     if not _pinned_ok(cost, args):
         return None, None, UNKNOWN  # more samples than fal's price assumes: the size is not known
-    tier = cost.get("tier")
-    rate = _tier_rate(tier, args.get(tier.get("param"))) if tier else _number(cost.get("unit_usd"))
+    tier, grid = cost.get("tier"), cost.get("grid")
+    if isinstance(grid, dict):
+        rate = _grid_rate(grid, args)
+    else:
+        rate = _tier_rate(tier, args.get(tier.get("param"))) if tier else _number(cost.get("unit_usd"))
     if rate is None:
         return None, None, UNPRICED
+    rate *= _offer_factor(cost, now)
     refused = fal_refusal(rule, args)
     if refused:
         return None, None, refused  # fal refuses it, whatever our limits or inputs: no price, no host paid
-    if rule.get("kind") in ("count", "megapixels") or rule.get("per_count"):
+    if rule.get("kind") in ("count", "megapixels", "token_bound") or rule.get("per_count"):
         count = _count(args, rule)
         if count is None:
             return None, None, UNKNOWN
@@ -462,6 +649,9 @@ def request_cost(
         total = (rate + extra + fee) * quantity
     else:
         total = rate * max(quantity, float(cost.get("min_units") or 0.0)) + fee + extra
+    step = _number(cost.get("round_up_usd"))
+    if step and step > 0 and math.isfinite(total):
+        total = math.ceil(total / step - 1e-6) * step  # fal rounds the billed units up (ltx: whole megapixels)
     if not math.isfinite(total) or total < 0:
         return None, quantity, UNKNOWN
     return total, quantity, None
@@ -475,7 +665,7 @@ def needs_measuring(size: dict, args: Any) -> list[str]:
     return [name for name in rule.get("inputs") or [] if _present(args, name)]
 
 
-def bound_cost(size: dict, args: Any) -> float | None:
+def bound_cost(size: dict, args: Any, now: float | None = None) -> float | None:
     """The cost at the largest quantity we allow (at the request's tier): an upper bound for a request whose size is unknown only because
     an input could not be measured. None when even that cannot be priced."""
     if not isinstance(args, dict):
@@ -483,7 +673,7 @@ def bound_cost(size: dict, args: Any) -> float | None:
     limit = tier_limit(size, inject_defaults(size, args))
     if limit is None:
         return None
-    cost, _, reason = request_cost(size, args, quantity=limit)
+    cost, _, reason = request_cost(size, args, quantity=limit, now=now)
     return None if reason else cost
 
 

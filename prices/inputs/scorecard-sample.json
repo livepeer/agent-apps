@@ -61,16 +61,7 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 14
-   },
-   "note": "laddered, the top of rung cosmos-3-i2v--c3"
-  },
-  {
-   "capability": "cosmos-3-i2v",
-   "params": {
-    "image_url": "https://example.invalid/lpa-850/input.png",
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 24
+    "num_frames": 5
    },
    "note": "laddered, the top of rung cosmos-3-i2v--1s"
   },
@@ -79,25 +70,7 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 34
-   },
-   "note": "laddered, the top of rung cosmos-3-i2v--c8"
-  },
-  {
-   "capability": "cosmos-3-i2v",
-   "params": {
-    "image_url": "https://example.invalid/lpa-850/input.png",
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 44
-   },
-   "note": "laddered, the top of rung cosmos-3-i2v--c10"
-  },
-  {
-   "capability": "cosmos-3-i2v",
-   "params": {
-    "image_url": "https://example.invalid/lpa-850/input.png",
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 56
+    "num_frames": 25
    },
    "note": "laddered, the top of rung cosmos-3-i2v--c12"
   },
@@ -106,16 +79,7 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 71
-   },
-   "note": "laddered, the top of rung cosmos-3-i2v--c15"
-  },
-  {
-   "capability": "cosmos-3-i2v",
-   "params": {
-    "image_url": "https://example.invalid/lpa-850/input.png",
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 90
+    "num_frames": 49
    },
    "note": "laddered, the top of rung cosmos-3-i2v--c19"
   },
@@ -124,7 +88,7 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 113
+    "num_frames": 73
    },
    "note": "laddered, the top of rung cosmos-3-i2v--c24"
   },
@@ -133,7 +97,7 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 142
+    "num_frames": 97
    },
    "note": "laddered, the top of rung cosmos-3-i2v--c30"
   },
@@ -142,7 +106,7 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 178
+    "num_frames": 145
    },
    "note": "laddered, the top of rung cosmos-3-i2v--c38"
   },
@@ -151,16 +115,7 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 191
-   },
-   "note": "laddered, the top of rung cosmos-3-i2v--c40r2"
-  },
-  {
-   "capability": "cosmos-3-i2v",
-   "params": {
-    "image_url": "https://example.invalid/lpa-850/input.png",
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 240
+    "num_frames": 217
    },
    "note": "laddered, the top of rung cosmos-3-i2v"
   },
@@ -3884,16 +3839,159 @@
    "capability": "ltx-q-a2v",
    "params": {
     "audio_url": "https://example.invalid/lpa-850/input.mp3",
-    "prompt": "A short sample request for the LPA-850 price scorecard."
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "auto"
    },
-   "note": "sized (frames)"
+   "note": "rated tier auto"
+  },
+  {
+   "capability": "ltx-q-a2v",
+   "params": {
+    "audio_url": "https://example.invalid/lpa-850/input.mp3",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "square_hd"
+   },
+   "note": "rated tier square_hd"
+  },
+  {
+   "capability": "ltx-q-a2v",
+   "params": {
+    "audio_url": "https://example.invalid/lpa-850/input.mp3",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "square"
+   },
+   "note": "rated tier square"
+  },
+  {
+   "capability": "ltx-q-a2v",
+   "params": {
+    "audio_url": "https://example.invalid/lpa-850/input.mp3",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "portrait_4_3"
+   },
+   "note": "rated tier portrait_4_3"
+  },
+  {
+   "capability": "ltx-q-a2v",
+   "params": {
+    "audio_url": "https://example.invalid/lpa-850/input.mp3",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "portrait_16_9"
+   },
+   "note": "rated tier portrait_16_9"
+  },
+  {
+   "capability": "ltx-q-a2v",
+   "params": {
+    "audio_url": "https://example.invalid/lpa-850/input.mp3",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "landscape_4_3"
+   },
+   "note": "rated tier landscape_4_3"
+  },
+  {
+   "capability": "ltx-q-a2v",
+   "params": {
+    "audio_url": "https://example.invalid/lpa-850/input.mp3",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "landscape_16_9"
+   },
+   "note": "rated tier landscape_16_9"
+  },
+  {
+   "capability": "ltx-q-a2v",
+   "params": {
+    "audio_url": "https://example.invalid/lpa-850/input.mp3",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": {
+     "width": 1024,
+     "height": 768
+    }
+   },
+   "note": "rated custom size"
   },
   {
    "capability": "ltx-q-extend",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 28
+    "resolution": "auto"
+   },
+   "note": "rated tier auto"
+  },
+  {
+   "capability": "ltx-q-extend",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "resolution": "square_hd"
+   },
+   "note": "rated tier square_hd"
+  },
+  {
+   "capability": "ltx-q-extend",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "resolution": "square"
+   },
+   "note": "rated tier square"
+  },
+  {
+   "capability": "ltx-q-extend",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "resolution": "portrait_4_3"
+   },
+   "note": "rated tier portrait_4_3"
+  },
+  {
+   "capability": "ltx-q-extend",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "resolution": "portrait_16_9"
+   },
+   "note": "rated tier portrait_16_9"
+  },
+  {
+   "capability": "ltx-q-extend",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "resolution": "landscape_4_3"
+   },
+   "note": "rated tier landscape_4_3"
+  },
+  {
+   "capability": "ltx-q-extend",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "resolution": "landscape_16_9"
+   },
+   "note": "rated tier landscape_16_9"
+  },
+  {
+   "capability": "ltx-q-extend",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "resolution": {
+     "width": 1024,
+     "height": 768
+    }
+   },
+   "note": "rated custom size"
+  },
+  {
+   "capability": "ltx-q-extend",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "num_frames": 28,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-extend--c7"
   },
@@ -3902,7 +4000,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 38
+    "num_frames": 38,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-extend--c9"
   },
@@ -3911,7 +4010,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 48
+    "num_frames": 48,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-extend--2s"
   },
@@ -3920,7 +4020,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 61
+    "num_frames": 61,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-extend--c14"
   },
@@ -3929,7 +4030,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 77
+    "num_frames": 77,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-extend--c18"
   },
@@ -3938,7 +4040,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 97
+    "num_frames": 97,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-extend--c22"
   },
@@ -3947,7 +4050,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 122
+    "num_frames": 122,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-extend--c28"
   },
@@ -3956,7 +4060,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 147
+    "num_frames": 147,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-extend--c33r2"
   },
@@ -3965,7 +4070,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 184
+    "num_frames": 184,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-extend--c41"
   },
@@ -3974,7 +4080,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 231
+    "num_frames": 231,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-extend--c52"
   },
@@ -3983,7 +4090,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 289
+    "num_frames": 289,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-extend--c65"
   },
@@ -3992,7 +4100,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 360
+    "num_frames": 360,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-extend"
   },
@@ -4001,7 +4110,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 361
+    "num_frames": 361,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-extend--c81"
   },
@@ -4010,7 +4120,83 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 26
+    "resolution": "auto"
+   },
+   "note": "rated tier auto"
+  },
+  {
+   "capability": "ltx-q-hdr",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "resolution": "square_hd"
+   },
+   "note": "rated tier square_hd"
+  },
+  {
+   "capability": "ltx-q-hdr",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "resolution": "square"
+   },
+   "note": "rated tier square"
+  },
+  {
+   "capability": "ltx-q-hdr",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "resolution": "portrait_4_3"
+   },
+   "note": "rated tier portrait_4_3"
+  },
+  {
+   "capability": "ltx-q-hdr",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "resolution": "portrait_16_9"
+   },
+   "note": "rated tier portrait_16_9"
+  },
+  {
+   "capability": "ltx-q-hdr",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "resolution": "landscape_4_3"
+   },
+   "note": "rated tier landscape_4_3"
+  },
+  {
+   "capability": "ltx-q-hdr",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "resolution": "landscape_16_9"
+   },
+   "note": "rated tier landscape_16_9"
+  },
+  {
+   "capability": "ltx-q-hdr",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "resolution": {
+     "width": 1024,
+     "height": 768
+    }
+   },
+   "note": "rated custom size"
+  },
+  {
+   "capability": "ltx-q-hdr",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "num_frames": 26,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-hdr--c7"
   },
@@ -4019,7 +4205,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 35
+    "num_frames": 35,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-hdr--c9"
   },
@@ -4028,7 +4215,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 44
+    "num_frames": 44,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-hdr--c11"
   },
@@ -4037,7 +4225,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 56
+    "num_frames": 56,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-hdr--c14"
   },
@@ -4046,7 +4235,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 71
+    "num_frames": 71,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-hdr--c18"
   },
@@ -4055,7 +4245,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 89
+    "num_frames": 89,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-hdr--c23"
   },
@@ -4064,7 +4255,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 112
+    "num_frames": 112,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-hdr--c28"
   },
@@ -4073,7 +4265,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 121
+    "num_frames": 121,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-hdr"
   },
@@ -4082,7 +4275,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 152
+    "num_frames": 152,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-hdr--c38"
   },
@@ -4091,7 +4285,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 191
+    "num_frames": 191,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-hdr--c48"
   },
@@ -4100,7 +4295,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 239
+    "num_frames": 239,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-hdr--c60"
   },
@@ -4109,7 +4305,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 299
+    "num_frames": 299,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-hdr--c75"
   },
@@ -4118,7 +4315,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 361
+    "num_frames": 361,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-hdr--c91"
   },
@@ -4127,7 +4325,83 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 28
+    "resolution": "auto"
+   },
+   "note": "rated tier auto"
+  },
+  {
+   "capability": "ltx-q-i2v",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "square_hd"
+   },
+   "note": "rated tier square_hd"
+  },
+  {
+   "capability": "ltx-q-i2v",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "square"
+   },
+   "note": "rated tier square"
+  },
+  {
+   "capability": "ltx-q-i2v",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "portrait_4_3"
+   },
+   "note": "rated tier portrait_4_3"
+  },
+  {
+   "capability": "ltx-q-i2v",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "portrait_16_9"
+   },
+   "note": "rated tier portrait_16_9"
+  },
+  {
+   "capability": "ltx-q-i2v",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "landscape_4_3"
+   },
+   "note": "rated tier landscape_4_3"
+  },
+  {
+   "capability": "ltx-q-i2v",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "landscape_16_9"
+   },
+   "note": "rated tier landscape_16_9"
+  },
+  {
+   "capability": "ltx-q-i2v",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": {
+     "width": 1024,
+     "height": 768
+    }
+   },
+   "note": "rated custom size"
+  },
+  {
+   "capability": "ltx-q-i2v",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "num_frames": 28,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-i2v--c7"
   },
@@ -4136,7 +4410,8 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 38
+    "num_frames": 38,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-i2v--c9"
   },
@@ -4145,7 +4420,8 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 48
+    "num_frames": 48,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-i2v--2s"
   },
@@ -4154,7 +4430,8 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 61
+    "num_frames": 61,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-i2v--c14"
   },
@@ -4163,7 +4440,8 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 77
+    "num_frames": 77,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-i2v--c18"
   },
@@ -4172,7 +4450,8 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 97
+    "num_frames": 97,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-i2v--c22"
   },
@@ -4181,7 +4460,8 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 121
+    "num_frames": 121,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-i2v--c27"
   },
@@ -4190,7 +4470,8 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 145
+    "num_frames": 145,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-i2v"
   },
@@ -4199,7 +4480,8 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 182
+    "num_frames": 182,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-i2v--c41"
   },
@@ -4208,7 +4490,8 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 217
+    "num_frames": 217,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-i2v--c49"
   },
@@ -4217,7 +4500,8 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 241
+    "num_frames": 241,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-i2v--c54"
   },
@@ -4226,7 +4510,8 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 302
+    "num_frames": 302,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-i2v--c68"
   },
@@ -4235,7 +4520,8 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 361
+    "num_frames": 361,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-i2v--c81"
   },
@@ -4244,7 +4530,83 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 28
+    "resolution": "auto"
+   },
+   "note": "rated tier auto"
+  },
+  {
+   "capability": "ltx-q-ingredient",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "square_hd"
+   },
+   "note": "rated tier square_hd"
+  },
+  {
+   "capability": "ltx-q-ingredient",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "square"
+   },
+   "note": "rated tier square"
+  },
+  {
+   "capability": "ltx-q-ingredient",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "portrait_4_3"
+   },
+   "note": "rated tier portrait_4_3"
+  },
+  {
+   "capability": "ltx-q-ingredient",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "portrait_16_9"
+   },
+   "note": "rated tier portrait_16_9"
+  },
+  {
+   "capability": "ltx-q-ingredient",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "landscape_4_3"
+   },
+   "note": "rated tier landscape_4_3"
+  },
+  {
+   "capability": "ltx-q-ingredient",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "landscape_16_9"
+   },
+   "note": "rated tier landscape_16_9"
+  },
+  {
+   "capability": "ltx-q-ingredient",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": {
+     "width": 1024,
+     "height": 768
+    }
+   },
+   "note": "rated custom size"
+  },
+  {
+   "capability": "ltx-q-ingredient",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "num_frames": 37,
+    "resolution": "square_hd"
    },
    "note": "laddered, the top of rung ltx-q-ingredient--c7"
   },
@@ -4253,7 +4615,8 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 38
+    "num_frames": 50,
+    "resolution": "square_hd"
    },
    "note": "laddered, the top of rung ltx-q-ingredient--c9"
   },
@@ -4262,7 +4625,8 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 48
+    "num_frames": 32,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-ingredient--2s"
   },
@@ -4271,7 +4635,8 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 61
+    "num_frames": 80,
+    "resolution": "square_hd"
    },
    "note": "laddered, the top of rung ltx-q-ingredient--c14"
   },
@@ -4280,7 +4645,8 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 77
+    "num_frames": 51,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-ingredient--c18"
   },
@@ -4289,7 +4655,8 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 97
+    "num_frames": 127,
+    "resolution": "square_hd"
    },
    "note": "laddered, the top of rung ltx-q-ingredient--c22"
   },
@@ -4298,7 +4665,8 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 121
+    "num_frames": 159,
+    "resolution": "square_hd"
    },
    "note": "laddered, the top of rung ltx-q-ingredient"
   },
@@ -4307,7 +4675,8 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 152
+    "num_frames": 101,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-ingredient--c34"
   },
@@ -4316,7 +4685,8 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 191
+    "num_frames": 250,
+    "resolution": "square_hd"
    },
    "note": "laddered, the top of rung ltx-q-ingredient--c43"
   },
@@ -4325,7 +4695,8 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 239
+    "num_frames": 313,
+    "resolution": "square_hd"
    },
    "note": "laddered, the top of rung ltx-q-ingredient--c54"
   },
@@ -4334,7 +4705,8 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 299
+    "num_frames": 198,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-ingredient--c67"
   },
@@ -4343,7 +4715,8 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 361
+    "num_frames": 239,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-ingredient--c81"
   },
@@ -4352,7 +4725,83 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 28
+    "resolution": "auto"
+   },
+   "note": "rated tier auto"
+  },
+  {
+   "capability": "ltx-q-ref2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "resolution": "square_hd"
+   },
+   "note": "rated tier square_hd"
+  },
+  {
+   "capability": "ltx-q-ref2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "resolution": "square"
+   },
+   "note": "rated tier square"
+  },
+  {
+   "capability": "ltx-q-ref2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "resolution": "portrait_4_3"
+   },
+   "note": "rated tier portrait_4_3"
+  },
+  {
+   "capability": "ltx-q-ref2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "resolution": "portrait_16_9"
+   },
+   "note": "rated tier portrait_16_9"
+  },
+  {
+   "capability": "ltx-q-ref2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "resolution": "landscape_4_3"
+   },
+   "note": "rated tier landscape_4_3"
+  },
+  {
+   "capability": "ltx-q-ref2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "resolution": "landscape_16_9"
+   },
+   "note": "rated tier landscape_16_9"
+  },
+  {
+   "capability": "ltx-q-ref2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "resolution": {
+     "width": 1024,
+     "height": 768
+    }
+   },
+   "note": "rated custom size"
+  },
+  {
+   "capability": "ltx-q-ref2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "num_frames": 28,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-ref2v--c7"
   },
@@ -4361,7 +4810,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 38
+    "num_frames": 38,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-ref2v--c9"
   },
@@ -4370,7 +4820,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 48
+    "num_frames": 48,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-ref2v--2s"
   },
@@ -4379,7 +4830,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 61
+    "num_frames": 61,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-ref2v--c14"
   },
@@ -4388,7 +4840,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 77
+    "num_frames": 77,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-ref2v--c18"
   },
@@ -4397,7 +4850,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 97
+    "num_frames": 97,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-ref2v--c22"
   },
@@ -4406,7 +4860,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 121
+    "num_frames": 121,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-ref2v"
   },
@@ -4415,7 +4870,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 152
+    "num_frames": 152,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-ref2v--c34"
   },
@@ -4424,7 +4880,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 191
+    "num_frames": 191,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-ref2v--c43"
   },
@@ -4433,7 +4890,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 239
+    "num_frames": 239,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-ref2v--c54"
   },
@@ -4442,7 +4900,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 299
+    "num_frames": 299,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-ref2v--c67"
   },
@@ -4451,7 +4910,8 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 361
+    "num_frames": 361,
+    "resolution": "auto"
    },
    "note": "laddered, the top of rung ltx-q-ref2v--c81"
   },
@@ -4459,7 +4919,67 @@
    "capability": "ltx-q-t2v",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 28
+    "resolution": "square_hd"
+   },
+   "note": "rated tier square_hd"
+  },
+  {
+   "capability": "ltx-q-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "square"
+   },
+   "note": "rated tier square"
+  },
+  {
+   "capability": "ltx-q-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "portrait_4_3"
+   },
+   "note": "rated tier portrait_4_3"
+  },
+  {
+   "capability": "ltx-q-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "portrait_16_9"
+   },
+   "note": "rated tier portrait_16_9"
+  },
+  {
+   "capability": "ltx-q-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "landscape_4_3"
+   },
+   "note": "rated tier landscape_4_3"
+  },
+  {
+   "capability": "ltx-q-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "landscape_16_9"
+   },
+   "note": "rated tier landscape_16_9"
+  },
+  {
+   "capability": "ltx-q-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": {
+     "width": 1024,
+     "height": 768
+    }
+   },
+   "note": "rated custom size"
+  },
+  {
+   "capability": "ltx-q-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "num_frames": 16,
+    "resolution": "square_hd"
    },
    "note": "laddered, the top of rung ltx-q-t2v--c7"
   },
@@ -4467,7 +4987,8 @@
    "capability": "ltx-q-t2v",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 38
+    "num_frames": 21,
+    "resolution": "square_hd"
    },
    "note": "laddered, the top of rung ltx-q-t2v--c9"
   },
@@ -4475,7 +4996,8 @@
    "capability": "ltx-q-t2v",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 48
+    "num_frames": 27,
+    "resolution": "square_hd"
    },
    "note": "laddered, the top of rung ltx-q-t2v--2s"
   },
@@ -4483,7 +5005,8 @@
    "capability": "ltx-q-t2v",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 61
+    "num_frames": 34,
+    "resolution": "square_hd"
    },
    "note": "laddered, the top of rung ltx-q-t2v--c14"
   },
@@ -4491,7 +5014,8 @@
    "capability": "ltx-q-t2v",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 77
+    "num_frames": 43,
+    "resolution": "square_hd"
    },
    "note": "laddered, the top of rung ltx-q-t2v--c18"
   },
@@ -4499,7 +5023,8 @@
    "capability": "ltx-q-t2v",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 97
+    "num_frames": 55,
+    "resolution": "square_hd"
    },
    "note": "laddered, the top of rung ltx-q-t2v--c22"
   },
@@ -4507,7 +5032,8 @@
    "capability": "ltx-q-t2v",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 121
+    "num_frames": 68,
+    "resolution": "square_hd"
    },
    "note": "laddered, the top of rung ltx-q-t2v--c27"
   },
@@ -4515,7 +5041,8 @@
    "capability": "ltx-q-t2v",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 145
+    "num_frames": 82,
+    "resolution": "square_hd"
    },
    "note": "laddered, the top of rung ltx-q-t2v"
   },
@@ -4523,7 +5050,8 @@
    "capability": "ltx-q-t2v",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 182
+    "num_frames": 137,
+    "resolution": "portrait_4_3"
    },
    "note": "laddered, the top of rung ltx-q-t2v--c41"
   },
@@ -4531,7 +5059,8 @@
    "capability": "ltx-q-t2v",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 193
+    "num_frames": 108,
+    "resolution": "square_hd"
    },
    "note": "laddered, the top of rung ltx-q-t2v--c43"
   },
@@ -4539,7 +5068,8 @@
    "capability": "ltx-q-t2v",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 241
+    "num_frames": 136,
+    "resolution": "square_hd"
    },
    "note": "laddered, the top of rung ltx-q-t2v--c54"
   },
@@ -4547,7 +5077,8 @@
    "capability": "ltx-q-t2v",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 302
+    "num_frames": 170,
+    "resolution": "square_hd"
    },
    "note": "laddered, the top of rung ltx-q-t2v--c68"
   },
@@ -4555,7 +5086,8 @@
    "capability": "ltx-q-t2v",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 361
+    "num_frames": 203,
+    "resolution": "square_hd"
    },
    "note": "laddered, the top of rung ltx-q-t2v--c81"
   },
