@@ -27,7 +27,7 @@ import fal_client
 from aiohttp import web
 
 from livepeer_live_runner.routes import SESSIONS_KEY, add_routes, submit_request
-from livepeer_live_runner.sessions import Result, Sessions
+from livepeer_live_runner.sessions import SESSION_HEADER, Result, Sessions
 
 import media_probe
 import net_guard
@@ -163,24 +163,30 @@ def with_variants(catalog: dict, only=None) -> dict:
     return out
 
 
-def with_shared(catalog: dict, shared: dict | None) -> dict:
+def with_shared(catalog: dict, shared: dict | None, serves=None, *, always: bool = False) -> dict:
     """The catalog plus one entry per shared price-step app (LPA-819 d2), when the "shared" block lists any model
     this catalog runs. Each shared entry carries its tier (`shared_tier`: name, app id, price), its price, a
     capacity (the largest of its models': the per-model limit is enforced across all apps by ModelSlots), and
     `shared_models`: the base entries of the models it may run, the listed ones this host has (not capacity 0, with a
     size block that is not an exception). A model the block does not list, or this host does not have, is refused
-    on a shared app before fal is called. A host whose catalog lists none registers no shared app."""
+    on a shared app before fal is called. A host whose catalog lists none registers no shared app.
+
+    `serves` (a set of capabilities, None: all) narrows the models to those this host serves (an LCC host: the models
+    its operator kept in fal.toml, LR_FAL_MODELS). `always`: register the shared apps even with no model (each then
+    refuses every job), for a host whose route list names them."""
     shared = shared if isinstance(shared, dict) else {}
     models = {}
     for cap in shared.get("models") or []:
+        if serves is not None and cap not in serves:
+            continue
         base = catalog.get(cap)
         size = base.get("size") if isinstance(base, dict) else None
         if isinstance(size, dict) and not size.get("exception") and base.get("capacity") != 0 and "variant" not in base:
             models[cap] = base
-    if not models:
+    if not models and not always:
         return dict(catalog)
     out = dict(catalog)
-    capacity = max(int(m.get("capacity", 1)) for m in models.values())
+    capacity = max([int(m.get("capacity", 1)) for m in models.values()] or [0])
     prefix = shared.get("app_prefix", "storyboard/")
     for tier in shared.get("apps") or []:
         name, price = tier.get("name"), tier.get("price")
@@ -217,7 +223,9 @@ def shared_job_meta(meta: dict, payload: Any) -> tuple[dict | None, dict | None]
     base = meta["shared_models"][cap]
     job = {k: v for k, v in base.items() if k not in ("variant", "variant_of", "variant_top", "managed_variant",
                                                        "main_size")}
-    return {**job, "sized": True, "price": tier["price"], "shared_tier": tier, "capability": cap}, None
+    # The registration's price, as advertised and paid (LR_PRICE_OVERRIDE included: create_app), not the tier's.
+    price = float(meta.get("price", tier["price"]))
+    return {**job, "sized": True, "price": price, "shared_tier": tier, "capability": cap}, None
 
 
 def _fmt(value) -> str:
@@ -545,10 +553,10 @@ def capacity_overrides(raw: str | None) -> dict[str, int]:
         return {}
     out: dict[str, int] = {}
     for cap, n in data.items():
-        if isinstance(cap, str) and isinstance(n, int) and not isinstance(n, bool) and n > 0:
-            out[cap] = n
+        if isinstance(cap, str) and isinstance(n, int) and not isinstance(n, bool) and n >= 0:
+            out[cap] = n  # 0 turns the capability off on this host: its apps, and the shared apps, refuse it
         else:
-            log.error("LR_CAPACITY_OVERRIDES: ignoring %r=%r (need a positive integer)", cap, n)
+            log.error("LR_CAPACITY_OVERRIDES: ignoring %r=%r (need an integer >= 0)", cap, n)
     return out
 
 
@@ -557,6 +565,26 @@ def effective_capacity(name: str | None, meta: dict, default: int, overrides: di
     if name is not None and name in overrides:
         return overrides[name]
     return int(meta.get("capacity", default))
+
+
+def with_capacities(catalog: dict, default: int, overrides: dict[str, int]) -> dict:
+    """The catalog at each model's effective capacity (LR_CAPACITY_OVERRIDES, else models.json, else `default`): a
+    base entry and its variants carry it, and each shared app's models are those with an effective capacity above 0,
+    the app advertising the largest of theirs (0, refusing every job, when none is left)."""
+    out = {}
+    for name, meta in (catalog or {}).items():
+        key = model_key(name, meta) if isinstance(meta, dict) else None
+        if key is not None and not meta.get("shared_tier"):
+            base = (catalog.get(key) if key != name else meta) or meta
+            meta = {**meta, "capacity": effective_capacity(key, base, default, overrides)}
+        out[name] = meta
+    for name, meta in out.items():
+        if isinstance(meta, dict) and meta.get("shared_tier"):
+            models = {cap: out[cap] for cap in meta.get("shared_models") or {}
+                      if isinstance(out.get(cap), dict) and int(out[cap].get("capacity", 0)) > 0}
+            out[name] = {**meta, "shared_models": models,
+                         "capacity": max([int(m["capacity"]) for m in models.values()] or [0])}
+    return out
 
 
 def is_trainer(model_id: str) -> bool:
@@ -617,8 +645,30 @@ def _urls(value: Any) -> int:
     return 0 if value is None else 1
 
 
+def fps_guard_refusal(meta: dict, payload: dict) -> dict | None:
+    """A frame rate above fal's largest (size_variants.fps_refusal) on a model priced by frames (cosmos, wan-2.2 LoRA,
+    ltx): refused before fal, in every guard mode, so a job never renders more frames than its price covers."""
+    size = meta.get("size") if isinstance(meta, dict) else None
+    rule = size.get("rule") if isinstance(size, dict) else None
+    if not isinstance(rule, dict) or not rule.get("fps") or not isinstance(payload, dict):
+        return None
+    try:
+        args = fal_input(payload, meta)
+    except Exception:  # noqa: BLE001 - the size checks refuse an unreadable request
+        return None
+    if size_variants.fps_refusal(rule, args) is None:
+        return None
+    name = rule.get("fps_param", "frames_per_second")
+    why = f"{name} is above {size_variants._fps_max(rule):g}"
+    log.info("guard refused model=%s reason=%s", meta.get("model_id"), why)
+    return {"error": f"request refused before it reached the provider: {why}", "model_id": meta.get("model_id"),
+            "code": "guard_refused", "reason": why}
+
+
 def guard_refusal(meta: dict, payload: dict) -> dict | None:
     """None when the job may run; else the 422 body (refused before fal: nothing is billed)."""
+    if (refusal := fps_guard_refusal(meta, payload)) is not None:
+        return refusal
     guard = _guard(meta)
     if not guard:
         return None
@@ -1276,16 +1326,26 @@ class FalJob:
             self.slots.release(self.slot)
         self.slot = None
 
+    def _ended_at_provider(self) -> bool:
+        return self.provider_finished or (self.submission is None and self.handle is None)
+
     async def cancel(self):
-        self.release_slot()
-        if self.provider_finished or (self.submission is None and self.handle is None):
+        """Cancel the provider request. The job's model slot is held until that cancel resolves (fal confirms it, the
+        request had already finished, or the cancel gives up after CLEANUP_TIMEOUT_S), so the host never runs more
+        of a model at fal than its capacity while a cancel is in flight."""
+        if self._ended_at_provider():
+            self.release_slot()
             return None
         if self.submission is not None and not self.submission.done():
             pending = asyncio.create_task(self._cancel_provider())
             # Also cancel submission if the cleanup never starts awaiting it.
             pending.add_done_callback(lambda _: self.submission.cancel())
+            pending.add_done_callback(lambda _: self.release_slot())
             return pending
-        await self._cancel_provider()
+        try:
+            await self._cancel_provider()
+        finally:
+            self.release_slot()
 
     async def _cancel_provider(self):
         if self.handle is None:
@@ -1321,7 +1381,10 @@ class FalJob:
         try:
             return await self._run(payload, report_progress)
         finally:
-            self.release_slot()
+            # A request that may still be running at fal keeps its slot until cancel() resolves (Sessions cancels
+            # every job that did not succeed).
+            if self._ended_at_provider():
+                self.release_slot()
 
     async def _run(self, payload, report_progress):
         model_id = payload["model_id"]
@@ -1868,7 +1931,10 @@ def size_check(meta: dict, payload: dict, measured: dict | None = None) -> dict 
     shared_refusal alone, always. None, or the 413 body."""
     if meta.get("shared_tier"):
         return shared_refusal(meta, payload, measured)
-    if price_guard_mode() == "refuse" and (refusal := price_guard_refusal(meta, payload, measured)) is not None:
+    # Refuse mode refuses an unknown size on every app, an unmeasured input included (owner: refuse unmeasurable
+    # inputs, review 2026-12-17): the bound at the longest input is never admitted here.
+    if price_guard_mode() == "refuse" and (
+            refusal := price_guard_refusal(meta, payload, measured, refuse_unknown=True)) is not None:
         return refusal
     if size_checked(meta):
         return size_refusal(meta, payload)
@@ -1919,7 +1985,10 @@ def add_fal_routes(app, sessions, route=None):
         before validate, which is synchronous. A retry of the payload the job already admitted reuses the lengths it
         was admitted with (no second probe, which could miss its budget and refuse what is already running).
         Anything that fails here fails again, with its own answer, in submit_request. Only a shared app (always) or
-        any app with FAL_PRICE_GUARD=refuse measures; otherwise nothing is read here."""
+        any app with FAL_PRICE_GUARD=refuse measures; otherwise nothing is read here, and the session is not looked up
+        (a lookup of an unknown session waits for its reservation: submit_request does that once, as before)."""
+        if price_guard_mode() != "refuse" and not _maybe_shared(request):
+            return None, None, None
         try:
             job = await sessions.lookup(request, route)
         except Exception:  # noqa: BLE001
@@ -1941,6 +2010,14 @@ def add_fal_routes(app, sessions, route=None):
             if refusal is not None:
                 return job, key, None
         return job, key, await guard_measure(meta, payload)
+
+    def _maybe_shared(request) -> bool:
+        """Whether this request may be for a shared app, without waiting: the route names one, or (no route: the
+        fleet) the session is already reserved on one."""
+        if route is not None:
+            return size_variants.is_shared_app(route.name)
+        job = sessions.jobs.get(request.headers.get(SESSION_HEADER, ""))
+        return job is not None and _shared_registration(job.backend) is not None
 
     def prepare(backend, payload):
         """The payload the job runs: on a shared app, without SHARED_FIELD, which names the model for this runner and
@@ -1994,13 +2071,17 @@ def create_app(args, catalog, override=None, *, lease_s=LEASE_S, runner_options=
 
     # The size check compares a request's cost with the price this registration advertises and is paid, so each
     # entry carries that price (LR_PRICE_OVERRIDE included), not only the catalog's.
+    capacity = capacity_overrides(os.getenv("LR_CAPACITY_OVERRIDES"))
     if catalog:
         catalog = {name: {**meta, "price": effective_price(meta, args.price, override)} for name, meta in catalog.items()}
-    capacity = capacity_overrides(os.getenv("LR_CAPACITY_OVERRIDES"))
-    # Each model's capacity, as advertised on its base app, holds across all of its apps (ModelSlots).
-    limits = {name: effective_capacity(name, meta, args.capacity, capacity) for name, meta in (catalog or {}).items()
+        # Each model at its effective capacity before anything reads it: the shared apps run only models above 0 and
+        # advertise the largest of theirs (review 2026-12-17).
+        catalog = with_capacities(catalog, args.capacity, capacity)
+    # Each model's capacity, as advertised on its base app, holds across all of its apps (ModelSlots); a model at 0
+    # is refused on every app (a limit of 0 is never "unlimited").
+    limits = {name: int(meta.get("capacity", args.capacity)) for name, meta in (catalog or {}).items()
               if model_key(name, meta) == name}
-    sessions = fal_sessions(catalog, lease_s, capacities={k: v for k, v in limits.items() if v > 0})
+    sessions = fal_sessions(catalog, lease_s, capacities=limits)
     unknown = sorted(set(capacity) - set(catalog))
     if unknown:
         log.warning("LR_CAPACITY_OVERRIDES names capabilities not in the catalog: %s", unknown)
@@ -2015,7 +2096,8 @@ def create_app(args, catalog, override=None, *, lease_s=LEASE_S, runner_options=
             "runner_url": args.runner_url,
             "mode": "persistent",
             "status": "ready",
-            "capacity": effective_capacity(name, meta, args.capacity, capacity),
+            "capacity": effective_capacity(name, meta, args.capacity, capacity) if not catalog
+            else int(meta.get("capacity", args.capacity)),
             # per-call fixed price, matching echo-app/runners-offchain.json
             "price_info": {"price": effective_price(meta, args.price, override), "currency": "usd", "unit": "fixed"},
         }, sessions.standalone_callbacks(app_id, lambda app_id=app_id: runner.handle(app_id)))

@@ -136,17 +136,17 @@ def test_refuse_mode_refuses_an_unrated_tier(refuse):
     assert body["code"] == "size_unpriced"
 
 
-def test_an_input_length_job_runs_only_where_the_price_covers_the_longest_input(refuse):
-    """An input file whose length was not measured (no probe, or the probe could not read it): a job sized by one
-    runs only on an app whose price covers the longest input allowed (the model's top app), and is refused
-    `size_unknown` elsewhere."""
+def test_an_unmeasured_input_is_refused_on_every_app_even_the_top_one(refuse):
+    """An input file whose length was not measured (no probe, or the probe could not read it) is refused
+    `size_unknown` on every app in refuse mode, the top app included (owner: refuse unmeasurable inputs; review
+    2026-12-17: the bound at quantity = max sat below the cost of a padded or frame-rate-scaled job at that length).
+    Measured, the same job runs where its price covers it."""
     cap = "lipsync"
     payload = {"model_id": MODELS[cap]["model_id"], "video_url": "https://x/v.mp4", "audio_url": "https://x/a.mp3"}
-    body = fal_app.size_check(_at(cap, MODELS[cap]["price"]), payload)
-    assert body["code"] == "size_unknown"
-    top = max(v["price"] for v in sv.variants_of(cap, MODELS[cap]))
-    assert sv.covers(top, sv.bound_cost(MODELS[cap]["size"], sv.fal_arguments(MODELS[cap], payload)))
-    assert fal_app.size_check(_at(cap, top), payload) is None
+    for price in (MODELS[cap]["price"], max(v["price"] for v in sv.variants_of(cap, MODELS[cap])), 1000.0):
+        assert fal_app.size_check(_at(cap, price), payload)["code"] == "size_unknown", price
+    both = {"video_url": ("https://x/v.mp4", 2.0), "audio_url": ("https://x/a.mp3", 2.9)}
+    assert fal_app.size_check(_at(cap, 1000.0), payload, both) is None
 
 
 def test_a_model_with_no_provable_cost_keeps_running(refuse, caplog):

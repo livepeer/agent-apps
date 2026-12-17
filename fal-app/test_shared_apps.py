@@ -173,7 +173,7 @@ async def test_a_model_id_that_is_not_the_capabilitys_endpoint_is_refused(provid
 @pytest.mark.asyncio
 async def test_an_unknown_size_is_refused_on_a_shared_app_even_where_the_biggest_job_fits(provider, monkeypatch):
     """Owner D3: no bound. bria's biggest job (60 s, $3) fits the $15 app, but an input that cannot be measured is
-    refused (size_unknown); the per-model apps keep their bound under FAL_PRICE_GUARD=refuse."""
+    refused (size_unknown); under FAL_PRICE_GUARD=refuse the per-model apps refuse it too (review 2026-12-17)."""
     monkeypatch.setattr(fal_app, "probe_fetch_range", lambda *a, **k: (_ for _ in ()).throw(OSError("unreachable")))
     client, _ = await _client(_catalog(BRIA), {"s": "storyboard/falpay-c1500"})
     try:
@@ -184,11 +184,11 @@ async def test_an_unknown_size_is_refused_on_a_shared_app_even_where_the_biggest
         assert provider.calls == 0
     finally:
         await client.close()
-    # The same job on bria's own top app, with the price guard on, is admitted by its bound, as before.
+    # The same job on bria's own top app, with the price guard on, is refused too: no bound is admitted.
     monkeypatch.setenv("FAL_PRICE_GUARD", "refuse")
     top = max(sv.variants_of(BRIA, MODELS[BRIA]), key=lambda v: v["price"])
     meta = fal_app.with_variants({BRIA: MODELS[BRIA]})[top["name"]]
-    assert fal_app.size_check(meta, {"model_id": MODELS[BRIA]["model_id"], "video_url": "u"}) is None
+    assert fal_app.size_check(meta, {"model_id": MODELS[BRIA]["model_id"], "video_url": "u"})["code"] == "size_unknown"
 
 
 def test_a_measured_input_is_priced_at_its_length_on_a_shared_app():
@@ -264,3 +264,177 @@ def test_an_lcc_host_guards_its_shared_apps_the_same_way(monkeypatch):
     assert fal_app.size_check(meta, payload) is None
     meta, _ = fal_app.shared_job_meta(catalog["falpay-c97"], payload)
     assert fal_app.size_check(meta, payload)["code"] == "size_above_price"
+
+
+# --- review 2026-12-17 ----------------------------------------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_a_price_override_is_the_price_a_shared_app_checks_against(provider, monkeypatch):
+    """LR_PRICE_OVERRIDE advertises one price for every app: a shared app's job is checked against that price (the
+    registration's), not its tier's. veo 720p 8 s ($1.20) on falpay-c121 at an override of $0.50 is refused."""
+    node = FakeNode(ids={"storyboard/falpay-c121": "s"})
+    args = SimpleNamespace(orchestrator="http://unused", orchSecret=BOOTSTRAP, runner_url="unused", price=0, capacity=1)
+    app = fal_app.create_app(args, _catalog(VEO), 0.5, lease_s=5, runner_options=node.options())
+    client = TestClient(TestServer(app))
+    await client.start_server()
+    try:
+        await node.reserve("storyboard/falpay-c121", "s")
+        assert node.prices()["storyboard/falpay-c121"] == 0.5
+        resp = await _post(client, "s", {**VEO_8S, "capability": VEO})
+        out = await resp.json()
+        assert resp.status == 413 and out["code"] == "size_above_price" and out["price"] == 0.5, out
+        assert provider.calls == 0
+    finally:
+        await client.close()
+    meta, refusal = fal_app.shared_job_meta({**_catalog(VEO)["falpay-c121"], "price": 0.5}, {**VEO_8S, "capability": VEO})
+    assert refusal is None and meta["price"] == 0.5
+
+
+def test_capacity_overrides_apply_before_the_shared_apps_and_zero_turns_a_model_off():
+    catalog = _catalog(VEO, BRIA)
+    out = fal_app.with_capacities(catalog, 1, {VEO: 0, BRIA: 3})
+    shared = out["falpay-c121"]
+    assert set(shared["shared_models"]) == {BRIA} and shared["capacity"] == 3
+    assert out[VEO]["capacity"] == 0 and out[BRIA]["capacity"] == 3
+    assert all(m["capacity"] == 3 for n, m in out.items() if m.get("variant_of") == BRIA)
+    none = fal_app.with_capacities(catalog, 1, {VEO: 0, BRIA: 0})["falpay-c121"]
+    assert none["shared_models"] == {} and none["capacity"] == 0
+    # the shared app then refuses the model the override turned off
+    meta, refusal = fal_app.shared_job_meta(shared, {**VEO_8S, "capability": VEO})
+    assert meta is None and refusal["code"] == "shared_refused"
+
+
+def test_a_model_limit_of_zero_refuses_never_unlimited():
+    slots = fal_app.ModelSlots({"m": 0, "n": 1})
+    assert not slots.acquire("m")
+    assert slots.acquire("n") and not slots.acquire("n")
+    assert slots.acquire("other")  # a model with no limit here
+
+
+@pytest.mark.asyncio
+async def test_a_capacity_override_is_what_a_shared_app_advertises_and_enforces(provider, monkeypatch):
+    monkeypatch.setenv("LR_CAPACITY_OVERRIDES", json.dumps({VEO: 0}))
+    hold = asyncio.Event()
+    client, node = await _client(_catalog(VEO, BRIA), {"s": "storyboard/falpay-c121"})
+    try:
+        caps = {e["app"]: e["capacity"] for r in node.runners.values() for e in r["apps"].values()}
+        assert caps[f"storyboard/fal-{VEO}"] == 0
+        assert caps["storyboard/falpay-c121"] == MODELS[BRIA]["capacity"]
+        resp = await _post(client, "s", {**VEO_8S, "capability": VEO})
+        assert resp.status == 422 and (await resp.json())["code"] == "shared_refused"
+    finally:
+        hold.set()
+        await client.close()
+
+
+def test_a_cancelled_job_keeps_its_model_slot_until_the_provider_cancel_resolves():
+    async def run():
+        slots = fal_app.ModelSlots({"m": 1})
+        job = fal_app.FalJob("s", {}, slots, "m")
+        assert job.admit({}, "m") and slots.busy["m"] == 1
+        gate, cancelled = asyncio.Event(), []
+
+        class Handle:
+            request_id = "r"
+
+            async def cancel(self):
+                await gate.wait()
+                cancelled.append(True)
+
+        job.handle = Handle()
+        job.submission = asyncio.get_running_loop().create_future()
+        job.submission.set_result(job.handle)
+        task = asyncio.create_task(job.cancel())
+        await asyncio.sleep(0.01)
+        assert slots.busy["m"] == 1 and not slots.acquire("m")  # still held while fal has not confirmed
+        gate.set()
+        await task
+        assert cancelled and slots.busy["m"] == 0
+
+        # a submission still in flight: the slot is released when the deferred cancel ends
+        job = fal_app.FalJob("t", {}, slots, "m")
+        assert job.admit({}, "m")
+        submitted = asyncio.get_running_loop().create_future()
+        job.submission = asyncio.ensure_future(submitted)
+        pending = await job.cancel()
+        assert pending is not None and slots.busy["m"] == 1
+        submitted.set_result(Handle())
+        await pending
+        assert slots.busy["m"] == 0
+
+        # a run that ends with the request still live at fal (a client timeout) leaves the slot to cancel()
+        job = fal_app.FalJob("u", {}, slots, "m")
+        assert job.admit({}, "m")
+        job.handle = Handle()
+        gate.clear()
+
+        async def _run(payload, report):
+            raise RuntimeError("client deadline")
+
+        job._run = _run
+        with pytest.raises(RuntimeError):
+            await job.run({}, None)
+        assert slots.busy["m"] == 1  # fal may still be rendering it
+        gate.set()
+        await job.cancel()
+        assert slots.busy["m"] == 0
+
+    asyncio.run(run())
+
+
+@pytest.mark.asyncio
+async def test_a_request_in_log_mode_on_an_own_app_does_not_look_the_session_up_twice(provider, monkeypatch):
+    """measure() looks a session up (which waits up to RESERVE_WAIT_S for an unknown one) only for a shared app or
+    in refuse mode; submit_request looks it up once more. In log mode on an own app an unknown session waits once."""
+    client, _ = await _client(_catalog(VEO), {"s": "storyboard/falpay-c121"})
+    try:
+        app = client.server.app
+        sessions = app[fal_app.SESSIONS_KEY]
+        calls = []
+        real = sessions.lookup
+
+        async def counted(*a, **k):
+            calls.append(1)
+            return await real(*a, **k)
+
+        monkeypatch.setattr(sessions, "lookup", counted)
+        monkeypatch.setattr(sessions, "reserve_wait_s", 0.01)
+        resp = await client.post("/generate", json=VEO_8S, headers={"Livepeer-Session-Id": "unknown"})
+        assert resp.status == 404 and len(calls) == 1
+        calls.clear()
+        resp = await _post(client, "s", {**VEO_8S, "capability": VEO})  # a reserved shared app: measured
+        assert len(calls) == 2
+    finally:
+        await client.close()
+
+
+@pytest.mark.parametrize("cap,args", [
+    ("cosmos-3-i2v", {"image_url": "https://x/i.png", "num_frames": 189}),
+    ("wan-22-t2v-lora", {"prompt": "p", "num_frames": 81}),
+    ("ltx-q-t2v", {"prompt": "p", "num_frames": 121}),
+])
+def test_the_guard_refuses_a_frame_rate_above_fals_largest_in_every_mode(cap, args, monkeypatch):
+    monkeypatch.delenv("FAL_PRICE_GUARD", raising=False)
+    meta = MODELS[cap]
+    payload = {"model_id": meta["model_id"], **args}
+    assert fal_app.guard_refusal(meta, {**payload, "frames_per_second": 60}) is None
+    body = fal_app.guard_refusal(meta, {**payload, "frames_per_second": 61})
+    assert body is not None and body["code"] == "guard_refused" and "frames_per_second" in body["reason"]
+
+
+@pytest.mark.parametrize("cap", ["nano-banana-3", "nano-banana-3-edit"])
+def test_nano_banana_pins_thinking_and_search_so_the_token_bound_holds(cap):
+    meta = MODELS[cap]
+    payload = {"model_id": meta["model_id"], "prompt": "p", "num_images": 1}
+    if cap.endswith("edit"):
+        payload["image_urls"] = ["https://x/a.png"]
+    sent = fal_app.fal_input({**payload, "thinking_level": "high", "enable_web_search": True,
+                              "enable_image_search": True}, meta)
+    assert (sent["thinking_level"], sent["enable_web_search"], sent["enable_image_search"]) == ("minimal", False, False)
+    # and the guard requires them, should a catalog ever drop the pins
+    bare = {k: v for k, v in meta.items() if k != "extra_args"}
+    for name, value in (("thinking_level", "high"), ("enable_web_search", True), ("enable_image_search", True)):
+        body = fal_app.guard_refusal(bare, {**payload, name: value})
+        assert body is not None and name in body["reason"], name
+    assert fal_app.guard_refusal(meta, payload) is None

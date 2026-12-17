@@ -710,12 +710,13 @@ def test_cancel_quietly_stops_a_running_task_and_tolerates_none():
     asyncio.run(run())
 
 
-def test_capacity_overrides_parse_positive_integers_only():
+def test_capacity_overrides_parse_integers_zero_included():
+    """0 turns a capability off on this host (review 2026-12-17: it was dropped, and so read as the catalog value)."""
     assert fal_app.capacity_overrides(None) == {}
     assert fal_app.capacity_overrides("  ") == {}
     assert fal_app.capacity_overrides("not json") == {}
     assert fal_app.capacity_overrides("[1]") == {}
-    assert fal_app.capacity_overrides('{"a": 8, "b": 0, "c": "9", "d": true, "e": 1.5}') == {"a": 8}
+    assert fal_app.capacity_overrides('{"a": 8, "b": 0, "c": "9", "d": true, "e": 1.5, "f": -1}') == {"a": 8, "b": 0}
 
 
 def test_effective_capacity_prefers_the_stack_over_the_catalog():
