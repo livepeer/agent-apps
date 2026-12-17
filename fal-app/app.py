@@ -952,9 +952,8 @@ def extract_usage(result: Any) -> dict[str, Any] | None:
     which is an upper bound and nothing better: on a one-word answer it
     over-quotes by ~50x.
 
-    fal reports the real numbers as `usage: {input_tokens, output_tokens}` and
-    this runner was dropping them on the floor. Passing them through is what
-    lets spend reconcile to what was actually billed instead of to a ceiling.
+    Normalize OpenRouter's prompt/completion counts to the same input/output
+    keys as other Fal endpoints.
 
     Additive by construction: returns None unless the provider sent it, so every
     capability that does not report usage keeps its exact existing body.
@@ -964,11 +963,11 @@ def extract_usage(result: Any) -> dict[str, Any] | None:
     usage = result.get("usage")
     if not isinstance(usage, dict):
         return None
-    counts = {
-        k: usage[k]
-        for k in ("input_tokens", "output_tokens")
-        if isinstance(usage.get(k), int)
-    }
+    counts = {}
+    for key, alias in (("input_tokens", "prompt_tokens"), ("output_tokens", "completion_tokens")):
+        count = usage.get(key, usage.get(alias))
+        if isinstance(count, int):
+            counts[key] = count
     return counts or None
 
 

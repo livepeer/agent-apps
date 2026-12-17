@@ -365,6 +365,14 @@ def test_build_input_applies_extra_args_last_so_they_win():
         assert out["prompt"] == "hi"
 
 
+def test_openrouter_returns_text_and_normalized_token_usage():
+    model = "openrouter/router"
+    result = {"output": "hello", "usage": {"prompt_tokens": 40, "completion_tokens": 7}}
+    usage = {"input_tokens": 40, "output_tokens": 7}
+    assert fal_app.build_response(model, result) == {"text": "hello", "model_id": model, "usage": usage}
+    assert fal_app.billed_units(result) == {"usage": usage}
+
+
 def test_build_input_without_extra_args_is_unchanged():
     out = fal_app.build_input({"prompt": "hi"}, {})
     assert out == {"prompt": "hi"}
