@@ -11,6 +11,7 @@ import asyncio
 import json
 import pathlib
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import pytest
 from aiohttp.test_utils import TestClient, TestServer
@@ -383,30 +384,57 @@ def test_a_cancelled_job_keeps_its_model_slot_until_the_provider_cancel_resolves
     asyncio.run(run())
 
 
+@pytest.mark.parametrize("mode", ["log", "refuse"])
 @pytest.mark.asyncio
-async def test_a_request_in_log_mode_on_an_own_app_does_not_look_the_session_up_twice(provider, monkeypatch):
-    """measure() looks a session up (which waits up to RESERVE_WAIT_S for an unknown one) only for a shared app or
-    in refuse mode; submit_request looks it up once more. In log mode on an own app an unknown session waits once."""
-    client, _ = await _client(_catalog(VEO), {"s": "storyboard/falpay-c121"})
+async def test_an_unknown_session_waits_for_reservation_once(provider, monkeypatch, mode):
+    monkeypatch.setenv("FAL_PRICE_GUARD", mode)
+    client, _ = await _client(_catalog(VEO), {})
     try:
-        app = client.server.app
-        sessions = app[fal_app.SESSIONS_KEY]
-        calls = []
-        real = sessions.lookup
-
-        async def counted(*a, **k):
-            calls.append(1)
-            return await real(*a, **k)
-
-        monkeypatch.setattr(sessions, "lookup", counted)
+        sessions = client.server.app[fal_app.SESSIONS_KEY]
+        lookup = AsyncMock(wraps=sessions.lookup)
+        monkeypatch.setattr(sessions, "lookup", lookup)
         monkeypatch.setattr(sessions, "reserve_wait_s", 0.01)
         resp = await client.post("/generate", json=VEO_8S, headers={"Livepeer-Session-Id": "unknown"})
-        assert resp.status == 404 and len(calls) == 1
-        calls.clear()
-        resp = await _post(client, "s", {**VEO_8S, "capability": VEO})  # a reserved shared app: measured
-        assert len(calls) == 2
+        assert resp.status == 404
+        lookup.assert_awaited_once()
     finally:
         await client.close()
+
+
+@pytest.mark.asyncio
+async def test_generate_before_the_shared_reservation_still_measures_in_log_mode(provider, monkeypatch):
+    app_id = "storyboard/falpay-c18"
+    client, node = await _client(_catalog(BRIA), {})
+    sessions = client.server.app[fal_app.SESSIONS_KEY]
+    lookup = sessions.lookup
+    waiting = asyncio.Event()
+    lookups, probes = [], []
+    url = "https://media.example/clip.mp4"
+
+    async def counted(*args):
+        lookups.append(1)
+        waiting.set()
+        return await lookup(*args)
+
+    async def measure(meta, payload):
+        probes.append(meta["capability"])
+        return {"video_url": (url, 2.0)}
+
+    monkeypatch.setattr(sessions, "lookup", counted)
+    monkeypatch.setattr(fal_app, "guard_measure", measure)
+    async with asyncio.TaskGroup() as tasks:
+        try:
+            pending = tasks.create_task(client.post(
+                "/generate", json={"model_id": MODELS[BRIA]["model_id"], "capability": BRIA, "video_url": url},
+                headers={"Livepeer-Session-Id": "s", "Livepeer-Runner-Route": node.listed()[app_id]},
+            ))
+            await asyncio.wait_for(waiting.wait(), 1.0)
+            await node.reserve(app_id, "s")
+            response = await pending
+            assert response.status == 202, await response.text()
+            assert lookups == [1] and probes == [BRIA]
+        finally:
+            await client.close()
 
 
 @pytest.mark.parametrize("cap,args", [

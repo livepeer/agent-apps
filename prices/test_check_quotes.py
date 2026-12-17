@@ -515,3 +515,13 @@ def test_a_partly_chained_item_is_planned_at_its_bound_not_at_the_cost_read_from
         lengths = {**(measured or {}), chained: limit * frac}
         cost, _, why = sv.request_cost(entry["size"], args, lengths, limits=False)
         assert why is None and cost <= q["cost_usd"] + 1e-9, (cap, frac, cost, q)
+
+
+@pytest.mark.parametrize("audio", [{}, {"audio_url": "https://x/a.mp3"}])
+def test_partial_quote_checks_a_measured_input_against_its_limit(audio):
+    cap = "veed-lipsync-v2"
+    item = {"capability": cap, "params": {"video_url": "https://x/v.mp4", **audio}, "measured": {"video_url": 60}}
+    quote = cq.local_quote(item, TABLES)
+    assert quote["offered"] and quote["plan_estimate"]
+    item["measured"]["video_url"] = 70
+    assert cq.local_quote(item, TABLES) == {"capability": cap, "offered": False, "reason": "size_above_max"}
