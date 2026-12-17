@@ -1,21 +1,11 @@
 #!/usr/bin/env python3
-"""Set each fal-app/models.json `price` and `size` block from rates.json, and write prices/size_variants.json.
+"""Build fal-app/models.json and prices/size_variants.json from caps.json and the pricing inputs.
 
     python prices/sync_prices.py          # rewrite fal-app/models.json and prices/size_variants.json
     python prices/sync_prices.py --check  # exit 1 if either has drifted
 
-LPA-819 phase 2: rates.json (built by build_rates.py from catalogue-prices.json, the Agent's tier tables and fal's
-schema) is the rate table. A model it prices gets its base `price` (the catalogue's smallest call, or for a cheap
-model the cost of its largest job) and a `size` block: how to read a request's quantity, the cost per unit, fal's
-defaults to inject, the largest quantity allowed, and its price ladder (variants). A model rates.json lists under
-`exceptions` gets `size: {"exception": <reason>}`: its jobs keep today's base app and price, logged as unpriced.
-
-inputs/catalogue-prices.json was exported from the retired livepeer-agent repo (its `_source` records the commit).
-It is now written from caps.json by prices/caps.py (LPA-855): a price is changed in caps.json by PR and rebuilt,
-never edited here or in models.json.
-models.json advertises one fixed USD price per call (unit `fixed`), so `price` is the provider cost (the Agent's cost
-basis, without its markup) of one call at its default request; the user is charged that cost plus the Agent's markup.
-A capability the catalogue does not price keeps whatever models.json has.
+The rates determine the base app price and size ladder. The build removes any previous price from
+a capability marked unpriced in caps.json.
 """
 
 from __future__ import annotations
@@ -27,13 +17,12 @@ import pathlib
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
-MODELS = HERE.parent / "fal-app" / "models.json"
-CATALOGUE = HERE / "inputs" / "catalogue-prices.json"
-RATES = HERE / "rates.json"
-SDK_SIZES = HERE / "size_variants.json"
-
 sys.path.insert(0, str(HERE))
+import build_rates as br  # noqa: E402
 import size_variants as sv  # noqa: E402
+
+MODELS = HERE.parent / "fal-app" / "models.json"
+SDK_SIZES = HERE / "size_variants.json"
 
 # Catalog arguments fal-app applies before it sizes a request; sdk-service needs the same to size it identically.
 CATALOG_ARGS = ("default_args", "extra_args", "source_key", "source_is_list")
@@ -106,7 +95,7 @@ def _synced(models: dict, catalogue: dict, rates: dict | None = None) -> dict:
     prices = catalogue["prices"]
     unknown = sorted(set(prices) - set(models["models"]))
     if unknown:
-        raise ValueError(f"catalogue-prices.json prices capabilities models.json lacks: {unknown}")
+        raise ValueError(f"the catalogue prices capabilities models.json lacks: {unknown}")
     sized = (rates or {}).get("models") or {}
     exceptions = (rates or {}).get("exceptions") or {}
     unpriced = catalogue.get("unpriced") or {}
@@ -121,7 +110,7 @@ def _synced(models: dict, catalogue: dict, rates: dict | None = None) -> dict:
                 raise ValueError(f"{cap}: per_call_usd must be a positive number, got {per_call!r}")
             meta["price"] = per_call
         if cap in unpriced and cap not in prices:
-            meta.pop("price", None)  # explicitly unpriced: no price survives from before (caps.py keeps the old one)
+            meta.pop("price", None)  # an explicitly unpriced model loses its previous price
         if cap in exceptions:
             meta["size"] = {"exception": exceptions[cap]}
         if cap in prices and not isinstance(prices[cap]["per_call_usd"], (int, float)):
@@ -200,15 +189,24 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check", action="store_true", help="fail instead of writing when a file differs")
     args = parser.parse_args(argv)
     current = MODELS.read_text()
-    rates = json.loads(RATES.read_text()) if RATES.exists() else None
-    models = synced(json.loads(current), json.loads(CATALOGUE.read_text()), rates)
+    inputs = br.load_inputs()
+    models, catalogue = inputs[:2]
+    rates = br.build(*inputs)
+    previous = json.loads(current)["models"]
+    for cap, row in models["models"].items():
+        old = previous.get(cap, {})
+        # Preserve existing prices for uncatalogued models and retain the catalog's key order.
+        merged = {k: row.get(k, old[k]) for k in old if k in row or k in ("price", "size")}
+        merged.update(row)
+        models["models"][cap] = merged
+    models = synced(models, catalogue, rates)
     want = render(models)
-    want_sdk = render_sdk(sdk_sizes(models, ((rates or {}).get("_policy") or {}).get("not_offered")))
+    want_sdk = render_sdk(sdk_sizes(models, rates["_policy"]["not_offered"]))
     current_sdk = SDK_SIZES.read_text() if SDK_SIZES.exists() else ""
     if current == want and current_sdk == want_sdk:
         return 0
     if args.check:
-        print("fal-app/models.json or prices/size_variants.json differ from rates.json; run prices/sync_prices.py",
+        print("fal-app/models.json or prices/size_variants.json differ from a fresh build; run prices/sync_prices.py",
               file=sys.stderr)
         return 1
     MODELS.write_text(want)

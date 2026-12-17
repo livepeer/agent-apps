@@ -1,11 +1,6 @@
-"""Stable managed-app routes (LPA-850 owner decision 2026-12-15): every app main 6e8f523 served keeps its /apps/oN,
-new apps are appended, and no number is reused.
-
-Run:  python -m pytest runtime-app/route-table -q
-"""
+"""Stable managed-app routes and the append-only route ledger."""
 import json
 from pathlib import Path
-import shutil
 import sys
 
 import pytest
@@ -17,7 +12,6 @@ sys.path.insert(0, str(HERE.parent))
 import route_table  # noqa: E402
 from prepare import app_config  # noqa: E402
 
-MAIN = route_table.load(HERE / "main-6e8f523.json")
 TABLE = route_table.load()
 NAMES = route_table.catalog_names()
 
@@ -26,58 +20,19 @@ def test_routes_json_is_what_route_table_generates():
     assert route_table.main(["--check"]) == 0, "run runtime-app/route-table/route_table.py"
 
 
-def test_every_app_main_served_keeps_its_route_number():
-    for kind in route_table.KINDS:
-        for name, number in MAIN[kind].items():
-            assert TABLE[kind][name] == number, (kind, name)
-
-
-def test_new_apps_are_appended_after_mains_highest_and_no_number_is_reused():
-    for kind in route_table.KINDS:
-        top = max(MAIN[kind].values())
-        new = [TABLE[kind][n] for n in TABLE[kind] if n not in MAIN[kind]]
-        assert all(n > top for n in new), kind
-        assert len(set(TABLE[kind].values())) == len(TABLE[kind]), kind  # unique, retired ones included
-        assert set(NAMES[kind]) <= set(TABLE[kind]), kind
-
-
-def test_the_prepared_config_serves_every_shared_app_on_mains_path(tmp_path):
+def test_prepared_routes_match_the_catalog_and_ledger(tmp_path):
     repo = HERE.parent.parent
     (tmp_path / "models.json").write_bytes((repo / "fal-app/models.json").read_bytes())
     (tmp_path / "tools.json").write_bytes((repo / "tool-app/capabilities.ffmpeg.json").read_bytes())
     config = app_config(tmp_path)
-    for kind, routes in ((k, v["routes"]) for k, v in config.items()):
-        paths = {r["name"]: r["path"] for r in routes}
-        for name, number in MAIN[kind].items():
-            if name in paths:
-                assert paths[name] == f"/apps/o{number}", (kind, name)
+    for kind, entry in config.items():
+        paths = {r["name"]: r["path"] for r in entry["routes"]}
+        assert paths == {name: f"/apps/o{TABLE[kind][name]}" for name in NAMES[kind]}
         assert len(set(paths.values())) == len(paths)
     fal = {r["name"] for r in config["fal"]["routes"]}
-    # #15: 46 new apps (44 plus the two qwen-image-3 2K rungs, o286 and o287); the 6 new input-length variants keep
-    # their numbers but are not listed (never on LCC). LPA-855 M4 (#17): 41 of main's apps are retired caps (capacity
-    # 0) and their rungs, and two newer apps (o250, o251: ltx-25-t2v-fast rungs) are retired too. Retired apps keep
-    # their numbers and are not listed. Appended after #15's numbers: o288-o301 Kling 4.5 and HappyWan t2v/i2v,
-    # o302-o315 HappyWan edit/extend/ref2v and Nano Banana 3. HappyWan edit/extend rungs are sized by input length
-    # (never on LCC), so they get none. LPA-819 v5 (apps placed from 30 days of jobs): o316-o354 are the new rungs
-    # that run on LCC (sonilo-v2m--120s reads its length from the video: none); the rungs it drops keep their numbers, reserved and not listed, and four of main's phase-1 names are dropped
-    # (kling-v3-turbo-i2v--5s, seedance-25-i2v--5s, sonilo-t2m--60s, veo-t2v--6s) while five return at their
-    # phase-1 job (the 5000c TTS and 16mp flux names). The host-pay rule (LPA-819 v5, 2026-12-16; node >= v1.0.13,
-    # 960 apps per host): o355-o880 are the rungs that let every size-priced model serve every job size within 1.25x
-    # (+$0.02) of its cost, no app above $15; 14 more of main's phase-1 names are rungs again, and the rungs it
-    # replaces keep their numbers, reserved and not listed.
-    # Review 2026-12-16 (the rule at every character, frame, second and option): o881-o1048 are the rungs that needs;
-    # the 30-day overpay rungs and nine phase-1 names they replace keep their numbers, reserved and not listed.
-    # LPA-819 d2 (2026-12-17): o1049-o1077 are the 29 shared price-step apps (storyboard/falpay-c<cents>); the 29
-    # idle rungs they let go (17 of them listed here before) keep their numbers, reserved and not listed. The fal-billing
-    # eval (2026-12-17): cosmos-3-i2v bills whole seconds, so its five fractional-second rungs are retired the same way.
-    assert len(fal & set(MAIN["fal"])) == 156 and len(fal - set(MAIN["fal"])) == 606
+    assert len(fal) == 762
     assert {n for n in fal if n.startswith("storyboard/falpay-")} == {n for n, v in TABLE["fal"].items() if v >= 1049}
-    reserved = set(TABLE["fal"]) - fal - set(MAIN["fal"])
-    assert len(reserved) == 236
-    assert {TABLE["fal"][n] for n in reserved} >= {  # every number reserved before stays reserved
-        236, 237, 248, 249, 250, 251, 252, 253, 254, 255, 256, 259, 260, 262, 266, 267, 271, 273, 274, 275, 276, 277,
-        278, 279, 280, 281, 282, 286, 290, 294, 297, 300, 306, 309, 310, 311, 313, 314, 315, 320, 321, 322, 323, 339,
-        340, 341, 352}
+    reserved = set(TABLE["fal"]) - fal
     models = json.loads((repo / "fal-app/models.json").read_text())["models"]
     listed_by_catalog = {f"storyboard/fal-{c}--{v['label']}" for c, e in models.items() if e.get("capacity") != 0
                          for v in (e.get("size") or {}).get("variants") or []}
@@ -88,79 +43,51 @@ def test_the_prepared_config_serves_every_shared_app_on_mains_path(tmp_path):
 
 
 def test_an_app_without_a_number_fails_instead_of_shifting_others():
-    try:
+    with pytest.raises(ValueError, match="without a route number"):
         route_table.routes_for(TABLE, "fal", [*NAMES["fal"], "storyboard/fal-not-assigned"])
-    except ValueError as exc:
-        assert "without a route number" in str(exc)
-    else:
-        raise AssertionError("an unassigned app must fail")
     grown = route_table.assign(TABLE, {"fal": ["storyboard/fal-not-assigned"]})
     assert grown["fal"]["storyboard/fal-not-assigned"] == TABLE["next"]["fal"] == 1078
     assert grown["next"]["fal"] == 1079
     assert all(grown["fal"][n] == v for n, v in TABLE["fal"].items())
 
 
-PINNED = route_table.load(route_table.PINNED)
-
-
-def test_every_number_already_given_is_pinned():
-    """pinned.json: main's numbers plus o236-o1077, and routes.json keeps every one of them."""
-    for kind in route_table.KINDS:
-        assert {n: v for n, v in PINNED[kind].items() if n in MAIN[kind]} == MAIN[kind], kind
-        assert PINNED[kind] == {n: TABLE[kind][n] for n in PINNED[kind]}, kind
-    assert sorted(PINNED["fal"].values()) == list(range(1078)) and PINNED["next"]["fal"] == 1078
-    assert route_table.pin_problems(TABLE, PINNED) == []
-
-
-def test_next_is_a_high_water_mark_a_dropped_top_number_is_not_given_again():
-    table = {k: dict(v) for k, v in TABLE.items()}
-    top = max(table["fal"], key=table["fal"].get)
-    del table["fal"][top]
-    grown = route_table.assign(table, {"fal": ["storyboard/fal-brand-new"]})
-    assert grown["fal"]["storyboard/fal-brand-new"] == 1078
-    assert route_table.pin_problems(grown, PINNED)  # and dropping a given number fails --check
-
-
-def _edit(tmp_path, monkeypatch, change):
-    """--check on a hand-edited copy of routes.json (pinned.json untouched)."""
-    for name in ("routes.json", "pinned.json"):
-        shutil.copy(HERE / name, tmp_path / name)
-    data = json.loads((tmp_path / "routes.json").read_text())
-    change(data)
-    (tmp_path / "routes.json").write_text(json.dumps(data, indent=1) + "\n")
-    monkeypatch.setattr(route_table, "TABLE", tmp_path / "routes.json")
-    monkeypatch.setattr(route_table, "PINNED", tmp_path / "pinned.json")
-    return route_table.main(["--check"])
+def test_next_is_a_high_water_mark_even_with_a_gap():
+    base = {k: dict(v) for k, v in TABLE.items()}
+    base["next"]["fal"] += 1  # the previous ledger reserved a number without assigning it
+    grown = route_table.assign(base, {"fal": ["storyboard/fal-brand-new"]})
+    assert grown["fal"]["storyboard/fal-brand-new"] == 1079
+    assert route_table.append_problems(grown, base) == []
+    grown["fal"]["storyboard/fal-brand-new"] -= 1
+    assert route_table.append_problems(grown, base)
 
 
 A, B = "storyboard/fal-h3-max-recast--768p5s", "storyboard/fal-h3-max-recast--768p14s"
+FAL = TABLE["fal"]
+NEXT_FAL = TABLE["next"]["fal"]
 
 
-def _swap(d):
-    d["fal"][A], d["fal"][B] = d["fal"][B], d["fal"][A]
+@pytest.mark.parametrize(("updates", "drop"), [
+    ({}, None),
+    ({A: FAL[B], B: FAL[A]}, None),
+    ({B: FAL[A]}, None),
+    ({"storyboard/fal-flux-dev": NEXT_FAL}, None),
+    ({"storyboard/fal-brand-new": NEXT_FAL - 1}, max(FAL, key=FAL.__getitem__)),
+], ids=["unchanged", "swap", "duplicate", "changed", "retired-then-new"])
+def test_check_fails_on_a_hand_edit_that_moves_a_given_number(tmp_path, monkeypatch, updates, drop):
+    path = tmp_path / "routes.json"
+    data = route_table.load()
+    if drop:
+        del data["fal"][drop]
+    data["fal"].update(updates)
+    data["next"]["fal"] = max(NEXT_FAL, max(data["fal"].values()) + 1)
+    path.write_text(route_table.render(data))
+    monkeypatch.setattr(route_table, "TABLE", path)
+    assert route_table.main(["--check"]) == (1 if updates else 0)
 
 
-def _duplicate(d):
-    d["fal"][B] = d["fal"][A]
-
-
-def _changed(d):
-    d["fal"]["storyboard/fal-flux-dev"] = 900
-    d["next"]["fal"] = 901
-
-
-def _retired_then_new(d):
-    top = max(d["fal"], key=d["fal"].get)
-    del d["fal"][top]
-    d["next"]["fal"] = max(d["fal"].values()) + 1
-    d["fal"]["storyboard/fal-brand-new"] = d["next"]["fal"]
-    d["next"]["fal"] += 1
-
-
-@pytest.mark.parametrize("change", [lambda d: None, _swap, _duplicate, _changed, _retired_then_new],
-                         ids=["unchanged", "swap", "duplicate", "changed", "retired-then-new"])
-def test_check_fails_on_a_hand_edit_that_moves_a_given_number(tmp_path, monkeypatch, change):
-    assert _edit(tmp_path, monkeypatch, change) == (0 if change.__name__ == "<lambda>" else 1)
+@pytest.mark.parametrize("base", ["", ":0", "HEAD^{tree}", "nonexistent-route-ledger-revision"])
+def test_check_requires_a_base_commit(base):
+    assert route_table.main(["--check", "--base", base]) == 1
 
 
 def test_load_and_routes_for_refuse_duplicates(tmp_path):

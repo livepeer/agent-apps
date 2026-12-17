@@ -1,5 +1,5 @@
 {
- "_what": "routes.json maps each kind (fal, tools, daydream, daydream-livepeer) to {app name: N}, served at /apps/oN, and keeps in `next` the lowest number not yet given per kind (a high-water mark: no number below it is ever given again). It was seeded with agent-apps origin/main 6e8f523's numbers (main-6e8f523.json). A number is never changed or reused: an app that is no longer in a catalog keeps its entry, unused; a new app gets `next`. pinned.json is the committed record of every number already given (append only): --check fails if routes.json drops, changes or swaps one of them, gives a number twice, or lowers `next`. runtime-app/prepare.py reads it and fails on an app without a number.",
+ "_what": "Every /apps/oN assignment by kind, including retired apps. Append new apps at next. Never change an assignment or reuse a number.",
  "next": {
   "fal": 1078,
   "tools": 18,

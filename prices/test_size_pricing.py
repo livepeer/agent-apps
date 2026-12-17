@@ -16,6 +16,8 @@ import pytest
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+import build_rates as br  # noqa: E402
+import caps  # noqa: E402
 import size_variants as sv  # noqa: E402
 
 MODELS = json.loads((HERE.parent / "fal-app" / "models.json").read_text())["models"]
@@ -205,7 +207,7 @@ def test_no_job_skips_its_cheapest_covering_app_because_it_is_a_phase1_name():
     (veo-i2v 4k 4 s at $2.40 once skipped the 1080p-only `--6s` for `--4k6s` at $3.60: ~$73 per 30 days)."""
     import phase1_payloads
 
-    rates = json.loads((HERE / "rates.json").read_text())["models"]
+    rates = br.load_rates()["models"]
     checked = 0
     for cap, e in SIZED.items():
         size = e["size"]
@@ -232,8 +234,8 @@ def test_every_base_price_is_mains():
     where LPA-819 v5 changed it: a catalogue price that is a cost rounded down is rounded up to the micro-dollar, and
     an offered model's base is its cheapest placed rung (inputs/rungs-v5.json, 30 days of jobs), or for a model with
     no traffic its default request when main's price does not cover that."""
-    main = json.loads((HERE / "inputs" / "catalogue-prices.json").read_text())["prices"]
-    rates = json.loads((HERE / "rates.json").read_text())["models"]
+    main = caps.load()[1]["prices"]
+    rates = br.load_rates()["models"]
     for cap, e in MODELS.items():
         if cap not in main:
             continue

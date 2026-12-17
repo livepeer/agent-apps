@@ -15,21 +15,12 @@ sys.path.insert(0, str(HERE))
 import check_quotes as cq  # noqa: E402
 import size_variants as sv  # noqa: E402
 
-SAMPLE = json.loads((HERE / "inputs" / "scorecard-sample.json").read_text())
+SAMPLE = cq.generate_sample()
 TABLES = cq.load_tables()
 
 
 def _rows(out: str) -> list[dict]:
     return [json.loads(line) for line in out.splitlines() if line.startswith("{")]
-
-
-def test_offline_prints_every_item_and_passes_on_the_committed_sample():
-    out = io.StringIO()
-    assert cq.main(["--offline", "--sample", str(HERE / "inputs" / "scorecard-sample.json")]) == 0
-    assert cq.run(SAMPLE, TABLES, None, out=out) == 0
-    rows = _rows(out.getvalue())
-    assert len(rows) == len(SAMPLE["items"]) and all(r["result"] == "ok" for r in rows)
-    assert "offline: %d items, 0 failed" % len(rows) in out.getvalue()
 
 
 def test_the_sample_covers_the_scorecard_set():
@@ -171,8 +162,16 @@ def test_a_stale_sample_fails_offline():
     assert cq.run(stale, TABLES, None, out=io.StringIO()) == 1
 
 
-def test_the_committed_sample_is_what_the_table_generates():
-    assert cq.main(["--generate-sample", "--check"]) == 0, "run prices/check_quotes.py --generate-sample"
+def test_exported_sample_can_be_checked_and_used_offline(tmp_path):
+    sample = tmp_path / "scorecard.json"
+    export = ["--generate-sample", "--sample", str(sample)]
+    assert cq.main(export) == 0
+    assert json.loads(sample.read_text()) == SAMPLE
+    assert cq.main([*export, "--check"]) == 0
+    assert cq.main(["--offline", "--sample", str(sample)]) == 0
+    sample.write_text(json.dumps({"items": [{**SAMPLE["items"][0], "expect": "unoffered"}]}))
+    assert cq.main(["--offline", "--sample", str(sample)]) == 1
+    assert cq.main([*export, "--check"]) == 1
 
 
 def test_the_generated_sample_covers_every_model_tier_and_rung():
@@ -344,7 +343,7 @@ def test_the_agent_sample_has_30_items_that_check_offline_cleanly():
 
 # --- charge_usd and app (the app the route picks under the stack's SIZE_VARIANTS) -------------------------------
 
-PROD_LIST = HERE / "inputs" / "prod-size-variants.txt"  # agent-fleet:sizeVariants of simple-infra Pulumi.prod.yaml
+PARTIAL_LIST = HERE / "testdata" / "partial-size-variants.txt"
 
 
 def _quote(cap, params, tables=TABLES):
@@ -411,7 +410,7 @@ def test_a_rung_below_the_base_app_wins_over_the_base_app():
 
 def test_a_model_outside_size_variants_charges_the_base_app():
     params = {"prompt": "p", "resolution": "2K", "duration": 5}
-    tables = cq.load_tables(size_variants=cq.parse_size_variants("veo-t2v"))
+    tables = cq.load_tables(size_variants=cq.parse_size_variants(f"@{PARTIAL_LIST}"))
     got = _quote("minimax-h3-t2v", params, tables)
     assert _fields(got) == ("storyboard/fal-minimax-h3-t2v", 0.36)  # not sized here: the base app, the base price
     assert got["cost_usd"] == pytest.approx(0.65)  # fal's cost does not depend on the stack's list
@@ -432,17 +431,14 @@ def test_a_tool_charges_its_own_name_and_the_live_row_may_differ():
     assert cq.compare(item, got, wrong, strict_listed=False, fal=TABLES["fal"])[0]
 
 
-def test_parse_size_variants(tmp_path):
+def test_parse_size_variants():
     assert cq.parse_size_variants(None) is True and cq.parse_size_variants("all") is True
     assert cq.parse_size_variants("a, b") == {"a", "b"}
-    listing = tmp_path / "list.txt"
-    listing.write_text("a\nb\n")
-    assert cq.parse_size_variants(f"@{listing}") == {"a", "b"}
-    assert len(cq.parse_size_variants(f"@{PROD_LIST}")) == 18
+    assert cq.parse_size_variants(f"@{PARTIAL_LIST}") == {"veo-t2v", "flux-dev"}
 
 
-@pytest.mark.parametrize("selection", ["all", f"@{PROD_LIST}"])
-def test_offline_passes_on_every_item_under_all_and_the_prod_list(selection):
+@pytest.mark.parametrize("selection", ["all", f"@{PARTIAL_LIST}"])
+def test_offline_passes_under_full_and_partial_rollout(selection):
     out = io.StringIO()
     tables = cq.load_tables(size_variants=cq.parse_size_variants(selection))
     assert cq.run(SAMPLE, tables, None, out=out) == 0, out.getvalue()

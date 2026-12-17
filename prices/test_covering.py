@@ -25,7 +25,7 @@ import build_rates as br  # noqa: E402
 import size_variants as sv  # noqa: E402
 
 MODELS = json.loads((HERE.parent / "fal-app" / "models.json").read_text())["models"]
-RATES = json.loads((HERE / "rates.json").read_text())
+RATES = br.load_rates()
 SDK = json.loads((HERE / "size_variants.json").read_text())["models"]
 SIZES = json.loads((HERE / "size_variants.json").read_text())
 ACTIVE = {c: e for c, e in MODELS.items() if e.get("capacity") != 0}

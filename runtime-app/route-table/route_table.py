@@ -2,15 +2,10 @@
 """Stable /apps/oN routes for the managed apps (LPA-850 owner decision 2026-12-15).
 
     python runtime-app/route-table/route_table.py          # append a number for every new app
-    python runtime-app/route-table/route_table.py --check  # exit 1 if routes.json is stale or breaks a pin
+    python runtime-app/route-table/route_table.py --check  # check app coverage and preserve existing numbers
 
-routes.json maps each kind (fal, tools, daydream, daydream-livepeer) to {app name: N}, served at /apps/oN, and
-keeps in `next` the lowest number not yet given per kind (a high-water mark: no number below it is ever given
-again). It was seeded with agent-apps origin/main 6e8f523's numbers (main-6e8f523.json). A number is never changed
-or reused: an app that is no longer in a catalog keeps its entry, unused; a new app gets `next`. pinned.json is the
-committed record of every number already given (append only): --check fails if routes.json drops, changes or swaps
-one of them, gives a number twice, or lowers `next`. runtime-app/prepare.py reads it and fails on an app without a
-number.
+routes.json keeps every assigned route, including retired apps. New apps get the next number for
+their kind. Use --base REV to check against a different Git revision (the default is HEAD).
 """
 
 from __future__ import annotations
@@ -18,13 +13,13 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
 RUNTIME = HERE.parent
 REPO = RUNTIME.parent
 TABLE = HERE / "routes.json"
-PINNED = HERE / "pinned.json"
 sys.path.insert(0, str(RUNTIME))
 
 from generate import DAYDREAM_PRICES, load_catalog_files  # noqa: E402
@@ -58,18 +53,21 @@ def _check_unique(kind: str, routes: dict) -> None:
 
 
 def load(path: Path = TABLE) -> dict:
-    """{kind: {name: N}, "next": {kind: N}}. Raises on a name or a number given twice, or a number at or above
-    `next` (a file without `next`, main's, starts it after its highest number)."""
-    data = json.loads(path.read_text(), object_pairs_hook=_no_duplicate_keys)
+    return parse(path.read_text())
+
+
+def parse(text: str) -> dict:
+    data = json.loads(text, object_pairs_hook=_no_duplicate_keys)
     table = {kind: dict(data.get(kind) or {}) for kind in KINDS}
     nxt = data.get("next") or {}
     table["next"] = {}
     for kind in KINDS:
         _check_unique(kind, table[kind])
         top = max(table[kind].values(), default=-1) + 1
-        table["next"][kind] = nxt.get(kind, top)
-        if table["next"][kind] < top:
-            raise ValueError(f"{kind} next {table['next'][kind]} is not above every number given (o{top - 1})")
+        number = nxt.get(kind)
+        if type(number) is not int or number < top:
+            raise ValueError(f"{kind} next {number!r} must be an integer at or above {top}")
+        table["next"][kind] = number
     return table
 
 
@@ -89,15 +87,19 @@ def assign(table: dict, names: dict) -> dict:
     return out
 
 
-def pin_problems(table: dict, pinned: dict) -> list[str]:
-    """Where `table` breaks a number already given (pinned.json): dropped, changed, or `next` lowered."""
+def append_problems(table: dict, base: dict) -> list[str]:
+    """Check existing assignments and the high-water mark for each kind."""
     out = []
     for kind in KINDS:
-        for name, number in pinned[kind].items():
+        limit = base["next"][kind]
+        for name, number in base[kind].items():
             if table[kind].get(name) != number:
                 out.append(f"{kind} {name!r} is pinned to o{number}, routes.json has {table[kind].get(name)!r}")
-        if table["next"][kind] < pinned["next"][kind]:
-            out.append(f"{kind} next {table['next'][kind]} is below the pinned {pinned['next'][kind]}")
+        for name, number in table[kind].items():
+            if name not in base[kind] and number < limit:
+                out.append(f"{kind} {name!r} takes o{number} below the base next {limit}")
+        if table["next"][kind] < limit:
+            out.append(f"{kind} next {table['next'][kind]} is below the base next {limit}")
     return out
 
 
@@ -114,52 +116,40 @@ def routes_for(table: dict, kind: str, names: list) -> list[dict]:
     return [{"name": n, "path": f"/apps/o{routes[n]}"} for n in sorted(names, key=routes.__getitem__)]
 
 
-PINNED_WHAT = ("Every /apps/oN number ever given, per kind, and the high-water `next` (append only; LPA-850). "
-               "route_table.py --check fails if routes.json drops, changes or swaps one of these, or lowers next. "
-               "Only route_table.py --pin writes it, after a new app got its number.")
-
-
-def render(table: dict, what: str | None = None) -> str:
+def render(table: dict) -> str:
     body = {kind: dict(sorted(table[kind].items(), key=lambda kv: kv[1])) for kind in KINDS}
     nxt = {kind: table["next"][kind] for kind in KINDS}
-    what = what or __doc__.split("\n\n")[2].replace("\n", " ").strip()
-    return json.dumps({"_what": what, "next": nxt, **body},
-                      indent=1) + "\n"
+    what = ("Every /apps/oN assignment by kind, including retired apps. "
+            "Append new apps at next. Never change an assignment or reuse a number.")
+    return json.dumps({"_what": what, "next": nxt, **body}, indent=1) + "\n"
 
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true")
-    parser.add_argument("--pin", action="store_true", help="also record the new numbers in pinned.json")
+    parser.add_argument("--base", default="HEAD", help="Git revision whose routes.json protects assigned numbers")
     args = parser.parse_args(argv)
     try:
-        seed = load(TABLE if TABLE.exists() else HERE / "main-6e8f523.json")
-        pinned = load(PINNED) if PINNED.exists() else load(HERE / "main-6e8f523.json")
-    except ValueError as exc:
+        current = TABLE.read_text()
+        seed = parse(current)
+        base = subprocess.check_output(
+            ["git", "-C", str(REPO), "cat-file", "blob",
+             f"{args.base}^{{commit}}:runtime-app/route-table/routes.json"], text=True,
+        )
+        problems = append_problems(seed, parse(base))
+    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         print(f"route table: {exc}", file=sys.stderr)
         return 1
-    if problems := pin_problems(seed, pinned):
-        print("routes.json breaks a number already given:\n  " + "\n  ".join(problems[:10]), file=sys.stderr)
+    if problems:
+        print("routes.json breaks the append-only ledger:\n  " + "\n  ".join(problems[:10]), file=sys.stderr)
         return 1
-    table = assign(seed, catalog_names())
-    want = render(table)
-    current = TABLE.read_text() if TABLE.exists() else ""
-    pinned_want = render({kind: {**pinned[kind], **table[kind]} for kind in KINDS} | {"next": table["next"]},
-                         PINNED_WHAT)
-    if args.check:
-        if current != want:
-            print("routes.json is missing an app or differs; run runtime-app/route-table/route_table.py",
-                  file=sys.stderr)
-            return 1
-        if not PINNED.exists() or PINNED.read_text() != pinned_want:
-            print("pinned.json does not record every number in routes.json; run route_table.py --pin",
-                  file=sys.stderr)
-            return 1
+    want = render(assign(seed, catalog_names()))
+    if current == want:
         return 0
-    if current != want:
-        TABLE.write_text(want)
-    if args.pin:
-        PINNED.write_text(pinned_want)
+    if args.check:
+        print("routes.json is missing an app or differs; run runtime-app/route-table/route_table.py", file=sys.stderr)
+        return 1
+    TABLE.write_text(want)
     return 0
 
 

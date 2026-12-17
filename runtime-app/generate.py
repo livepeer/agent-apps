@@ -66,7 +66,7 @@ def load_catalog_files(models_path, tools_path):
     fal_models = {}
     for name, model in sorted(models.items()):
         # A definition needs a price for every app: a zero-capacity model, or one the catalogue does not price
-        # (prices/inputs/catalogue-prices.json `unpriced`; the fleet runs those off-chain at $0), is left out.
+        # (caps.json marks them `unpriced`; the fleet runs those off-chain at $0), is left out.
         if model.get("capacity") == 0 or not model.get("price"):
             continue
         app = f"storyboard/fal-{name}"

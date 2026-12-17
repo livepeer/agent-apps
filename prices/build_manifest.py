@@ -7,7 +7,7 @@
 simple-infra's agent-fleet/agent-apps.lock.json pins one agent-apps commit and these hashes. sdk-service is built
 with the cost function, its table and the schemas of that commit, and the Pulumi program reads the app and tool
 lists from it; each file is checked against its hash, so a mismatch fails the build instead of starting stale.
-Run it after build_rates.py, sync_prices.py and build_schemas.py.
+Run it after sync_prices.py and build_schemas.py.
 """
 
 from __future__ import annotations

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Place each fal model's apps from 30 days of real jobs (LPA-819 plan v5, design item 7); write inputs/rungs-v5.json.
 
-    python prices/place_rungs.py --traffic <30-day histogram.json> --existing <main's rates.json> [--check]
+    python prices/place_rungs.py --traffic <30-day histogram.json> --existing <release-rates.json> [--check]
 
 The histogram is NOT committed: it is a list of {cap, args (size arguments only), cost (fal's cost), n}. Only the
 result is: inputs/rungs-v5.json, which build_rates.py reads and checks against the cost function. `--existing` is
-the rates.json of the agent-apps release hosts run today (git show 47b133b:prices/rates.json), whose variant names
-are kept where a rung keeps the same job.
+the rate table of the release hosts run today. Export it with build_rates.py --output in the release checkout,
+or use git show <release>:prices/rates.json for a release that tracked the file.
 
 Placement (plan v5, then the host-pay rule, owner 2026-12-16):
   - each model's base app keeps its price in this file (base prices do not move); a new model starts at main's
@@ -25,7 +25,7 @@ Placement (plan v5, then the host-pay rule, owner 2026-12-16):
 Names: a variant keeps its existing name (or its phase-1 name, inputs/phase1-variants.json) when the rung keeps the
 same job. A new rung is named by its job (tier, size,
 unit: `1080p5s`, `5000c`), which can only ever mean that job; a rung with no such name is named by its price and never
-takes a name already given for this model (runtime-app/route-table/pinned.json). So a dropped name is never reused for
+takes a name already given for this model (runtime-app/route-table/routes.json). So a dropped name is never reused for
 another size.
 """
 
@@ -45,7 +45,7 @@ sys.path.insert(0, str(HERE))
 import build_rates as br  # noqa: E402
 import size_variants as sv  # noqa: E402
 
-PINNED = HERE.parent / "runtime-app" / "route-table" / "pinned.json"
+ROUTES = HERE.parent / "runtime-app" / "route-table" / "routes.json"
 
 
 def _size_args(rec: dict, args: dict) -> dict:
@@ -385,11 +385,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     sv.CLOCK = sv.LIST_CLOCK  # rungs are placed at the list rates (fal's dated offers end; LPA-819 fal-billing eval)
     load = lambda p: json.loads(pathlib.Path(p).read_text())  # noqa: E731
-    models = load(br.MODELS)
-    recs, _, _ = br.records(models, load(br.CATALOGUE), load(br.AGENT), br.load_schema(), load(br.PHASE1))
+    models, catalogue, agent, schema, phase1 = br.load_inputs()
+    recs, _, _ = br.records(models, catalogue, agent, schema, phase1)
     traffic = load(args.traffic)
-    placed, stats = place(models, recs, traffic, load(args.existing)["models"], load(PINNED)["fal"],
-                          {**load(br.PHASE1)["models"], "_rules": load(br.PHASE1)["rules"]},
+    placed, stats = place(models, recs, traffic, load(args.existing)["models"], load(ROUTES)["fal"],
+                          {**phase1["models"], "_rules": phase1["rules"]},
                           load(br.RUNGS)["models"] if br.RUNGS.exists() else {})
     jobs = sum(r["n"] for r in traffic)
     fal = sum(r["n"] * (r["cost"] or 0) for r in traffic)
