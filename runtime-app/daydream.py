@@ -627,7 +627,7 @@ def add_daydream_app(app, route, options, api_key):
         return native_response(reply, job.backend)
 
     async def heartbeat(request):
-        job = await sessions.lookup(request, route, admit=False)
+        job = await sessions.lookup(request, route)
         sessions.renew(job)
         return web.Response(status=204)
 

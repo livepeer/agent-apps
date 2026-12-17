@@ -120,12 +120,12 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
                     web.json_response(audio), web.json_response(video),
                     web.json_response({"plan_id": "provider-plan", "planned": True}), song, song,
                 ], kind=kind)
+                heartbeat = await self.call("POST", "heartbeat")
+                self.assertEqual(heartbeat.status, 204 if kind == "daydream" else 200)
                 response = await self.post("v1/uploads", {"type": "audio/wav", "bytes": 128})
                 upload = await response.json()
                 self.assertEqual(upload["upload_url"], audio["upload_url"])
                 self.assertEqual(upload["audio"], {"key": audio["key"]})
-                heartbeat = await self.call("POST", "heartbeat")
-                self.assertEqual(heartbeat.status, 204 if kind == "daydream" else 200)
                 response = await self.post("v1/uploads", {"type": "video/mp4", "bytes": 2048}, sid="two")
                 video_key = (await response.json())["video"]
                 for sid, key in (("two", audio["key"]), ("one", "unregistered"), ("two", video_key["key"])):
