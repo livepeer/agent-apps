@@ -87,6 +87,29 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.status, status)
         return response
 
+    async def test_preparation_limits_are_per_reservation(self):
+        async def prepare(request):
+            if request.path == "/v1/plan":
+                return web.json_response({"plan_id": "provider-plan"})
+            return web.json_response({
+                "key": "provider-upload", "upload_url": "https://example.invalid/audio", "expires_in": 90,
+            })
+
+        for kind in ("daydream", "daydream-livepeer"):
+            with self.subTest(kind=kind):
+                await self.start([prepare], kind=kind)
+                for endpoint, payload, limit in (
+                    ("v1/plan", {"prompt": "strings"}, 4),
+                    ("v1/uploads", {"type": "audio/wav", "bytes": 128}, 10),
+                ):
+                    for _ in range(limit):
+                        await self.post(endpoint, payload)
+                    calls = len(self.calls)
+                    await self.post(endpoint, payload, status=429)
+                    self.assertEqual(len(self.calls), calls)
+                    await self.post(endpoint, payload, sid="two")
+                    self.assertEqual(len(self.calls), calls + 1)
+
     async def test_plan_and_upload_handles_are_reservation_scoped(self):
         for kind, submit in (("daydream", "v1/songs"), ("daydream-livepeer", "generate")):
             with self.subTest(kind=kind):
