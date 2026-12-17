@@ -9,7 +9,7 @@ COPY live-runner /src/live-runner
 COPY tool-sdk /src/tool-sdk
 COPY tool-adapter /src/tool-adapter
 COPY tool-ffmpeg /src/tool-ffmpeg
-RUN pip install --no-cache-dir /src/live-runner /src/tool-sdk /src/tool-adapter /src/tool-ffmpeg 'fal-client>=1.0.3,<2' 'Pillow>=10' && pip freeze > /app/python-packages.txt
+RUN pip install --no-cache-dir /src/live-runner /src/tool-sdk /src/tool-adapter /src/tool-ffmpeg 'fal-client>=1.0.3,<2' 'Pillow>=10' 'jsonschema>=4.18,<5' && pip freeze > /app/python-packages.txt
 COPY *.py *.json /app/
 USER 10001:10001
 EXPOSE 8080
