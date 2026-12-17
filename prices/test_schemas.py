@@ -339,8 +339,8 @@ def test_unit_kind_is_the_unit_quote_bills_in():
             assert SCHEMAS[cap]["unit_kind"] == "call", cap
         else:
             assert SCHEMAS[cap]["unit_kind"] == row["cost"]["unit"], cap
-    assert listed >= 5  # seed-audio, gemini-text, wan-vace-outpaint, ...
-    for cap in ("seed-audio", "gemini-text", "wan-vace-outpaint"):
+    assert listed >= 5
+    for cap in ("seed-audio", "gemini-text-openrouter", "wan-vace-outpaint"):
         assert SCHEMAS[cap]["unit_kind"] == "call"
 
 

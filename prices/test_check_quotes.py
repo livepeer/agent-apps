@@ -43,7 +43,7 @@ def test_the_sample_covers_the_scorecard_set():
     assert len(negatives) == 5  # tiers fal offers and the table does not rate
     not_offered = {i["capability"] for i in SAMPLE["items"]
                    if i.get("expect") == "unoffered" and i.get("note", "").startswith("not offered")}
-    assert not_offered == {c for c, e in TABLES["sized"].items() if e.get("offered") is False}
+    assert not_offered == {c for c, e in TABLES["sized"].items() if e.get("offered") is False} - TABLES["retired"].keys()
     assert len(SAMPLE["items"]) > 300  # generated from the whole table
     custom = [i for i in SAMPLE["items"] if isinstance(i["params"].get("image_size"), dict)
               and TABLES["sized"][i["capability"]]["size"]["rule"]["kind"] != "megapixels"]  # a tier's custom size
@@ -152,10 +152,17 @@ def test_a_listed_price_difference_warns_unless_strict():
 
 
 def test_a_retired_cap_is_quoted_as_retired_with_its_replacement():
-    for cap, replacement in (("tripo-mv3d", "meshy-v7-mv3d"), ("flux-vto", "fashn-tryon")):
+    for cap, replacement in (("tripo-mv3d", "meshy-v7-mv3d"), ("flux-vto", "fashn-tryon"),
+                             ("gemini-text", "gemini-text-openrouter")):
         got = cq.local_quote({"capability": cap, "params": {}}, TABLES)
         assert got == {"capability": cap, "offered": False, "reason": "retired", "replacement": replacement}
         assert not TABLES["retired"] or TABLES["retired"][cap] == replacement
+
+
+def test_the_legacy_gemini_quote_stays_refused_without_retirement_metadata():
+    legacy = {**TABLES, "retired": {}}
+    quote = cq.local_quote({"capability": "gemini-text"}, legacy)
+    assert not quote["offered"] and quote["reason"] == "not_offered"
 
 
 def test_a_retired_cap_is_found_by_its_stripped_name_and_omits_a_missing_replacement():

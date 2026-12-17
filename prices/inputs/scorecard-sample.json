@@ -1370,12 +1370,6 @@
    "note": "laddered, the top of rung gemini-38-flash-tts--5000c"
   },
   {
-   "capability": "gemini-text",
-   "params": {},
-   "note": "not offered: cost unknown before the job runs (no provable size)",
-   "expect": "unoffered"
-  },
-  {
    "capability": "gemini-text-openrouter",
    "params": {},
    "note": "not offered: cost unknown before the job runs (no provable size)",

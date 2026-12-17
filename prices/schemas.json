@@ -3506,7 +3506,8 @@
   "gemini-text": {
    "modality": "text",
    "output_kind": "text",
-   "status": "active",
+   "replacement": "gemini-text-openrouter",
+   "status": "retired",
    "unit_kind": "call"
   },
   "gemini-text-openrouter": {

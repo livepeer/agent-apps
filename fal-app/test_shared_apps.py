@@ -81,7 +81,7 @@ def test_the_catalog_lists_29_shared_apps_open_to_every_offered_model():
     assert SHARED["capability_field"] == fal_app.SHARED_FIELD == "capability"
     assert len(SHARED["apps"]) == 29 and SHARED["apps"][0] == {"name": "falpay-c2", "price": 0.02}
     assert SHARED["apps"][-1] == {"name": "falpay-c1500", "price": 15.0}
-    assert VEO in SHARED["models"] and "gemini-text" not in SHARED["models"]  # not offered: no shared app runs it
+    assert VEO in SHARED["models"] and "gemini-text-openrouter" not in SHARED["models"]  # not offered: no shared app runs it
 
 
 def test_with_shared_adds_the_apps_only_for_models_this_host_has():
@@ -93,8 +93,8 @@ def test_with_shared_adds_the_apps_only_for_models_this_host_has():
     assert set(meta["shared_models"]) == {VEO, BRIA}
     assert meta["capacity"] == max(MODELS[VEO]["capacity"], MODELS[BRIA]["capacity"])
     # A host whose catalog has none of the listed models (or no shared block) registers no shared app.
-    assert not any(m.get("shared_tier") for m in fal_app.with_shared({"gemini-text": MODELS["gemini-text"]},
-                                                                      SHARED).values())
+    blocked = {"gemini-text-openrouter": MODELS["gemini-text-openrouter"]}
+    assert not any(m.get("shared_tier") for m in fal_app.with_shared(blocked, SHARED).values())
     assert fal_app.with_shared({VEO: MODELS[VEO]}, {}) == {VEO: MODELS[VEO]}
 
 
@@ -145,9 +145,9 @@ async def test_a_job_above_the_shared_price_is_refused_before_fal(provider):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("capability", [None, "", "no-such-model", "gemini-text", "kling-o3-t2v"])
+@pytest.mark.parametrize("capability", [None, "", "no-such-model", "gemini-text-openrouter", "kling-o3-t2v"])
 async def test_a_model_this_host_does_not_offer_is_refused_before_fal(provider, capability):
-    """Missing, unknown, not offered by the release (gemini-text), or offered but not on this host (kling-o3-t2v is
+    """Missing, unknown, not offered by the release (gemini-text-openrouter), or offered but not on this host (kling-o3-t2v is
     not in this catalog): refused, nothing reaches fal."""
     client, _ = await _client(_catalog(VEO), {"s": "storyboard/falpay-c121"})
     try:

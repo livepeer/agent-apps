@@ -351,18 +351,9 @@ def test_gpt_image_edit_is_catalogued_with_its_list_input_shape():
 
 
 def test_build_input_applies_extra_args_last_so_they_win():
-    """extra_args carry the capability's IDENTITY, not caller-tunable options.
-
-    gemini-text is fal-ai/any-llm pinned to google/gemini-2.5-flash. If a
-    caller's payload could override `model`, the request would bill a different
-    model than the capability advertises — so extra_args are applied last.
-    """
     catalog = fal_app._load_models(fal_app._MODELS_DEFAULT)
-    for name, model in (("gemini-text", "google/gemini-2.5-flash"),
-                        ("gemini-text-openrouter", "google/gemini-3.8-flash")):
-        out = fal_app.build_input({"prompt": "hi", "model": "someone-elses-model"}, catalog[name])
-        assert out["model"] == model
-        assert out["prompt"] == "hi"
+    out = fal_app.build_input({"prompt": "hi", "model": "someone-elses-model"}, catalog["gemini-text-openrouter"])
+    assert out == {"prompt": "hi", "model": "google/gemini-3.8-flash"}
 
 
 def test_openrouter_returns_text_and_normalized_token_usage():
@@ -382,19 +373,13 @@ def test_build_input_without_extra_args_is_unchanged():
 
 
 def test_gemini_capabilities_are_catalogued_via_fal():
-    """gemini-image and gemini-text were the last two capabilities the retired transport served
-    that the LR catalog had no route for. Both are reachable through fal, so
-    they need no separate runner and no Google credential — which matters
-    because both project Gemini keys are quota-exhausted free-tier keys."""
     app = fal_app
     cat = app._load_models(str(app._MODELS_DEFAULT))
 
     # LPA-855 M4: gemini-image (Nano Banana 1) is retired for nano-banana: capacity 0, so it is not served.
     assert "gemini-image" not in cat and cat.get("nano-banana")
 
-    txt = cat.get("gemini-text")
-    assert txt and txt["model_id"] == "fal-ai/any-llm"
-    assert txt["extra_args"]["model"] == "google/gemini-2.5-flash"
+    assert "gemini-text" not in cat
 
     assert cat["gemini-text-openrouter"]["model_id"] == "openrouter/router"
 

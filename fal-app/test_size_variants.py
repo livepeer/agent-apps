@@ -123,7 +123,7 @@ def test_the_top_variant_runs_a_job_of_unknown_size_or_above_every_price(caplog)
 
 def test_an_exception_model_keeps_its_base_app_only_and_never_refuses():
     meta = fal_app.with_variants(MODELS)
-    for cap in ("nemotron-omni-audio", "gemini-text", "wizper"):
+    for cap in ("nemotron-omni-audio", "gemini-text-openrouter", "wizper"):
         assert meta[cap] == MODELS[cap] and not meta[cap].get("sized"), cap
         assert not [n for n in meta if n.startswith(f"{cap}--")], cap
         assert fal_app.size_refusal(meta[cap], {"model_id": "m", "prompt": "p"}) is None
@@ -413,6 +413,6 @@ def test_a_fal_host_registers_at_most_the_build_limit_of_apps():
     assert br.MAX_APPS_PER_HOST == 960 == NODE_MAX_APPS - br.NON_FAL_APPS_ON_ORCHESTRATOR - br.APP_HEADROOM
     variants = fal_app.with_variants(fal_app._load_models(str(HERE / "models.json")), True)
     everything = fal_app.with_shared(variants, fal_app.load_shared(HERE / "models.json"))
-    assert len(everything) == 956 <= br.MAX_APPS_PER_HOST
+    assert len(everything) == 955 <= br.MAX_APPS_PER_HOST
     assert len(everything) == len(variants) + 29 and len(variants) == len(ACTIVE) + sum(
         len(e["size"].get("variants") or []) for c, e in SIZED.items() if c in ACTIVE and not e["size"].get("exception"))

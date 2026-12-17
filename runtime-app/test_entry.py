@@ -14,7 +14,7 @@ from aiohttp.test_utils import TestClient, TestServer
 import entry
 import supervise
 
-FAL_APPS = {"text": "storyboard/fal-gemini-text", "image": "storyboard/fal-flux-schnell"}
+FAL_APPS = {"text": "storyboard/fal-gemini-text-openrouter", "image": "storyboard/fal-flux-schnell"}
 TOOL_APPS = {"probe": "ffprobe-info", "trim": "ffmpeg-trim"}
 
 
@@ -95,7 +95,7 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.status, 410)
 
     async def generate(self, sid, path="text"):
-        model = "fal-ai/any-llm" if path == "text" else "fal-ai/flux/schnell"
+        model = "openrouter/router" if path == "text" else "fal-ai/flux/schnell"
         response = await self.call("POST", "/generate", sid=sid, path=path, json={"model_id": model, "prompt": sid})
         self.assertEqual(response.status, 202, await response.text())
         return self.sessions.jobs[sid]
