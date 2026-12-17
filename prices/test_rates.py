@@ -218,6 +218,15 @@ def test_the_apps_are_the_placed_rungs_and_a_model_not_offered_keeps_its_base_ap
 # under plan v5 the Console allocates from the app's price, so a wide step between placed rungs is never refused.
 
 
+def test_a_fresh_placement_may_omit_withdrawn_models(monkeypatch):
+    monkeypatch.setattr(br, "RETIRED", ("mirelo-sfx--2s",))
+    models = {"models": {"mirelo-sfx": {"capacity": 0}}}
+    br.apply_rungs(models, {}, {"models": {}}, {})
+    models["models"]["mirelo-sfx"]["capacity"] = 1
+    with pytest.raises(SystemExit, match="mirelo-sfx--2s"):
+        br.apply_rungs(models, {}, {"models": {}}, {})
+
+
 def test_a_job_above_the_ceiling_has_no_app():
     """At $15 an app every model keeps fal's own max (no max is lowered to fit one payment); a job above the max is
     refused, and a cost above one payment has no covering app."""

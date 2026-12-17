@@ -1189,14 +1189,14 @@ def apply_rungs(models: dict, recs: dict, rungs: dict, phase1: dict) -> None:
     placed = rungs["models"]
     offered = offered_caps(models, recs)
     names = {sv.variant_name(cap, v["label"]) for cap, row in placed.items() for v in row["variants"]}
-    stale = sorted(set(RETIRED) - names)
+    inactive = {cap for cap, entry in models["models"].items() if entry.get("capacity") == 0}
+    stale = sorted(name for name in set(RETIRED) - names if name.split(sv.VARIANT_SEP, 1)[0] not in inactive)
     if stale:
         raise SystemExit(f"RETIRED names apps rungs-v5.json does not place: {stale}")
     missing = sorted(set(offered) - set(placed))
     if missing:
         raise SystemExit(f"rungs-v5.json places no apps for {missing}; run prices/place_rungs.py")
-    # Keep the historical placement for withdrawn models, but never apply those rungs.
-    inactive = {cap for cap, entry in models["models"].items() if entry.get("capacity") == 0}
+    # Accept historical placements for withdrawn models without applying their rungs.
     extra = sorted(set(placed) - set(offered) - inactive)
     if extra:
         raise SystemExit(f"rungs-v5.json places apps for models that are not offered and priced: {extra}")
