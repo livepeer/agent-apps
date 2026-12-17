@@ -492,3 +492,26 @@ def test_quote_tier_maps_to_the_rates_key_case():
     assert cq.quote_tier(size, {"resolution": "768p"}) == "768P"
     assert cq.quote_tier(size, {"resolution": " 1080p "}) == "1080P"
     assert cq.quote_tier(size, {"resolution": "480p"}) == "480p"
+
+
+@pytest.mark.parametrize("cap,params,measured,chained", [
+    ("ltx-q-a2v", {"prompt": "p"}, None, "audio_url"),
+    ("veed-lipsync-v2", {"prompt": "p", "video_url": "https://x/v.mp4"}, {"video_url": 3.0}, "audio_url"),
+    ("lipsync", {"prompt": "p", "video_url": "https://x/v.mp4", "sync_mode": "loop"}, {"video_url": 3.0}, "audio_url"),
+    ("sonilo-v2m", {"prompt": "p", "duration": 5}, None, "video_url"),
+])
+def test_a_partly_chained_item_is_planned_at_its_bound_not_at_the_cost_read_from_the_rest(cap, params, measured,
+                                                                                          chained):
+    """Review of simple-infra#1678 (finding 1/2): an input left out while the rule still reads a size from the other
+    params is planned at its bound (same predicate as sdk-service): never below the job with that input at max."""
+    item = {"capability": cap, "params": params, **({"measured": measured} if measured else {})}
+    q = cq.local_quote(item, TABLES)
+    assert q["offered"] and (q["how"], q["plan_estimate"]) == ("bound", True), q
+    entry = TABLES["sized"][cap]
+    real = {**sv.fal_arguments({k: entry.get(k) for k in cq.CATALOG_ARGS}, params), chained: "https://x/real"}
+    args = sv.inject_defaults(entry["size"], real)
+    limit = sv.tier_limit(entry["size"], args)
+    for frac in (0.25, 0.5, 1.0):
+        lengths = {**(measured or {}), chained: limit * frac}
+        cost, _, why = sv.request_cost(entry["size"], args, lengths, limits=False)
+        assert why is None and cost <= q["cost_usd"] + 1e-9, (cap, frac, cost, q)

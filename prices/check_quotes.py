@@ -133,11 +133,33 @@ def routed_app(cap: str, entry: dict, cost: float | None, above_max: bool, unkno
 UNMEASURED_INPUT = "unmeasured:chained-input"
 
 
-def _absent_inputs(size: dict, raw: dict) -> list:
-    """The inputs the size rule reads a length from that the request leaves out (a chained step not sent yet)."""
+def _rule_inputs(size: dict) -> list:
+    """The inputs a size rule reads a length from (its `inputs` and `output_follows`), each once."""
     rule = size.get("rule") or {}
-    names = list(rule.get("inputs") or []) + ([rule["output_follows"]] if rule.get("output_follows") else [])
-    return [n for n in dict.fromkeys(names) if raw.get(n) in (None, "", [])]
+    return list(dict.fromkeys(list(rule.get("inputs") or []) + ([rule["output_follows"]] if rule.get("output_follows")
+                                                                else [])))
+
+
+def _plan_bound(size: dict, raw: dict, measured: dict) -> float | None:
+    """The plan-time bound of a job with an input not measured: every rule input that is absent (a chained step not
+    sent yet) or was not measured is read at the longest length we allow, the measured ones as measured, and never
+    below the cost of the largest quantity we allow. None when no rule input is missing or the bound cannot be
+    priced. Same predicate as sdk-service `_plan_bound` (simple-infra#1678)."""
+    names = _rule_inputs(size)
+    missing = [n for n in names if n not in (measured or {})]
+    if not missing:
+        return None
+    absent = [n for n in missing if raw.get(n) in (None, "", [])]
+    filled = {**raw, **dict.fromkeys(absent, UNMEASURED_INPUT)}
+    args = sv.inject_defaults(size, filled)
+    limit = sv.tier_limit(size, args)
+    if limit is None:
+        return None
+    lengths = {**{n: v for n, v in (measured or {}).items() if n in names}, **dict.fromkeys(missing, float(limit))}
+    at_inputs, _, why = sv.request_cost(size, args, lengths, limits=False)
+    at_quantity, _, why_q = sv.request_cost(size, args, quantity=limit, limits=False)
+    costs = [c for c, w in ((at_inputs, why), (at_quantity, why_q)) if w is None and c is not None]
+    return max(costs) if costs else None
 
 
 def local_quote(item: dict, tables: dict) -> dict:
@@ -177,20 +199,24 @@ def local_quote(item: dict, tables: dict) -> dict:
     how = "measured" if measured else "read"
     above_max = False
     unknown = False  # the size cannot be read: dispatch sends the job to the top app
-    absent = _absent_inputs(size, raw) if reason == sv.UNKNOWN and not names else []
-    if reason == sv.UNKNOWN and (absent or (names and len(measured or {}) < len(names))):
-        # An input this script was not given a length for, or one not sent yet (a chained plan step's `$s1`).
-        # sdk-service /quote (simple-infra lpa-819/quote-chained-bound) offers it at its bound for the plan
-        # (plan_estimate): the cost of the largest job we allow, on the cheapest app covering that within the
-        # host-pay rule. Dispatch measures it and refuses it before payment if it still cannot (D3).
-        filled = {**raw, **dict.fromkeys(absent, UNMEASURED_INPUT)} if absent else raw
-        bound = sv.bound_cost(size, sv.inject_defaults(size, filled))
-        if bound is None:
+    unmeasured = reason == sv.UNKNOWN and bool(names) and len(measured or {}) < len(names)
+    over = reason is None and sv.request_cost(size, args, measured)[2] == sv.ABOVE_MAX
+    if reason in (None, sv.UNKNOWN) and not over:
+        # Any rule input this script was not given a length for, or one not sent yet (a chained plan step's `$s1`).
+        # sdk-service /quote (simple-infra#1678, _quote_absent_inputs_at_bound) offers it at its plan bound
+        # (plan_estimate): missing inputs at the longest length allowed, measured ones as measured, never below the
+        # cost read from the rest; on the cheapest app covering that within the host-pay rule. Dispatch measures it
+        # and refuses it before payment if it still cannot (D3).
+        known = cost if reason is None else (sv.bound_cost(size, args) if unmeasured else None)
+        bound = _plan_bound(size, raw, measured or {})
+        if bound is not None or (unmeasured and known is not None):
+            planned = max(bound or 0.0, known or 0.0)
+            app, charge = routed_app(cap, entry, planned, False, False, raw, tables.get("size_variants", True),
+                                     tables.get("shared"))
+            return {"capability": cap, "offered": True, "cost_usd": planned, "charge_usd": charge, "app": app,
+                    "quantity": size.get("max"), "tier": tier, "how": "bound", "plan_estimate": True}
+        if unmeasured:
             return {"capability": cap, "offered": False, "reason": "size_unknown", "why": "input_unmeasured"}
-        app, charge = routed_app(cap, entry, bound, False, False, raw, tables.get("size_variants", True),
-                                 tables.get("shared"))
-        return {"capability": cap, "offered": True, "cost_usd": bound, "charge_usd": charge, "app": app,
-                "quantity": size.get("max"), "tier": tier, "how": "bound", "plan_estimate": True}
     if reason == sv.ABOVE_MAX:  # a measured input longer than the largest allowed job: refused even unlimited
         return {"capability": cap, "offered": False, "reason": "size_above_max"}
     if reason is None:
