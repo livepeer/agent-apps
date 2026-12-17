@@ -104,7 +104,7 @@ def test_new_input_length_variants_are_not_served_on_lcc():
     """fal-app cannot measure an input file, so main's check would refuse every request on these new apps: an LCC
     host does not register or list them (none existed on main). Their route numbers stay reserved."""
     every = {v["name"] for c, e in MODELS.items() for v in sv.variants_of(c, e)}
-    assert len(NEVER_ON_LCC) == 204 and NEVER_ON_LCC <= every
+    assert len(NEVER_ON_LCC) == 192 and NEVER_ON_LCC <= every  # 204, less 12 input-sized rungs retired (LPA-819 d2)
     assert not NEVER_ON_LCC & set(MANAGED)
     assert {n for n in every - set(MANAGED)} == NEVER_ON_LCC
 

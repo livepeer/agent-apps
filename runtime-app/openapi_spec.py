@@ -169,6 +169,10 @@ def fal_spec(models):
     spec["paths"]["/events"] = events_spec()
     offerings = {}
     for name, model in models.items():
+        if model.get("shared"):
+            # A shared price-step app (LPA-819 d2): any listed model at one price; the payload names it.
+            offerings[name] = {"shared": True, "model_from": "capability"}
+            continue
         offering = {
             "model_id": model["model_id"],
             "input_docs": f"https://fal.ai/models/{quote(model['model_id'])}/api",

@@ -155,10 +155,6 @@
         "base_max": 5.0,
         "variants": [
           {
-            "label": "1s",
-            "price": 0.05
-          },
-          {
             "label": "2s",
             "price": 0.1
           },
@@ -263,7 +259,8 @@
           "param": "num_frames",
           "default": 189,
           "fps": 24,
-          "fal_min": 5
+          "fal_min": 5,
+          "round": "ceil"
         },
         "cost": {
           "unit_usd": 0.05
@@ -275,28 +272,12 @@
         "base_max": 10.0,
         "variants": [
           {
-            "label": "c3",
-            "price": 0.029167
-          },
-          {
             "label": "1s",
             "price": 0.05
           },
           {
-            "label": "c8",
-            "price": 0.070834
-          },
-          {
-            "label": "c10",
-            "price": 0.091667
-          },
-          {
             "label": "c12",
             "price": 0.116667
-          },
-          {
-            "label": "c15",
-            "price": 0.147917
           },
           {
             "label": "c19",
@@ -313,10 +294,6 @@
           {
             "label": "c38",
             "price": 0.370834
-          },
-          {
-            "label": "c40r2",
-            "price": 0.397917
           }
         ]
       }
@@ -1621,10 +1598,6 @@
         "base_max": 0.4,
         "variants": [
           {
-            "label": "801c",
-            "price": 0.04005
-          },
-          {
             "label": "1202c",
             "price": 0.0601
           },
@@ -1853,10 +1826,6 @@
         "base_max": 11.0,
         "variants": [
           {
-            "label": "720p1s",
-            "price": 0.03
-          },
-          {
             "label": "720p2s",
             "price": 0.06
           },
@@ -1930,10 +1899,6 @@
         "max": 15,
         "base_max": 0.0,
         "variants": [
-          {
-            "label": "480p2s",
-            "price": 0.04
-          },
           {
             "label": "480p4s",
             "price": 0.08
@@ -2336,10 +2301,6 @@
         "base_max": 10.0,
         "variants": [
           {
-            "label": "480p1s",
-            "price": 0.05
-          },
-          {
             "label": "480p2s",
             "price": 0.1
           },
@@ -2619,10 +2580,6 @@
         "base_max": 1.0,
         "variants": [
           {
-            "label": "2s",
-            "price": 0.1
-          },
-          {
             "label": "3s",
             "price": 0.15
           },
@@ -2692,10 +2649,6 @@
         "max": 60,
         "base_max": 5.0,
         "variants": [
-          {
-            "label": "1s",
-            "price": 0.1
-          },
           {
             "label": "2s",
             "price": 0.2
@@ -3537,19 +3490,27 @@
             "video_url",
             "audio_url"
           ],
-          "input_unit": "seconds"
+          "input_unit": "seconds",
+          "combine": {
+            "param": "sync_mode",
+            "default": "cut_off",
+            "min_when": [
+              "cut_off"
+            ]
+          },
+          "pad": {
+            "s": 0.1
+          }
         },
         "cost": {
           "unit_usd": 0.1333333333
         },
-        "defaults": {},
+        "defaults": {
+          "sync_mode": "cut_off"
+        },
         "max": 60,
         "base_max": 6.0,
         "variants": [
-          {
-            "label": "1s",
-            "price": 0.133334
-          },
           {
             "label": "2s",
             "price": 0.266667
@@ -3851,7 +3812,7 @@
     },
     "ltx-q-a2v": {
       "model_id": "fal-ai/ltx-2.3-quality/audio-to-video",
-      "price": 0.799572,
+      "price": 1.798403,
       "capacity": 4,
       "size": {
         "rule": {
@@ -3863,68 +3824,96 @@
           "inputs": [
             "audio_url"
           ],
-          "input_unit": "seconds"
+          "input_unit": "seconds",
+          "bills_frames": true
         },
         "cost": {
-          "unit_usd": 0.0533047619
+          "tier": {
+            "param": "resolution",
+            "rates": {
+              "auto": 0.119812608,
+              "square_hd": 0.0605867213,
+              "square": 0.0151466803,
+              "portrait_4_3": 0.045440041,
+              "portrait_16_9": 0.0340800307,
+              "landscape_4_3": 0.045440041,
+              "landscape_16_9": 0.0340800307
+            },
+            "custom": 0.119812608
+          },
+          "grid": {
+            "params": [
+              "resolution"
+            ],
+            "rates": {
+              "auto": 0.119812608,
+              "square_hd": 0.0605867213,
+              "square": 0.0151466803,
+              "portrait_4_3": 0.045440041,
+              "portrait_16_9": 0.0340800307,
+              "landscape_4_3": 0.045440041,
+              "landscape_16_9": 0.0340800307
+            },
+            "custom": {
+              "usd_per_pixel": 5.778e-08
+            }
+          },
+          "round_up_usd": 0.0024075
         },
         "defaults": {
-          "num_frames": 121
+          "num_frames": 121,
+          "resolution": "auto"
         },
         "max": 15.041666666666666,
         "base_max": 15.0,
         "variants": [
           {
-            "label": "c4",
-            "price": 0.039979
-          },
-          {
             "label": "c7",
-            "price": 0.062189
+            "price": 0.142043
           },
           {
             "label": "c9",
-            "price": 0.0844
+            "price": 0.190193
           },
           {
             "label": "2s",
-            "price": 0.10661
+            "price": 0.24075
           },
           {
             "label": "c14",
-            "price": 0.135483
+            "price": 0.305753
           },
           {
             "label": "c18",
-            "price": 0.17102
+            "price": 0.3852
           },
           {
             "label": "c22",
-            "price": 0.215441
+            "price": 0.486315
           },
           {
             "label": "c27",
-            "price": 0.268745
+            "price": 0.604283
           },
           {
             "label": "c34",
-            "price": 0.337597
+            "price": 0.76077
           },
           {
             "label": "c43",
-            "price": 0.424218
+            "price": 0.955778
           },
           {
             "label": "c54",
-            "price": 0.530827
+            "price": 1.19412
           },
           {
             "label": "c67",
-            "price": 0.664089
+            "price": 1.495058
           },
           {
             "label": "c81",
-            "price": 0.801793
+            "price": 1.803218
           }
         ]
       }
@@ -3943,22 +3932,54 @@
           "inputs": [
             "audio_url"
           ],
-          "input_unit": "seconds"
+          "input_unit": "seconds",
+          "bills_frames": true
         },
         "cost": {
-          "unit_usd": 0.0533047619
+          "tier": {
+            "param": "resolution",
+            "rates": {
+              "auto": 0.119812608,
+              "square_hd": 0.0605867213,
+              "square": 0.0151466803,
+              "portrait_4_3": 0.045440041,
+              "portrait_16_9": 0.0340800307,
+              "landscape_4_3": 0.045440041,
+              "landscape_16_9": 0.0340800307
+            },
+            "custom": 0.119812608
+          },
+          "grid": {
+            "params": [
+              "resolution"
+            ],
+            "rates": {
+              "auto": 0.119812608,
+              "square_hd": 0.0605867213,
+              "square": 0.0151466803,
+              "portrait_4_3": 0.045440041,
+              "portrait_16_9": 0.0340800307,
+              "landscape_4_3": 0.045440041,
+              "landscape_16_9": 0.0340800307
+            },
+            "custom": {
+              "usd_per_pixel": 5.778e-08
+            }
+          },
+          "round_up_usd": 0.0024075
         },
         "defaults": {
-          "num_frames": 121
+          "num_frames": 121,
+          "resolution": "auto"
         },
         "max": 15.041666666666666,
-        "base_max": 1.0,
+        "base_max": 0.0,
         "variants": []
       }
     },
     "ltx-q-extend": {
       "model_id": "fal-ai/ltx-2.3-quality/extend-video",
-      "price": 0.799572,
+      "price": 1.798403,
       "capacity": 4,
       "source_key": "video_url",
       "size": {
@@ -3967,75 +3988,103 @@
           "param": "num_frames",
           "default": 121,
           "fps": 24,
-          "fal_min": 9
+          "fal_min": 9,
+          "bills_frames": true
         },
         "cost": {
-          "unit_usd": 0.0533047619
+          "tier": {
+            "param": "resolution",
+            "rates": {
+              "auto": 0.119812608,
+              "square_hd": 0.0605867213,
+              "square": 0.0151466803,
+              "portrait_4_3": 0.045440041,
+              "portrait_16_9": 0.0340800307,
+              "landscape_4_3": 0.045440041,
+              "landscape_16_9": 0.0340800307
+            },
+            "custom": 0.119812608
+          },
+          "grid": {
+            "params": [
+              "resolution"
+            ],
+            "rates": {
+              "auto": 0.119812608,
+              "square_hd": 0.0605867213,
+              "square": 0.0151466803,
+              "portrait_4_3": 0.045440041,
+              "portrait_16_9": 0.0340800307,
+              "landscape_4_3": 0.045440041,
+              "landscape_16_9": 0.0340800307
+            },
+            "custom": {
+              "usd_per_pixel": 5.778e-08
+            }
+          },
+          "round_up_usd": 0.0024075
         },
         "defaults": {
-          "num_frames": 121
+          "num_frames": 121,
+          "resolution": "auto"
         },
         "max": 15.041666666666666,
         "base_max": 15.0,
         "variants": [
           {
-            "label": "c4",
-            "price": 0.039979
-          },
-          {
             "label": "c7",
-            "price": 0.062189
+            "price": 0.142043
           },
           {
             "label": "c9",
-            "price": 0.0844
+            "price": 0.190193
           },
           {
             "label": "2s",
-            "price": 0.10661
+            "price": 0.24075
           },
           {
             "label": "c14",
-            "price": 0.135483
+            "price": 0.305753
           },
           {
             "label": "c18",
-            "price": 0.17102
+            "price": 0.3852
           },
           {
             "label": "c22",
-            "price": 0.215441
+            "price": 0.486315
           },
           {
             "label": "c28",
-            "price": 0.270966
+            "price": 0.609098
           },
           {
             "label": "c33r2",
-            "price": 0.326492
+            "price": 0.734288
           },
           {
             "label": "c41",
-            "price": 0.40867
+            "price": 0.919665
           },
           {
             "label": "c52",
-            "price": 0.513059
+            "price": 1.1556
           },
           {
             "label": "c65",
-            "price": 0.641879
+            "price": 1.4445
           },
           {
             "label": "c81",
-            "price": 0.801793
+            "price": 1.803218
           }
         ]
       }
     },
     "ltx-q-hdr": {
       "model_id": "fal-ai/ltx-2.3-quality/hdr",
-      "price": 0.301924,
+      "price": 0.604283,
       "capacity": 1,
       "size": {
         "rule": {
@@ -4043,68 +4092,96 @@
           "param": "num_frames",
           "default": 121,
           "fps": 24,
-          "fal_min": 9
+          "fal_min": 9,
+          "bills_frames": true
         },
         "cost": {
-          "unit_usd": 0.0598857143
+          "tier": {
+            "param": "resolution",
+            "rates": {
+              "auto": 0.119812608,
+              "square_hd": 0.0605867213,
+              "square": 0.0151466803,
+              "portrait_4_3": 0.045440041,
+              "portrait_16_9": 0.0340800307,
+              "landscape_4_3": 0.045440041,
+              "landscape_16_9": 0.0340800307
+            },
+            "custom": 0.119812608
+          },
+          "grid": {
+            "params": [
+              "resolution"
+            ],
+            "rates": {
+              "auto": 0.119812608,
+              "square_hd": 0.0605867213,
+              "square": 0.0151466803,
+              "portrait_4_3": 0.045440041,
+              "portrait_16_9": 0.0340800307,
+              "landscape_4_3": 0.045440041,
+              "landscape_16_9": 0.0340800307
+            },
+            "custom": {
+              "usd_per_pixel": 5.778e-08
+            }
+          },
+          "round_up_usd": 0.0024075
         },
         "defaults": {
-          "num_frames": 121
+          "num_frames": 121,
+          "resolution": "auto"
         },
         "max": 15.041666666666666,
         "base_max": 5.0,
         "variants": [
           {
-            "label": "c5",
-            "price": 0.04242
-          },
-          {
             "label": "c7",
-            "price": 0.064877
+            "price": 0.130005
           },
           {
             "label": "c9",
-            "price": 0.087334
+            "price": 0.175748
           },
           {
             "label": "c11",
-            "price": 0.109791
+            "price": 0.22149
           },
           {
             "label": "c14",
-            "price": 0.139734
+            "price": 0.281678
           },
           {
             "label": "c18",
-            "price": 0.177162
+            "price": 0.35631
           },
           {
             "label": "c23",
-            "price": 0.222077
+            "price": 0.445388
           },
           {
             "label": "c28",
-            "price": 0.279467
+            "price": 0.560948
           },
           {
             "label": "c38",
-            "price": 0.379277
+            "price": 0.76077
           },
           {
             "label": "c48",
-            "price": 0.476591
+            "price": 0.955778
           },
           {
             "label": "c60",
-            "price": 0.596362
+            "price": 1.19412
           },
           {
             "label": "c75",
-            "price": 0.746077
+            "price": 1.495058
           },
           {
             "label": "c91",
-            "price": 0.900781
+            "price": 1.803218
           }
         ]
       }
@@ -4119,22 +4196,54 @@
           "param": "num_frames",
           "default": 121,
           "fps": 24,
-          "fal_min": 9
+          "fal_min": 9,
+          "bills_frames": true
         },
         "cost": {
-          "unit_usd": 0.0598857143
+          "tier": {
+            "param": "resolution",
+            "rates": {
+              "auto": 0.119812608,
+              "square_hd": 0.0605867213,
+              "square": 0.0151466803,
+              "portrait_4_3": 0.045440041,
+              "portrait_16_9": 0.0340800307,
+              "landscape_4_3": 0.045440041,
+              "landscape_16_9": 0.0340800307
+            },
+            "custom": 0.119812608
+          },
+          "grid": {
+            "params": [
+              "resolution"
+            ],
+            "rates": {
+              "auto": 0.119812608,
+              "square_hd": 0.0605867213,
+              "square": 0.0151466803,
+              "portrait_4_3": 0.045440041,
+              "portrait_16_9": 0.0340800307,
+              "landscape_4_3": 0.045440041,
+              "landscape_16_9": 0.0340800307
+            },
+            "custom": {
+              "usd_per_pixel": 5.778e-08
+            }
+          },
+          "round_up_usd": 0.0024075
         },
         "defaults": {
-          "num_frames": 121
+          "num_frames": 121,
+          "resolution": "auto"
         },
         "max": 15.041666666666666,
-        "base_max": 1.0,
+        "base_max": 0.0,
         "variants": []
       }
     },
     "ltx-q-i2v": {
       "model_id": "fal-ai/ltx-2.3-quality/image-to-video",
-      "price": 0.32205,
+      "price": 0.724658,
       "capacity": 4,
       "size": {
         "rule": {
@@ -4142,68 +4251,96 @@
           "param": "num_frames",
           "default": 121,
           "fps": 24,
-          "fal_min": 9
+          "fal_min": 9,
+          "bills_frames": true
         },
         "cost": {
-          "unit_usd": 0.0533047619
+          "tier": {
+            "param": "resolution",
+            "rates": {
+              "auto": 0.119812608,
+              "square_hd": 0.0605867213,
+              "square": 0.0151466803,
+              "portrait_4_3": 0.045440041,
+              "portrait_16_9": 0.0340800307,
+              "landscape_4_3": 0.045440041,
+              "landscape_16_9": 0.0340800307
+            },
+            "custom": 0.119812608
+          },
+          "grid": {
+            "params": [
+              "resolution"
+            ],
+            "rates": {
+              "auto": 0.119812608,
+              "square_hd": 0.0605867213,
+              "square": 0.0151466803,
+              "portrait_4_3": 0.045440041,
+              "portrait_16_9": 0.0340800307,
+              "landscape_4_3": 0.045440041,
+              "landscape_16_9": 0.0340800307
+            },
+            "custom": {
+              "usd_per_pixel": 5.778e-08
+            }
+          },
+          "round_up_usd": 0.0024075
         },
         "defaults": {
-          "num_frames": 121
+          "num_frames": 121,
+          "resolution": "auto"
         },
         "max": 15.041666666666666,
         "base_max": 6.0,
         "variants": [
           {
-            "label": "c4",
-            "price": 0.039979
-          },
-          {
             "label": "c7",
-            "price": 0.062189
+            "price": 0.142043
           },
           {
             "label": "c9",
-            "price": 0.0844
+            "price": 0.190193
           },
           {
             "label": "2s",
-            "price": 0.10661
+            "price": 0.24075
           },
           {
             "label": "c14",
-            "price": 0.135483
+            "price": 0.305753
           },
           {
             "label": "c18",
-            "price": 0.17102
+            "price": 0.3852
           },
           {
             "label": "c22",
-            "price": 0.215441
+            "price": 0.486315
           },
           {
             "label": "c27",
-            "price": 0.268745
+            "price": 0.604283
           },
           {
             "label": "c41",
-            "price": 0.404228
+            "price": 0.910035
           },
           {
             "label": "c49",
-            "price": 0.481964
+            "price": 1.083375
           },
           {
             "label": "c54",
-            "price": 0.535269
+            "price": 1.20375
           },
           {
             "label": "c68",
-            "price": 0.670752
+            "price": 1.509503
           },
           {
             "label": "c81",
-            "price": 0.801793
+            "price": 1.803218
           }
         ]
       }
@@ -4218,22 +4355,54 @@
           "param": "num_frames",
           "default": 121,
           "fps": 24,
-          "fal_min": 9
+          "fal_min": 9,
+          "bills_frames": true
         },
         "cost": {
-          "unit_usd": 0.0533047619
+          "tier": {
+            "param": "resolution",
+            "rates": {
+              "auto": 0.119812608,
+              "square_hd": 0.0605867213,
+              "square": 0.0151466803,
+              "portrait_4_3": 0.045440041,
+              "portrait_16_9": 0.0340800307,
+              "landscape_4_3": 0.045440041,
+              "landscape_16_9": 0.0340800307
+            },
+            "custom": 0.119812608
+          },
+          "grid": {
+            "params": [
+              "resolution"
+            ],
+            "rates": {
+              "auto": 0.119812608,
+              "square_hd": 0.0605867213,
+              "square": 0.0151466803,
+              "portrait_4_3": 0.045440041,
+              "portrait_16_9": 0.0340800307,
+              "landscape_4_3": 0.045440041,
+              "landscape_16_9": 0.0340800307
+            },
+            "custom": {
+              "usd_per_pixel": 5.778e-08
+            }
+          },
+          "round_up_usd": 0.0024075
         },
         "defaults": {
-          "num_frames": 121
+          "num_frames": 121,
+          "resolution": "auto"
         },
         "max": 15.041666666666666,
-        "base_max": 1.0,
+        "base_max": 0.0,
         "variants": []
       }
     },
     "ltx-q-ingredient": {
       "model_id": "fal-ai/ltx-2.3-quality/ingredient",
-      "price": 0.268745,
+      "price": 0.402053,
       "capacity": 4,
       "size": {
         "rule": {
@@ -4241,71 +4410,102 @@
           "param": "num_frames",
           "default": 121,
           "fps": 24,
-          "fal_min": 9
+          "fal_min": 9,
+          "bills_frames": true
         },
         "cost": {
-          "unit_usd": 0.0533047619
+          "tier": {
+            "param": "resolution",
+            "rates": {
+              "auto": 0.119812608,
+              "square_hd": 0.0605867213,
+              "square": 0.0151466803,
+              "portrait_4_3": 0.045440041,
+              "portrait_16_9": 0.0340800307,
+              "landscape_4_3": 0.045440041,
+              "landscape_16_9": 0.0340800307
+            },
+            "custom": 0.119812608
+          },
+          "grid": {
+            "params": [
+              "resolution"
+            ],
+            "rates": {
+              "auto": 0.119812608,
+              "square_hd": 0.0605867213,
+              "square": 0.0151466803,
+              "portrait_4_3": 0.045440041,
+              "portrait_16_9": 0.0340800307,
+              "landscape_4_3": 0.045440041,
+              "landscape_16_9": 0.0340800307
+            },
+            "custom": {
+              "usd_per_pixel": 5.778e-08
+            }
+          },
+          "round_up_usd": 0.0024075
         },
         "defaults": {
-          "num_frames": 121
+          "num_frames": 121,
+          "resolution": {
+            "width": 1536,
+            "height": 896
+          }
         },
         "max": 15.041666666666666,
         "base_max": 5.0,
         "variants": [
           {
-            "label": "c4",
-            "price": 0.039979
-          },
-          {
             "label": "c7",
-            "price": 0.062189
+            "price": 0.093893
           },
           {
             "label": "c9",
-            "price": 0.0844
+            "price": 0.127598
           },
           {
             "label": "2s",
-            "price": 0.10661
+            "price": 0.161303
           },
           {
             "label": "c14",
-            "price": 0.135483
+            "price": 0.20223
           },
           {
             "label": "c18",
-            "price": 0.17102
+            "price": 0.255195
           },
           {
             "label": "c22",
-            "price": 0.215441
+            "price": 0.322605
           },
           {
             "label": "c34",
-            "price": 0.337597
+            "price": 0.505575
           },
           {
             "label": "c43",
-            "price": 0.424218
+            "price": 0.633173
           },
           {
             "label": "c54",
-            "price": 0.530827
+            "price": 0.792068
           },
           {
             "label": "c67",
-            "price": 0.664089
+            "price": 0.99189
           },
           {
             "label": "c81",
-            "price": 0.801793
+            "price": 1.196528
           }
         ]
       }
     },
     "ltx-q-ref2v": {
       "model_id": "fal-ai/ltx-2.3-quality/reference-video-to-video",
-      "price": 0.268745,
+      "price": 0.604283,
       "capacity": 4,
       "size": {
         "rule": {
@@ -4313,64 +4513,92 @@
           "param": "num_frames",
           "default": 121,
           "fps": 24,
-          "fal_min": 9
+          "fal_min": 9,
+          "bills_frames": true
         },
         "cost": {
-          "unit_usd": 0.0533047619
+          "tier": {
+            "param": "resolution",
+            "rates": {
+              "auto": 0.119812608,
+              "square_hd": 0.0605867213,
+              "square": 0.0151466803,
+              "portrait_4_3": 0.045440041,
+              "portrait_16_9": 0.0340800307,
+              "landscape_4_3": 0.045440041,
+              "landscape_16_9": 0.0340800307
+            },
+            "custom": 0.119812608
+          },
+          "grid": {
+            "params": [
+              "resolution"
+            ],
+            "rates": {
+              "auto": 0.119812608,
+              "square_hd": 0.0605867213,
+              "square": 0.0151466803,
+              "portrait_4_3": 0.045440041,
+              "portrait_16_9": 0.0340800307,
+              "landscape_4_3": 0.045440041,
+              "landscape_16_9": 0.0340800307
+            },
+            "custom": {
+              "usd_per_pixel": 5.778e-08
+            }
+          },
+          "round_up_usd": 0.0024075
         },
         "defaults": {
-          "num_frames": 121
+          "num_frames": 121,
+          "resolution": "auto"
         },
         "max": 15.041666666666666,
         "base_max": 5.0,
         "variants": [
           {
-            "label": "c4",
-            "price": 0.039979
-          },
-          {
             "label": "c7",
-            "price": 0.062189
+            "price": 0.142043
           },
           {
             "label": "c9",
-            "price": 0.0844
+            "price": 0.190193
           },
           {
             "label": "2s",
-            "price": 0.10661
+            "price": 0.24075
           },
           {
             "label": "c14",
-            "price": 0.135483
+            "price": 0.305753
           },
           {
             "label": "c18",
-            "price": 0.17102
+            "price": 0.3852
           },
           {
             "label": "c22",
-            "price": 0.215441
+            "price": 0.486315
           },
           {
             "label": "c34",
-            "price": 0.337597
+            "price": 0.76077
           },
           {
             "label": "c43",
-            "price": 0.424218
+            "price": 0.955778
           },
           {
             "label": "c54",
-            "price": 0.530827
+            "price": 1.19412
           },
           {
             "label": "c67",
-            "price": 0.664089
+            "price": 1.495058
           },
           {
             "label": "c81",
-            "price": 0.801793
+            "price": 1.803218
           }
         ]
       }
@@ -4385,22 +4613,54 @@
           "param": "num_frames",
           "default": 121,
           "fps": 24,
-          "fal_min": 9
+          "fal_min": 9,
+          "bills_frames": true
         },
         "cost": {
-          "unit_usd": 0.0533047619
+          "tier": {
+            "param": "resolution",
+            "rates": {
+              "auto": 0.119812608,
+              "square_hd": 0.0605867213,
+              "square": 0.0151466803,
+              "portrait_4_3": 0.045440041,
+              "portrait_16_9": 0.0340800307,
+              "landscape_4_3": 0.045440041,
+              "landscape_16_9": 0.0340800307
+            },
+            "custom": 0.119812608
+          },
+          "grid": {
+            "params": [
+              "resolution"
+            ],
+            "rates": {
+              "auto": 0.119812608,
+              "square_hd": 0.0605867213,
+              "square": 0.0151466803,
+              "portrait_4_3": 0.045440041,
+              "portrait_16_9": 0.0340800307,
+              "landscape_4_3": 0.045440041,
+              "landscape_16_9": 0.0340800307
+            },
+            "custom": {
+              "usd_per_pixel": 5.778e-08
+            }
+          },
+          "round_up_usd": 0.0024075
         },
         "defaults": {
-          "num_frames": 121
+          "num_frames": 121,
+          "resolution": "auto"
         },
         "max": 15.041666666666666,
-        "base_max": 1.0,
+        "base_max": 0.0,
         "variants": []
       }
     },
     "ltx-q-t2v": {
       "model_id": "fal-ai/ltx-2.3-quality/text-to-video",
-      "price": 0.32205,
+      "price": 0.207045,
       "capacity": 4,
       "size": {
         "rule": {
@@ -4408,68 +4668,94 @@
           "param": "num_frames",
           "default": 121,
           "fps": 24,
-          "fal_min": 9
+          "fal_min": 9,
+          "bills_frames": true
         },
         "cost": {
-          "unit_usd": 0.0533047619
+          "tier": {
+            "param": "resolution",
+            "rates": {
+              "square_hd": 0.0605867213,
+              "square": 0.0151466803,
+              "portrait_4_3": 0.045440041,
+              "portrait_16_9": 0.0340800307,
+              "landscape_4_3": 0.045440041,
+              "landscape_16_9": 0.0340800307
+            },
+            "custom": 0.119812608
+          },
+          "grid": {
+            "params": [
+              "resolution"
+            ],
+            "rates": {
+              "square_hd": 0.0605867213,
+              "square": 0.0151466803,
+              "portrait_4_3": 0.045440041,
+              "portrait_16_9": 0.0340800307,
+              "landscape_4_3": 0.045440041,
+              "landscape_16_9": 0.0340800307
+            },
+            "custom": {
+              "usd_per_pixel": 5.778e-08
+            }
+          },
+          "round_up_usd": 0.0024075
         },
         "defaults": {
-          "num_frames": 121
+          "num_frames": 121,
+          "resolution": "landscape_16_9"
         },
         "max": 15.041666666666666,
         "base_max": 6.0,
         "variants": [
           {
-            "label": "c4",
-            "price": 0.039979
-          },
-          {
             "label": "c7",
-            "price": 0.062189
+            "price": 0.040928
           },
           {
             "label": "c9",
-            "price": 0.0844
+            "price": 0.055373
           },
           {
             "label": "2s",
-            "price": 0.10661
+            "price": 0.069818
           },
           {
             "label": "c14",
-            "price": 0.135483
+            "price": 0.08667
           },
           {
             "label": "c18",
-            "price": 0.17102
+            "price": 0.110745
           },
           {
             "label": "c22",
-            "price": 0.215441
+            "price": 0.139635
           },
           {
             "label": "c27",
-            "price": 0.268745
+            "price": 0.17334
           },
           {
             "label": "c41",
-            "price": 0.404228
+            "price": 0.26001
           },
           {
             "label": "c43",
-            "price": 0.42866
+            "price": 0.274455
           },
           {
             "label": "c54",
-            "price": 0.535269
+            "price": 0.344273
           },
           {
             "label": "c68",
-            "price": 0.670752
+            "price": 0.430943
           },
           {
             "label": "c81",
-            "price": 0.801793
+            "price": 0.512798
           }
         ]
       }
@@ -4484,13 +4770,43 @@
           "param": "num_frames",
           "default": 121,
           "fps": 24,
-          "fal_min": 9
+          "fal_min": 9,
+          "bills_frames": true
         },
         "cost": {
-          "unit_usd": 0.0533047619
+          "tier": {
+            "param": "resolution",
+            "rates": {
+              "square_hd": 0.0605867213,
+              "square": 0.0151466803,
+              "portrait_4_3": 0.045440041,
+              "portrait_16_9": 0.0340800307,
+              "landscape_4_3": 0.045440041,
+              "landscape_16_9": 0.0340800307
+            },
+            "custom": 0.119812608
+          },
+          "grid": {
+            "params": [
+              "resolution"
+            ],
+            "rates": {
+              "square_hd": 0.0605867213,
+              "square": 0.0151466803,
+              "portrait_4_3": 0.045440041,
+              "portrait_16_9": 0.0340800307,
+              "landscape_4_3": 0.045440041,
+              "landscape_16_9": 0.0340800307
+            },
+            "custom": {
+              "usd_per_pixel": 5.778e-08
+            }
+          },
+          "round_up_usd": 0.0024075
         },
         "defaults": {
-          "num_frames": 121
+          "num_frames": 121,
+          "resolution": "landscape_16_9"
         },
         "max": 15.041666666666666,
         "base_max": 1.0,
@@ -4975,10 +5291,6 @@
         },
         "base_max": 7.0,
         "variants": [
-          {
-            "label": "2s",
-            "price": 0.04
-          },
           {
             "label": "4s",
             "price": 0.08
@@ -5796,7 +6108,9 @@
           "inputs": [
             "video_url"
           ],
-          "input_unit": "seconds"
+          "input_unit": "seconds",
+          "inputs_only": true,
+          "input_round": "ceil"
         },
         "cost": {
           "tier": {
@@ -5958,7 +6272,7 @@
     },
     "seedance-25-i2v": {
       "model_id": "bytedance/seedance-2.5/image-to-video",
-      "price": 1.102524,
+      "price": 1.074708,
       "capacity": 4,
       "size": {
         "rule": {
@@ -6000,12 +6314,39 @@
           "tier": {
             "param": "resolution",
             "rates": {
-              "480p": 0.2205047619,
-              "720p": 0.473
+              "480p": 0.2149416,
+              "720p": 0.465153075
+            }
+          },
+          "grid": {
+            "params": [
+              "resolution",
+              "aspect_ratio"
+            ],
+            "rates": {
+              "480p": {
+                "21:9": 0.2149416,
+                "16:9": 0.2149416,
+                "4:3": 0.211218,
+                "1:1": 0.20544,
+                "3:4": 0.211218,
+                "9:16": 0.2149416,
+                "auto": 0.2149416
+              },
+              "720p": {
+                "21:9": 0.4644970312,
+                "16:9": 0.46224,
+                "4:3": 0.465153075,
+                "1:1": 0.46224,
+                "3:4": 0.465153075,
+                "9:16": 0.46224,
+                "auto": 0.465153075
+              }
             }
           }
         },
         "defaults": {
+          "aspect_ratio": "auto",
           "duration": "5",
           "resolution": "720p"
         },
@@ -6014,58 +6355,58 @@
         "variants": [
           {
             "label": "480p4s",
-            "price": 0.88202
+            "price": 0.859767
           },
           {
             "label": "480p7s",
-            "price": 1.543534
+            "price": 1.504592
           },
           {
             "label": "720p4s",
-            "price": 1.892
+            "price": 1.860613
           },
           {
             "label": "480p9s",
-            "price": 1.984543
+            "price": 1.934475
           },
           {
             "label": "480p12s",
-            "price": 2.646058
+            "price": 2.5793
           },
           {
             "label": "480p16s",
-            "price": 3.528077
+            "price": 3.439066
           },
           {
             "label": "c442",
-            "price": 4.410096
+            "price": 4.298832
           },
           {
             "label": "720p12s",
-            "price": 5.676
+            "price": 5.581837
           },
           {
             "label": "720p15s",
-            "price": 7.095
+            "price": 6.977297
           },
           {
             "label": "720p20s",
-            "price": 9.46
+            "price": 9.303062
           },
           {
             "label": "720p26s",
-            "price": 12.298
+            "price": 12.09398
           },
           {
             "label": "720p30s",
-            "price": 14.19
+            "price": 13.954593
           }
         ]
       }
     },
     "seedance-25-ref2v": {
       "model_id": "bytedance/seedance-2.5/reference-to-video",
-      "price": 1.323029,
+      "price": 1.28965,
       "capacity": 4,
       "size": {
         "rule": {
@@ -6107,12 +6448,39 @@
           "tier": {
             "param": "resolution",
             "rates": {
-              "480p": 0.2205047619,
-              "720p": 0.473
+              "480p": 0.2149416,
+              "720p": 0.465153075
+            }
+          },
+          "grid": {
+            "params": [
+              "resolution",
+              "aspect_ratio"
+            ],
+            "rates": {
+              "480p": {
+                "21:9": 0.2149416,
+                "16:9": 0.2149416,
+                "4:3": 0.211218,
+                "1:1": 0.20544,
+                "3:4": 0.211218,
+                "9:16": 0.2149416,
+                "auto": 0.2149416
+              },
+              "720p": {
+                "21:9": 0.4644970312,
+                "16:9": 0.46224,
+                "4:3": 0.465153075,
+                "1:1": 0.46224,
+                "3:4": 0.465153075,
+                "9:16": 0.46224,
+                "auto": 0.465153075
+              }
             }
           }
         },
         "defaults": {
+          "aspect_ratio": "auto",
           "duration": "5",
           "resolution": "720p"
         },
@@ -6121,54 +6489,54 @@
         "variants": [
           {
             "label": "480p4s",
-            "price": 0.88202
+            "price": 0.859767
           },
           {
             "label": "720p4s",
-            "price": 1.892
+            "price": 1.860613
           },
           {
             "label": "480p11s",
-            "price": 2.425553
+            "price": 2.364358
           },
           {
             "label": "480p14s",
-            "price": 3.087067
+            "price": 3.009183
           },
           {
             "label": "480p18s",
-            "price": 3.969086
+            "price": 3.868949
           },
           {
             "label": "720p11s",
-            "price": 5.203
+            "price": 5.116684
           },
           {
             "label": "480p29s",
-            "price": 6.394639
+            "price": 6.233307
           },
           {
             "label": "720p15s",
-            "price": 7.095
+            "price": 6.977297
           },
           {
             "label": "720p20s",
-            "price": 9.46
+            "price": 9.303062
           },
           {
             "label": "720p26s",
-            "price": 12.298
+            "price": 12.09398
           },
           {
             "label": "720p30s",
-            "price": 14.19
+            "price": 13.954593
           }
         ]
       }
     },
     "seedance-25-t2v": {
       "model_id": "bytedance/seedance-2.5/text-to-video",
-      "price": 1.892,
+      "price": 1.860613,
       "capacity": 4,
       "size": {
         "rule": {
@@ -6210,12 +6578,39 @@
           "tier": {
             "param": "resolution",
             "rates": {
-              "480p": 0.2205047619,
-              "720p": 0.473
+              "480p": 0.2149416,
+              "720p": 0.465153075
+            }
+          },
+          "grid": {
+            "params": [
+              "resolution",
+              "aspect_ratio"
+            ],
+            "rates": {
+              "480p": {
+                "21:9": 0.2149416,
+                "16:9": 0.2149416,
+                "4:3": 0.211218,
+                "1:1": 0.20544,
+                "3:4": 0.211218,
+                "9:16": 0.2149416,
+                "auto": 0.2149416
+              },
+              "720p": {
+                "21:9": 0.4644970312,
+                "16:9": 0.46224,
+                "4:3": 0.465153075,
+                "1:1": 0.46224,
+                "3:4": 0.465153075,
+                "9:16": 0.46224,
+                "auto": 0.465153075
+              }
             }
           }
         },
         "defaults": {
+          "aspect_ratio": "auto",
           "duration": "5",
           "resolution": "720p"
         },
@@ -6224,47 +6619,47 @@
         "variants": [
           {
             "label": "480p4s",
-            "price": 0.88202
+            "price": 0.859767
           },
           {
             "label": "480p6s",
-            "price": 1.323029
+            "price": 1.28965
           },
           {
             "label": "720p5s",
-            "price": 2.365
+            "price": 2.325766
           },
           {
             "label": "480p13s",
-            "price": 2.866562
+            "price": 2.794241
           },
           {
             "label": "720p8s",
-            "price": 3.784
+            "price": 3.721225
           },
           {
             "label": "720p10s",
-            "price": 4.73
+            "price": 4.651531
           },
           {
             "label": "480p27s",
-            "price": 5.953629
+            "price": 5.803424
           },
           {
             "label": "720p15s",
-            "price": 7.095
+            "price": 6.977297
           },
           {
             "label": "720p20s",
-            "price": 9.46
+            "price": 9.303062
           },
           {
             "label": "720p26s",
-            "price": 12.298
+            "price": 12.09398
           },
           {
             "label": "720p30s",
-            "price": 14.19
+            "price": 13.954593
           }
         ]
       }
@@ -6644,10 +7039,6 @@
             "price": 0.3156
           },
           {
-            "label": "158s",
-            "price": 0.395753
-          },
-          {
             "label": "196s",
             "price": 0.490934
           },
@@ -6686,7 +7077,11 @@
           "inputs": [
             "video_url"
           ],
-          "input_unit": "seconds"
+          "input_unit": "seconds",
+          "pad": {
+            "s": 0.1,
+            "ratio": 0.03
+          }
         },
         "cost": {
           "pinned": {
@@ -6700,10 +7095,6 @@
         "max": 120,
         "base_max": 1.0,
         "variants": [
-          {
-            "label": "4s",
-            "price": 0.036
-          },
           {
             "label": "7s",
             "price": 0.063
@@ -6769,7 +7160,10 @@
           "inputs": [
             "audio_url"
           ],
-          "input_unit": "seconds"
+          "input_unit": "seconds",
+          "pad": {
+            "s": 0.1
+          }
         },
         "cost": {
           "unit_usd": 0.1333047619
@@ -6778,10 +7172,6 @@
         "max": 60,
         "base_max": 5.0,
         "variants": [
-          {
-            "label": "1s",
-            "price": 0.133305
-          },
           {
             "label": "2s",
             "price": 0.26661
@@ -6847,7 +7237,10 @@
           "inputs": [
             "audio_url"
           ],
-          "input_unit": "seconds"
+          "input_unit": "seconds",
+          "pad": {
+            "s": 0.25
+          }
         },
         "cost": {
           "unit_usd": 0.16
@@ -6856,10 +7249,6 @@
         "max": 60,
         "base_max": 6.0,
         "variants": [
-          {
-            "label": "1s",
-            "price": 0.16
-          },
           {
             "label": "2s",
             "price": 0.32
@@ -7125,10 +7514,6 @@
         "base_max": 3600.0,
         "variants": [
           {
-            "label": "97s",
-            "price": 0.020324
-          },
-          {
             "label": "193s",
             "price": 0.040439
           },
@@ -7199,10 +7584,6 @@
         "max": 60,
         "base_max": 6.0,
         "variants": [
-          {
-            "label": "1s",
-            "price": 0.07
-          },
           {
             "label": "2s",
             "price": 0.14
@@ -7618,10 +7999,6 @@
         "base_max": 10.0,
         "variants": [
           {
-            "label": "480p1s",
-            "price": 0.049
-          },
-          {
             "label": "480p2s",
             "price": 0.098
           },
@@ -7696,10 +8073,6 @@
         "base_max": 10.0,
         "variants": [
           {
-            "label": "480p1s",
-            "price": 0.049
-          },
-          {
             "label": "480p2s",
             "price": 0.098
           },
@@ -7764,6 +8137,12 @@
               "720p": 0.1,
               "1080p": 0.2
             }
+          },
+          "offer": {
+            "factor": 0.5,
+            "until": "2027-01-14T00:00:00Z",
+            "until_unix": 1799884800,
+            "source": "fal.ai/models/alibaba/happy-wan: 50% off until January 14, 2027 at 00:00 UTC"
           }
         },
         "defaults": {
@@ -7773,10 +8152,6 @@
         "max": 15,
         "base_max": 5.0,
         "variants": [
-          {
-            "label": "480p1s",
-            "price": 0.05
-          },
           {
             "label": "720p1s",
             "price": 0.1
@@ -7843,6 +8218,12 @@
               "720p": 0.1,
               "1080p": 0.2
             }
+          },
+          "offer": {
+            "factor": 0.5,
+            "until": "2027-01-14T00:00:00Z",
+            "until_unix": 1799884800,
+            "source": "fal.ai/models/alibaba/happy-wan: 50% off until January 14, 2027 at 00:00 UTC"
           }
         },
         "defaults": {
@@ -7852,10 +8233,6 @@
         "max": 15,
         "base_max": 5.0,
         "variants": [
-          {
-            "label": "480p1s",
-            "price": 0.05
-          },
           {
             "label": "720p1s",
             "price": 0.1
@@ -7930,6 +8307,12 @@
               "720p": 0.1,
               "1080p": 0.2
             }
+          },
+          "offer": {
+            "factor": 0.5,
+            "until": "2027-01-14T00:00:00Z",
+            "until_unix": 1799884800,
+            "source": "fal.ai/models/alibaba/happy-wan: 50% off until January 14, 2027 at 00:00 UTC"
           }
         },
         "defaults": {
@@ -7938,10 +8321,6 @@
         "max": 30,
         "base_max": 1.0,
         "variants": [
-          {
-            "label": "480p1s",
-            "price": 0.05
-          },
           {
             "label": "720p1s",
             "price": 0.1
@@ -8033,6 +8412,12 @@
               "720p": 0.1,
               "1080p": 0.2
             }
+          },
+          "offer": {
+            "factor": 0.5,
+            "until": "2027-01-14T00:00:00Z",
+            "until_unix": 1799884800,
+            "source": "fal.ai/models/alibaba/happy-wan: 50% off until January 14, 2027 at 00:00 UTC"
           }
         },
         "defaults": {
@@ -8042,10 +8427,6 @@
         "max": 30,
         "base_max": 1.0,
         "variants": [
-          {
-            "label": "480p1s",
-            "price": 0.05
-          },
           {
             "label": "720p1s",
             "price": 0.1
@@ -8132,6 +8513,12 @@
               "720p": 0.1,
               "1080p": 0.2
             }
+          },
+          "offer": {
+            "factor": 0.5,
+            "until": "2027-01-14T00:00:00Z",
+            "until_unix": 1799884800,
+            "source": "fal.ai/models/alibaba/happy-wan: 50% off until January 14, 2027 at 00:00 UTC"
           }
         },
         "defaults": {
@@ -8141,10 +8528,6 @@
         "max": 15,
         "base_max": 5.0,
         "variants": [
-          {
-            "label": "480p1s",
-            "price": 0.05
-          },
           {
             "label": "720p1s",
             "price": 0.1
@@ -8204,7 +8587,10 @@
       "guard": {
         "app_tier": "resolution",
         "require": {
-          "num_images": 1
+          "num_images": 1,
+          "thinking_level": "minimal",
+          "enable_web_search": false,
+          "enable_image_search": false
         },
         "reject": [
           "video_url",
@@ -8228,17 +8614,36 @@
           }
         }
       },
-      "price": 0.065,
+      "price": 0.07669,
       "size": {
         "rule": {
-          "kind": "count",
+          "kind": "token_bound",
+          "text_params": [
+            "prompt",
+            "system_prompt"
+          ],
+          "image_in_tokens": 1120,
+          "max_images": 14,
+          "out_image_tokens": {
+            "param": "resolution",
+            "tokens": {
+              "1K": 1120
+            }
+          },
+          "out_text_tokens": 1000,
+          "usd_per_million": {
+            "input": 1.764,
+            "output_text": 8.823,
+            "output_image": 35.294
+          },
+          "image_params": [],
           "default_num_images": 1
         },
         "cost": {
           "tier": {
             "param": "resolution",
             "rates": {
-              "1K": 0.0416
+              "1K": 1.0
             }
           }
         },
@@ -8246,9 +8651,9 @@
           "num_images": 1,
           "resolution": "1K"
         },
-        "max": 1,
+        "max": 0.07669,
         "max_count": 1,
-        "base_max": 1.0,
+        "base_max": 0.0,
         "variants": []
       }
     },
@@ -8264,7 +8669,10 @@
       "guard": {
         "app_tier": "resolution",
         "require": {
-          "num_images": 1
+          "num_images": 1,
+          "thinking_level": "minimal",
+          "enable_web_search": false,
+          "enable_image_search": false
         },
         "reject": [
           "video_url",
@@ -8295,19 +8703,41 @@
           "max": 4
         }
       },
-      "price": 0.077,
+      "price": 0.104349,
       "source_key": "image_urls",
       "source_is_list": true,
       "size": {
         "rule": {
-          "kind": "count",
+          "kind": "token_bound",
+          "text_params": [
+            "prompt",
+            "system_prompt"
+          ],
+          "image_in_tokens": 1120,
+          "max_images": 14,
+          "out_image_tokens": {
+            "param": "resolution",
+            "tokens": {
+              "1K": 1120
+            }
+          },
+          "out_text_tokens": 1000,
+          "usd_per_million": {
+            "input": 1.764,
+            "output_text": 8.823,
+            "output_image": 35.294
+          },
+          "image_params": [
+            "image_urls",
+            "mask_url"
+          ],
           "default_num_images": 1
         },
         "cost": {
           "tier": {
             "param": "resolution",
             "rates": {
-              "1K": 0.0416
+              "1K": 1.0
             }
           }
         },
@@ -8315,11 +8745,275 @@
           "num_images": 1,
           "resolution": "1K"
         },
-        "max": 1,
+        "max": 0.104349,
         "max_count": 1,
-        "base_max": 1.0,
+        "base_max": 0.0,
         "variants": []
       }
     }
+  },
+  "shared": {
+    "_what": "The shared price-step backstop (LPA-819 design d2, owner 2026-12-17): any offered model may run on these apps (storyboard/<name>), the model named in the payload's capability field. Each price is the floor to the cent of max(1.25 x the previous, the previous + $0.02), so the ladder alone meets the host-pay rule for every cost up to $15 (one payment).",
+    "app_prefix": "storyboard/",
+    "capability_field": "capability",
+    "rule": {
+      "ratio": 1.25,
+      "slack_usd": 0.02
+    },
+    "apps": [
+      {
+        "name": "falpay-c2",
+        "price": 0.02
+      },
+      {
+        "name": "falpay-c4",
+        "price": 0.04
+      },
+      {
+        "name": "falpay-c6",
+        "price": 0.06
+      },
+      {
+        "name": "falpay-c8",
+        "price": 0.08
+      },
+      {
+        "name": "falpay-c10",
+        "price": 0.1
+      },
+      {
+        "name": "falpay-c12",
+        "price": 0.12
+      },
+      {
+        "name": "falpay-c15",
+        "price": 0.15
+      },
+      {
+        "name": "falpay-c18",
+        "price": 0.18
+      },
+      {
+        "name": "falpay-c22",
+        "price": 0.22
+      },
+      {
+        "name": "falpay-c27",
+        "price": 0.27
+      },
+      {
+        "name": "falpay-c33",
+        "price": 0.33
+      },
+      {
+        "name": "falpay-c41",
+        "price": 0.41
+      },
+      {
+        "name": "falpay-c51",
+        "price": 0.51
+      },
+      {
+        "name": "falpay-c63",
+        "price": 0.63
+      },
+      {
+        "name": "falpay-c78",
+        "price": 0.78
+      },
+      {
+        "name": "falpay-c97",
+        "price": 0.97
+      },
+      {
+        "name": "falpay-c121",
+        "price": 1.21
+      },
+      {
+        "name": "falpay-c151",
+        "price": 1.51
+      },
+      {
+        "name": "falpay-c188",
+        "price": 1.88
+      },
+      {
+        "name": "falpay-c235",
+        "price": 2.35
+      },
+      {
+        "name": "falpay-c293",
+        "price": 2.93
+      },
+      {
+        "name": "falpay-c366",
+        "price": 3.66
+      },
+      {
+        "name": "falpay-c457",
+        "price": 4.57
+      },
+      {
+        "name": "falpay-c571",
+        "price": 5.71
+      },
+      {
+        "name": "falpay-c713",
+        "price": 7.13
+      },
+      {
+        "name": "falpay-c891",
+        "price": 8.91
+      },
+      {
+        "name": "falpay-c1113",
+        "price": 11.13
+      },
+      {
+        "name": "falpay-c1391",
+        "price": 13.91
+      },
+      {
+        "name": "falpay-c1500",
+        "price": 15.0
+      }
+    ],
+    "models": [
+      "bg-remove",
+      "bria-video-bg-remove",
+      "chatterbox-tts",
+      "cosmos-3-i2v",
+      "eleven-v4-tts",
+      "eleven-v4-turbo-tts",
+      "fashn-tryon",
+      "flux-2-lora",
+      "flux-3-draft-extend",
+      "flux-3-draft-i2v",
+      "flux-3-draft-keyframes",
+      "flux-3-draft-t2v",
+      "flux-3-draft-transition",
+      "flux-3-extend",
+      "flux-3-i2v",
+      "flux-3-image-edit",
+      "flux-3-image-t2i",
+      "flux-3-keyframes",
+      "flux-3-t2v",
+      "flux-3-transition",
+      "flux-dev",
+      "flux-erase",
+      "flux-fill",
+      "flux-pro",
+      "flux-schnell",
+      "gemini-38-flash-tts",
+      "gemini-tts",
+      "gpt-image",
+      "gpt-image-edit",
+      "grok-image-2",
+      "grok-image-2-edit",
+      "grok-imagine-lite-i2v",
+      "grok-imagine-lite-t2v",
+      "grok-imagine-video",
+      "grok-imagine-video-ref2v",
+      "grok-imagine-video-t2v",
+      "grok-tts",
+      "h3-max-3d2v",
+      "h3-max-extend",
+      "h3-max-insert",
+      "h3-max-recast",
+      "happywan-edit",
+      "happywan-extend",
+      "happywan-i2v",
+      "happywan-ref2v",
+      "happywan-t2v",
+      "heygen-filler-removal",
+      "heygen-translate-speed",
+      "heygen-twin",
+      "ideogram-v45",
+      "ideogram-v45-edit",
+      "illusion-diffusion",
+      "inworld-tts",
+      "kling-45-i2v",
+      "kling-45-t2v",
+      "kling-o3-i2v",
+      "kling-o3-ref2v",
+      "kling-o3-t2v",
+      "kling-v3-turbo-i2v",
+      "kling-v3-turbo-pro-i2v",
+      "kling-v3-turbo-pro-t2v",
+      "kling-v3-turbo-t2v",
+      "kontext-edit",
+      "krea-2",
+      "krea-2-large",
+      "krea-2-lora",
+      "krea-2-lora-training",
+      "krea-2-os",
+      "lipsync",
+      "ltx-q-a2v",
+      "ltx-q-extend",
+      "ltx-q-hdr",
+      "ltx-q-i2v",
+      "ltx-q-ingredient",
+      "ltx-q-ref2v",
+      "ltx-q-t2v",
+      "meshy-v7-i3d",
+      "meshy-v7-mv3d",
+      "minimax-h3-i2v",
+      "minimax-h3-ref2v",
+      "minimax-h3-t2v",
+      "minimax-music-3",
+      "mirelo-sfx",
+      "mirelo-sfx-extend",
+      "mirelo-sfx-inpaint",
+      "mirelo-sfx-v2v",
+      "music",
+      "nano-banana",
+      "nano-banana-3",
+      "nano-banana-3-edit",
+      "pixelcut-loop",
+      "pixelcut-product-photo",
+      "pixverse-i2v",
+      "pixverse-ref2v",
+      "pixverse-t2v",
+      "pixverse-transition",
+      "qwen-2512-lora",
+      "qwen-image-3-edit",
+      "qwen-image-3-t2i",
+      "ray-32-i2v",
+      "ray-32-reframe",
+      "ray-32-t2v",
+      "recraft-v4",
+      "recraft-v41-flash",
+      "rodin-i3d",
+      "rodin-t3d",
+      "sam3",
+      "seedance-25-i2v",
+      "seedance-25-ref2v",
+      "seedance-25-t2v",
+      "seedance-mini-i2v",
+      "seedance-mini-ref2v",
+      "seedance-mini-t2v",
+      "seedream-5-lite",
+      "sonilo-t2m",
+      "sonilo-v2m",
+      "sync-lipsync-v3",
+      "talking-head",
+      "topaz-upscale",
+      "tripo-i3d",
+      "tripo-p1-i3d",
+      "tripo-p1-t3d",
+      "tripo-t3d",
+      "uni-1-edit",
+      "uni-1-max",
+      "uni-1-max-edit",
+      "uni-1-t2i",
+      "veed-clean-audio",
+      "veed-lipsync-v2",
+      "veo-i2v",
+      "veo-t2v",
+      "veo-transition",
+      "void-inpaint",
+      "wan-22-i2v-lora",
+      "wan-22-t2v-lora"
+    ]
   }
 }

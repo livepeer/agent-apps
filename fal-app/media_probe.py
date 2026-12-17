@@ -9,8 +9,8 @@ Every reader answers a number or None. None means UNKNOWN, never zero: the calle
 largest size allowed, or refuses it. A reader never guesses a length it cannot prove from the header: an MP3
 without a frame count, a stream WAV, an MP4 whose header is out of reach all answer None.
 
-Formats: MP4/MOV/M4A (mvhd), WAV (fmt + data), MP3 (Xing/Info/VBRI frame count) for seconds; any image Pillow
-reads for megapixels.
+Formats: MP4/MOV/M4A (the longest of the movie header and every track's tkhd and mdhd), WAV (fmt + data), MP3
+(Xing/Info/VBRI frame count) for seconds; any image Pillow reads for megapixels.
 """
 
 from __future__ import annotations
@@ -81,6 +81,54 @@ def _mvhd_seconds(box: bytes) -> float | None:
     return duration / timescale
 
 
+def _mvhd_timescale(box: bytes) -> int | None:
+    """The movie timescale from an mvhd box body (tkhd durations are in it)."""
+    try:
+        return struct.unpack(">I", box[20:24] if box[:1] == b"\x01" else box[12:16])[0] or None
+    except struct.error:
+        return None
+
+
+def _tkhd_seconds(box: bytes, timescale: int | None) -> float | None:
+    """A track's duration from its tkhd box body, in the movie timescale (edit lists included)."""
+    if not timescale or len(box) < 4:
+        return None
+    try:
+        duration = struct.unpack(">Q", box[28:36])[0] if box[0] == 1 else struct.unpack(">I", box[20:24])[0]
+    except struct.error:
+        return None
+    if duration in (0, 0xFFFFFFFF, 0xFFFFFFFFFFFFFFFF):
+        return None
+    return duration / timescale
+
+
+def _moov_seconds(data: bytes, start: int, end: int) -> float | None:
+    """The longest of the movie header's duration and every track's (tkhd, and mdhd: the media's own length, which
+    fal bills a video by: frames / fps). A file whose header says less than a track holds is never sized short
+    (LPA-819 rule 2: no host paid less than fal's bill). None without a readable mvhd."""
+    movie, timescale, tracks = None, None, []
+    for sub, body, body_end, _ in _boxes(data, start, end):
+        if sub == b"mvhd":
+            movie = _mvhd_seconds(data[body:body_end])
+            timescale = _mvhd_timescale(data[body:body_end])
+        elif sub == b"trak":
+            for kind, tbody, tend, _ in _boxes(data, body, body_end):
+                if kind == b"tkhd":
+                    tracks.append(("tkhd", data[tbody:tend]))
+                elif kind == b"mdia":
+                    for media, mbody, mend, _ in _boxes(data, tbody, tend):
+                        if media == b"mdhd":
+                            tracks.append(("mdhd", data[mbody:mend]))
+    if movie is None:
+        return None
+    lengths = [movie]
+    for kind, box in tracks:
+        length = _tkhd_seconds(box, timescale) if kind == "tkhd" else _mvhd_seconds(box)  # mdhd: mvhd's layout
+        if length is not None:
+            lengths.append(length)
+    return max(lengths)
+
+
 def _boxes(data: bytes, start: int = 0, end: int | None = None):
     """(type, body start, body end, box end) of each box in data[start:end]; stops at a truncated box."""
     end = len(data) if end is None else end
@@ -120,21 +168,20 @@ def _mp4_seconds(url: str, head: bytes, total: int | None, fetch: Fetch) -> floa
         if size == 1:
             size, header = struct.unpack(">Q", data[rel + 8:rel + 16])[0], 16
         elif size == 0:
-            if kind != b"moov":
-                return None
+            if kind != b"moov" or (total is not None and base + len(data) < total):
+                return None  # a moov to the end of a file not all in hand: a track may be out of reach
             size = len(data) - rel
         if size < header:
             return None
         if kind == b"moov":
-            if rel + size > len(data) and rel + header + 120 > len(data):
+            if rel + size > len(data):
                 if reads >= MAX_READS:
                     return None
                 data, _ = fetch(url, pos, min(size, HEAD_BYTES))
                 base, rel, reads = pos, 0, reads + 1
-            for sub, body, body_end, _ in _boxes(data, rel + header, min(rel + size, len(data))):
-                if sub == b"mvhd":
-                    return _mvhd_seconds(data[body:min(body_end, len(data))])
-            return None
+            if rel + size > len(data):
+                return None  # every track must be read: a moov larger than one read is unknown, never sized short
+            return _moov_seconds(data, rel + header, rel + size)
         pos += size
 
 

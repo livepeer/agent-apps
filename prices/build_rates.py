@@ -153,6 +153,131 @@ NOT_OFFERED = {
     # only, at the fal cost measured on staging; 2K/4K/8K are unpriced and refused before payment.
 }
 
+# fal's REAL bill (LPA-819 fal-billing eval, 2026-12-17: lpa850/release/fal-billing/eval/before/results.md, 15 staging
+# jobs against fal's own usage; fal's model pages read 2026-12-17). Where fal's rule is unclear the HIGHER reading is
+# taken, so no host is paid less than fal bills; each is said below.
+#
+# HappyWan (all five endpoints): fal.ai/models/alibaba/happy-wan/*: $0.05/s 480p, $0.10/s 720p, $0.20/s 1080p, and
+# "Limited-time offer: Get 50% off this endpoint until January 14, 2027 at 00:00 UTC" (staging bill: 480p $0.025/s).
+# The offer is a dated rate: the cost function applies it until that instant and the list rate from then on, by
+# itself (size_variants `offer`). The page's 00:00 UTC is taken over 23:59 (the earlier end: never below fal).
+HAPPYWAN = ("happywan-edit", "happywan-extend", "happywan-i2v", "happywan-ref2v", "happywan-t2v")
+HAPPYWAN_OFFER = {"factor": 0.5, "until": "2027-01-14T00:00:00Z", "until_unix": 1799884800,
+                  "source": "fal.ai/models/alibaba/happy-wan: 50% off until January 14, 2027 at 00:00 UTC"}
+# The apps are priced, and the build checked, at the list rate (a date after every offer), so the build does not
+# depend on the day it runs; check_rule checks each offer's side too.
+BUILD_CLOCK = sv.LIST_CLOCK  # 2100-01-01T00:00:00Z
+# Output-billed models (fal bills seconds of ITS output). fal-ai/sync-lipsync/v3: sync_mode cut_off (fal's default)
+# ends the output at the SHORTER input (staging: 3.04 s video + 2.22 s audio -> 2.25 s billed); the other modes
+# (loop, bounce, silence, remap) keep the longer one (the higher reading: no page says how they bill). Every output
+# is a little longer than the input it follows (frame rounding; staging: lipsync +0.03 s, omnihuman 2.22 -> 2.28 s,
+# sonilo 5.042 -> 5.143 s, exactly 2.0% more): no page states the padding, so a margin above what was seen is added.
+COMBINE = {"lipsync": {"param": "sync_mode", "default": "cut_off", "min_when": ["cut_off"]}}
+OUTPUT_PAD = {
+    "lipsync": ({"s": 0.1}, "one frame at 10 fps or more (staging: +0.03 s)"),
+    "sync-lipsync-v3": ({"s": 0.1}, "one frame at 10 fps or more (staging: output 0.02 s SHORTER than the audio)"),
+    "talking-head": ({"s": 0.25}, "up to six frames at 25 fps (staging: 2.22 s audio -> 2.28 s output)"),
+    "sonilo-v2m": ({"s": 0.1, "ratio": 0.03}, "3% (staging: 5.042 s -> 5.143 s per sample, 2.0%), at least 0.1 s"),
+}
+# luma/agent/ray/v3.2/reframe: "billed per started source second: $0.06/s at 540p, $0.12/s at 720p and $0.36/s at
+# 1080p" (the page; fal's pricing API says $0.03/s at 540p, the page is higher and is used). The requested duration
+# is not billed (staging: 3.04 s source, duration 5s -> 4 s billed).
+SOURCE_STARTED_SECONDS = ("ray-32-reframe",)
+# nvidia/cosmos-3-super/image-to-video: "$0.05 per second of generated video, rounded up to the next whole second".
+WHOLE_SECONDS = ("cosmos-3-i2v",)
+# fal-ai/ltx-2.3-quality/*: "$0.0024075 per megapixel of generated video data (width x height x frames), rounded up".
+# fal bills frames, not seconds (frames_per_second does not change the bill): the quantity stays seconds at fal's 24
+# fps (num_frames / 24), and each resolution's rate is width x height x 24 megapixels a second. Presets are fal's image
+# sizes (staging: landscape_16_9 = 1024 x 576); a {width, height} size is priced by its pixels. "auto" (sized from the
+# input; no page says to what) is priced at 1920 x 1080, above every preset and the 1536 x 896 ingredient default:
+# the higher reading, unmeasured (an auto job may be charged up to 2x its bill until a staging check fixes it).
+LTX_MP_USD = 0.0024075
+LTX_AUTO = (1920, 1080)
+LTX_FRAMES = ("ltx-q-a2v", "ltx-q-a2v-lora", "ltx-q-extend", "ltx-q-hdr", "ltx-q-hdr-lora", "ltx-q-i2v",
+              "ltx-q-i2v-lora", "ltx-q-ingredient", "ltx-q-ref2v", "ltx-q-ref2v-lora", "ltx-q-t2v", "ltx-q-t2v-lora")
+# bytedance/seedance-2.5/*: "tokens = (output_height * output_width * duration_seconds * 24) / 1024", "$0.0214 per
+# 1000 tokens" at 480p and 720p, with the page's output sizes per aspect ratio (below). "auto" (the model picks the
+# ratio) is priced at the largest. 1080p ($0.0234) and 4K ($0.0094) list no output size: still unpriced (refused).
+# The staging 16:9 480p output was 854 x 480, below the page's 864 x 496: the page (higher) is used.
+SEEDANCE = ("seedance-25-i2v", "seedance-25-ref2v", "seedance-25-t2v")
+SEEDANCE_USD_PER_1K_TOKENS = {"480p": 0.0214, "720p": 0.0214}
+SEEDANCE_SIZES = {
+    "480p": {"21:9": (992, 432), "16:9": (864, 496), "4:3": (752, 560), "1:1": (640, 640), "3:4": (560, 752),
+             "9:16": (496, 864)},
+    "720p": {"21:9": (1470, 630), "16:9": (1280, 720), "4:3": (1112, 834), "1:1": (960, 960), "3:4": (834, 1112),
+             "9:16": (720, 1280)},
+}
+# google/nano-banana-3 (/edit): "Input text and image tokens cost $1.764 per million tokens; output text and reasoning
+# tokens cost $8.823 per million tokens; output image tokens cost $35.294 per million tokens." The bill is bounded from
+# above (rule `token_bound`): input text at one token per UTF-8 byte + 64, each input image at 1,120 tokens (Gemini 3's
+# default media resolution; staging edit: 1,125 input tokens for one image and a short prompt), a 1K output image at
+# 1,120 tokens (staging and fal's sample), and 1,000 text/thinking tokens. fal-app sends thinking_level "minimal";
+# staging used 236-243. No request parameter caps text/thinking tokens, so that allowance is NOT a proof: a job that
+# thinks more than 1,000 tokens is billed above the bound (owner decision pending). At most 14 input images.
+NANO_BANANA = {"nano-banana-3": [], "nano-banana-3-edit": ["image_urls", "mask_url"]}  # a mask is one more input image
+NANO_RULE = {"kind": "token_bound", "text_params": ["prompt", "system_prompt"], "image_in_tokens": 1120,
+             "max_images": 14, "out_image_tokens": {"param": "resolution", "tokens": {"1K": 1120}},
+             "out_text_tokens": 1000, "usd_per_million": {"input": 1.764, "output_text": 8.823, "output_image": 35.294}}
+NANO_MAX_TEXT_BYTES = 4 * 4000  # fal-app's guard: 4,000 characters in prompt and system_prompt, 4 bytes at most each
+
+
+def _fal_billing(cap: str, rec: dict, fields: dict) -> None:
+    """Make the record's cost fal's real bill (the tables above)."""
+    rule, cost = rec["rule"], rec["cost"]
+    if cap in HAPPYWAN:
+        cost["offer"] = dict(HAPPYWAN_OFFER)
+    if cap in COMBINE:
+        rule["combine"] = dict(COMBINE[cap])
+        rec["defaults"] = dict(sorted({**rec["defaults"], COMBINE[cap]["param"]: COMBINE[cap]["default"]}.items()))
+    if cap in OUTPUT_PAD:
+        rule["pad"], rec["pad_why"] = OUTPUT_PAD[cap]
+    if cap in SOURCE_STARTED_SECONDS:
+        rule["inputs_only"], rule["input_round"] = True, "ceil"
+    if cap in WHOLE_SECONDS:
+        rule["round"] = "ceil"
+    if cap in LTX_FRAMES:
+        fps = float(rule["fps"])
+        per_pixel = round(fps / 1e6 * LTX_MP_USD, 16)
+        rates = {}
+        for value in fields["resolution"].get("enum") or []:
+            dims = LTX_AUTO if value == "auto" else sv.IMAGE_SIZE_PRESETS[value]
+            rates[value] = round(dims[0] * dims[1] * per_pixel, 10)
+        bound = round(LTX_AUTO[0] * LTX_AUTO[1] * per_pixel, 10)
+        rule["bills_frames"] = True
+        rec["cost"] = {"tier": {"param": "resolution", "rates": rates, "custom": bound},
+                       "grid": {"params": ["resolution"], "rates": rates, "custom": {"usd_per_pixel": per_pixel}},
+                       "round_up_usd": LTX_MP_USD}
+        rec["defaults"] = dict(sorted({**rec["defaults"], "resolution": fields["resolution"]["default"]}.items()))
+        rec["basis"] = "provider_published (megapixel-frames, LPA-819 fal-billing eval)"
+    if cap in SEEDANCE:
+        grid, upper = {}, {}
+        for res, sizes in SEEDANCE_SIZES.items():
+            per = {ar: round(w * h * 24 / 1024 * SEEDANCE_USD_PER_1K_TOKENS[res] / 1000, 10)
+                   for ar, (w, h) in sizes.items()}
+            per["auto"] = max(per.values())
+            grid[res], upper[res] = per, per["auto"]
+        tier = cost["tier"]
+        tier["rates"] = {k: upper[k] for k in tier["rates"]}
+        cost["grid"] = {"params": ["resolution", "aspect_ratio"], "rates": {k: grid[k] for k in tier["rates"]}}
+        rec["defaults"] = dict(sorted({**rec["defaults"],
+                                       "aspect_ratio": fields["aspect_ratio"]["default"]}.items()))
+        rec["basis"] = "provider_published (output tokens, LPA-819 fal-billing eval)"
+    if cap in NANO_BANANA:
+        rule = {**NANO_RULE, "image_params": NANO_BANANA[cap]}
+        rec["rule"] = rule
+        rec["cost"] = {"tier": {"param": "resolution", "rates": {"1K": 1.0}}}
+        rule["default_num_images"] = 1
+        rec["max_count"], rec["max_count_why"] = 1, "one image per call (fal-app's guard requires num_images 1)"
+        biggest = {"prompt": "x" * NANO_MAX_TEXT_BYTES, "resolution": "1K"}
+        if rule["image_params"]:
+            biggest[rule["image_params"][0]] = ["x"] * rule["max_images"]
+        rec["max"] = math.ceil(sv._token_bound(biggest, rule) * 1e6) / 1e6
+        rec["max_why"] = ("the bound at 4,000 four-byte characters, every input image allowed and the 1K output "
+                          "(USD: the quantity of a token_bound rule is its bill)")
+        rec["unit"] = "usd_bound"
+        rec["basis"] = "provider_published (tokens, bounded; LPA-819 fal-billing eval)"
+
+
 # Largest quantity we allow where fal's schema sets none (in the model's unit). Each with its reason.
 CHOSEN_MAX = {
     # seconds
@@ -516,6 +641,8 @@ def _quantities(rec: dict) -> list[float]:
         return [round(n / 10, 1) for n in range(1, int(limit * 10) + 1)]
     if kind == "tokens":
         return [float(n) for n in range(1, int(limit) + 1)]
+    if kind == "token_bound":
+        return sorted({_token_bound_low(rule), limit})
     if kind in ("megapixels",) or rule.get("input_unit") == "megapixels":
         return [float(n) for n in range(1, int(limit) + 1)]
     step = 1 if limit <= 60 else 5 if limit <= 300 else 10 if limit <= 600 else 60
@@ -524,6 +651,12 @@ def _quantities(rec: dict) -> list[float]:
         values.append(float(limit))
     low = [float(n) for n in range(1, step)]
     return sorted(set(low + values))
+
+
+def _token_bound_low(rule: dict) -> float:
+    """The smallest bill of a token_bound rule: no text, no input image, at its cheapest output tier."""
+    tier = rule["out_image_tokens"]
+    return min(sv._token_bound({tier["param"]: value}, rule) for value in tier["tokens"])
 
 
 def _jobs(rec: dict):
@@ -559,20 +692,62 @@ def _price(c: float) -> float:
     return math.ceil(round(c * 1e6, 4)) / 1e6
 
 
-# The host-pay rule (owner, LPA-819 v5, 2026-12-16): for every job size of an offered, size-priced model, the cheapest
-# app whose price covers the job is paid at most max(RULE_RATIO x its cost, its cost + RULE_SLACK_USD). A job size is
-# every tier value x every quantity a job can have (fal's enum, else each second, character or frame up to the max) x
-# every priced option and item count, fal's defaults otherwise.
-# place_rungs.py adds the fewest rungs that meet it for every model (refusing to build past MAX_APPS_PER_HOST).
-RULE_RATIO = 1.25
-RULE_SLACK_USD = 0.02
-# Nano Banana 3 runs at 1K only and keeps its base app (owner): the rule does not apply to it.
-RULE_EXEMPT = ("nano-banana-3", "nano-banana-3-edit")
+# The host-pay rule (owner, LPA-819 v5, 2026-12-16; no exceptions since 2026-12-17): for every job size of an offered,
+# size-priced model, fractional sizes included (fal bills fractional quantities), the cheapest app whose price covers
+# the job is paid at most max(RULE_RATIO x its cost, its cost + RULE_SLACK_USD) (rule 1), and some app covers it
+# (rule 2). The model's own apps and the SHARED apps (below) both count. The constants and the bound live in
+# size_variants.py (sdk-service enforces the bound at routing with size_variants.covering_candidates).
+# place_rungs.py placed the own rungs on whole sizes; check_rule (below) holds every model to the rule on continuous
+# sizes and fails the build on any break.
+RULE_RATIO = sv.RULE_RATIO
+RULE_SLACK_USD = sv.RULE_SLACK_USD
+rule_bound = sv.rule_bound
+
+# The shared price-step backstop (LPA-819 design d2, owner 2026-12-17, decision "cent grid"): one model-agnostic ladder
+# of apps storyboard/falpay-c<cents>, from SHARED_FIRST_USD up to MAX_APP_USD, each step the floor to the cent of
+# max(RULE_RATIO x p, p + RULE_SLACK_USD). For any cost c in (0, MAX_APP_USD]: if c <= $0.02 the $0.02 app is within
+# c + $0.02; if p(k) < c <= p(k+1), then p(k+1) <= max(1.25 p(k), p(k) + 0.02) < max(1.25 c, c + 0.02). So the shared
+# ladder alone meets rule 1 at every size of every model. Any offered model may run on a shared app (the model comes
+# from the payload's `capability` field; fal-app runs the same price guard with the shared app's price).
+SHARED_FIRST_USD = 0.02
 
 
-def rule_bound(cost: float) -> float:
-    """The most the cheapest covering app may be paid for a job that costs `cost`."""
-    return max(RULE_RATIO * cost, cost + RULE_SLACK_USD)
+def shared_grid(first: float = SHARED_FIRST_USD, top: float = MAX_APP_USD) -> list[float]:
+    """The shared ladder's prices, in whole cents, cheapest first: 29 apps, $0.02 ... $15."""
+    cents = [int(round(first * 100))]
+    while cents[-1] < int(round(top * 100)):
+        p = cents[-1]
+        nxt = max(math.floor(RULE_RATIO * p + 1e-9), p + int(round(RULE_SLACK_USD * 100)))  # floor to the cent
+        cents.append(min(nxt, int(round(top * 100))))
+    return [c / 100 for c in cents]
+
+
+def shared_apps() -> list[dict]:
+    """[{"name": "falpay-c2", "price": 0.02}, ...]: the shared apps, cheapest first."""
+    return [{"name": sv.shared_name(p), "price": p} for p in shared_grid()]
+
+
+# Rungs retired by the shared ladder (owner 2026-12-17, decision D6): no 30-day job is paid less with any of them once
+# the shared ladder exists (at most one per model; ladder-design.md section 5). Retired here, not in rungs-v5.json, so
+# every other app keeps its name (no LCC churn) and the total stays at MAX_APPS_PER_HOST.
+RETIRED_WHY = "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)"
+RETIRED = (
+    "gemini-tts--801c", "sonilo-t2m--158s", "happywan-edit--480p1s", "happywan-extend--480p1s", "sonilo-v2m--4s",
+    "h3-max-extend--480p1s", "sync-lipsync-v3--1s", "veed-clean-audio--97s", "ltx-q-a2v--c4", "ltx-q-extend--c4",
+    "ltx-q-i2v--c4", "ltx-q-t2v--c4", "grok-imagine-lite-t2v--480p2s", "ltx-q-hdr--c5", "bria-video-bg-remove--1s",
+    "veed-lipsync-v2--1s", "heygen-translate-speed--2s", "heygen-twin--1s", "lipsync--1s", "talking-head--1s",
+    "grok-imagine-lite-i2v--720p1s", "ltx-q-ingredient--c4", "ltx-q-ref2v--c4", "mirelo-sfx--2s",
+    "kling-45-i2v--480p1s", "kling-45-t2v--480p1s", "happywan-i2v--480p1s", "happywan-ref2v--480p1s",
+    "happywan-t2v--480p1s",
+)
+# Rungs no real job can reach once the cost is fal's real bill (LPA-819 fal-billing eval, 2026-12-17): cosmos bills
+# whole seconds, so its fractional-second rungs (priced between two whole-second costs) are never the cheapest
+# covering app. Retired the same way: names kept reserved, not registered.
+RETIRED_UNREACHABLE_WHY = "fal bills cosmos-3-i2v in whole seconds: no job costs this rung's fractional second"
+RETIRED_UNREACHABLE = ("cosmos-3-i2v--c3", "cosmos-3-i2v--c8", "cosmos-3-i2v--c10", "cosmos-3-i2v--c15",
+                       "cosmos-3-i2v--c40r2")
+RETIRED_REASONS = {**{n: RETIRED_WHY for n in RETIRED}, **{n: RETIRED_UNREACHABLE_WHY for n in RETIRED_UNREACHABLE}}
+RETIRED = RETIRED + RETIRED_UNREACHABLE
 
 
 def _rule_quantities(rec: dict) -> list[float]:
@@ -636,8 +811,9 @@ def rule_jobs(rec: dict) -> list[tuple[float, float, dict]]:
 
 
 def rule_applies(cap: str, rec: dict) -> bool:
-    """The rule covers an offered model whose cost depends on the job's size (more than one job cost)."""
-    return cap not in RULE_EXEMPT and len(rule_jobs(rec)) > 1
+    """The whole-size rung placement (place_rungs.py) covers an offered model whose cost depends on the job's size
+    (more than one job cost). check_rule holds EVERY offered model to the rule, with no exception."""
+    return len(rule_jobs(rec)) > 1
 
 
 def rule_misses(rec: dict, prices: list[float]) -> list[tuple[float, float, dict, float | None]]:
@@ -664,6 +840,168 @@ def rule_worst(rec: dict, prices: list[float]) -> tuple[float, float | None, dic
         if r > worst[0] + 1e-12:
             worst = (r, q, args)
     return worst
+
+
+# fal's accepted sizes for the continuous check (fal OpenAPI per endpoint, read 2026-12-16; ladder-design.md section 1):
+# an enum-less duration parameter is fal's `integer` (whole seconds only) or `number` (fractional), from fal's minimum.
+# A duration not listed here is treated as fractional from SMALLEST_SECONDS (the stricter reading).
+FAL_DURATION = {
+    **{c: ("integer", 1) for c in ("grok-imagine-lite-i2v", "grok-imagine-lite-t2v", "grok-imagine-video",
+                                   "grok-imagine-video-ref2v", "grok-imagine-video-t2v", "pixverse-i2v",
+                                   "pixverse-ref2v", "pixverse-t2v", "pixverse-transition", "sonilo-t2m")},
+    **{c: ("integer", 2) for c in ("happywan-extend", "happywan-i2v", "happywan-ref2v", "happywan-t2v")},
+    **{c: ("integer", 3) for c in ("kling-45-i2v", "kling-45-t2v")},
+    **{c: ("integer", 5) for c in ("minimax-h3-i2v", "minimax-h3-ref2v", "minimax-h3-t2v", "pixelcut-loop")},
+    "h3-max-extend": ("number", 0.71), "h3-max-insert": ("number", 5), "minimax-music-3": ("number", 1),
+    "mirelo-sfx": ("number", 0.1), "mirelo-sfx-extend": ("number", 1), "mirelo-sfx-v2v": ("number", 1),
+    "sonilo-v2m": ("number", 1),
+}
+# The shortest input file (seconds) and image (megapixels), the fewest characters and tokens a job may have: costs
+# from here up are checked (the shared ladder covers any cost from $0).
+SMALLEST_SECONDS = 0.001
+SMALLEST_MEGAPIXELS = 0.001
+# The highest frames_per_second fal accepts on an offered frames model (ltx-q-*: 1-60, cosmos-3-i2v and wan-22-*-lora:
+# 4-60): the cost function sizes frames at the caller's rate (owner D4), so num_frames / 60 is the shortest job.
+MAX_CALLER_FPS = 60
+
+
+def rule_contexts(rec: dict):
+    """Every priced context of a model: each tier value (fal's default too, and a custom size) x option set x item
+    count, as the arguments that select it."""
+    cost = rec["cost"]
+    tier = cost.get("tier")
+    values = [None] + (list(tier["rates"]) if tier else [])
+    if tier and isinstance(tier.get("custom"), (int, float)):
+        values.append(dict(CUSTOM_SIZE))
+    options = cost.get("options") or []
+    option_sets = list(itertools.product(*[[None, o["when"]] for o in options])) or [()]
+    item = cost.get("per_item")
+    items = range(0, int(item["max"]) + 1) if item else [None]
+    grid = cost.get("grid") or {}
+    second = (grid.get("params") or [None, None])[1:] or [None]
+    for t, opts, n in itertools.product(values, option_sets, items):
+        if second[0] and t is not None:  # every value of the grid's second parameter (e.g. each aspect ratio)
+            for v2 in (grid["rates"].get(t) or {}):
+                yield {tier["param"]: t, second[0]: v2}
+        args: dict = {}
+        if t is not None:
+            args[tier["param"]] = t
+        for o, value in zip(options, opts):
+            if value is not None:
+                args[o["param"]] = value
+        if n:
+            args[item["param"]] = ["x"] * n
+        yield args
+
+
+def rule_domain(cap: str, rec: dict, args: dict) -> tuple:
+    """The quantities a job of this context can have, as fal accepts and bills them: ("pts", [q, ...]) for discrete
+    sizes, ("iv", lo, hi) for a continuous range (fractional seconds, characters, frames at any caller rate, input
+    lengths). `hi` is our limit at the context's tier."""
+    size = _size(rec)
+    rule = rec["rule"]
+    kind = rule["kind"]
+    limit = float(sv.tier_limit(size, sv.inject_defaults(size, args)))
+    seconds_inputs = bool(rule.get("inputs")) and rule.get("input_unit") == "seconds"
+    if kind == "fixed":
+        return ("pts", [1.0])
+    if kind == "count":
+        return ("pts", [float(n) for n in range(1, int(rec.get("max_count", 1)) + 1)])
+    if kind == "megapixels":
+        if not sv.ROUND_UP_MEGAPIXELS:
+            return ("iv", SMALLEST_MEGAPIXELS, limit)
+        count = int(rec.get("max_count", 1))
+        return ("pts", sorted({float(mp * n) for mp in range(1, int(limit) + 1) for n in range(1, count + 1)
+                               if mp * n <= limit + sv.EPSILON}))
+    if kind == "input":
+        return ("iv", SMALLEST_MEGAPIXELS if rule.get("input_unit") == "megapixels" else SMALLEST_SECONDS, limit)
+    if kind == "sum":
+        low = 2 * SMALLEST_SECONDS if rule.get("output_follows") else SMALLEST_SECONDS
+        if rule.get("param"):
+            low = FAL_DURATION.get(cap, ("number", SMALLEST_SECONDS))[1] + SMALLEST_SECONDS
+        return ("iv", low, limit)
+    if kind == "characters":
+        return ("iv", 0.001, limit)
+    if kind == "tokens":
+        return ("iv", sv.TOKEN_TEMPLATE_OVERHEAD / 1000.0, limit)
+    if kind == "token_bound":
+        return ("iv", _token_bound_low(rule), limit)
+    if kind == "frames":
+        first = int(rec.get("min_frames", rule.get("fal_min") or 1))
+        return ("iv", first / MAX_CALLER_FPS, limit)
+    if kind == "duration":
+        values = rule.get("fal_values") or rec.get("quantities")
+        if seconds_inputs:
+            return ("iv", float(min(values)) if values else SMALLEST_SECONDS, limit)
+        if values:
+            return ("pts", [float(v) for v in values if v <= limit + sv.EPSILON])
+        typ, low = FAL_DURATION.get(cap, ("number", SMALLEST_SECONDS))
+        if typ == "integer":
+            return ("pts", [float(v) for v in range(int(low), int(math.floor(limit + sv.EPSILON)) + 1)])
+        return ("iv", float(low), limit)
+    raise SystemExit(f"{cap}: no continuous domain for rule kind {kind!r}")
+
+
+def _rule_check(c: float, prices: list[float]):
+    """None when a job costing `c` meets the rule on `prices` (sorted); else ("UNDER", c, None) when no app covers it
+    (rule 2) or ("OVER", c, cheapest covering price) (rule 1)."""
+    covering = [p for p in prices if sv.covers(p, c)]
+    if not covering:
+        return ("UNDER", c, None)
+    if covering[0] > rule_bound(c) + 1e-9:
+        return ("OVER", c, covering[0])
+    return None
+
+
+def rule_breaks(cap: str, rec: dict, prices: list[float]) -> list[tuple]:
+    """Every break of the rule over the model's continuous sizes, exactly: (kind, cost, price, args). The cheapest
+    covering app is a step function of the cost and the bound grows with it, so on a continuous cost range [c0, c1]
+    the worst jobs are c0 itself and the jobs just above each price in [c0, c1); a discrete size is checked as is.
+    The cost of a context is non-decreasing in the quantity (a rate x max(q, min_units) + fees), so the range is
+    [cost(lo), cost(hi)]."""
+    size = _size(rec)
+    ps = sorted(prices)
+    out = []
+    for args in rule_contexts(rec):
+        domain = rule_domain(cap, rec, args)
+        if domain[0] == "pts":
+            costs = []
+            for q in domain[1]:
+                c, _, reason = sv.request_cost(size, args, quantity=q)
+                if reason is None:
+                    costs.append(c)
+        else:
+            c0, _, r0 = sv.request_cost(size, args, quantity=domain[1])
+            c1, _, r1 = sv.request_cost(size, args, quantity=domain[2])
+            if r0 is not None or r1 is not None:
+                if r0 != r1:
+                    out.append(("UNPRICEABLE", None, None, args))
+                continue
+            costs = [c0, c1] + [p + 2 * sv.EPSILON for p in ps if c0 <= p < c1]
+        for c in costs:
+            miss = _rule_check(c, ps)
+            if miss:
+                out.append((*miss, args))
+    return out
+
+
+def check_rule(models: dict, recs: dict) -> None:
+    """Fail the build when any offered model breaks the rule at any size (rule_breaks), on its own apps and the
+    shared apps."""
+    shared = shared_grid()
+    broken = {}
+    for cap in offered_caps(models, recs):
+        rec = recs[cap]
+        own = [float(rec["base"]["price"])] + [_job_cost(rec, a) for a in rec["apps"]]
+        breaks = rule_breaks(cap, rec, own + shared)
+        offer = rec["cost"].get("offer")
+        if offer:  # and while fal's offer lasts (the apps keep their list prices)
+            with sv.clock_at(float(offer["until_unix"]) - sv.OFFER_END_HORIZON_S - 1):  # the last admission at the offer
+                breaks += [("OFFER", *b) for b in rule_breaks(cap, rec, own + shared)]
+        if breaks:
+            broken[cap] = breaks[:3]
+    if broken:
+        raise SystemExit(f"the host-pay rule breaks on {len(broken)} models: {broken}")
 
 
 def _job_label(rec: dict, q: float, args: dict) -> str:
@@ -767,13 +1105,15 @@ def _biggest_job(rec: dict) -> tuple[float, float, dict]:
 
 
 def active_app_count(models: dict, recs: dict) -> int:
-    """The apps a fal host registers, counted as fal-app's with_variants counts them: one base app per active model
-    (capacity not 0) and one per rung of each active, priced model."""
+    """The apps a fal host registers, counted as fal-app's with_variants and with_shared count them: one base app per
+    active model (capacity not 0), one per rung of each active, priced model, and the shared apps."""
     n = 0
     for cap, entry in models["models"].items():
         if entry.get("capacity") == 0:
             continue
         n += 1 + len((recs.get(cap) or {}).get("apps") or [])
+    if offered_caps(models, recs):
+        n += len(shared_grid())
     return n
 
 
@@ -813,6 +1153,7 @@ def records(models: dict, catalogue: dict, agent: dict, schema: dict, phase1: di
             exceptions[cap] = str(exc)
             continue
         f = schema["caps"][cap]["fields"]
+        _fal_billing(cap, rec, f)
         if rec["rule"]["kind"] == "duration" and f.get(rec["rule"]["param"], {}).get("enum"):
             rec["quantities"] = [sv._number(v) for v in f[rec["rule"]["param"]]["enum"] if sv._number(v) is not None]
         _fit_payment(cap, rec)
@@ -847,6 +1188,10 @@ def apply_rungs(models: dict, recs: dict, rungs: dict, phase1: dict) -> None:
     function: a variant's price is its job's cost rounded up, and the top app covers the biggest allowed job."""
     placed = rungs["models"]
     offered = offered_caps(models, recs)
+    names = {sv.variant_name(cap, v["label"]) for cap, row in placed.items() for v in row["variants"]}
+    stale = sorted(set(RETIRED) - names)
+    if stale:
+        raise SystemExit(f"RETIRED names apps rungs-v5.json does not place: {stale}")
     missing = sorted(set(offered) - set(placed))
     if missing:
         raise SystemExit(f"rungs-v5.json places no apps for {missing}; run prices/place_rungs.py")
@@ -865,6 +1210,8 @@ def apply_rungs(models: dict, recs: dict, rungs: dict, phase1: dict) -> None:
                        **({"catalogue_price": catalogue} if base != catalogue else {})}
         apps = []
         for v in row["variants"]:
+            if sv.variant_name(cap, v["label"]) in RETIRED:
+                continue
             job = {"quantity": v["quantity"], "args": v["args"]}
             if _job_cost(rec, job) != float(v["price"]):
                 raise SystemExit(f"{cap}--{v['label']}: price {v['price']} is not its job's cost {_job_cost(rec, job)}")
@@ -875,7 +1222,10 @@ def apply_rungs(models: dict, recs: dict, rungs: dict, phase1: dict) -> None:
         if len({a["label"] for a in apps}) != len(apps):
             raise SystemExit(f"{cap}: two variants share a label")
         rec["apps"] = apps
-        top = max([base] + [float(v["price"]) for v in row["variants"]])
+        top = max([base] + [float(v["price"]) for v in row["variants"]
+                            if sv.variant_name(cap, v["label"]) not in RETIRED] + shared_grid())
+        # The shared ladder (top MAX_APP_USD) covers any job its own apps do not (LPA-819 d2): a model's costs may rise
+        # above its own top app (e.g. a resolution priced by its real output size) without a new rung.
         if not sv.covers(top, _biggest_job(rec)[0]):
             raise SystemExit(f"{cap}: no app covers its biggest allowed job (${_biggest_job(rec)[0]:.4f})")
         if cap in phase1.get("rules", {}) and any("phase1_max" in a for a in apps):
@@ -887,9 +1237,15 @@ def apply_rungs(models: dict, recs: dict, rungs: dict, phase1: dict) -> None:
 
 
 def build(models: dict, catalogue: dict, agent: dict, schema: dict, phase1: dict, rungs: dict) -> dict:
-    """rates.json from the inputs."""
+    """rates.json from the inputs, at the list rates (BUILD_CLOCK: after every dated offer)."""
+    with sv.clock_at(BUILD_CLOCK):
+        return _build(models, catalogue, agent, schema, phase1, rungs)
+
+
+def _build(models: dict, catalogue: dict, agent: dict, schema: dict, phase1: dict, rungs: dict) -> dict:
     out_models, unverified, exceptions = records(models, catalogue, agent, schema, phase1)
     apply_rungs(models, out_models, rungs, phase1)
+    check_rule(models, out_models)
     return {
         "_what": "The fal rate table the fleet prices its fal apps from (LPA-819 phase 2). Costs are fal's, "
         "WITHOUT the Agent's margin. Generated by build_rates.py; sync_prices.py turns it into models.json "
@@ -906,6 +1262,18 @@ def build(models: dict, catalogue: dict, agent: dict, schema: dict, phase1: dict
             "apps_per_host": active_app_count(models, out_models),
             "not_offered": dict(sorted(NOT_OFFERED.items())),
             "placement": rungs.get("_placement", {}),
+            "retired": dict(RETIRED_REASONS),
+        },
+        "shared": {
+            "_what": "The shared price-step backstop (LPA-819 design d2, owner 2026-12-17): any offered model may run "
+            "on these apps (storyboard/<name>), the model named in the payload's capability field. Each price is the "
+            "floor to the cent of max(1.25 x the previous, the previous + $0.02), so the ladder alone meets the "
+            "host-pay rule for every cost up to $15 (one payment).",
+            "app_prefix": "storyboard/",
+            "capability_field": sv.SHARED_CAPABILITY_FIELD,
+            "rule": {"ratio": RULE_RATIO, "slack_usd": RULE_SLACK_USD},
+            "apps": shared_apps(),
+            "models": offered_caps(models, out_models),
         },
         "models": out_models,
         "unverified": dict(sorted(unverified.items())),

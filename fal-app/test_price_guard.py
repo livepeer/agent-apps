@@ -136,17 +136,17 @@ def test_refuse_mode_refuses_an_unrated_tier(refuse):
     assert body["code"] == "size_unpriced"
 
 
-def test_an_input_length_job_runs_only_where_the_price_covers_the_longest_input(refuse):
-    """An input file whose length was not measured (no probe, or the probe could not read it): a job sized by one
-    runs only on an app whose price covers the longest input allowed (the model's top app), and is refused
-    `size_unknown` elsewhere."""
+def test_an_unmeasured_input_is_refused_on_every_app_even_the_top_one(refuse):
+    """An input file whose length was not measured (no probe, or the probe could not read it) is refused
+    `size_unknown` on every app in refuse mode, the top app included (owner: refuse unmeasurable inputs; review
+    2026-12-17: the bound at quantity = max sat below the cost of a padded or frame-rate-scaled job at that length).
+    Measured, the same job runs where its price covers it."""
     cap = "lipsync"
     payload = {"model_id": MODELS[cap]["model_id"], "video_url": "https://x/v.mp4", "audio_url": "https://x/a.mp3"}
-    body = fal_app.size_check(_at(cap, MODELS[cap]["price"]), payload)
-    assert body["code"] == "size_unknown"
-    top = max(v["price"] for v in sv.variants_of(cap, MODELS[cap]))
-    assert sv.covers(top, sv.bound_cost(MODELS[cap]["size"], sv.fal_arguments(MODELS[cap], payload)))
-    assert fal_app.size_check(_at(cap, top), payload) is None
+    for price in (MODELS[cap]["price"], max(v["price"] for v in sv.variants_of(cap, MODELS[cap])), 1000.0):
+        assert fal_app.size_check(_at(cap, price), payload)["code"] == "size_unknown", price
+    both = {"video_url": ("https://x/v.mp4", 2.0), "audio_url": ("https://x/a.mp3", 2.9)}
+    assert fal_app.size_check(_at(cap, 1000.0), payload, both) is None
 
 
 def test_a_model_with_no_provable_cost_keeps_running(refuse, caplog):
@@ -175,7 +175,9 @@ JOSH = [
     ("flux-dev", {"prompt": "p"}, 0.025, 0.00625),
     ("veo-t2v", {"prompt": "p", "duration": "8s", "resolution": "1080p", "generate_audio": True}, 1.20, 0.6),
     ("chatterbox-tts", {"text": "x" * 2000}, 0.05, 0.025),
-    ("ltx-q-i2v", {"prompt": "p", "image_url": "https://x/i.png", "num_frames": 121}, 0.2687, 0.053305),
+    # resolution auto (fal's default) at 1920x1080, the higher reading: 121 frames are 251 MP at $0.0024075 (fal's
+    # page; LPA-819 fal-billing eval). Josh's $0.2687 read 1280x720.
+    ("ltx-q-i2v", {"prompt": "p", "image_url": "https://x/i.png", "num_frames": 121}, 0.6042825, 0.053305),
 ]
 
 
@@ -246,10 +248,11 @@ import time  # noqa: E402
 import media_probe  # noqa: E402
 
 # media_probe.py and net_guard.py are byte-identical copies of livepeer/simple-infra
-# agent-fleet/images/sdk-service/{media_probe,net_guard}.py at 142c8eb1: the guard reads a length exactly as
-# sdk-service routes by it. Change them there first, then copy them here with the new hashes.
+# agent-fleet/images/sdk-service/{media_probe,net_guard}.py: the guard reads a length exactly as sdk-service routes
+# by it. Change them in both repos in step, with the new hashes. media_probe.py: LPA-819 d2 (rule 2), the longest of
+# the movie header and every track (proposed for sdk-service as media_probe-change.diff); net_guard.py: 142c8eb1.
 PROBE_COPIES = {
-    "media_probe.py": "f6cdfce4aeb29a7e6d8be024812707959b139ecabe02b654c024df0d675962ef",
+    "media_probe.py": "380ff6997bc9a0cc517cdcc9cc1e0bd186840b1ea0d76edb8df69b5e063844c9",
     "net_guard.py": "89efbe3df310bffae5a9139c9dd27900d642e1984426fd0b422251013a669870",
 }
 EDIT = "happywan-edit"
@@ -263,6 +266,56 @@ def _mp4(seconds: float, timescale: int = 24000) -> bytes:
 
     mvhd = b"\0" * 12 + struct.pack(">II", timescale, round(seconds * timescale)) + b"\0" * 80
     return box(b"ftyp", b"isom\0\0\0\0isom") + box(b"moov", box(b"mvhd", mvhd))
+
+
+def _box(kind: bytes, body: bytes) -> bytes:
+    return struct.pack(">I4s", 8 + len(body), kind) + body
+
+
+def _mp4_tracks(movie_s: float, tracks: list, timescale: int = 1000, version: int = 0) -> bytes:
+    """An MP4 whose movie header says `movie_s` and whose tracks are (tkhd seconds, mdhd seconds, mdhd timescale)."""
+    def header(seconds, scale):
+        if version == 1:
+            return b"\1\0\0\0" + b"\0" * 16 + struct.pack(">IQ", scale, round(seconds * scale)) + b"\0" * 80
+        return b"\0" * 12 + struct.pack(">II", scale, round(seconds * scale)) + b"\0" * 80
+
+    traks = b""
+    for tkhd_s, mdhd_s, media_scale in tracks:
+        if version == 1:
+            tkhd = b"\1\0\0\0" + b"\0" * 24 + struct.pack(">Q", round(tkhd_s * timescale)) + b"\0" * 60
+        else:
+            tkhd = b"\0" * 20 + struct.pack(">I", round(tkhd_s * timescale)) + b"\0" * 60
+        mdia = _box(b"mdia", _box(b"mdhd", header(mdhd_s, media_scale)) + _box(b"hdlr", b"\0" * 24))
+        traks += _box(b"trak", _box(b"tkhd", tkhd) + mdia)
+    return _box(b"ftyp", b"isom\0\0\0\0isom") + _box(b"moov", _box(b"mvhd", header(movie_s, timescale)) + traks)
+
+
+def _read(data: bytes):
+    return lambda url, start, length: (data[start:start + length], len(data))
+
+
+@pytest.mark.parametrize("version", [0, 1])
+def test_the_probe_reads_the_longest_track_not_only_the_movie_header(version):
+    """LPA-819 d2 (rule 2): fal billed a bria job by frames / fps (73/24 s) while a movie header can say less (an
+    edit list, a shorter audio track): the probe answers the longest of the movie header, every tkhd and every mdhd."""
+    url = "https://example.com/v.mp4"
+    data = _mp4_tracks(3.0, [(3.0, 73 / 24, 24000), (2.9, 2.9, 48000)], version=version)
+    assert media_probe.seconds(url, _read(data)) == pytest.approx(73 / 24)
+    data = _mp4_tracks(3.0, [(3.2, 3.0, 24000)], version=version)  # a tkhd (edit list) longer than its media
+    assert media_probe.seconds(url, _read(data)) == pytest.approx(3.2)
+    data = _mp4_tracks(5.0, [(4.0, 4.0, 24000)], version=version)  # the movie header is the longest
+    assert media_probe.seconds(url, _read(data)) == pytest.approx(5.0)
+    assert media_probe.seconds(url, _read(_mp4(2.5))) == pytest.approx(2.5)  # no tracks: the movie header
+
+
+def test_the_probe_does_not_size_a_moov_it_cannot_read_whole():
+    """A moov larger than one read may hold a longer track out of reach: unknown, never sized short."""
+    url = "https://example.com/v.mp4"
+    big = _mp4_tracks(3.0, [(3.0, 3.0, 24000)])
+    moov_at = big.index(b"moov") - 4
+    padded = big[:moov_at] + _box(b"moov", big[moov_at + 8:] + _box(b"free", b"\0" * media_probe.HEAD_BYTES))
+    assert media_probe.seconds(url, _read(padded)) is None
+    assert media_probe.seconds(url, _read(big)) == pytest.approx(3.0)
 
 
 @pytest.fixture
@@ -322,7 +375,8 @@ def test_a_length_read_from_another_url_never_sizes_the_job(refuse):
 
 
 def test_every_input_must_be_measured(refuse):
-    """lipsync bills the longer of video and audio: one measured input is not enough."""
+    """lipsync bills its output, which sync_mode cut_off (the default) ends at the shorter input, plus 0.1 s (LPA-819
+    fal-billing eval); other modes run to the longer. Either way one measured input is not enough."""
     cap = "lipsync"
     payload = {"model_id": MODELS[cap]["model_id"], "video_url": "https://x/v.mp4", "audio_url": "https://x/a.mp3"}
     meta = _at(cap, 0.40)  # covers 3 s
@@ -330,7 +384,10 @@ def test_every_input_must_be_measured(refuse):
     both = {"video_url": ("https://x/v.mp4", 2.0), "audio_url": ("https://x/a.mp3", 2.9)}
     assert fal_app.size_check(meta, payload, both) is None
     longer = {"video_url": ("https://x/v.mp4", 2.0), "audio_url": ("https://x/a.mp3", 3.5)}
-    assert fal_app.size_check(meta, payload, longer)["code"] == "size_above_price"
+    assert fal_app.size_check(meta, payload, longer) is None  # cut_off: 2.1 s
+    assert fal_app.size_check(meta, {**payload, "sync_mode": "loop"}, longer)["code"] == "size_above_price"
+    both_long = {"video_url": ("https://x/v.mp4", 3.5), "audio_url": ("https://x/a.mp3", 4.0)}
+    assert fal_app.size_check(meta, payload, both_long)["code"] == "size_above_price"
 
 
 def test_log_mode_ignores_measured_lengths(monkeypatch):

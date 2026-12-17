@@ -4717,7 +4717,10 @@
         "guard": {
           "app_tier": "resolution",
           "require": {
-            "num_images": 1
+            "num_images": 1,
+            "thinking_level": "minimal",
+            "enable_web_search": false,
+            "enable_image_search": false
           },
           "reject": [
             "video_url",
@@ -4779,7 +4782,10 @@
         "guard": {
           "app_tier": "resolution",
           "require": {
-            "num_images": 1
+            "num_images": 1,
+            "thinking_level": "minimal",
+            "enable_web_search": false,
+            "enable_image_search": false
           },
           "reject": [
             "video_url",

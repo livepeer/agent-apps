@@ -26,13 +26,33 @@ def _fal_app(app, routes, options):
         full = fal_app.with_variants(models)
     else:
         full = fal_app.managed_variants(models)
-    catalog = {name: meta for name, meta in full.items() if fal_app.APP_PREFIX + name in names}
+    # The shared price-step apps (LPA-819 d2) the bundled models.json lists, as fal.toml lists them (generate.py).
+    # They run only the models this host serves: LR_FAL_MODELS, which fal.toml sets to the models it lists and an
+    # operator who removes a model's apps removes from it too. The image's routes list every model, so they cannot
+    # tell. Unset, the shared apps run no model (every job refused before fal; review 2026-12-17).
+    offered = {name: meta for name, meta in full.items() if fal_app.app_id_for(name, meta) in names}
+    full = fal_app.with_shared(offered, fal_app.load_shared(HERE / "models.json"), served_models(), always=True)
+    catalog = {name: meta for name, meta in full.items() if fal_app.app_id_for(name, meta) in names}
     if len(catalog) != len(names):
         raise RuntimeError("Fal catalog does not match Runtime apps")
     sessions = fal_app.fal_sessions(catalog, **options)
     for route in routes:
         fal_app.add_fal_routes(app, sessions, route)
     return sessions
+
+
+FAL_MODELS_ENV = "LR_FAL_MODELS"
+
+
+def served_models() -> set[str]:
+    """The capabilities this host serves (LR_FAL_MODELS, comma-separated), the only ones its shared apps run."""
+    raw = os.environ.get(FAL_MODELS_ENV)
+    if raw is None:
+        import fal_app
+
+        fal_app.log.error("%s is unset: the shared price-step apps refuse every job on this host", FAL_MODELS_ENV)
+        return set()
+    return {name.strip() for name in raw.split(",") if name.strip()}
 
 
 def _tool_app(app, routes, options):

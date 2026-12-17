@@ -710,12 +710,13 @@ def test_cancel_quietly_stops_a_running_task_and_tolerates_none():
     asyncio.run(run())
 
 
-def test_capacity_overrides_parse_positive_integers_only():
+def test_capacity_overrides_parse_integers_zero_included():
+    """0 turns a capability off on this host (review 2026-12-17: it was dropped, and so read as the catalog value)."""
     assert fal_app.capacity_overrides(None) == {}
     assert fal_app.capacity_overrides("  ") == {}
     assert fal_app.capacity_overrides("not json") == {}
     assert fal_app.capacity_overrides("[1]") == {}
-    assert fal_app.capacity_overrides('{"a": 8, "b": 0, "c": "9", "d": true, "e": 1.5}') == {"a": 8}
+    assert fal_app.capacity_overrides('{"a": 8, "b": 0, "c": "9", "d": true, "e": 1.5, "f": -1}') == {"a": 8, "b": 0}
 
 
 def test_effective_capacity_prefers_the_stack_over_the_catalog():
@@ -894,7 +895,7 @@ def test_source_url_reaches_the_parameter_each_new_cap_reads():
 
 
 def test_the_per_job_cost_line_alerts_above_eight_tenths_of_the_price(caplog):
-    meta = _guarded("nano-banana-3")  # $0.065
+    meta = _guarded("nano-banana-3")  # $0.07669 (the bound at the largest request, LPA-819 fal-billing eval)
     guard = meta["guard"]
     # 1,000 input + 1,000 text + 1,000 image tokens: $0.001764 + $0.008823 + $0.035294
     usage = {"input_tokens": 1000, "output_text_tokens": 1000, "output_image_tokens": 1000, "output_tokens": 2000}
@@ -904,7 +905,7 @@ def test_the_per_job_cost_line_alerts_above_eight_tenths_of_the_price(caplog):
     caplog.set_level("INFO")
     fal_app.log_guarded_job(meta, "m", "r1", {"images": [{"url": "u"}], "usage": usage})
     assert '"event": "fal_job_cost"' in caplog.text and "fal_cost_alert" not in caplog.text
-    fal_app.log_guarded_job(meta, "m", "r2", {"images": [{"url": "u"}], "cost_usd": 0.06})
+    fal_app.log_guarded_job(meta, "m", "r2", {"images": [{"url": "u"}], "cost_usd": 0.065})
     assert "fal_cost_alert" in caplog.text
     fal_app.log_guarded_job(meta, "m", "r3", {"images": [{"url": "u"}, {"url": "v"}], "cost_usd": 0.01})
     assert "fal_guard_output_count" in caplog.text

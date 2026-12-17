@@ -102,7 +102,9 @@ The TOML links resolve when the `main-<source commit>` release is published.
 ## Sessions and artifacts
 
 The image owns the app routes and local capacity. Use the TOML generated from the
-same image build. Restrict pod ingress to Node and readiness probes. On the first
+same image build. To stop offering a Fal model, remove its apps from `fal.toml`
+and its name from `LR_FAL_MODELS` under `[container.environment]`: the shared
+`storyboard/falpay-*` apps run only the models that list names. Restrict pod ingress to Node and readiness probes. On the first
 request, the app binds the session to its backend path and Node's route ID.
 Later requests must match both.
 

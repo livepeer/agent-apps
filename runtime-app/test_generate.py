@@ -36,6 +36,8 @@ class DefinitionTests(unittest.TestCase):
         definitions = {kind: tomllib.loads((self.root / f"{kind}.toml").read_text()) for kind in KINDS}
         fal, tools = definitions["fal"], definitions["tools"]
         models = json.loads((self.context / "models.json").read_text(), parse_float=Decimal)["models"]
+        shared = json.loads((self.context / "models.json").read_text(), parse_float=Decimal)["shared"]
+        self.assertEqual(len(shared["apps"]), 29)
         capabilities = json.loads((self.context / "tools.json").read_text(), parse_float=Decimal)
         # Zero-capacity and unpriced models (the fleet runs those off-chain) are left out of a definition.
         enabled = {name: row for name, row in models.items() if row.get("capacity") != 0 and row.get("price")}
@@ -46,7 +48,9 @@ class DefinitionTests(unittest.TestCase):
                for name, row in enabled.items() for variant in row.get("size", {}).get("variants", [])
                # A new input-length variant never runs on a managed host, so it is not listed (LPA-850).
                if (row["size"].get("rule", {}).get("kind") not in ("input", "sum")
-                   and not row["size"].get("rule", {}).get("inputs")) or "phase1_max" in variant},
+                   and not row["size"].get("rule", {}).get("inputs")) or "phase1_max" in variant}
+            # The shared price-step apps (LPA-819 d2): listed for the models.json "shared" block.
+            | {f"storyboard/{app['name']}": app["price"] for app in shared["apps"]},
         )
         self.assertEqual(
             {app["name"]: Decimal(app["price"]["amount"]) for app in tools["apps"]},
@@ -69,6 +73,12 @@ class DefinitionTests(unittest.TestCase):
         ])
         self.assertNotIn("secrets", tools["container"])
         self.assertEqual(tools["container"]["environment"], {"BACKEND_KIND": "tools"})
+        # the models the shared price-step apps may run: every model whose base app fal.toml lists (an operator who
+        # removes a model's apps removes it here too; review 2026-12-17)
+        bases = {a["name"][len("storyboard/fal-"):] for a in fal["apps"]
+                 if a["name"].startswith("storyboard/fal-") and "--" not in a["name"]}
+        self.assertEqual(fal["container"]["environment"]["BACKEND_KIND"], "fal")
+        self.assertEqual(set(fal["container"]["environment"]["LR_FAL_MODELS"].split(",")), bases)
         for kind, name in (("daydream", "daydream/music"), ("daydream-livepeer", "daydream/livepeer")):
             daydream = definitions[kind]
             self.assertEqual(daydream["name"], f"agent-{kind}")
@@ -123,12 +133,15 @@ class DefinitionTests(unittest.TestCase):
         self.assertIn("503", native_submit["responses"])
         self.assertIn("503", wrapper_spec["paths"]["/result"]["get"]["responses"])
         offerings = fal_spec["x-livepeer-offerings"]
-        offering_models = {name: row["model_id"] for name, row in offerings.items()}
+        offering_models = {name: row["model_id"] for name, row in offerings.items() if not row.get("shared")}
         self.assertEqual(
             offering_models,
             {app["name"]: models[app["name"].removeprefix("storyboard/fal-").split("--", 1)[0]]["model_id"]
-             for app in fal["apps"]},
+             for app in fal["apps"] if not app["name"].startswith("storyboard/falpay-")},
         )
+        self.assertEqual({n for n, row in offerings.items() if row.get("shared")},
+                         {a["name"] for a in fal["apps"] if a["name"].startswith("storyboard/falpay-")})
+        self.assertEqual(offerings["storyboard/falpay-c2"], {"shared": True, "model_from": "capability"})
         # LPA-819 phase 2: variants are priced by cost, so no offering carries a size limit.
         self.assertFalse([name for name, row in offerings.items() if "size_limit" in row])
         self.assertIn("413", fal_spec["paths"]["/generate"]["post"]["responses"])

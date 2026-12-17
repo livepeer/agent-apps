@@ -27,6 +27,7 @@ import size_variants as sv  # noqa: E402
 MODELS = json.loads((HERE.parent / "fal-app" / "models.json").read_text())["models"]
 RATES = json.loads((HERE / "rates.json").read_text())
 SDK = json.loads((HERE / "size_variants.json").read_text())["models"]
+SIZES = json.loads((HERE / "size_variants.json").read_text())
 ACTIVE = {c: e for c, e in MODELS.items() if e.get("capacity") != 0}
 PRICED = {c: e for c, e in ACTIVE.items() if isinstance(e.get("size"), dict) and not e["size"].get("exception")}
 OFFERED = {c: e for c, e in PRICED.items() if c not in br.NOT_OFFERED}
@@ -83,7 +84,9 @@ def _args_grid(size: dict):
 
 def _uncovered(cap: str, entry: dict) -> tuple[int, list]:
     size = entry["size"]
-    apps = sv.ladder(cap, entry)
+    # Its own apps and, for an offered model, the shared price-step apps (LPA-819 d2): those cover a job whose real
+    # cost rose above its own top app (fal-billing eval: ltx at its real output size).
+    apps = sv.ladder(cap, entry) + (sv.shared_ladder(SIZES) if cap in sv.shared_models(SIZES) else [])
     top = max(p for _, p in apps)
     checked, missing = 0, []
     for args in _args_grid(size):
@@ -113,7 +116,8 @@ def test_covering_summary_zero_uncovered_jobs(capsys):
     for cap, entry in sorted(OFFERED.items()):
         checked, missing = _uncovered(cap, entry)
         total, uncovered = total + checked, uncovered + len(missing)
-    apps = len(ACTIVE) + sum(len(e["size"].get("variants") or []) for e in PRICED.values())
+    apps = (len(ACTIVE) + sum(len(e["size"].get("variants") or []) for e in PRICED.values())
+            + len(sv.shared_ladder(SIZES)))  # and the shared price-step apps (LPA-819 d2)
     with capsys.disabled():
         print(f"\ntest A (covering): {len(OFFERED)} offered models, {total} allowed jobs checked, "
               f"{uncovered} uncovered; {apps} apps per host (max {br.MAX_APPS_PER_HOST})")
@@ -148,7 +152,12 @@ def test_covering_tier_max_lowers_only_the_tiers_it_names():
     # an input that could not be measured is bounded at its own tier's max
     lip = MODELS["happywan-extend"]["size"]
     args = {"prompt": "p", "video_url": "v", "resolution": "1080p", "duration": 5}
-    assert sv.bound_cost(lip, args) == pytest.approx(0.2 * 30)  # 30 billed seconds, fal's max
+    # the source at its longest (30 s, fal's max) plus the 5 s extension: 35 billed seconds (review 2026-12-17: the
+    # bound reads the input as a measured one is), at the list rate, and at half of it during fal's offer (until
+    # 2027-01-14 00:00Z, less the hour a job may run)
+    assert sv.bound_cost(lip, args, now=br.BUILD_CLOCK) == pytest.approx(0.2 * 35)
+    assert sv.bound_cost(lip, args, now=br.HAPPYWAN_OFFER["until_unix"] - sv.OFFER_END_HORIZON_S - 1) == \
+        pytest.approx(0.1 * 35)
 
 
 def test_covering_prices_are_rounded_up_to_the_micro_dollar():
@@ -178,7 +187,10 @@ JOSH = [
     ("flux-dev", {"prompt": "p"}, 0.025),
     ("veo-t2v", {"prompt": "p", "duration": "8s", "resolution": "1080p", "generate_audio": True}, 1.20),
     ("chatterbox-tts", {"text": "x" * 2000}, 0.05),
-    ("ltx-q-i2v", {"prompt": "p", "image_url": "https://x/i.png", "num_frames": 121}, 0.2687),
+    # fal's page: 121 frames at 1280 x 720, 111.5 megapixels rounded up to 112 x $0.0024075 (LPA-819 fal-billing eval);
+    # resolution "auto" (the default) is priced at its 1920 x 1080 bound instead
+    ("ltx-q-i2v", {"prompt": "p", "image_url": "https://x/i.png", "num_frames": 121,
+                   "resolution": {"width": 1280, "height": 720}}, 112 * 0.0024075),
 ]
 
 

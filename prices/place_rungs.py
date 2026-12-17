@@ -383,6 +383,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--existing", required=True, help="rates.json of the release hosts run today")
     parser.add_argument("--check", action="store_true", help="fail instead of writing when rungs-v5.json differs")
     args = parser.parse_args(argv)
+    sv.CLOCK = sv.LIST_CLOCK  # rungs are placed at the list rates (fal's dated offers end; LPA-819 fal-billing eval)
     load = lambda p: json.loads(pathlib.Path(p).read_text())  # noqa: E731
     models = load(br.MODELS)
     recs, _, _ = br.records(models, load(br.CATALOGUE), load(br.AGENT), br.load_schema(), load(br.PHASE1))

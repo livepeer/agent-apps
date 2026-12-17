@@ -345,6 +345,13 @@ def without_auto(prop: dict, limit=None) -> dict:
 
 def build(models: dict, fal_input: dict, tool_input: dict, tools: list, custom: dict | None = None,
           rows: dict | None = None) -> dict:
+    """_build at the list rates (size_variants.LIST_CLOCK): the schemas never depend on the day a build runs."""
+    with sv.clock_at(sv.LIST_CLOCK):
+        return _build(models, fal_input, tool_input, tools, custom, rows)
+
+
+def _build(models: dict, fal_input: dict, tool_input: dict, tools: list, custom: dict | None = None,
+          rows: dict | None = None) -> dict:
     caps: dict = {}
     rows = rows or {}
     custom = (custom or {}).get("caps") or {}
