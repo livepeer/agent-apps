@@ -73,6 +73,12 @@ class DefinitionTests(unittest.TestCase):
         ])
         self.assertNotIn("secrets", tools["container"])
         self.assertEqual(tools["container"]["environment"], {"BACKEND_KIND": "tools"})
+        # the models the shared price-step apps may run: every model whose base app fal.toml lists (an operator who
+        # removes a model's apps removes it here too; review 2026-12-17)
+        bases = {a["name"][len("storyboard/fal-"):] for a in fal["apps"]
+                 if a["name"].startswith("storyboard/fal-") and "--" not in a["name"]}
+        self.assertEqual(fal["container"]["environment"]["BACKEND_KIND"], "fal")
+        self.assertEqual(set(fal["container"]["environment"]["LR_FAL_MODELS"].split(",")), bases)
         for kind, name in (("daydream", "daydream/music"), ("daydream-livepeer", "daydream/livepeer")):
             daydream = definitions[kind]
             self.assertEqual(daydream["name"], f"agent-{kind}")

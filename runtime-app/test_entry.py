@@ -149,9 +149,13 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(response.status, 200)
 
     async def test_a_shared_app_runs_only_the_models_this_host_lists(self):
-        """LPA-819 d2: a shared price-step app on a Control Center host runs a model fal.toml lists here, at the
-        shared price, and refuses any other capability before fal (flux-schnell is in models.json, not listed)."""
-        await self.start("fal", apps={"veo": "storyboard/fal-veo-t2v", "shared": "storyboard/falpay-c121"})
+        """LPA-819 d2: a shared price-step app on a Control Center host runs a model this host serves (LR_FAL_MODELS,
+        which fal.toml sets to the models it lists), at the shared price, and refuses any other capability before
+        fal. The image's routes list flux-schnell's own app too: the operator removed it from LR_FAL_MODELS (and
+        from fal.toml), so a shared app must not run it (review 2026-12-17: the routes cannot tell)."""
+        self.enterContext(patch.dict(os.environ, {"LR_FAL_MODELS": "veo-t2v"}))
+        await self.start("fal", apps={"veo": "storyboard/fal-veo-t2v", "flux": "storyboard/fal-flux-schnell",
+                                      "shared": "storyboard/falpay-c121"})
         import fal_app
 
         calls = []
@@ -174,6 +178,15 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
             await asyncio.sleep(0.05)
         self.assertEqual([m for m, _ in calls], [models["veo-t2v"]["model_id"]])
         self.assertNotIn("capability", calls[0][1])
+
+    async def test_shared_apps_run_no_model_when_the_host_does_not_say_which_it_serves(self):
+        os.environ.pop("LR_FAL_MODELS", None)
+        await self.start("fal", apps={"veo": "storyboard/fal-veo-t2v", "shared": "storyboard/falpay-c121"})
+        models = json.loads((entry.HERE / "models.json").read_text())["models"]
+        veo = {"model_id": models["veo-t2v"]["model_id"], "prompt": "p", "resolution": "720p", "duration": 8}
+        response = await self.call("POST", "/generate", sid="a", path="shared", json={**veo, "capability": "veo-t2v"})
+        self.assertEqual(response.status, 422, await response.text())
+        self.assertEqual((await response.json())["code"], "shared_refused")
 
     async def test_fal_keeps_capacity_until_late_cancellation_finishes(self):
         await self.start("fal", capacity=1)

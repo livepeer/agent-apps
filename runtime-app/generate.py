@@ -124,6 +124,11 @@ def definition(kind, rows, config, image, openapi_url):
         "", "[container]", f"image = {quote(image)}", 'user = "10001:10001"',
         "", "[container.environment]", f"BACKEND_KIND = {quote(kind)}",
     ])
+    served = sorted(n[len("storyboard/fal-"):] for n in rows if n.startswith("storyboard/fal-") and "--" not in n)
+    if kind == "fal" and served:
+        # The models the shared price-step apps (storyboard/falpay-*) may run here. Removing a model's apps above?
+        # Remove it here too, or the shared apps still run it.
+        lines.append(f"LR_FAL_MODELS = {quote(','.join(served))}")
     secret_kind = "daydream" if kind in DAYDREAM_PRICES else kind
     secret_env = {"fal": "FAL_KEY", "daydream": "DAYDREAM_API_KEY"}.get(secret_kind)
     if secret_env:
