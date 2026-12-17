@@ -76,12 +76,31 @@ def test_the_local_cost_is_the_sdk_size_cost():
     assert got["offered"] and got["cost_usd"] == want and got["how"] == "read" and got["tier"] == "768P"
 
 
-def test_an_unmeasured_input_length_is_priced_at_the_bound():
+def test_an_unmeasured_input_is_refused_size_unknown_and_a_measured_one_is_priced():
+    """agent-apps#29: sdk-service refuses an input it cannot measure (never paid at the model's biggest size)."""
     entry = {"price": 0.1, "size": {"rule": {"kind": "input", "inputs": ["audio_url"], "input_unit": "seconds"},
                                     "cost": {"unit_usd": 0.01}, "defaults": {}, "max": 60}}
     tables = {"sized": {"m": entry}, "listed": {"m": 0.1}}
     got = cq.local_quote({"capability": "m", "params": {"audio_url": "https://x/a.mp3"}}, tables)
-    assert got["how"] == "bound" and got["cost_usd"] == pytest.approx(0.6) and got["quantity"] == 60
+    assert got == {"capability": "m", "offered": False, "reason": "size_unknown", "why": "input_unmeasured"}
+    got = cq.local_quote({"capability": "m", "params": {"audio_url": "https://x/a.mp3"},
+                          "measured": {"audio_url": 12.0}}, tables)
+    assert got["offered"] and got["how"] == "measured" and got["cost_usd"] == pytest.approx(0.12)
+    got = cq.local_quote({"capability": "m", "params": {"audio_url": "https://x/a.mp3"},
+                          "measured": {"audio_url": 61.0}}, tables)
+    assert got == {"capability": "m", "offered": False, "reason": "size_above_max"}
+
+
+def test_media_replaces_placeholders_and_prices_the_items_it_sizes():
+    media = cq.parse_media(["video=https://real/v.mp4@6.5"])
+    assert media == {cq.MEDIA["video"]: ("https://real/v.mp4", 6.5)}
+    sample = cq.with_media(SAMPLE, TABLES, media)
+    edit = [i for i in sample["items"] if i["capability"] == "happywan-edit"]
+    assert edit and all(i["params"]["video_url"] == "https://real/v.mp4" and i["measured"] == {"video_url": 6.5}
+                        and "expect" not in i for i in edit)
+    assert all(cq.local_quote(i, TABLES)["offered"] for i in edit)
+    with pytest.raises(SystemExit):
+        cq.parse_media(["film=https://x@1"])
 
 
 def test_unknown_and_listed_capabilities():
@@ -165,8 +184,8 @@ def test_the_generated_sample_covers_every_model_tier_and_rung():
         size = entry["size"]
         tier = (size.get("cost") or {}).get("tier")
         if tier:
-            sent = {i["params"].get(tier["param"]) for i in items if i["capability"] == cap and i.get("expect") is None
-                    and not isinstance(i["params"].get(tier["param"]), dict)}
+            sent = {i["params"].get(tier["param"]) for i in items if i["capability"] == cap
+                    and (i.get("expect") is None or i.get("unmeasured")) and not isinstance(i["params"].get(tier["param"]), dict)}
             assert {str(v).lower() for v in tier["rates"]} <= {str(v).lower() for v in sent}, cap
         if cq._laddered(size):  # not sized by an input's length (the quote bounds those)
             rungs = {i["note"].rsplit(" ", 1)[-1] for i in items if i["capability"] == cap and "rung" in i["note"]}
@@ -208,34 +227,37 @@ def test_a_fal_listed_price_difference_fails_even_for_an_exception_model():
     assert local["how"] == "listed"
     assert cq.run(sample, tables, [_remote(local, cost_usd=local["cost_usd"] + 0.01)], out=io.StringIO()) == 1
 
-def test_measured_by_the_sdk_but_bounded_here_is_not_comparable_and_does_not_fail():
-    remote = _answers()
-    n = next(k for k, i in enumerate(SAMPLE["items"]) if cq.local_quote(i, TABLES).get("how") == "bound")
-    remote[n] = _remote(remote[n], how="measured", cost_usd=0.001)
-    out = io.StringIO()
-    assert cq.run(SAMPLE, TABLES, remote, out=out) == 0 and "measured, not comparable" in out.getvalue()
+def test_an_sdk_that_prices_an_unmeasurable_input_fails():
+    """The sample's placeholder inputs cannot be probed: a quote for one means the SDK paid at a guessed size."""
+    n = next(k for k, i in enumerate(SAMPLE["items"]) if i.get("unmeasured"))
+    item = SAMPLE["items"][n]
+    local = cq.local_quote(item, TABLES)
+    assert local["reason"] == "size_unknown"
+    quoted = {"capability": item["capability"], "offered": True, "cost_usd": 0.5, "charge_usd": 0.5, "app": "x",
+              "how": "bound"}
+    assert cq.compare(item, local, quoted, strict_listed=False)[0]
+    refused = {"capability": item["capability"], "offered": False, "reason": "size_unknown"}
+    assert cq.compare(item, local, refused, strict_listed=False) == ([], [])
 
 
 def test_a_measured_item_still_compares_its_tier():
     """Copilot review on #15: the resolution tier is read from the params, not measured."""
-    sample = {"items": [{"capability": "h3-max-recast",
+    sample = {"items": [{"capability": "h3-max-recast", "measured": {"video_url": 4.0},
                          "params": {"prompt": "p", "video_url": "https://x/a.mp4", "resolution": "768P"}}]}
     local = cq.local_quote(sample["items"][0], TABLES)
-    assert local["how"] == "bound" and local["tier"] == "768P"
-    same = [_remote(local, how="measured", cost_usd=0.01)]
+    assert local["how"] == "measured" and local["tier"] == "768P"
+    assert cq.run(sample, TABLES, [_remote(local)], out=io.StringIO()) == 0
     out = io.StringIO()
-    assert cq.run(sample, TABLES, same, out=out) == 0 and "measured, not comparable" in out.getvalue()
-    other = [_remote(local, how="measured", cost_usd=0.01, tier="1080P")]
-    out = io.StringIO()
-    assert cq.run(sample, TABLES, other, out=out) == 1 and "tier" in out.getvalue()
+    assert cq.run(sample, TABLES, [_remote(local, tier="1080P")], out=out) == 1 and "tier" in out.getvalue()
 
 
 def test_a_measured_untiered_item_fails_when_the_sdk_invents_a_tier():
-    sample = {"items": [{"capability": "lipsync", "params": {"video_url": "https://x/a.mp4", "audio_url": "https://x/a.mp3"}}]}
+    sample = {"items": [{"capability": "lipsync", "measured": {"video_url": 4.0, "audio_url": 4.0},
+                         "params": {"video_url": "https://x/a.mp4", "audio_url": "https://x/a.mp3"}}]}
     local = cq.local_quote(sample["items"][0], TABLES)
-    assert local["how"] == "bound" and local["tier"] is None
-    assert cq.run(sample, TABLES, [_remote(local, how="measured", cost_usd=0.5)], out=io.StringIO()) == 0
-    assert cq.run(sample, TABLES, [_remote(local, how="measured", cost_usd=0.5, tier="720p")], out=io.StringIO()) == 1
+    assert local["offered"] and local["tier"] is None
+    assert cq.run(sample, TABLES, [_remote(local)], out=io.StringIO()) == 0
+    assert cq.run(sample, TABLES, [_remote(local, tier="720p")], out=io.StringIO()) == 1
 
 
 @pytest.mark.parametrize("bad", [float("nan"), float("inf"), float("-inf")])
@@ -280,7 +302,7 @@ def test_the_sample_marks_every_unpriced_cap_refused():
     not_offered = {c for c, e in TABLES["sized"].items() if e.get("offered") is False}
     unpriced = {c for c, p in TABLES["listed"].items() if not p > 0} - set(TABLES["retired"]) - not_offered
     assert unpriced == set()  # LPA-855 M4 retired the trainers and wizper; whisper-word is offered:false (E1)
-    marked = {i["capability"] for i in SAMPLE["items"] if i.get("expect") == "refused"}
+    marked = {i["capability"] for i in SAMPLE["items"] if i.get("expect") == "refused" and not i.get("unmeasured")}
     assert marked == unpriced
 
 
