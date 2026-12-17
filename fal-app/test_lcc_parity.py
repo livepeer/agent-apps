@@ -81,7 +81,7 @@ def test_lcc_refusals_fal_arguments_and_log_lines_equal_main(case, logs):
 
 def test_lcc_base_apps_are_never_checked_and_get_no_fal_defaults():
     main_sized = set(json.loads((HERE / "lcc-main-sizes.json").read_text())["models"])
-    assert {n for n, m in MANAGED.items() if m.get("main_size")} == main_sized & set(MODELS)
+    assert {n for n, m in MANAGED.items() if m.get("main_size")} == main_sized - {"mirelo-sfx"}
     for name, meta in MANAGED.items():
         if "variant" not in meta:
             assert not meta.get("sized") and not meta.get("managed_variant"), name
@@ -105,6 +105,7 @@ def test_new_input_length_variants_are_not_served_on_lcc():
     """fal-app cannot measure an input file, so main's check would refuse every request on these new apps: an LCC
     host does not register or list them (none existed on main). Their route numbers stay reserved."""
     every = {v["name"] for c, e in MODELS.items() for v in sv.variants_of(c, e)}
+    assert len(NEVER_ON_LCC) == 184
     assert not NEVER_ON_LCC & set(MANAGED)
     assert {n for n in every - set(MANAGED)} == NEVER_ON_LCC
 
