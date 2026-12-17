@@ -438,3 +438,29 @@ def test_nano_banana_pins_thinking_and_search_so_the_token_bound_holds(cap):
         body = fal_app.guard_refusal(bare, {**payload, name: value})
         assert body is not None and name in body["reason"], name
     assert fal_app.guard_refusal(meta, payload) is None
+
+
+@pytest.mark.parametrize("before_end,admitted", [(2 * sv.OFFER_END_HORIZON_S, True), (sv.OFFER_END_HORIZON_S + 1, True),
+                                                 (sv.OFFER_END_HORIZON_S, False), (60, False), (-1, False)])
+def test_a_happywan_job_is_admitted_at_the_offer_rate_only_while_it_cannot_outlive_the_offer(
+        provider, monkeypatch, before_end, admitted):
+    """The runtime path, on the wall clock (the conftest's list-rate pin opted out): happywan-edit 480p with a
+    6.08 s source is $0.304 at fal's 50% rate and $0.608 at the list rate. On the $0.33 shared app it runs while the
+    job's whole life (OFFER_END_HORIZON_S) ends before the offer does, and is refused from then on, so a job billed
+    after the end is never run below its cost."""
+    import types
+
+    end = sv._number(MODELS["happywan-edit"]["size"]["cost"]["offer"]["until_unix"])
+    monkeypatch.setattr(sv, "CLOCK", None)
+    monkeypatch.setattr(sv, "time", types.SimpleNamespace(time=lambda: end - before_end))
+    cap = "happywan-edit"
+    url = "https://storage.googleapis.com/b/src.mp4"
+    meta, refusal = fal_app.shared_job_meta(_catalog(cap)["falpay-c33"], {"model_id": MODELS[cap]["model_id"],
+                                                                         "capability": cap})
+    assert refusal is None
+    payload = {"model_id": MODELS[cap]["model_id"], "video_url": url, "resolution": "480p", "capability": cap}
+    body = fal_app.size_check(meta, payload, {"video_url": (url, 6.08)})
+    if admitted:
+        assert body is None
+    else:
+        assert body["code"] == "size_above_price" and body["cost"] == pytest.approx(0.608), body
