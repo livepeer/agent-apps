@@ -79,28 +79,54 @@ def test_run_validation_error_returns_400(client):
     assert "0 items" in body["error"]
 
 
+@pytest.fixture
+def reframe_tool():
+    return next(tool for tool in server.tool_app.tools if tool.name == "ffmpeg-reframe")
+
+
 @pytest.mark.parametrize(
     "params,error",
     [
+        ({"aspect": "16/9"}, "positive integer W:H ratio"),
         ({"aspect": "7:0"}, "positive integer W:H ratio"),
         ({"aspect": "7:5,crop=2:2"}, "positive integer W:H ratio"),
         ({"aspect": "7:5", "fill": "pad"}, "require crop fill"),
+        ({"aspect": "7:5", "fill": "blur"}, "require crop fill"),
+        ({"fill": "stretch"}, "must be one of"),
         ({"width": 704}, "send both"),
+        ({"height": 400}, "send both"),
         ({"width": 704, "height": 401}, "even integers"),
         ({"width": 16386, "height": 400}, "at most 16384"),
         ({"width": 704, "height": 400, "aspect": "7:5"}, "instead of 'aspect'"),
         ({"width": 704, "height": 400, "fill": "blur"}, "with crop fill"),
     ],
 )
-def test_reframe_invalid_target_is_rejected_before_fetch(tmp_path, client, inline_worker, params, error):
-    with patch.object(sdk, "fetch_inputs") as fetch:
+def test_reframe_invalid_target_is_rejected_before_handler(tmp_path, client, inline_worker, reframe_tool, params, error):
+    params = {"source_url": "https://e/in.mp4", **params}
+    with pytest.raises(ToolError, match=error) as exc:
+        reframe_tool.validate(params)
+    assert exc.value.status == 400
+
+    with patch.object(reframe_tool, "handler") as handler:
         response = client.post(
             "/run/ffmpeg-reframe",
-            json={"params": {"source_url": "https://e/in.mp4", **params}, "work_dir": str(tmp_path)},
+            json={"params": params, "work_dir": str(tmp_path)},
         )
     assert response.status_code == 400, response.text
     assert error in response.json()["error"]
-    fetch.assert_not_called()
+    handler.assert_not_called()
+
+
+@pytest.mark.parametrize("params", [
+    {},
+    {"fill": "pad"},
+    {"aspect": "16:9", "fill": "pad"},
+    {"aspect": "4:3", "fill": "blur"},
+    {"video_url": "https://e/in.mp4", "aspect": "7:5"},
+    {"url": "https://e/in.mp4", "width": 704, "height": 400},
+])
+def test_reframe_sdk_accepts_valid_targets(reframe_tool, params):
+    reframe_tool.validate(params)
 
 
 @pytest.mark.parametrize("queued", [False, True])

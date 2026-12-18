@@ -1246,9 +1246,39 @@ def _reframe_crop_geometry(
     return w, h
 
 
+def _validate_reframe_params(params: dict) -> None:
+    aspect = params.get("aspect", "9:16")
+    bias = params.get("bias", "top")
+    fill = params.get("fill", "crop")
+    if fill not in ("crop", "pad", "blur"):
+        raise ToolError(
+            f"param 'fill' must be one of ['crop', 'pad', 'blur']; got {fill!r}",
+            status=400,
+        )
+    if not isinstance(aspect, str) or not re.fullmatch(_REFRAME_ASPECT_PATTERN, aspect):
+        raise ToolError("param 'aspect' must be a positive integer W:H ratio, such as 7:5", status=400)
+    if bias not in ("center", "top", "bottom", "left", "right"):
+        raise ToolError("param 'bias' must be center, top, bottom, left, or right", status=400)
+    if "width" in params or "height" in params:
+        if fill != "crop" or "aspect" in params:
+            raise ToolError("use 'width' and 'height' with crop fill instead of 'aspect'", status=400)
+        width, height = params.get("width"), params.get("height")
+        if width is None or height is None:
+            raise ToolError("send both 'width' and 'height' for an exact crop", status=400)
+        if not all(type(n) is int and 2 <= n <= _X264_MAX_DIMENSION and n % 2 == 0
+                   for n in (width, height)):
+            raise ToolError(
+                f"'width' and 'height' must be even integers between 2 and {_X264_MAX_DIMENSION}",
+                status=400,
+            )
+    if aspect not in _REFRAME_PRESETS and fill != "crop":
+        raise ToolError("custom 'aspect' ratios require crop fill", status=400)
+
+
 @tool(
     "ffmpeg-reframe",
     media_inputs=(_VIDEO_KEYS,),
+    validate_params=_validate_reframe_params,
     all_of=(
         {
             "if": {"anyOf": [{"required": ["width"]}, {"required": ["height"]}]},
@@ -1301,36 +1331,13 @@ def ffmpeg_reframe(params: dict, work_dir: Path, auth: dict) -> dict:
     src = sdk.resolve_media_input(
         params, keys=_VIDEO_KEYS, label="a video URL"
     )
+    _validate_reframe_params(params)
     aspect = params.get("aspect", "9:16")
     bias = params.get("bias", "top")
     fill = params.get("fill", "crop")
-    if fill not in ("crop", "pad", "blur"):
-        raise ToolError(
-            f"param 'fill' must be one of ['crop', 'pad', 'blur']; got {fill!r}",
-            status=400,
-        )
-    if not isinstance(aspect, str) or not re.fullmatch(_REFRAME_ASPECT_PATTERN, aspect):
-        raise ToolError("param 'aspect' must be a positive integer W:H ratio, such as 7:5", status=400)
-    if bias not in ("center", "top", "bottom", "left", "right"):
-        raise ToolError("param 'bias' must be center, top, bottom, left, or right", status=400)
     aw, ah = (int(part) for part in aspect.split(":"))
-    size = None
-    if "width" in params or "height" in params:
-        if fill != "crop" or "aspect" in params:
-            raise ToolError("use 'width' and 'height' with crop fill instead of 'aspect'", status=400)
-        width, height = params.get("width"), params.get("height")
-        if width is None or height is None:
-            raise ToolError("send both 'width' and 'height' for an exact crop", status=400)
-        if not all(type(n) is int and 2 <= n <= _X264_MAX_DIMENSION and n % 2 == 0
-                   for n in (width, height)):
-            raise ToolError(
-                f"'width' and 'height' must be even integers between 2 and {_X264_MAX_DIMENSION}",
-                status=400,
-            )
-        size = (width, height)
+    size = (params["width"], params["height"]) if "width" in params else None
     custom = aspect not in _REFRAME_PRESETS
-    if custom and fill != "crop":
-        raise ToolError("custom 'aspect' ratios require crop fill", status=400)
     [inp] = sdk.fetch_inputs([src], work_dir)
     out = work_dir / "out.mp4"
     # Commas inside min()/max() MUST be escaped (\\,) or ffmpeg reads them as
