@@ -136,6 +136,14 @@
     "price_usd": 0.002381
   },
   {
+    "name": "ffmpeg-webp",
+    "container": "tool-ffmpeg",
+    "endpoint": "/run/ffmpeg-webp",
+    "description": "Encode a video as animated WebP with a playback count (loop 0 repeats forever)",
+    "capacity": 1,
+    "price_usd": 0.007143
+  },
+  {
     "name": "ffprobe-info",
     "container": "tool-ffmpeg",
     "endpoint": "/run/ffprobe-info",

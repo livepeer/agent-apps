@@ -14,6 +14,7 @@ A2 — finishing toolkit for the agent loop:
   - ffmpeg-grid         — arrange N clips/images in a rows×cols grid
   - ffmpeg-mux          — replace / mux audio onto a video track (final compose)
   - ffmpeg-last-frame   — the final frame of a video as a full-resolution PNG
+  - ffmpeg-webp         — encode a video as animated WebP
 """
 
 from __future__ import annotations
@@ -1919,6 +1920,38 @@ def ffmpeg_export(params: dict, work_dir: Path, auth: dict) -> dict:
             width=w, height=h, fps=fps, video_bitrate_kbps=vbk,
         ),
     }
+
+
+@tool(
+    "ffmpeg-webp",
+    media_inputs=(_VIDEO_KEYS,),
+    schema={
+        "source_url": {"type": "string", "format": "url"},
+        "loop": {"type": "integer", "min": 0, "max": 65535, "default": 0},
+    },
+    description=(
+        "Encode a video as animated WebP. Set loop to 0 for infinite playback "
+        "(default) or to the total number of plays, from 1 to 65535."
+    ),
+)
+def ffmpeg_webp(params: dict, work_dir: Path, auth: dict) -> dict:
+    src = sdk.resolve_media_input(params, keys=_VIDEO_KEYS, label="a video URL")
+    [inp] = sdk.fetch_inputs([src], work_dir)
+    loop = params.get("loop", 0)
+    out = work_dir / "out.webp"
+    # The muxer assembles the frames without libwebp_anim's merging of identical frames.
+    sdk.run_ffmpeg([
+        "-i", str(inp), "-map", "0:V:0", "-an", "-c:v", "libwebp",
+        "-fps_mode", "passthrough", "-enc_time_base", "1/1000",
+        "-loop", str(loop), "-y", str(out),
+    ])
+    _require_output(out, "ffmpeg-webp", min_bytes=21)
+    # For one frame the muxer writes a still image without WebP's VP8X animation flag.
+    with out.open("rb") as f:
+        header = f.read(21)
+    if header[12:16] != b"VP8X" or not header[20] & 0x02:
+        raise ToolError("animated WebP requires at least two video frames", status=400)
+    return {"output": out.name, "metadata": _output_metadata(out, format="webp", loop=loop)}
 
 
 _MIX_MAX_DELAY_MS = 30 * 60 * 1000

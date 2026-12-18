@@ -1613,6 +1613,27 @@
    "status": "active",
    "unit_kind": "call"
   },
+  "ffmpeg-webp": {
+   "input_schema": {
+    "properties": {
+     "loop": {
+      "default": 0,
+      "maximum": 65535,
+      "minimum": 0,
+      "type": "integer"
+     },
+     "source_url": {
+      "type": "string"
+     }
+    },
+    "type": "object",
+    "x_endpoint": "/run/ffmpeg-webp"
+   },
+   "modality": "tool",
+   "output_kind": "image",
+   "status": "active",
+   "unit_kind": "call"
+  },
   "ffprobe-info": {
    "input_schema": {
     "properties": {

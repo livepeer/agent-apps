@@ -157,6 +157,7 @@ TOOL_OUTPUT_KIND = {
     "ffmpeg-silence-cut": "video",
     "ffmpeg-stabilize": "video",
     "ffmpeg-trim": "video",
+    "ffmpeg-webp": "image",
     "ffprobe-info": "text",
 }
 

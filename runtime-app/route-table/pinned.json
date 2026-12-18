@@ -2,7 +2,7 @@
  "_what": "Every /apps/oN number ever given, per kind, and the high-water `next` (append only; LPA-850). route_table.py --check fails if routes.json drops, changes or swaps one of these, or lowers next. Only route_table.py --pin writes it, after a new app got its number.",
  "next": {
   "fal": 1326,
-  "tools": 18,
+  "tools": 19,
   "daydream": 1,
   "daydream-livepeer": 1
  },
@@ -1352,7 +1352,8 @@
   "ffmpeg-silence-cut": 14,
   "ffmpeg-stabilize": 15,
   "ffmpeg-trim": 16,
-  "ffprobe-info": 17
+  "ffprobe-info": 17,
+  "ffmpeg-webp": 18
  },
  "daydream": {
   "daydream/music": 0
