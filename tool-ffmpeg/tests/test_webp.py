@@ -7,6 +7,9 @@ from pathlib import Path
 
 import pytest
 
+from livepeer_tool_ffmpeg import tool_app, tools
+from livepeer_tool_sdk import ToolError, sdk
+
 URL = "https://example.com/video.mp4"
 
 
@@ -126,14 +129,33 @@ def test_webp_rejects_non_animated_source(client, local_worker, webp_sources, tm
     assert error in response.json()["error"]
 
 
-def test_webp_rejects_output_cut_short_by_managed_size_limit(
-    client, local_worker, webp_sources, tmp_path, monkeypatch,
-):
-    monkeypatch.setenv("LIVEPEER_TOOL_MAX_ARTIFACT_BYTES", "512")
-    local_worker({URL: webp_sources["moving"]})
-    response = client.post("/run/ffmpeg-webp", json={"params": {"source_url": URL}, "work_dir": str(tmp_path)})
-    assert response.status_code == 413, response.text
-    assert "maximum artifact size" in response.json()["error"]
+@pytest.mark.parametrize("managed", [False, True])
+def test_webp_rejects_output_cut_short_by_size_limit(webp_sources, tmp_path, monkeypatch, managed):
+    monkeypatch.setattr(sdk, "fetch_inputs", lambda *_: [webp_sources["moving"]])
+    monkeypatch.delenv("LIVEPEER_TOOL_MAX_ARTIFACT_BYTES", raising=False)
+    if managed:
+        monkeypatch.setenv("LIVEPEER_TOOL_MAX_ARTIFACT_BYTES", "512")
+    else:
+        monkeypatch.setattr(tools, "_WEBP_MAX_ARTIFACT_BYTES", 512)
+    with pytest.raises(ToolError, match="maximum artifact size") as error:
+        tool_app.handle("ffmpeg-webp", {"params": {"source_url": URL}, "work_dir": str(tmp_path)})
+    assert error.value.status == 413
+
+
+@pytest.mark.parametrize(("max_side", "max_pixels", "size"), [
+    (120, 16384, (120, 40)),
+    (256, 3072, (96, 32)),
+])
+def test_webp_bounds_square_pixel_frames(webp_sources, tmp_path, monkeypatch, max_side, max_pixels, size):
+    from PIL import Image
+
+    monkeypatch.setattr(sdk, "fetch_inputs", lambda *_: [webp_sources["transparent"]])
+    monkeypatch.setattr(tools, "_WEBP_MAX_SIDE", max_side)
+    monkeypatch.setattr(tools, "_WEBP_MAX_FRAME_PIXELS", max_pixels)
+    result = tool_app.handle("ffmpeg-webp", {"params": {"source_url": URL}, "work_dir": str(tmp_path)})
+    with Image.open(result["_output_abs_path"]) as image:
+        assert image.n_frames == 2
+        assert image.size == size
 
 
 @pytest.mark.parametrize("loop", [-1, 65536, 1.5, True, "3", None])

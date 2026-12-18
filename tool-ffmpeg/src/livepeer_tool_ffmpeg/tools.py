@@ -1924,6 +1924,11 @@ def ffmpeg_export(params: dict, work_dir: Path, auth: dict) -> dict:
     }
 
 
+_WEBP_MAX_SIDE = 4096
+_WEBP_MAX_FRAME_PIXELS = _WEBP_MAX_SIDE * 2160
+_WEBP_MAX_ARTIFACT_BYTES = 128 * 1024 * 1024
+
+
 def _set_webp_frame_replacement(out: Path) -> None:
     with out.open("r+b") as webp:
         header = webp.read(21)
@@ -1962,25 +1967,31 @@ def ffmpeg_webp(params: dict, work_dir: Path, auth: dict) -> dict:
     video = _probe_real_video(inp)["video"]
     loop = params.get("loop", 0)
     out = work_dir / "out.webp"
-    max_bytes = int(os.environ.get("LIVEPEER_TOOL_MAX_ARTIFACT_BYTES", "0"))
-    size_limit = ["-fs", str(max_bytes + 1)] if max_bytes else []
+    managed_limit = int(os.environ.get("LIVEPEER_TOOL_MAX_ARTIFACT_BYTES", "0"))
+    max_bytes = min(managed_limit or _WEBP_MAX_ARTIFACT_BYTES, _WEBP_MAX_ARTIFACT_BYTES)
     # The native VP8/VP9 decoders discard WebM's separate alpha plane.
     decoder = {"vp8": "libvpx", "vp9": "libvpx-vp9"}.get(video.get("codec_name"))
     decode = [f"-c:{video['index']}", decoder] if decoder and video.get("tags", {}).get("alpha_mode") == "1" else []
-    # Calculate square-pixel dimensions after FFmpeg applies any rotation.
+    # Fit the square-pixel frame after rotation, before scale allocates it.
+    width = "(max(iw,round(iw*sar)))"
+    height = "(if(gt(sar,0),max(ih,round(ih/sar)),ih))"
+    fit = (
+        f"min(1,min({_WEBP_MAX_SIDE}/{width},"
+        f"min({_WEBP_MAX_SIDE}/{height},sqrt({_WEBP_MAX_FRAME_PIXELS}/{width}/{height}))))"
+    )
     video_filter = (
-        "scale='max(iw,round(iw*sar))':'if(gt(sar,0),max(ih,round(ih/sar)),ih)'"
+        f"scale='max(1,floor({width}*{fit}))':'max(1,floor({height}*{fit}))'"
         ":out_color_matrix=bt601:out_range=tv,setsar=1,format=yuv420p|yuva420p"
     )
     # The muxer assembles the frames without libwebp_anim's merging of identical frames.
     sdk.run_ffmpeg([
         *decode, "-i", str(inp), "-map", f"0:{video['index']}", "-an", "-vf", video_filter, "-c:v", "libwebp",
         "-fps_mode", "passthrough", "-enc_time_base", "1/1000",
-        "-loop", str(loop), *size_limit, "-y", str(out),
+        "-loop", str(loop), "-fs", str(max_bytes + 1), "-y", str(out),
     ])
     _require_output(out, "ffmpeg-webp", min_bytes=21)
     metadata = _output_metadata(out, format="webp", loop=loop)
-    if max_bytes and metadata["size_bytes"] > max_bytes:
+    if metadata["size_bytes"] > max_bytes:
         raise ToolError("animated WebP exceeds the maximum artifact size", status=413)
     _set_webp_frame_replacement(out)
     return {"output": out.name, "metadata": metadata}
