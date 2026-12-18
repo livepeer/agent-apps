@@ -32,6 +32,11 @@ def webp_sources(tmp_path_factory):
         ], check=True, timeout=30)
         sources[name] = path
     for name, args in {
+        "variable_rate": [
+            "-f", "lavfi", "-i", "testsrc2=s=96x64:r=10:d=0.6",
+            "-vf", "select='eq(n,0)+eq(n,2)+eq(n,5)'", "-fps_mode", "passthrough",
+            "-c:v", "libx264", "-bf", "0", "-f", "mp4",
+        ],
         "transparent": [
             "-f", "lavfi", "-i", "color=black@0:s=96x64:r=5:d=0.4,format=rgba,"
             "drawbox=x=0:y=0:w=96:h=64:color=red:t=fill:replace=1:enable='eq(n,0)',setsar=2",
@@ -58,13 +63,13 @@ def webp_sources(tmp_path_factory):
     return sources
 
 
-@pytest.mark.parametrize(("source", "params", "loop"), [
-    ("moving", {"source_url": URL}, 0),
-    ("moving", {"source_url": URL, "loop": 0}, 0),
-    ("moving", {"video_url": URL, "loop": 3}, 3),
-    ("flat", {"source_url": URL, "loop": 65535}, 65535),
+@pytest.mark.parametrize(("source", "params", "loop", "durations"), [
+    ("variable_rate", {"source_url": URL}, 0, [200, 300, 100]),
+    ("moving", {"source_url": URL, "loop": 0}, 0, [200, 200, 200]),
+    ("moving", {"video_url": URL, "loop": 3}, 3, [200, 200, 200]),
+    ("flat", {"source_url": URL, "loop": 65535}, 65535, [200, 200, 200]),
 ])
-def test_webp_animation(client, local_worker, webp_sources, tmp_path, source, params, loop):
+def test_webp_animation(client, local_worker, webp_sources, tmp_path, source, params, loop, durations):
     from PIL import Image, ImageSequence
 
     local_worker({URL: webp_sources[source]})
@@ -82,8 +87,9 @@ def test_webp_animation(client, local_worker, webp_sources, tmp_path, source, pa
         assert image.n_frames == 3
         assert image.info["loop"] == loop
         frames = [(frame.tobytes(), frame.info["duration"]) for frame in ImageSequence.Iterator(image)]
-    assert [duration for _, duration in frames] == [200, 200, 200]
-    assert (frames[0][0] != frames[-1][0]) == (source == "moving")
+        assert image.info["timestamp"] + image.info["duration"] == sum(durations)
+    assert [duration for _, duration in frames] == durations
+    assert (frames[0][0] != frames[-1][0]) == (source != "flat")
 
 
 @pytest.mark.parametrize(("source", "size"), [
