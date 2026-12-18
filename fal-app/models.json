@@ -8686,7 +8686,12 @@
         },
         "reject": [
           "face_count",
-          "geometry_detail"
+          "geometry_detail",
+          "top_image_url",
+          "back_image_url",
+          "left_image_url",
+          "right_image_url",
+          "bottom_image_url"
         ]
       },
       "price": 0.504,

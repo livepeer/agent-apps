@@ -13710,8 +13710,14 @@
   "seed3d-3-i3d": {
    "input_schema": {
     "properties": {
-     "back_image_url": {},
-     "bottom_image_url": {},
+     "back_image_url": {
+      "maxLength": 0,
+      "type": "string"
+     },
+     "bottom_image_url": {
+      "maxLength": 0,
+      "type": "string"
+     },
      "face_count": {
       "maxLength": 0,
       "type": "string"
@@ -13736,7 +13742,10 @@
       "type": "string"
      },
      "image_url": {},
-     "left_image_url": {},
+     "left_image_url": {
+      "maxLength": 0,
+      "type": "string"
+     },
      "output_format": {
       "default": "glb",
       "enum": [
@@ -13744,7 +13753,10 @@
       ],
       "type": "string"
      },
-     "right_image_url": {},
+     "right_image_url": {
+      "maxLength": 0,
+      "type": "string"
+     },
      "texture": {
       "default": true,
       "type": "boolean"
@@ -13757,7 +13769,10 @@
       ],
       "type": "string"
      },
-     "top_image_url": {}
+     "top_image_url": {
+      "maxLength": 0,
+      "type": "string"
+     }
     },
     "required": [
      "image_url"
