@@ -12,6 +12,7 @@ import pytest
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+import build_rates as br  # noqa: E402
 import check_quotes as cq  # noqa: E402
 import size_variants as sv  # noqa: E402
 
@@ -37,7 +38,7 @@ def test_the_sample_covers_the_scorecard_set():
     for cap in ("flux-3-image-t2i", "flux-3-image-edit", "grok-imagine-lite-i2v", "ideogram-v45",
                 "h3-max-extend", "qwen-image-3-t2i", "sonilo-t2m", "minimax-h3-t2v",
                 "ltx-q-t2v", "flux-schnell", "chatterbox-tts", "ffmpeg-trim", "happywan-prime-t2v",
-                "pixverse-v7-t2v", "muse-video-2-v2v", "descript-lipsync-25", "seed3d-3-i3d"):
+                "pixverse-v7-t2v", "muse-video-2-v2v", "veed-lipsync-v2", "seed3d-3-i3d"):
         assert cap in caps, cap
     negatives = [(i["capability"], json.dumps(i["params"], sort_keys=True)) for i in SAMPLE["items"]
                  if i.get("expect") == "unoffered" and not i.get("note", "").startswith("not offered")]
@@ -153,8 +154,9 @@ def test_a_listed_price_difference_warns_unless_strict():
 
 
 def test_a_retired_cap_is_quoted_as_retired_with_its_replacement():
-    for cap, replacement in (("tripo-mv3d", "seed3d-3-i3d"), ("flux-vto", "fashn-tryon"), ("kling-45-t2v", "kling-o3-t2v"),
-                             ("grok-tts", "gemini-tts"), ("veed-lipsync-v2", "descript-lipsync-25")):
+    for cap, replacement in (("tripo-mv3d", "meshy-v7-mv3d"), ("flux-vto", "fashn-tryon"), ("flux-3-t2v", "kling-o3-t2v"),
+                             ("inworld-tts", "grok-tts"), ("cosmos-3-i2v", "pixverse-v7-i2v"),
+                             ("ltx-q-extend", "h3-max-extend")):
         got = cq.local_quote({"capability": cap, "params": {}}, TABLES)
         assert got == {"capability": cap, "offered": False, "reason": "retired", "replacement": replacement}
         assert not TABLES["retired"] or TABLES["retired"][cap] == replacement
@@ -162,10 +164,11 @@ def test_a_retired_cap_is_quoted_as_retired_with_its_replacement():
 
 def test_a_retired_cap_is_found_by_its_stripped_name_and_omits_a_missing_replacement():
     got = cq.local_quote({"capability": " tripo-mv3d ", "params": {}}, TABLES)
-    assert got == {"capability": " tripo-mv3d ", "offered": False, "reason": "retired", "replacement": "seed3d-3-i3d"}
-    tables = {**TABLES, "retired": {"gone-cap": None}}
-    got = cq.local_quote({"capability": "gone-cap", "params": {}}, tables)
-    assert got == {"capability": "gone-cap", "offered": False, "reason": "retired"}
+    assert got == {"capability": " tripo-mv3d ", "offered": False, "reason": "retired", "replacement": "meshy-v7-mv3d"}
+    # fal withdrew Mirelo SFX 1.6 (2026-12-15) and no live cap makes sound effects: retired with no replacement
+    for cap in ("mirelo-sfx", "mirelo-sfx-extend", "mirelo-sfx-inpaint", "mirelo-sfx-v2v", "sfx"):
+        got = cq.local_quote({"capability": cap, "params": {}}, TABLES)
+        assert got == {"capability": cap, "offered": False, "reason": "retired"}
 
 
 def test_a_stale_sample_fails_offline():
@@ -378,8 +381,9 @@ def test_charge_and_app_of_the_three_pr_examples():
     got = _quote("veo-t2v", {"prompt": "p", "resolution": "720p", "duration": 8})
     # was the $2.80 4k8s app, then the $1.40 4K 4 s app (1.17x); the shared $1.21 app is cheaper and within the rule
     # (LPA-819 d2, ladder-design.md section 4: veo-t2v 720p 8 s); the 2026-12-17 placement gives it back its own
-    # phase-1 8 s rung, priced at its cost
-    assert got["cost_usd"] == 1.2 and _fields(got) == (p + "veo-t2v--8s", 1.2)
+    # phase-1 8 s rung; the final 2026-12-17 placement spends that slot elsewhere, so the shared $1.21 app serves it
+    assert got["cost_usd"] == 1.2 and _fields(got) == ("storyboard/falpay-c121", 1.21)
+    assert 1.21 <= br.rule_bound(1.2)
     got = _quote("seedance-25-i2v", {"prompt": "p", "image_url": "u", "resolution": "480p", "duration": 4})
     # fal's token rule at the largest 480p output (aspect "auto"): 992 x 432 x 4 s x 24 / 1024 tokens at $0.0214/1k
     # (LPA-819 fal-billing eval; the flat $0.2205/s it replaces was 2.6% above)
@@ -432,7 +436,7 @@ def test_a_model_outside_size_variants_charges_the_base_app():
     assert _fields(got) == ("storyboard/fal-minimax-h3-t2v", 0.36)  # not sized here: the base app, the base price
     assert got["cost_usd"] == pytest.approx(0.65)  # fal's cost does not depend on the stack's list
     got = _quote("veo-t2v", {"prompt": "p", "resolution": "720p", "duration": 8}, tables)
-    assert got["charge_usd"] == 1.2  # sized here: its own 8 s rung (2026-12-17 placement)
+    assert got["charge_usd"] == 1.21  # sized here: the shared $1.21 app (2026-12-17 placement)
 
 
 def test_a_tool_charges_its_own_name_and_the_live_row_may_differ():
@@ -512,7 +516,7 @@ def test_quote_tier_maps_to_the_rates_key_case():
 
 @pytest.mark.parametrize("cap,params,measured,chained", [
     ("ltx-q-a2v", {"prompt": "p"}, None, "audio_url"),
-    ("descript-lipsync-25", {"video_url": "https://x/v.mp4"}, {"video_url": 3.0}, "audio_url"),
+    ("veed-lipsync-v2", {"video_url": "https://x/v.mp4"}, {"video_url": 3.0}, "audio_url"),
     ("lipsync", {"prompt": "p", "video_url": "https://x/v.mp4", "sync_mode": "loop"}, {"video_url": 3.0}, "audio_url"),
     ("sonilo-v2m", {"prompt": "p", "duration": 5}, None, "video_url"),
 ])

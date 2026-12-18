@@ -25,13 +25,6 @@
   {
    "capability": "chatterbox-tts",
    "params": {
-    "text": "x"
-   },
-   "note": "laddered, the top of rung chatterbox-tts--200c"
-  },
-  {
-   "capability": "chatterbox-tts",
-   "params": {
     "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
    },
    "note": "laddered, the top of rung chatterbox-tts--1596c"
@@ -65,15 +58,6 @@
    "note": "laddered, the top of rung chatterbox-tts"
   },
   {
-   "capability": "descript-lipsync-25",
-   "params": {
-    "audio_url": "https://example.invalid/lpa-850/input.mp3",
-    "video_url": "https://example.invalid/lpa-850/input.mp4"
-   },
-   "note": "sized; an input length the quote cannot measure is bounded; placeholder input: offered at its bound, plan_estimate (dispatch refuses it unmeasured; give --media to price it measured)",
-   "unmeasured": true
-  },
-  {
    "capability": "eleven-v4-tts",
    "params": {
     "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
@@ -104,23 +88,9 @@
   {
    "capability": "eleven-v4-tts",
    "params": {
-    "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-   },
-   "note": "laddered, the top of rung eleven-v4-tts--1000c"
-  },
-  {
-   "capability": "eleven-v4-tts",
-   "params": {
     "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
    },
    "note": "laddered, the top of rung eleven-v4-tts--1047c"
-  },
-  {
-   "capability": "eleven-v4-tts",
-   "params": {
-    "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-   },
-   "note": "laddered, the top of rung eleven-v4-tts--1200c"
   },
   {
    "capability": "eleven-v4-tts",
@@ -295,6 +265,132 @@
    "expect": "unoffered"
   },
   {
+   "capability": "flux-3-draft-keyframes",
+   "params": {
+    "keyframes": [
+     "https://example.invalid/lpa-850/input.png"
+    ],
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 5
+   },
+   "note": "laddered, the top of rung flux-3-draft-keyframes"
+  },
+  {
+   "capability": "flux-3-draft-keyframes",
+   "params": {
+    "keyframes": [
+     "https://example.invalid/lpa-850/input.png"
+    ],
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 7
+   },
+   "note": "laddered, the top of rung flux-3-draft-keyframes--7s"
+  },
+  {
+   "capability": "flux-3-draft-keyframes",
+   "params": {
+    "keyframes": [
+     "https://example.invalid/lpa-850/input.png"
+    ],
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 10
+   },
+   "note": "laddered, the top of rung flux-3-draft-keyframes--10s"
+  },
+  {
+   "capability": "flux-3-draft-keyframes",
+   "params": {
+    "keyframes": [
+     "https://example.invalid/lpa-850/input.png"
+    ],
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 13
+   },
+   "note": "laddered, the top of rung flux-3-draft-keyframes--13s"
+  },
+  {
+   "capability": "flux-3-draft-keyframes",
+   "params": {
+    "keyframes": [
+     "https://example.invalid/lpa-850/input.png"
+    ],
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 17
+   },
+   "note": "laddered, the top of rung flux-3-draft-keyframes--17s"
+  },
+  {
+   "capability": "flux-3-draft-keyframes",
+   "params": {
+    "keyframes": [
+     "https://example.invalid/lpa-850/input.png"
+    ],
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 20
+   },
+   "note": "laddered, the top of rung flux-3-draft-keyframes--20s"
+  },
+  {
+   "capability": "flux-3-draft-transition",
+   "params": {
+    "end_image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "start_image_url": "https://example.invalid/lpa-850/input.png",
+    "duration": 5
+   },
+   "note": "laddered, the top of rung flux-3-draft-transition"
+  },
+  {
+   "capability": "flux-3-draft-transition",
+   "params": {
+    "end_image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "start_image_url": "https://example.invalid/lpa-850/input.png",
+    "duration": 7
+   },
+   "note": "laddered, the top of rung flux-3-draft-transition--7s"
+  },
+  {
+   "capability": "flux-3-draft-transition",
+   "params": {
+    "end_image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "start_image_url": "https://example.invalid/lpa-850/input.png",
+    "duration": 10
+   },
+   "note": "laddered, the top of rung flux-3-draft-transition--10s"
+  },
+  {
+   "capability": "flux-3-draft-transition",
+   "params": {
+    "end_image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "start_image_url": "https://example.invalid/lpa-850/input.png",
+    "duration": 13
+   },
+   "note": "laddered, the top of rung flux-3-draft-transition--13s"
+  },
+  {
+   "capability": "flux-3-draft-transition",
+   "params": {
+    "end_image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "start_image_url": "https://example.invalid/lpa-850/input.png",
+    "duration": 17
+   },
+   "note": "laddered, the top of rung flux-3-draft-transition--17s"
+  },
+  {
+   "capability": "flux-3-draft-transition",
+   "params": {
+    "end_image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "start_image_url": "https://example.invalid/lpa-850/input.png",
+    "duration": 20
+   },
+   "note": "laddered, the top of rung flux-3-draft-transition--20s"
+  },
+  {
    "capability": "flux-3-image-edit",
    "params": {
     "image_urls": [
@@ -331,6 +427,136 @@
     "resolution": "1k"
    },
    "note": "rated tier 1k"
+  },
+  {
+   "capability": "flux-3-keyframes",
+   "params": {
+    "keyframes": [
+     "https://example.invalid/lpa-850/input.png"
+    ],
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "720p"
+   },
+   "note": "rated tier 720p"
+  },
+  {
+   "capability": "flux-3-keyframes",
+   "params": {
+    "keyframes": [
+     "https://example.invalid/lpa-850/input.png"
+    ],
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "1080p"
+   },
+   "note": "rated tier 1080p"
+  },
+  {
+   "capability": "flux-3-keyframes",
+   "params": {
+    "keyframes": [
+     "https://example.invalid/lpa-850/input.png"
+    ],
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 6,
+    "resolution": "720p"
+   },
+   "note": "laddered, the top of rung flux-3-keyframes--720p6s"
+  },
+  {
+   "capability": "flux-3-keyframes",
+   "params": {
+    "keyframes": [
+     "https://example.invalid/lpa-850/input.png"
+    ],
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 5,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung flux-3-keyframes--1080p5s"
+  },
+  {
+   "capability": "flux-3-keyframes",
+   "params": {
+    "keyframes": [
+     "https://example.invalid/lpa-850/input.png"
+    ],
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 11,
+    "resolution": "720p"
+   },
+   "note": "laddered, the top of rung flux-3-keyframes--720p11s"
+  },
+  {
+   "capability": "flux-3-keyframes",
+   "params": {
+    "keyframes": [
+     "https://example.invalid/lpa-850/input.png"
+    ],
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 14,
+    "resolution": "720p"
+   },
+   "note": "laddered, the top of rung flux-3-keyframes--720p14s"
+  },
+  {
+   "capability": "flux-3-keyframes",
+   "params": {
+    "keyframes": [
+     "https://example.invalid/lpa-850/input.png"
+    ],
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 18,
+    "resolution": "720p"
+   },
+   "note": "laddered, the top of rung flux-3-keyframes--720p18s"
+  },
+  {
+   "capability": "flux-3-keyframes",
+   "params": {
+    "keyframes": [
+     "https://example.invalid/lpa-850/input.png"
+    ],
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 13,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung flux-3-keyframes--1080p13s"
+  },
+  {
+   "capability": "flux-3-keyframes",
+   "params": {
+    "keyframes": [
+     "https://example.invalid/lpa-850/input.png"
+    ],
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 14,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung flux-3-keyframes"
+  },
+  {
+   "capability": "flux-3-keyframes",
+   "params": {
+    "keyframes": [
+     "https://example.invalid/lpa-850/input.png"
+    ],
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 18,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung flux-3-keyframes--1080p18s"
+  },
+  {
+   "capability": "flux-3-keyframes",
+   "params": {
+    "keyframes": [
+     "https://example.invalid/lpa-850/input.png"
+    ],
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 20,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung flux-3-keyframes--1080p20s"
   },
   {
    "capability": "flux-dev",
@@ -439,13 +665,6 @@
    "unmeasured": true
   },
   {
-   "capability": "flux-pro",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard."
-   },
-   "note": "sized (count)"
-  },
-  {
    "capability": "flux-schnell",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
@@ -502,13 +721,6 @@
     "prompt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
    },
    "note": "laddered, the top of rung gemini-38-flash-tts--400c"
-  },
-  {
-   "capability": "gemini-38-flash-tts",
-   "params": {
-    "prompt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-   },
-   "note": "laddered, the top of rung gemini-38-flash-tts--600c"
   },
   {
    "capability": "gemini-38-flash-tts",
@@ -575,13 +787,6 @@
   {
    "capability": "gemini-tts",
    "params": {
-    "prompt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-   },
-   "note": "laddered, the top of rung gemini-tts--200c"
-  },
-  {
-   "capability": "gemini-tts",
-   "params": {
     "prompt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
    },
    "note": "laddered, the top of rung gemini-tts"
@@ -613,13 +818,6 @@
     "prompt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
    },
    "note": "laddered, the top of rung gemini-tts--2507c"
-  },
-  {
-   "capability": "gemini-tts",
-   "params": {
-    "prompt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-   },
-   "note": "laddered, the top of rung gemini-tts--2600c"
   },
   {
    "capability": "gemini-tts",
@@ -832,16 +1030,6 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 1,
-    "resolution": "480p"
-   },
-   "note": "laddered, the top of rung grok-imagine-lite-i2v--480p1s"
-  },
-  {
-   "capability": "grok-imagine-lite-i2v",
-   "params": {
-    "image_url": "https://example.invalid/lpa-850/input.png",
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
     "duration": 3,
     "resolution": "480p"
    },
@@ -862,30 +1050,10 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 7,
-    "resolution": "480p"
-   },
-   "note": "laddered, the top of rung grok-imagine-lite-i2v--480p7s"
-  },
-  {
-   "capability": "grok-imagine-lite-i2v",
-   "params": {
-    "image_url": "https://example.invalid/lpa-850/input.png",
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
     "duration": 5,
     "resolution": "720p"
    },
    "note": "laddered, the top of rung grok-imagine-lite-i2v--720p5s"
-  },
-  {
-   "capability": "grok-imagine-lite-i2v",
-   "params": {
-    "image_url": "https://example.invalid/lpa-850/input.png",
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 9,
-    "resolution": "480p"
-   },
-   "note": "laddered, the top of rung grok-imagine-lite-i2v--720p6s"
   },
   {
    "capability": "grok-imagine-lite-i2v",
@@ -912,16 +1080,6 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 12,
-    "resolution": "480p"
-   },
-   "note": "laddered, the top of rung grok-imagine-lite-i2v--480p12s"
-  },
-  {
-   "capability": "grok-imagine-lite-i2v",
-   "params": {
-    "image_url": "https://example.invalid/lpa-850/input.png",
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
     "duration": 13,
     "resolution": "480p"
    },
@@ -932,40 +1090,10 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 9,
-    "resolution": "720p"
-   },
-   "note": "laddered, the top of rung grok-imagine-lite-i2v--720p9s"
-  },
-  {
-   "capability": "grok-imagine-lite-i2v",
-   "params": {
-    "image_url": "https://example.invalid/lpa-850/input.png",
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 15,
-    "resolution": "480p"
-   },
-   "note": "laddered, the top of rung grok-imagine-lite-i2v--c30r2"
-  },
-  {
-   "capability": "grok-imagine-lite-i2v",
-   "params": {
-    "image_url": "https://example.invalid/lpa-850/input.png",
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
     "duration": 11,
     "resolution": "720p"
    },
    "note": "laddered, the top of rung grok-imagine-lite-i2v"
-  },
-  {
-   "capability": "grok-imagine-lite-i2v",
-   "params": {
-    "image_url": "https://example.invalid/lpa-850/input.png",
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 13,
-    "resolution": "720p"
-   },
-   "note": "laddered, the top of rung grok-imagine-lite-i2v--720p13s"
   },
   {
    "capability": "grok-imagine-lite-i2v",
@@ -1026,6 +1154,210 @@
     "resolution": "1080p"
    },
    "note": "laddered, the top of rung grok-imagine-lite-i2v--1080p15s"
+  },
+  {
+   "capability": "grok-imagine-lite-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "480p"
+   },
+   "note": "rated tier 480p"
+  },
+  {
+   "capability": "grok-imagine-lite-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "720p"
+   },
+   "note": "rated tier 720p"
+  },
+  {
+   "capability": "grok-imagine-lite-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "1080p"
+   },
+   "note": "rated tier 1080p"
+  },
+  {
+   "capability": "grok-imagine-lite-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 1,
+    "resolution": "480p"
+   },
+   "note": "laddered, the top of rung grok-imagine-lite-t2v"
+  },
+  {
+   "capability": "grok-imagine-lite-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 4,
+    "resolution": "480p"
+   },
+   "note": "laddered, the top of rung grok-imagine-lite-t2v--480p4s"
+  },
+  {
+   "capability": "grok-imagine-lite-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 5,
+    "resolution": "480p"
+   },
+   "note": "laddered, the top of rung grok-imagine-lite-t2v--480p5s"
+  },
+  {
+   "capability": "grok-imagine-lite-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 5,
+    "resolution": "720p"
+   },
+   "note": "laddered, the top of rung grok-imagine-lite-t2v--720p5s"
+  },
+  {
+   "capability": "grok-imagine-lite-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 10,
+    "resolution": "480p"
+   },
+   "note": "laddered, the top of rung grok-imagine-lite-t2v--480p10s"
+  },
+  {
+   "capability": "grok-imagine-lite-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 13,
+    "resolution": "480p"
+   },
+   "note": "laddered, the top of rung grok-imagine-lite-t2v--480p13s"
+  },
+  {
+   "capability": "grok-imagine-lite-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 11,
+    "resolution": "720p"
+   },
+   "note": "laddered, the top of rung grok-imagine-lite-t2v--720p11s"
+  },
+  {
+   "capability": "grok-imagine-lite-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 15,
+    "resolution": "720p"
+   },
+   "note": "laddered, the top of rung grok-imagine-lite-t2v--720p15s"
+  },
+  {
+   "capability": "grok-imagine-lite-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 5,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung grok-imagine-lite-t2v--1080p5s"
+  },
+  {
+   "capability": "grok-imagine-lite-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 7,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung grok-imagine-lite-t2v--1080p7s"
+  },
+  {
+   "capability": "grok-imagine-lite-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 10,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung grok-imagine-lite-t2v--1080p10s"
+  },
+  {
+   "capability": "grok-imagine-lite-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 13,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung grok-imagine-lite-t2v--1080p13s"
+  },
+  {
+   "capability": "grok-imagine-lite-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 15,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung grok-imagine-lite-t2v--1080p15s"
+  },
+  {
+   "capability": "grok-tts",
+   "params": {
+    "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "note": "laddered, the top of rung grok-tts--807c"
+  },
+  {
+   "capability": "grok-tts",
+   "params": {
+    "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "note": "laddered, the top of rung grok-tts--2141c"
+  },
+  {
+   "capability": "grok-tts",
+   "params": {
+    "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "note": "laddered, the top of rung grok-tts--3475c"
+  },
+  {
+   "capability": "grok-tts",
+   "params": {
+    "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "note": "laddered, the top of rung grok-tts--4809c"
+  },
+  {
+   "capability": "grok-tts",
+   "params": {
+    "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "note": "laddered, the top of rung grok-tts--6143c"
+  },
+  {
+   "capability": "grok-tts",
+   "params": {
+    "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "note": "laddered, the top of rung grok-tts--7680c"
+  },
+  {
+   "capability": "grok-tts",
+   "params": {
+    "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "note": "laddered, the top of rung grok-tts--9601c"
+  },
+  {
+   "capability": "grok-tts",
+   "params": {
+    "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "note": "laddered, the top of rung grok-tts--12002c"
+  },
+  {
+   "capability": "grok-tts",
+   "params": {
+    "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "note": "laddered, the top of rung grok-tts"
   },
   {
    "capability": "h3-max-3d2v",
@@ -1115,16 +1447,6 @@
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "duration": 3,
-    "resolution": "768P"
-   },
-   "note": "laddered, the top of rung h3-max-extend--768p3s"
-  },
-  {
-   "capability": "h3-max-extend",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "video_url": "https://example.invalid/lpa-850/input.mp4",
     "duration": 5,
     "resolution": "480P"
    },
@@ -1139,16 +1461,6 @@
     "resolution": "480P"
    },
    "note": "laddered, the top of rung h3-max-extend--480p7s"
-  },
-  {
-   "capability": "h3-max-extend",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "duration": 8,
-    "resolution": "480P"
-   },
-   "note": "laddered, the top of rung h3-max-extend--768p5s"
   },
   {
    "capability": "h3-max-extend",
@@ -1249,6 +1561,149 @@
     "resolution": "2K"
    },
    "note": "laddered, the top of rung h3-max-extend--2k15s"
+  },
+  {
+   "capability": "h3-max-insert",
+   "params": {
+    "resume_time": "A short sample request for the LPA-850 price scorecard.",
+    "start_time": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "resolution": "480p"
+   },
+   "note": "rated tier 480p"
+  },
+  {
+   "capability": "h3-max-insert",
+   "params": {
+    "resume_time": "A short sample request for the LPA-850 price scorecard.",
+    "start_time": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "resolution": "768p"
+   },
+   "note": "rated tier 768p"
+  },
+  {
+   "capability": "h3-max-insert",
+   "params": {
+    "resume_time": "A short sample request for the LPA-850 price scorecard.",
+    "start_time": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "duration": 1,
+    "resolution": "768p"
+   },
+   "note": "laddered, the top of rung h3-max-insert--768p1s"
+  },
+  {
+   "capability": "h3-max-insert",
+   "params": {
+    "resume_time": "A short sample request for the LPA-850 price scorecard.",
+    "start_time": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "duration": 2,
+    "resolution": "768p"
+   },
+   "note": "laddered, the top of rung h3-max-insert--768p2s"
+  },
+  {
+   "capability": "h3-max-insert",
+   "params": {
+    "resume_time": "A short sample request for the LPA-850 price scorecard.",
+    "start_time": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "duration": 3,
+    "resolution": "768p"
+   },
+   "note": "laddered, the top of rung h3-max-insert--768p3s"
+  },
+  {
+   "capability": "h3-max-insert",
+   "params": {
+    "resume_time": "A short sample request for the LPA-850 price scorecard.",
+    "start_time": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "duration": 5,
+    "resolution": "480p"
+   },
+   "note": "laddered, the top of rung h3-max-insert--480p5s"
+  },
+  {
+   "capability": "h3-max-insert",
+   "params": {
+    "resume_time": "A short sample request for the LPA-850 price scorecard.",
+    "start_time": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "duration": 6,
+    "resolution": "480p"
+   },
+   "note": "laddered, the top of rung h3-max-insert"
+  },
+  {
+   "capability": "h3-max-insert",
+   "params": {
+    "resume_time": "A short sample request for the LPA-850 price scorecard.",
+    "start_time": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "duration": 7,
+    "resolution": "768p"
+   },
+   "note": "laddered, the top of rung h3-max-insert--768p7s"
+  },
+  {
+   "capability": "h3-max-insert",
+   "params": {
+    "resume_time": "A short sample request for the LPA-850 price scorecard.",
+    "start_time": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "duration": 11,
+    "resolution": "480p"
+   },
+   "note": "laddered, the top of rung h3-max-insert--480p11s"
+  },
+  {
+   "capability": "h3-max-insert",
+   "params": {
+    "resume_time": "A short sample request for the LPA-850 price scorecard.",
+    "start_time": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "duration": 15,
+    "resolution": "480p"
+   },
+   "note": "laddered, the top of rung h3-max-insert--480p15s"
+  },
+  {
+   "capability": "h3-max-insert",
+   "params": {
+    "resume_time": "A short sample request for the LPA-850 price scorecard.",
+    "start_time": "A short sample request for the LPA-850 price scorecard.",
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "duration": 15,
+    "resolution": "768p"
+   },
+   "note": "laddered, the top of rung h3-max-insert--768p15s"
+  },
+  {
+   "capability": "h3-max-recast",
+   "params": {
+    "reference_image_urls": [
+     "https://example.invalid/lpa-850/input.png"
+    ],
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "resolution": "768P"
+   },
+   "note": "rated tier 768P; placeholder input: offered at its bound, plan_estimate (dispatch refuses it unmeasured; give --media to price it measured)",
+   "unmeasured": true
+  },
+  {
+   "capability": "h3-max-recast",
+   "params": {
+    "reference_image_urls": [
+     "https://example.invalid/lpa-850/input.png"
+    ],
+    "video_url": "https://example.invalid/lpa-850/input.mp4",
+    "resolution": "1080P"
+   },
+   "note": "rated tier 1080P; placeholder input: offered at its bound, plan_estimate (dispatch refuses it unmeasured; give --media to price it measured)",
+   "unmeasured": true
   },
   {
    "capability": "happywan-edit",
@@ -2254,12 +2709,301 @@
    "note": "laddered, the top of rung ideogram-v45--high1x"
   },
   {
+   "capability": "ideogram-v45-edit",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "quality": "very_low"
+   },
+   "note": "rated tier very_low"
+  },
+  {
+   "capability": "ideogram-v45-edit",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "quality": "low"
+   },
+   "note": "rated tier low"
+  },
+  {
+   "capability": "ideogram-v45-edit",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "quality": "medium"
+   },
+   "note": "rated tier medium"
+  },
+  {
+   "capability": "ideogram-v45-edit",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "quality": "high"
+   },
+   "note": "rated tier high"
+  },
+  {
+   "capability": "ideogram-v45-edit",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "quality": "very_low"
+   },
+   "note": "laddered, the top of rung ideogram-v45-edit--verylow1x"
+  },
+  {
+   "capability": "ideogram-v45-edit",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "quality": "low"
+   },
+   "note": "laddered, the top of rung ideogram-v45-edit--low1x"
+  },
+  {
+   "capability": "ideogram-v45-edit",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "quality": "medium"
+   },
+   "note": "laddered, the top of rung ideogram-v45-edit--medium1x"
+  },
+  {
+   "capability": "ideogram-v45-edit",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "quality": "high"
+   },
+   "note": "laddered, the top of rung ideogram-v45-edit"
+  },
+  {
    "capability": "illusion-diffusion",
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard."
    },
    "note": "sized (fixed)"
+  },
+  {
+   "capability": "kling-45-i2v",
+   "params": {
+    "resolution": "480p"
+   },
+   "note": "rated tier 480p"
+  },
+  {
+   "capability": "kling-45-i2v",
+   "params": {
+    "resolution": "1080p"
+   },
+   "note": "rated tier 1080p"
+  },
+  {
+   "capability": "kling-45-i2v",
+   "params": {
+    "duration": 3,
+    "resolution": "480p"
+   },
+   "note": "laddered, the top of rung kling-45-i2v--480p3s"
+  },
+  {
+   "capability": "kling-45-i2v",
+   "params": {
+    "duration": 5,
+    "resolution": "480p"
+   },
+   "note": "laddered, the top of rung kling-45-i2v--480p5s"
+  },
+  {
+   "capability": "kling-45-i2v",
+   "params": {
+    "duration": 7,
+    "resolution": "480p"
+   },
+   "note": "laddered, the top of rung kling-45-i2v--480p7s"
+  },
+  {
+   "capability": "kling-45-i2v",
+   "params": {
+    "duration": 10,
+    "resolution": "480p"
+   },
+   "note": "laddered, the top of rung kling-45-i2v--480p10s"
+  },
+  {
+   "capability": "kling-45-i2v",
+   "params": {
+    "duration": 13,
+    "resolution": "480p"
+   },
+   "note": "laddered, the top of rung kling-45-i2v--480p13s"
+  },
+  {
+   "capability": "kling-45-i2v",
+   "params": {
+    "duration": 4,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung kling-45-i2v--1080p4s"
+  },
+  {
+   "capability": "kling-45-i2v",
+   "params": {
+    "duration": 6,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung kling-45-i2v--1080p6s"
+  },
+  {
+   "capability": "kling-45-i2v",
+   "params": {
+    "duration": 8,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung kling-45-i2v--1080p8s"
+  },
+  {
+   "capability": "kling-45-i2v",
+   "params": {
+    "duration": 10,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung kling-45-i2v"
+  },
+  {
+   "capability": "kling-45-i2v",
+   "params": {
+    "duration": 13,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung kling-45-i2v--1080p13s"
+  },
+  {
+   "capability": "kling-45-i2v",
+   "params": {
+    "duration": 15,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung kling-45-i2v--1080p15s"
+  },
+  {
+   "capability": "kling-45-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "480p"
+   },
+   "note": "rated tier 480p"
+  },
+  {
+   "capability": "kling-45-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "1080p"
+   },
+   "note": "rated tier 1080p"
+  },
+  {
+   "capability": "kling-45-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 3,
+    "resolution": "480p"
+   },
+   "note": "laddered, the top of rung kling-45-t2v--480p3s"
+  },
+  {
+   "capability": "kling-45-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 5,
+    "resolution": "480p"
+   },
+   "note": "laddered, the top of rung kling-45-t2v--480p5s"
+  },
+  {
+   "capability": "kling-45-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 7,
+    "resolution": "480p"
+   },
+   "note": "laddered, the top of rung kling-45-t2v--480p7s"
+  },
+  {
+   "capability": "kling-45-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 10,
+    "resolution": "480p"
+   },
+   "note": "laddered, the top of rung kling-45-t2v--480p10s"
+  },
+  {
+   "capability": "kling-45-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 13,
+    "resolution": "480p"
+   },
+   "note": "laddered, the top of rung kling-45-t2v--480p13s"
+  },
+  {
+   "capability": "kling-45-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 4,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung kling-45-t2v--1080p4s"
+  },
+  {
+   "capability": "kling-45-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 6,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung kling-45-t2v--1080p6s"
+  },
+  {
+   "capability": "kling-45-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 8,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung kling-45-t2v--1080p8s"
+  },
+  {
+   "capability": "kling-45-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 10,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung kling-45-t2v"
+  },
+  {
+   "capability": "kling-45-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 13,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung kling-45-t2v--1080p13s"
+  },
+  {
+   "capability": "kling-45-t2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 15,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung kling-45-t2v--1080p15s"
   },
   {
    "capability": "kling-o3-i2v",
@@ -2456,13 +3200,6 @@
   {
    "capability": "kling-o3-t2v",
    "params": {
-    "duration": "11"
-   },
-   "note": "laddered, the top of rung kling-o3-t2v--11s"
-  },
-  {
-   "capability": "kling-o3-t2v",
-   "params": {
     "duration": "12"
    },
    "note": "laddered, the top of rung kling-o3-t2v--12s"
@@ -2588,14 +3325,6 @@
    "capability": "kling-v3-turbo-pro-i2v",
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
-    "duration": "4"
-   },
-   "note": "laddered, the top of rung kling-v3-turbo-pro-i2v--4s"
-  },
-  {
-   "capability": "kling-v3-turbo-pro-i2v",
-   "params": {
-    "image_url": "https://example.invalid/lpa-850/input.png",
     "duration": "5"
    },
    "note": "laddered, the top of rung kling-v3-turbo-pro-i2v--5s"
@@ -2680,13 +3409,6 @@
     "duration": "3"
    },
    "note": "laddered, the top of rung kling-v3-turbo-t2v"
-  },
-  {
-   "capability": "kling-v3-turbo-t2v",
-   "params": {
-    "duration": "4"
-   },
-   "note": "laddered, the top of rung kling-v3-turbo-t2v--4s"
   },
   {
    "capability": "kling-v3-turbo-t2v",
@@ -2787,6 +3509,28 @@
     "images_data_url": "https://example.invalid/lpa-850/input.png"
    },
    "note": "sized (fixed)"
+  },
+  {
+   "capability": "krea-2-os",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    }
+   },
+   "note": "laddered, the top of rung krea-2-os--1mp"
+  },
+  {
+   "capability": "krea-2-os",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "image_size": {
+     "width": 1024,
+     "height": 4096
+    }
+   },
+   "note": "laddered, the top of rung krea-2-os"
   },
   {
    "capability": "lipsync",
@@ -3325,16 +4069,6 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 97,
-    "resolution": "auto"
-   },
-   "note": "laddered, the top of rung ltx-q-i2v--c22"
-  },
-  {
-   "capability": "ltx-q-i2v",
-   "params": {
-    "image_url": "https://example.invalid/lpa-850/input.png",
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
     "num_frames": 228,
     "resolution": "square_hd"
    },
@@ -3504,16 +4238,6 @@
     "resolution": "square_hd"
    },
    "note": "laddered, the top of rung ltx-q-ref2v--c7r2"
-  },
-  {
-   "capability": "ltx-q-ref2v",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "num_frames": 18,
-    "resolution": "auto"
-   },
-   "note": "laddered, the top of rung ltx-q-ref2v--c4"
   },
   {
    "capability": "ltx-q-ref2v",
@@ -3817,15 +4541,6 @@
    "capability": "ltx-q-t2v",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "num_frames": 136,
-    "resolution": "square_hd"
-   },
-   "note": "laddered, the top of rung ltx-q-t2v--c54"
-  },
-  {
-   "capability": "ltx-q-t2v",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
     "num_frames": 145,
     "resolution": "square_hd"
    },
@@ -3921,6 +4636,42 @@
    "note": "laddered, the top of rung meshy-v7-i3d"
   },
   {
+   "capability": "meshy-v7-mv3d",
+   "params": {
+    "image_urls": [
+     "https://example.invalid/lpa-850/input.png"
+    ],
+    "should_texture": false,
+    "enable_rigging": true,
+    "enable_animation": false
+   },
+   "note": "laddered, the top of rung meshy-v7-mv3d--c100"
+  },
+  {
+   "capability": "meshy-v7-mv3d",
+   "params": {
+    "image_urls": [
+     "https://example.invalid/lpa-850/input.png"
+    ],
+    "should_texture": true,
+    "enable_rigging": false,
+    "enable_animation": false
+   },
+   "note": "laddered, the top of rung meshy-v7-mv3d"
+  },
+  {
+   "capability": "meshy-v7-mv3d",
+   "params": {
+    "image_urls": [
+     "https://example.invalid/lpa-850/input.png"
+    ],
+    "should_texture": true,
+    "enable_rigging": true,
+    "enable_animation": true
+   },
+   "note": "laddered, the top of rung meshy-v7-mv3d--c152"
+  },
+  {
    "capability": "minimax-h3-i2v",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
@@ -3967,28 +4718,10 @@
    "capability": "minimax-h3-i2v",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 8,
-    "resolution": "768P"
-   },
-   "note": "laddered, the top of rung minimax-h3-i2v--768p8s"
-  },
-  {
-   "capability": "minimax-h3-i2v",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
     "duration": 10,
     "resolution": "768P"
    },
    "note": "laddered, the top of rung minimax-h3-i2v--768p10s"
-  },
-  {
-   "capability": "minimax-h3-i2v",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 12,
-    "resolution": "768P"
-   },
-   "note": "laddered, the top of rung minimax-h3-i2v--768p12s"
   },
   {
    "capability": "minimax-h3-i2v",
@@ -4007,15 +4740,6 @@
     "resolution": "2K"
    },
    "note": "laddered, the top of rung minimax-h3-i2v--2k8s"
-  },
-  {
-   "capability": "minimax-h3-i2v",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 10,
-    "resolution": "2K"
-   },
-   "note": "laddered, the top of rung minimax-h3-i2v--2k10s"
   },
   {
    "capability": "minimax-h3-i2v",
@@ -4064,15 +4788,6 @@
    "capability": "minimax-h3-ref2v",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 6,
-    "resolution": "768P"
-   },
-   "note": "laddered, the top of rung minimax-h3-ref2v--768p6s"
-  },
-  {
-   "capability": "minimax-h3-ref2v",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
     "duration": 7,
     "resolution": "768P"
    },
@@ -4091,15 +4806,6 @@
    "capability": "minimax-h3-ref2v",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 10,
-    "resolution": "768P"
-   },
-   "note": "laddered, the top of rung minimax-h3-ref2v--768p10s"
-  },
-  {
-   "capability": "minimax-h3-ref2v",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
     "duration": 5,
     "resolution": "2K"
    },
@@ -4113,15 +4819,6 @@
     "resolution": "768P"
    },
    "note": "laddered, the top of rung minimax-h3-ref2v--768p12s"
-  },
-  {
-   "capability": "minimax-h3-ref2v",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 15,
-    "resolution": "768P"
-   },
-   "note": "laddered, the top of rung minimax-h3-ref2v--768p15s"
   },
   {
    "capability": "minimax-h3-ref2v",
@@ -4237,15 +4934,6 @@
    "capability": "minimax-h3-t2v",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 7,
-    "resolution": "768P"
-   },
-   "note": "laddered, the top of rung minimax-h3-t2v--768p7s"
-  },
-  {
-   "capability": "minimax-h3-t2v",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
     "duration": 8,
     "resolution": "768P"
    },
@@ -4328,15 +5016,6 @@
    "params": {
     "lyrics": "A short sample request for the LPA-850 price scorecard.",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 36
-   },
-   "note": "laddered, the top of rung minimax-music-3--36s"
-  },
-  {
-   "capability": "minimax-music-3",
-   "params": {
-    "lyrics": "A short sample request for the LPA-850 price scorecard.",
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
     "duration": 40
    },
    "note": "laddered, the top of rung minimax-music-3--40s"
@@ -4382,15 +5061,6 @@
    "params": {
     "lyrics": "A short sample request for the LPA-850 price scorecard.",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 100
-   },
-   "note": "laddered, the top of rung minimax-music-3--100s"
-  },
-  {
-   "capability": "minimax-music-3",
-   "params": {
-    "lyrics": "A short sample request for the LPA-850 price scorecard.",
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
     "duration": 121
    },
    "note": "laddered, the top of rung minimax-music-3--121s"
@@ -4421,391 +5091,6 @@
     "duration": 240
    },
    "note": "laddered, the top of rung minimax-music-3--240s"
-  },
-  {
-   "capability": "mirelo-sfx",
-   "params": {
-    "text_prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 3
-   },
-   "note": "laddered, the top of rung mirelo-sfx--3s"
-  },
-  {
-   "capability": "mirelo-sfx",
-   "params": {
-    "text_prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 4
-   },
-   "note": "laddered, the top of rung mirelo-sfx--4s"
-  },
-  {
-   "capability": "mirelo-sfx",
-   "params": {
-    "text_prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 5
-   },
-   "note": "laddered, the top of rung mirelo-sfx--5s"
-  },
-  {
-   "capability": "mirelo-sfx",
-   "params": {
-    "text_prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 6
-   },
-   "note": "laddered, the top of rung mirelo-sfx--6s"
-  },
-  {
-   "capability": "mirelo-sfx",
-   "params": {
-    "text_prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 7
-   },
-   "note": "laddered, the top of rung mirelo-sfx"
-  },
-  {
-   "capability": "mirelo-sfx",
-   "params": {
-    "text_prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 8
-   },
-   "note": "laddered, the top of rung mirelo-sfx--8s"
-  },
-  {
-   "capability": "mirelo-sfx",
-   "params": {
-    "text_prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 9
-   },
-   "note": "laddered, the top of rung mirelo-sfx--9s"
-  },
-  {
-   "capability": "mirelo-sfx",
-   "params": {
-    "text_prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 10
-   },
-   "note": "laddered, the top of rung mirelo-sfx--10s"
-  },
-  {
-   "capability": "mirelo-sfx",
-   "params": {
-    "text_prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 11
-   },
-   "note": "laddered, the top of rung mirelo-sfx--11s"
-  },
-  {
-   "capability": "mirelo-sfx",
-   "params": {
-    "text_prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 12
-   },
-   "note": "laddered, the top of rung mirelo-sfx--12s"
-  },
-  {
-   "capability": "mirelo-sfx",
-   "params": {
-    "text_prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 13
-   },
-   "note": "laddered, the top of rung mirelo-sfx--13s"
-  },
-  {
-   "capability": "mirelo-sfx",
-   "params": {
-    "text_prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 14
-   },
-   "note": "laddered, the top of rung mirelo-sfx--14s"
-  },
-  {
-   "capability": "mirelo-sfx",
-   "params": {
-    "text_prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 16
-   },
-   "note": "laddered, the top of rung mirelo-sfx--16s"
-  },
-  {
-   "capability": "mirelo-sfx",
-   "params": {
-    "text_prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 18
-   },
-   "note": "laddered, the top of rung mirelo-sfx--18s"
-  },
-  {
-   "capability": "mirelo-sfx",
-   "params": {
-    "text_prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 20
-   },
-   "note": "laddered, the top of rung mirelo-sfx--20s"
-  },
-  {
-   "capability": "mirelo-sfx",
-   "params": {
-    "text_prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 23
-   },
-   "note": "laddered, the top of rung mirelo-sfx--23s"
-  },
-  {
-   "capability": "mirelo-sfx",
-   "params": {
-    "text_prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 25
-   },
-   "note": "laddered, the top of rung mirelo-sfx--25s"
-  },
-  {
-   "capability": "mirelo-sfx",
-   "params": {
-    "text_prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 26
-   },
-   "note": "laddered, the top of rung mirelo-sfx--26s"
-  },
-  {
-   "capability": "mirelo-sfx",
-   "params": {
-    "text_prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 29
-   },
-   "note": "laddered, the top of rung mirelo-sfx--29s"
-  },
-  {
-   "capability": "mirelo-sfx",
-   "params": {
-    "text_prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 30
-   },
-   "note": "laddered, the top of rung mirelo-sfx--30s"
-  },
-  {
-   "capability": "mirelo-sfx",
-   "params": {
-    "text_prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 31
-   },
-   "note": "laddered, the top of rung mirelo-sfx--31s"
-  },
-  {
-   "capability": "mirelo-sfx",
-   "params": {
-    "text_prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 35
-   },
-   "note": "laddered, the top of rung mirelo-sfx--35s"
-  },
-  {
-   "capability": "mirelo-sfx",
-   "params": {
-    "text_prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 39
-   },
-   "note": "laddered, the top of rung mirelo-sfx--39s"
-  },
-  {
-   "capability": "mirelo-sfx",
-   "params": {
-    "text_prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 45
-   },
-   "note": "laddered, the top of rung mirelo-sfx--45s"
-  },
-  {
-   "capability": "mirelo-sfx",
-   "params": {
-    "text_prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 47
-   },
-   "note": "laddered, the top of rung mirelo-sfx--47s"
-  },
-  {
-   "capability": "mirelo-sfx",
-   "params": {
-    "text_prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 60
-   },
-   "note": "laddered, the top of rung mirelo-sfx--60s"
-  },
-  {
-   "capability": "mirelo-sfx-extend",
-   "params": {
-    "audio_url": "https://example.invalid/lpa-850/input.mp3",
-    "append_duration": 2
-   },
-   "note": "laddered, the top of rung mirelo-sfx-extend--2s"
-  },
-  {
-   "capability": "mirelo-sfx-extend",
-   "params": {
-    "audio_url": "https://example.invalid/lpa-850/input.mp3",
-    "append_duration": 4
-   },
-   "note": "laddered, the top of rung mirelo-sfx-extend--4s"
-  },
-  {
-   "capability": "mirelo-sfx-extend",
-   "params": {
-    "audio_url": "https://example.invalid/lpa-850/input.mp3",
-    "append_duration": 6
-   },
-   "note": "laddered, the top of rung mirelo-sfx-extend--6s"
-  },
-  {
-   "capability": "mirelo-sfx-extend",
-   "params": {
-    "audio_url": "https://example.invalid/lpa-850/input.mp3",
-    "append_duration": 8
-   },
-   "note": "laddered, the top of rung mirelo-sfx-extend--8s"
-  },
-  {
-   "capability": "mirelo-sfx-extend",
-   "params": {
-    "audio_url": "https://example.invalid/lpa-850/input.mp3",
-    "append_duration": 10
-   },
-   "note": "laddered, the top of rung mirelo-sfx-extend--10s"
-  },
-  {
-   "capability": "mirelo-sfx-extend",
-   "params": {
-    "audio_url": "https://example.invalid/lpa-850/input.mp3",
-    "append_duration": 11
-   },
-   "note": "laddered, the top of rung mirelo-sfx-extend--11s"
-  },
-  {
-   "capability": "mirelo-sfx-extend",
-   "params": {
-    "audio_url": "https://example.invalid/lpa-850/input.mp3",
-    "append_duration": 15
-   },
-   "note": "laddered, the top of rung mirelo-sfx-extend--15s"
-  },
-  {
-   "capability": "mirelo-sfx-extend",
-   "params": {
-    "audio_url": "https://example.invalid/lpa-850/input.mp3",
-    "append_duration": 20
-   },
-   "note": "laddered, the top of rung mirelo-sfx-extend--20s"
-  },
-  {
-   "capability": "mirelo-sfx-extend",
-   "params": {
-    "audio_url": "https://example.invalid/lpa-850/input.mp3",
-    "append_duration": 26
-   },
-   "note": "laddered, the top of rung mirelo-sfx-extend--26s"
-  },
-  {
-   "capability": "mirelo-sfx-extend",
-   "params": {
-    "audio_url": "https://example.invalid/lpa-850/input.mp3",
-    "append_duration": 30
-   },
-   "note": "laddered, the top of rung mirelo-sfx-extend"
-  },
-  {
-   "capability": "mirelo-sfx-inpaint",
-   "params": {
-    "audio_url": "https://example.invalid/lpa-850/input.mp3",
-    "segment": "A short sample request for the LPA-850 price scorecard."
-   },
-   "note": "sized; an input length the quote cannot measure is bounded; placeholder input: offered at its bound, plan_estimate (dispatch refuses it unmeasured; give --media to price it measured)",
-   "unmeasured": true
-  },
-  {
-   "capability": "mirelo-sfx-v2v",
-   "params": {
-    "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "duration": 1
-   },
-   "note": "laddered, the top of rung mirelo-sfx-v2v--1s"
-  },
-  {
-   "capability": "mirelo-sfx-v2v",
-   "params": {
-    "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "duration": 2
-   },
-   "note": "laddered, the top of rung mirelo-sfx-v2v--2s"
-  },
-  {
-   "capability": "mirelo-sfx-v2v",
-   "params": {
-    "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "duration": 4
-   },
-   "note": "laddered, the top of rung mirelo-sfx-v2v--4s"
-  },
-  {
-   "capability": "mirelo-sfx-v2v",
-   "params": {
-    "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "duration": 5
-   },
-   "note": "laddered, the top of rung mirelo-sfx-v2v--5s"
-  },
-  {
-   "capability": "mirelo-sfx-v2v",
-   "params": {
-    "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "duration": 6
-   },
-   "note": "laddered, the top of rung mirelo-sfx-v2v--6s"
-  },
-  {
-   "capability": "mirelo-sfx-v2v",
-   "params": {
-    "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "duration": 8
-   },
-   "note": "laddered, the top of rung mirelo-sfx-v2v--8s"
-  },
-  {
-   "capability": "mirelo-sfx-v2v",
-   "params": {
-    "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "duration": 11
-   },
-   "note": "laddered, the top of rung mirelo-sfx-v2v--11s"
-  },
-  {
-   "capability": "mirelo-sfx-v2v",
-   "params": {
-    "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "duration": 15
-   },
-   "note": "laddered, the top of rung mirelo-sfx-v2v--15s"
-  },
-  {
-   "capability": "mirelo-sfx-v2v",
-   "params": {
-    "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "duration": 20
-   },
-   "note": "laddered, the top of rung mirelo-sfx-v2v--20s"
-  },
-  {
-   "capability": "mirelo-sfx-v2v",
-   "params": {
-    "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "duration": 26
-   },
-   "note": "laddered, the top of rung mirelo-sfx-v2v--26s"
-  },
-  {
-   "capability": "mirelo-sfx-v2v",
-   "params": {
-    "video_url": "https://example.invalid/lpa-850/input.mp4",
-    "duration": 30
-   },
-   "note": "laddered, the top of rung mirelo-sfx-v2v"
   },
   {
    "capability": "muse-image-2",
@@ -4976,13 +5261,6 @@
     "prompt": "A short sample request for the LPA-850 price scorecard."
    },
    "note": "sized (fixed)"
-  },
-  {
-   "capability": "nano-banana",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard."
-   },
-   "note": "sized (count)"
   },
   {
    "capability": "nano-banana-3",
@@ -5161,7 +5439,44 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 1
+    "resolution": "360p"
+   },
+   "note": "rated tier 360p"
+  },
+  {
+   "capability": "pixverse-i2v",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "540p"
+   },
+   "note": "rated tier 540p"
+  },
+  {
+   "capability": "pixverse-i2v",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "720p"
+   },
+   "note": "rated tier 720p"
+  },
+  {
+   "capability": "pixverse-i2v",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "1080p"
+   },
+   "note": "rated tier 1080p"
+  },
+  {
+   "capability": "pixverse-i2v",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 1,
+    "resolution": "720p"
    },
    "note": "laddered, the top of rung pixverse-i2v"
   },
@@ -5170,7 +5485,18 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 2
+    "duration": 2,
+    "resolution": "540p"
+   },
+   "note": "laddered, the top of rung pixverse-i2v--540p2s"
+  },
+  {
+   "capability": "pixverse-i2v",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 2,
+    "resolution": "720p"
    },
    "note": "laddered, the top of rung pixverse-i2v--2s"
   },
@@ -5179,7 +5505,8 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 3
+    "duration": 5,
+    "resolution": "360p"
    },
    "note": "laddered, the top of rung pixverse-i2v--3s"
   },
@@ -5188,7 +5515,18 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 5
+    "duration": 5,
+    "resolution": "540p"
+   },
+   "note": "laddered, the top of rung pixverse-i2v--720p4s"
+  },
+  {
+   "capability": "pixverse-i2v",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 5,
+    "resolution": "720p"
    },
    "note": "laddered, the top of rung pixverse-i2v--5s"
   },
@@ -5197,36 +5535,70 @@
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 7
+    "duration": 11,
+    "resolution": "360p"
    },
-   "note": "laddered, the top of rung pixverse-i2v--7s"
+   "note": "laddered, the top of rung pixverse-i2v--360p11s"
   },
   {
    "capability": "pixverse-i2v",
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 10
+    "duration": 14,
+    "resolution": "360p"
    },
-   "note": "laddered, the top of rung pixverse-i2v--10s"
+   "note": "laddered, the top of rung pixverse-i2v--360p14s"
   },
   {
    "capability": "pixverse-i2v",
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 13
+    "duration": 11,
+    "resolution": "720p"
    },
-   "note": "laddered, the top of rung pixverse-i2v--13s"
+   "note": "laddered, the top of rung pixverse-i2v--720p11s"
   },
   {
    "capability": "pixverse-i2v",
    "params": {
     "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 15
+    "duration": 14,
+    "resolution": "720p"
    },
-   "note": "laddered, the top of rung pixverse-i2v--15s"
+   "note": "laddered, the top of rung pixverse-i2v--720p14s"
+  },
+  {
+   "capability": "pixverse-i2v",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 9,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung pixverse-i2v--1080p9s"
+  },
+  {
+   "capability": "pixverse-i2v",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 12,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung pixverse-i2v--1080p12s"
+  },
+  {
+   "capability": "pixverse-i2v",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 15,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung pixverse-i2v--1080p15s"
   },
   {
    "capability": "pixverse-transition",
@@ -5234,7 +5606,48 @@
     "end_image_url": "https://example.invalid/lpa-850/input.png",
     "first_image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 1
+    "resolution": "360p"
+   },
+   "note": "rated tier 360p"
+  },
+  {
+   "capability": "pixverse-transition",
+   "params": {
+    "end_image_url": "https://example.invalid/lpa-850/input.png",
+    "first_image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "540p"
+   },
+   "note": "rated tier 540p"
+  },
+  {
+   "capability": "pixverse-transition",
+   "params": {
+    "end_image_url": "https://example.invalid/lpa-850/input.png",
+    "first_image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "720p"
+   },
+   "note": "rated tier 720p"
+  },
+  {
+   "capability": "pixverse-transition",
+   "params": {
+    "end_image_url": "https://example.invalid/lpa-850/input.png",
+    "first_image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "1080p"
+   },
+   "note": "rated tier 1080p"
+  },
+  {
+   "capability": "pixverse-transition",
+   "params": {
+    "end_image_url": "https://example.invalid/lpa-850/input.png",
+    "first_image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 1,
+    "resolution": "720p"
    },
    "note": "laddered, the top of rung pixverse-transition--1s"
   },
@@ -5244,7 +5657,19 @@
     "end_image_url": "https://example.invalid/lpa-850/input.png",
     "first_image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 2
+    "duration": 2,
+    "resolution": "540p"
+   },
+   "note": "laddered, the top of rung pixverse-transition--540p2s"
+  },
+  {
+   "capability": "pixverse-transition",
+   "params": {
+    "end_image_url": "https://example.invalid/lpa-850/input.png",
+    "first_image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 2,
+    "resolution": "720p"
    },
    "note": "laddered, the top of rung pixverse-transition--2s"
   },
@@ -5254,7 +5679,8 @@
     "end_image_url": "https://example.invalid/lpa-850/input.png",
     "first_image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 3
+    "duration": 5,
+    "resolution": "360p"
    },
    "note": "laddered, the top of rung pixverse-transition--3s"
   },
@@ -5264,7 +5690,8 @@
     "end_image_url": "https://example.invalid/lpa-850/input.png",
     "first_image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 4
+    "duration": 5,
+    "resolution": "540p"
    },
    "note": "laddered, the top of rung pixverse-transition"
   },
@@ -5274,9 +5701,10 @@
     "end_image_url": "https://example.invalid/lpa-850/input.png",
     "first_image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 6
+    "duration": 5,
+    "resolution": "720p"
    },
-   "note": "laddered, the top of rung pixverse-transition--6s"
+   "note": "laddered, the top of rung pixverse-transition--5s"
   },
   {
    "capability": "pixverse-transition",
@@ -5284,9 +5712,10 @@
     "end_image_url": "https://example.invalid/lpa-850/input.png",
     "first_image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 8
+    "duration": 3,
+    "resolution": "1080p"
    },
-   "note": "laddered, the top of rung pixverse-transition--8s"
+   "note": "laddered, the top of rung pixverse-transition--1080p3s"
   },
   {
    "capability": "pixverse-transition",
@@ -5294,9 +5723,10 @@
     "end_image_url": "https://example.invalid/lpa-850/input.png",
     "first_image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 11
+    "duration": 12,
+    "resolution": "360p"
    },
-   "note": "laddered, the top of rung pixverse-transition--11s"
+   "note": "laddered, the top of rung pixverse-transition--540p9s"
   },
   {
    "capability": "pixverse-transition",
@@ -5304,9 +5734,54 @@
     "end_image_url": "https://example.invalid/lpa-850/input.png",
     "first_image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 15
+    "duration": 5,
+    "resolution": "1080p"
    },
-   "note": "laddered, the top of rung pixverse-transition--15s"
+   "note": "laddered, the top of rung pixverse-transition--1080p5s"
+  },
+  {
+   "capability": "pixverse-transition",
+   "params": {
+    "end_image_url": "https://example.invalid/lpa-850/input.png",
+    "first_image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 15,
+    "resolution": "540p"
+   },
+   "note": "laddered, the top of rung pixverse-transition--720p12s"
+  },
+  {
+   "capability": "pixverse-transition",
+   "params": {
+    "end_image_url": "https://example.invalid/lpa-850/input.png",
+    "first_image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 8,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung pixverse-transition--1080p8s"
+  },
+  {
+   "capability": "pixverse-transition",
+   "params": {
+    "end_image_url": "https://example.invalid/lpa-850/input.png",
+    "first_image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 11,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung pixverse-transition--1080p11s"
+  },
+  {
+   "capability": "pixverse-transition",
+   "params": {
+    "end_image_url": "https://example.invalid/lpa-850/input.png",
+    "first_image_url": "https://example.invalid/lpa-850/input.png",
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": 15,
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung pixverse-transition--1080p15s"
   },
   {
    "capability": "pixverse-v7-i2v",
@@ -5991,6 +6466,57 @@
     }
    },
    "note": "laddered, the top of rung qwen-image-3-t2i--2k"
+  },
+  {
+   "capability": "ray-32-i2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "540p"
+   },
+   "note": "rated tier 540p"
+  },
+  {
+   "capability": "ray-32-i2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "720p"
+   },
+   "note": "rated tier 720p"
+  },
+  {
+   "capability": "ray-32-i2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "resolution": "1080p"
+   },
+   "note": "rated tier 1080p"
+  },
+  {
+   "capability": "ray-32-i2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": "5s",
+    "resolution": "540p"
+   },
+   "note": "laddered, the top of rung ray-32-i2v"
+  },
+  {
+   "capability": "ray-32-i2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": "5s",
+    "resolution": "720p"
+   },
+   "note": "laddered, the top of rung ray-32-i2v--720p5s"
+  },
+  {
+   "capability": "ray-32-i2v",
+   "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard.",
+    "duration": "5s",
+    "resolution": "1080p"
+   },
+   "note": "laddered, the top of rung ray-32-i2v--1080p5s"
   },
   {
    "capability": "ray-32-reframe",
@@ -6706,14 +7232,6 @@
    "capability": "seedance-mini-ref2v",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": "10"
-   },
-   "note": "laddered, the top of rung seedance-mini-ref2v--10s"
-  },
-  {
-   "capability": "seedance-mini-ref2v",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
     "duration": "11"
    },
    "note": "laddered, the top of rung seedance-mini-ref2v--11s"
@@ -6741,14 +7259,6 @@
     "duration": "4"
    },
    "note": "laddered, the top of rung seedance-mini-t2v--4s"
-  },
-  {
-   "capability": "seedance-mini-t2v",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": "5"
-   },
-   "note": "laddered, the top of rung seedance-mini-t2v--5s"
   },
   {
    "capability": "seedance-mini-t2v",
@@ -6801,33 +7311,9 @@
    "capability": "sonilo-t2m",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 5
-   },
-   "note": "laddered, the top of rung sonilo-t2m--5s"
-  },
-  {
-   "capability": "sonilo-t2m",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
     "duration": 7
    },
    "note": "laddered, the top of rung sonilo-t2m--7s"
-  },
-  {
-   "capability": "sonilo-t2m",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 8
-   },
-   "note": "laddered, the top of rung sonilo-t2m--8s"
-  },
-  {
-   "capability": "sonilo-t2m",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 10
-   },
-   "note": "laddered, the top of rung sonilo-t2m--10s"
   },
   {
    "capability": "sonilo-t2m",
@@ -6841,41 +7327,9 @@
    "capability": "sonilo-t2m",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 18
-   },
-   "note": "laddered, the top of rung sonilo-t2m--18s"
-  },
-  {
-   "capability": "sonilo-t2m",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 20
-   },
-   "note": "laddered, the top of rung sonilo-t2m--20s"
-  },
-  {
-   "capability": "sonilo-t2m",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
     "duration": 22
    },
    "note": "laddered, the top of rung sonilo-t2m--22s"
-  },
-  {
-   "capability": "sonilo-t2m",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 24
-   },
-   "note": "laddered, the top of rung sonilo-t2m--24s"
-  },
-  {
-   "capability": "sonilo-t2m",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 25
-   },
-   "note": "laddered, the top of rung sonilo-t2m--25s"
   },
   {
    "capability": "sonilo-t2m",
@@ -6889,41 +7343,9 @@
    "capability": "sonilo-t2m",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 35
-   },
-   "note": "laddered, the top of rung sonilo-t2m--35s"
-  },
-  {
-   "capability": "sonilo-t2m",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 36
-   },
-   "note": "laddered, the top of rung sonilo-t2m--36s"
-  },
-  {
-   "capability": "sonilo-t2m",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
     "duration": 37
    },
    "note": "laddered, the top of rung sonilo-t2m--37s"
-  },
-  {
-   "capability": "sonilo-t2m",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 40
-   },
-   "note": "laddered, the top of rung sonilo-t2m--40s"
-  },
-  {
-   "capability": "sonilo-t2m",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 42
-   },
-   "note": "laddered, the top of rung sonilo-t2m--42s"
   },
   {
    "capability": "sonilo-t2m",
@@ -6937,65 +7359,9 @@
    "capability": "sonilo-t2m",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 46
-   },
-   "note": "laddered, the top of rung sonilo-t2m--46s"
-  },
-  {
-   "capability": "sonilo-t2m",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 48
-   },
-   "note": "laddered, the top of rung sonilo-t2m--48s"
-  },
-  {
-   "capability": "sonilo-t2m",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 50
-   },
-   "note": "laddered, the top of rung sonilo-t2m--50s"
-  },
-  {
-   "capability": "sonilo-t2m",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
     "duration": 51
    },
    "note": "laddered, the top of rung sonilo-t2m--51s"
-  },
-  {
-   "capability": "sonilo-t2m",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 57
-   },
-   "note": "laddered, the top of rung sonilo-t2m--57s"
-  },
-  {
-   "capability": "sonilo-t2m",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 60
-   },
-   "note": "laddered, the top of rung sonilo-t2m--60s"
-  },
-  {
-   "capability": "sonilo-t2m",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 61
-   },
-   "note": "laddered, the top of rung sonilo-t2m--61s"
-  },
-  {
-   "capability": "sonilo-t2m",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 63
-   },
-   "note": "laddered, the top of rung sonilo-t2m--63s"
   },
   {
    "capability": "sonilo-t2m",
@@ -7009,65 +7375,9 @@
    "capability": "sonilo-t2m",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 73
-   },
-   "note": "laddered, the top of rung sonilo-t2m--73s"
-  },
-  {
-   "capability": "sonilo-t2m",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 75
-   },
-   "note": "laddered, the top of rung sonilo-t2m--75s"
-  },
-  {
-   "capability": "sonilo-t2m",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 79
-   },
-   "note": "laddered, the top of rung sonilo-t2m--79s"
-  },
-  {
-   "capability": "sonilo-t2m",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 80
-   },
-   "note": "laddered, the top of rung sonilo-t2m--80s"
-  },
-  {
-   "capability": "sonilo-t2m",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
     "duration": 81
    },
    "note": "laddered, the top of rung sonilo-t2m--81s"
-  },
-  {
-   "capability": "sonilo-t2m",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 84
-   },
-   "note": "laddered, the top of rung sonilo-t2m--84s"
-  },
-  {
-   "capability": "sonilo-t2m",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 90
-   },
-   "note": "laddered, the top of rung sonilo-t2m--90s"
-  },
-  {
-   "capability": "sonilo-t2m",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 99
-   },
-   "note": "laddered, the top of rung sonilo-t2m--99s"
   },
   {
    "capability": "sonilo-t2m",
@@ -7081,22 +7391,6 @@
    "capability": "sonilo-t2m",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 116
-   },
-   "note": "laddered, the top of rung sonilo-t2m--116s"
-  },
-  {
-   "capability": "sonilo-t2m",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 120
-   },
-   "note": "laddered, the top of rung sonilo-t2m--120s"
-  },
-  {
-   "capability": "sonilo-t2m",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
     "duration": 126
    },
    "note": "laddered, the top of rung sonilo-t2m--126s"
@@ -7105,33 +7399,9 @@
    "capability": "sonilo-t2m",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 180
-   },
-   "note": "laddered, the top of rung sonilo-t2m--180s"
-  },
-  {
-   "capability": "sonilo-t2m",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
     "duration": 196
    },
    "note": "laddered, the top of rung sonilo-t2m--196s"
-  },
-  {
-   "capability": "sonilo-t2m",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 210
-   },
-   "note": "laddered, the top of rung sonilo-t2m--210s"
-  },
-  {
-   "capability": "sonilo-t2m",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": 231
-   },
-   "note": "laddered, the top of rung sonilo-t2m--231s"
   },
   {
    "capability": "sonilo-t2m",
@@ -7182,6 +7452,15 @@
    "unmeasured": true
   },
   {
+   "capability": "sync-lipsync-v3",
+   "params": {
+    "audio_url": "https://example.invalid/lpa-850/input.mp3",
+    "image_url": "https://example.invalid/lpa-850/input.png"
+   },
+   "note": "sized; an input length the quote cannot measure is bounded; placeholder input: offered at its bound, plan_estimate (dispatch refuses it unmeasured; give --media to price it measured)",
+   "unmeasured": true
+  },
+  {
    "capability": "talking-head",
    "params": {
     "audio_url": "https://example.invalid/lpa-850/input.mp3",
@@ -7198,8 +7477,30 @@
    "note": "sized (fixed)"
   },
   {
+   "capability": "tripo-i3d",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png"
+   },
+   "note": "sized (fixed)"
+  },
+  {
+   "capability": "tripo-p1-i3d",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png"
+   },
+   "note": "sized (fixed)"
+  },
+  {
    "capability": "tripo-p1-t3d",
    "params": {
+    "prompt": "A short sample request for the LPA-850 price scorecard."
+   },
+   "note": "sized (fixed)"
+  },
+  {
+   "capability": "uni-1-edit",
+   "params": {
+    "image_url": "https://example.invalid/lpa-850/input.png",
     "prompt": "A short sample request for the LPA-850 price scorecard."
    },
    "note": "sized (fixed)"
@@ -7230,6 +7531,15 @@
    "capability": "veed-clean-audio",
    "params": {
     "audio_url": "https://example.invalid/lpa-850/input.mp3"
+   },
+   "note": "sized; an input length the quote cannot measure is bounded; placeholder input: offered at its bound, plan_estimate (dispatch refuses it unmeasured; give --media to price it measured)",
+   "unmeasured": true
+  },
+  {
+   "capability": "veed-lipsync-v2",
+   "params": {
+    "audio_url": "https://example.invalid/lpa-850/input.mp3",
+    "video_url": "https://example.invalid/lpa-850/input.mp4"
    },
    "note": "sized; an input length the quote cannot measure is bounded; placeholder input: offered at its bound, plan_estimate (dispatch refuses it unmeasured; give --media to price it measured)",
    "unmeasured": true
@@ -7352,15 +7662,6 @@
     "resolution": "720p"
    },
    "note": "laddered, the top of rung veo-t2v"
-  },
-  {
-   "capability": "veo-t2v",
-   "params": {
-    "prompt": "A short sample request for the LPA-850 price scorecard.",
-    "duration": "8s",
-    "resolution": "720p"
-   },
-   "note": "laddered, the top of rung veo-t2v--8s"
   },
   {
    "capability": "veo-t2v",

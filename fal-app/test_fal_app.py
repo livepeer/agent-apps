@@ -378,8 +378,8 @@ def test_gemini_capabilities_are_catalogued_via_fal():
     app = fal_app
     cat = app._load_models(str(app._MODELS_DEFAULT))
 
-    # LPA-855 M4: gemini-image (Nano Banana 1) is retired for nano-banana: capacity 0, so it is not served.
-    assert "gemini-image" not in cat and cat.get("nano-banana")
+    # LPA-855 M4: gemini-image (Nano Banana 1) is retired for nano-banana; 2026-12-17 both for nano-banana-3
+    assert "gemini-image" not in cat and "nano-banana" not in cat and cat.get("nano-banana-3")
 
     txt = cat.get("gemini-text")
     assert txt and txt["model_id"] == "fal-ai/any-llm"
@@ -863,7 +863,8 @@ def test_every_guarded_cap_schema_refuses_what_its_guard_refuses():
     guarded = sorted(cap for cap, meta in cat.items() if fal_app._guard(meta) and "variant" not in meta)
     assert guarded == ["happywan-edit", "happywan-extend", "happywan-prime-i2v", "happywan-prime-ref2v",
                        "happywan-prime-t2v", "happywan-ref2v", "muse-image-2-edit", "muse-video-2-v2v", "nano-banana-3",
-                       "nano-banana-3-edit", "pixverse-v7-ref2v", "seed3d-3-i3d", "seed3d-3-texture"]
+                       "nano-banana-3-edit", "pixverse-i2v", "pixverse-transition", "pixverse-v7-ref2v", "ray-32-i2v",
+                       "seed3d-3-i3d", "seed3d-3-texture"]
     for cap in guarded:
         meta, schema = cat[cap], schemas[cap]["input_schema"]
         for probe in _GUARD_PROBES:
@@ -891,7 +892,7 @@ def test_source_url_reaches_the_parameter_each_new_cap_reads():
     for cap, key in (("happywan-edit", "video_url"), ("happywan-extend", "video_url"),
                      ("happywan-i2v", "start_image_url"), ("happywan-prime-i2v", "start_image_url"),
                      ("muse-video-2-i2v", "image_url"), ("pixverse-v7-i2v", "image_url"),
-                     ("muse-video-2-extend", "video_url"), ("descript-lipsync-25", "video_url"),
+                     ("muse-video-2-extend", "video_url"),
                      ("seed3d-3-i3d", "image_url"), ("seed3d-3-texture", "mesh_url")):
         args = fal_app.build_input({"model_id": cat[cap]["model_id"], "prompt": "p", "source_url": "u"}, cat[cap])
         assert args[key] == "u", cap

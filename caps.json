@@ -334,7 +334,7 @@
         "default_quantity": 5,
         "default_per_call_usd": 0.4
       },
-      "replacement": "happywan-edit"
+      "replacement": "h3-max-recast"
     },
     "bernini-r-edit-image": {
       "output_kind": "image",
@@ -379,7 +379,7 @@
         "default_quantity": 5,
         "default_per_call_usd": 0.4
       },
-      "replacement": "happywan-edit"
+      "replacement": "h3-max-recast"
     },
     "bernini-r-ref2v": {
       "output_kind": "video",
@@ -528,7 +528,7 @@
         "default_quantity": 5,
         "default_per_call_usd": 0.25
       },
-      "replacement": "kling-o3-i2v"
+      "replacement": "pixverse-v7-i2v"
     },
     "cosmos-3-image": {
       "output_kind": "image",
@@ -680,7 +680,7 @@
         "default_quantity": 5,
         "default_per_call_usd": 0.6
       },
-      "replacement": "happywan-extend"
+      "replacement": "h3-max-extend"
     },
     "flux-3-draft-i2v": {
       "output_kind": "video",
@@ -699,12 +699,12 @@
         "default_quantity": 5,
         "default_per_call_usd": 0.3
       },
-      "replacement": "kling-o3-i2v"
+      "replacement": "minimax-h3-i2v"
     },
     "flux-3-draft-keyframes": {
       "output_kind": "video",
       "modality": "transition",
-      "status": "retired",
+      "status": "active",
       "fal": {
         "model_id": "blackforestlabs/flux-3/keyframes-to-video/draft",
         "capacity": 4
@@ -717,8 +717,7 @@
         "min_quantity": 5,
         "default_quantity": 5,
         "default_per_call_usd": 0.3
-      },
-      "replacement": "happywan-prime-i2v"
+      }
     },
     "flux-3-draft-t2v": {
       "output_kind": "video",
@@ -737,12 +736,12 @@
         "default_quantity": 5,
         "default_per_call_usd": 0.3
       },
-      "replacement": "kling-o3-t2v"
+      "replacement": "minimax-h3-t2v"
     },
     "flux-3-draft-transition": {
       "output_kind": "video",
       "modality": "transition",
-      "status": "retired",
+      "status": "active",
       "fal": {
         "model_id": "blackforestlabs/flux-3/first-last-frame-to-video/draft",
         "capacity": 4
@@ -755,8 +754,7 @@
         "min_quantity": 5,
         "default_quantity": 5,
         "default_per_call_usd": 0.3
-      },
-      "replacement": "veo-transition"
+      }
     },
     "flux-3-extend": {
       "output_kind": "video",
@@ -873,7 +871,7 @@
     "flux-3-keyframes": {
       "output_kind": "video",
       "modality": "transition",
-      "status": "retired",
+      "status": "active",
       "fal": {
         "model_id": "blackforestlabs/flux-3/keyframes-to-video",
         "capacity": 4
@@ -893,8 +891,7 @@
           "1080p": 0.29
         }
       },
-      "resolution_pins": "720p",
-      "replacement": "happywan-prime-i2v"
+      "resolution_pins": "720p"
     },
     "flux-3-t2v": {
       "output_kind": "video",
@@ -946,7 +943,7 @@
         }
       },
       "resolution_pins": "720p",
-      "replacement": "veo-transition"
+      "replacement": "happywan-prime-i2v"
     },
     "flux-dev": {
       "output_kind": "image",
@@ -1066,7 +1063,7 @@
     "flux-pro": {
       "output_kind": "image",
       "modality": "t2i",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/flux-pro/v1.1-ultra",
         "capacity": 12
@@ -1079,7 +1076,8 @@
         "min_quantity": 1,
         "default_quantity": 1,
         "default_per_call_usd": 0.06
-      }
+      },
+      "replacement": "flux-3-image-t2i"
     },
     "flux-schnell": {
       "output_kind": "image",
@@ -1182,7 +1180,7 @@
         "default_quantity": 1,
         "default_per_call_usd": 0.0398
       },
-      "replacement": "nano-banana"
+      "replacement": "nano-banana-3"
     },
     "gemini-text": {
       "output_kind": "text",
@@ -1378,7 +1376,7 @@
     "grok-imagine-lite-t2v": {
       "output_kind": "video",
       "modality": "t2v",
-      "status": "retired",
+      "status": "active",
       "fal": {
         "model_id": "xai/grok-imagine-video/v1.5/lite/text-to-video",
         "capacity": 4
@@ -1405,8 +1403,7 @@
         },
         "default_tier": "480p"
       },
-      "resolution_pins": "480p",
-      "replacement": "muse-video-2-t2v"
+      "resolution_pins": "480p"
     },
     "grok-imagine-quality": {
       "output_kind": "image",
@@ -1511,7 +1508,7 @@
     "grok-tts": {
       "output_kind": "audio",
       "modality": "tts",
-      "status": "retired",
+      "status": "active",
       "fal": {
         "model_id": "xai/tts/v1",
         "capacity": 4
@@ -1527,8 +1524,7 @@
         },
         "default_quantity": 0.2,
         "default_per_call_usd": 0.003
-      },
-      "replacement": "gemini-tts"
+      }
     },
     "h3-max-3d2v": {
       "output_kind": "video",
@@ -1602,7 +1598,7 @@
     "h3-max-insert": {
       "output_kind": "video",
       "modality": "edit",
-      "status": "retired",
+      "status": "active",
       "fal": {
         "model_id": "minimax/h3-max/insert-video",
         "capacity": 4,
@@ -1629,13 +1625,12 @@
         },
         "default_tier": "480p"
       },
-      "resolution_pins": "480p",
-      "replacement": "happywan-edit"
+      "resolution_pins": "480p"
     },
     "h3-max-recast": {
       "output_kind": "video",
       "modality": "edit",
-      "status": "retired",
+      "status": "active",
       "fal": {
         "model_id": "minimax/h3-max/recast",
         "capacity": 4,
@@ -1662,8 +1657,7 @@
         },
         "default_tier": "768p"
       },
-      "resolution_pins": "768P",
-      "replacement": "happywan-edit"
+      "resolution_pins": "768P"
     },
     "heygen-filler-removal": {
       "output_kind": "video",
@@ -1826,7 +1820,7 @@
     "ideogram-v45-edit": {
       "output_kind": "image",
       "modality": "edit",
-      "status": "retired",
+      "status": "active",
       "fal": {
         "model_id": "ideogram/v4.5/edit",
         "capacity": 12
@@ -1854,8 +1848,7 @@
       "tier_pins": {
         "param": "quality",
         "value": "very_low"
-      },
-      "replacement": "flux-3-image-edit"
+      }
     },
     "illusion-diffusion": {
       "output_kind": "image",
@@ -1918,7 +1911,7 @@
         "default_quantity": 0.2,
         "default_per_call_usd": 0.002
       },
-      "replacement": "eleven-v4-turbo-tts"
+      "replacement": "grok-tts"
     },
     "ip-adapter-face": {
       "output_kind": "image",
@@ -2183,7 +2176,7 @@
     "krea-2-os": {
       "output_kind": "image",
       "modality": "t2i",
-      "status": "retired",
+      "status": "active",
       "fal": {
         "model_id": "fal-ai/krea-2/turbo",
         "capacity": 12
@@ -2200,8 +2193,7 @@
         },
         "default_quantity": 1,
         "default_per_call_usd": 0.008
-      },
-      "replacement": "krea-2"
+      }
     },
     "krea-2-turbo": {
       "output_kind": "image",
@@ -2220,7 +2212,7 @@
         "default_quantity": 1,
         "default_per_call_usd": 0.015
       },
-      "replacement": "krea-2"
+      "replacement": "krea-2-os"
     },
     "lipsync": {
       "output_kind": "video",
@@ -2428,7 +2420,7 @@
         "default_quantity": 5,
         "default_per_call_usd": 0.5
       },
-      "replacement": "happywan-extend"
+      "replacement": "h3-max-extend"
     },
     "ltx-i2v": {
       "output_kind": "video",
@@ -2527,7 +2519,7 @@
         "default_per_call_usd": 0.268745
       },
       "resolution_pins": "720p",
-      "replacement": "happywan-extend"
+      "replacement": "h3-max-extend"
     },
     "ltx-q-hdr": {
       "output_kind": "video",
@@ -2642,7 +2634,7 @@
         "default_per_call_usd": 0.266524
       },
       "resolution_pins": "720p",
-      "replacement": "kling-o3-ref2v"
+      "replacement": "pixverse-v7-ref2v"
     },
     "ltx-q-ref2v": {
       "output_kind": "video",
@@ -2852,7 +2844,7 @@
     "meshy-v7-mv3d": {
       "output_kind": "3d",
       "modality": "i3d",
-      "status": "retired",
+      "status": "active",
       "fal": {
         "model_id": "meshy/v7/multi-image-to-3d",
         "capacity": 2
@@ -2885,8 +2877,7 @@
           "when": true,
           "usd": 0.12
         }
-      ],
-      "replacement": "seed3d-3-i3d"
+      ]
     },
     "minimax-h3-i2v": {
       "output_kind": "video",
@@ -3007,7 +2998,7 @@
     "mirelo-sfx": {
       "output_kind": "audio",
       "modality": "audio",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "Mirelo-AI/sfx1.6/text-to-audio",
         "capacity": 4
@@ -3028,7 +3019,7 @@
     "mirelo-sfx-extend": {
       "output_kind": "audio",
       "modality": "extend",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "Mirelo-AI/sfx1.6/extend-audio",
         "capacity": 4
@@ -3049,7 +3040,7 @@
     "mirelo-sfx-inpaint": {
       "output_kind": "audio",
       "modality": "inpaint",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "Mirelo-AI/sfx1.6/inpaint-audio",
         "capacity": 2
@@ -3070,7 +3061,7 @@
     "mirelo-sfx-v2v": {
       "output_kind": "video",
       "modality": "t2v",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "Mirelo-AI/sfx1.6/video-to-video",
         "capacity": 4
@@ -3112,7 +3103,7 @@
     "nano-banana": {
       "output_kind": "image",
       "modality": "t2i",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/nano-banana-2",
         "capacity": 12
@@ -3125,7 +3116,8 @@
         "min_quantity": 1,
         "default_quantity": 1,
         "default_per_call_usd": 0.08
-      }
+      },
+      "replacement": "nano-banana-3"
     },
     "nemotron-asr": {
       "output_kind": "text",
@@ -3315,20 +3307,38 @@
       "status": "active",
       "fal": {
         "model_id": "fal-ai/pixverse/c1/image-to-video",
-        "capacity": 4
+        "capacity": 4,
+        "guard": {
+          "require": {
+            "generate_audio_switch": false
+          }
+        }
       },
       "cost": {
-        "per_call_usd": 0.065,
+        "per_call_usd": 0.05,
         "cost_basis": "provider_published",
-        "unit_usd": 0.065,
+        "unit_usd": 0.05,
         "unit": "second",
         "min_quantity": 1,
         "min_request": {
           "duration": 1
         },
         "default_quantity": 5,
-        "default_per_call_usd": 0.325
-      }
+        "default_per_call_usd": 0.25,
+        "tier": "720p",
+        "cost_source": "fal.ai/models/fal-ai/pixverse/c1/image-to-video (2026-12-17): \"Rates without audio / with audio are 360p: $0.030 / $0.040; 540p: $0.040 / $0.050; 720p: $0.050 / $0.065; 1080p: $0.095 / $0.120\"; priced without audio, generate_audio_switch: true refused (pixverse-v7 includes audio)"
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "360p": 0.03,
+          "540p": 0.04,
+          "720p": 0.05,
+          "1080p": 0.095
+        },
+        "default_tier": "720p"
+      },
+      "resolution_pins": "720p"
     },
     "pixverse-ref2v": {
       "output_kind": "video",
@@ -3380,20 +3390,38 @@
       "status": "active",
       "fal": {
         "model_id": "fal-ai/pixverse/c1/transition",
-        "capacity": 4
+        "capacity": 4,
+        "guard": {
+          "require": {
+            "generate_audio_switch": false
+          }
+        }
       },
       "cost": {
-        "per_call_usd": 0.065,
+        "per_call_usd": 0.05,
         "cost_basis": "provider_published",
-        "unit_usd": 0.065,
+        "unit_usd": 0.05,
         "unit": "second",
         "min_quantity": 1,
         "min_request": {
           "duration": 1
         },
         "default_quantity": 5,
-        "default_per_call_usd": 0.325
-      }
+        "default_per_call_usd": 0.25,
+        "tier": "720p",
+        "cost_source": "fal.ai/models/fal-ai/pixverse/c1/transition (2026-12-17): \"Rates without audio / with audio are 360p: $0.030 / $0.040; 540p: $0.040 / $0.050; 720p: $0.050 / $0.065; 1080p: $0.095 / $0.120\"; priced without audio, generate_audio_switch: true refused (pixverse-v7 includes audio)"
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "360p": 0.03,
+          "540p": 0.04,
+          "720p": 0.05,
+          "1080p": 0.095
+        },
+        "default_tier": "720p"
+      },
+      "resolution_pins": "720p"
     },
     "qwen-2512-lora": {
       "output_kind": "image",
@@ -3481,21 +3509,38 @@
     "ray-32-i2v": {
       "output_kind": "video",
       "modality": "i2v",
-      "status": "retired",
+      "status": "active",
       "fal": {
         "model_id": "luma/agent/ray/v3.2/image-to-video",
-        "capacity": 4
+        "capacity": 4,
+        "guard": {
+          "require": {
+            "hdr": false,
+            "exr_export": false
+          }
+        }
       },
       "cost": {
-        "per_call_usd": 0.3,
+        "per_call_usd": 0.15,
         "cost_basis": "provider_published",
-        "unit_usd": 0.06,
+        "unit_usd": 0.03,
         "unit": "second",
         "min_quantity": 5,
         "default_quantity": 5,
-        "default_per_call_usd": 0.3
+        "default_per_call_usd": 0.15,
+        "tier": "540p",
+        "cost_source": "fal.ai/models/luma/agent/ray/v3.2/image-to-video (2026-12-17): \"For 5s video your request will cost $0.15 for 540p, $0.30 for 720p and $1.20 for 1080p. 10s is not available for image-to-video\"; HDR and EXR (billed extra) refused"
       },
-      "replacement": "kling-o3-i2v"
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "540p": 0.03,
+          "720p": 0.06,
+          "1080p": 0.24
+        },
+        "default_tier": "540p"
+      },
+      "resolution_pins": "540p"
     },
     "ray-32-reframe": {
       "output_kind": "video",
@@ -3918,8 +3963,7 @@
         },
         "default_quantity": 8,
         "default_per_call_usd": 0.008
-      },
-      "replacement": "mirelo-sfx"
+      }
     },
     "sonilo-t2m": {
       "output_kind": "audio",
@@ -3966,7 +4010,7 @@
     "sync-lipsync-v3": {
       "output_kind": "video",
       "modality": "t2v",
-      "status": "retired",
+      "status": "active",
       "fal": {
         "model_id": "fal-ai/sync-lipsync/v3/image-to-video",
         "capacity": 4
@@ -3982,8 +4026,7 @@
         },
         "default_quantity": 5,
         "default_per_call_usd": 0.666524
-      },
-      "replacement": "talking-head"
+      }
     },
     "talking-head": {
       "output_kind": "video",
@@ -4027,7 +4070,7 @@
     "tripo-i3d": {
       "output_kind": "3d",
       "modality": "i3d",
-      "status": "retired",
+      "status": "active",
       "fal": {
         "model_id": "tripo3d/h3.1/image-to-3d",
         "capacity": 2
@@ -4040,8 +4083,7 @@
         "min_quantity": 1,
         "default_quantity": 1,
         "default_per_call_usd": 0.3
-      },
-      "replacement": "seed3d-3-i3d"
+      }
     },
     "tripo-mv3d": {
       "output_kind": "3d",
@@ -4060,12 +4102,12 @@
         "default_quantity": 1,
         "default_per_call_usd": 0.3
       },
-      "replacement": "seed3d-3-i3d"
+      "replacement": "meshy-v7-mv3d"
     },
     "tripo-p1-i3d": {
       "output_kind": "3d",
       "modality": "i3d",
-      "status": "retired",
+      "status": "active",
       "fal": {
         "model_id": "tripo3d/p1/image-to-3d",
         "capacity": 2
@@ -4078,8 +4120,7 @@
         "min_quantity": 1,
         "default_quantity": 1,
         "default_per_call_usd": 0.5
-      },
-      "replacement": "seed3d-3-i3d"
+      }
     },
     "tripo-p1-t3d": {
       "output_kind": "3d",
@@ -4135,12 +4176,12 @@
         "default_quantity": 1,
         "default_per_call_usd": 0.05
       },
-      "replacement": "seed3d-3-i3d"
+      "replacement": "tripo-i3d"
     },
     "uni-1-edit": {
       "output_kind": "image",
       "modality": "edit",
-      "status": "retired",
+      "status": "active",
       "fal": {
         "model_id": "luma/agent/uni-1/v1/edit",
         "capacity": 12
@@ -4153,8 +4194,7 @@
         "min_quantity": 1,
         "default_quantity": 1,
         "default_per_call_usd": 0.042
-      },
-      "replacement": "uni-1-max-edit"
+      }
     },
     "uni-1-max": {
       "output_kind": "image",
@@ -4234,7 +4274,7 @@
     "veed-lipsync-v2": {
       "output_kind": "video",
       "modality": "t2v",
-      "status": "retired",
+      "status": "active",
       "fal": {
         "model_id": "veed/lipsync/v2",
         "capacity": 4
@@ -4250,8 +4290,7 @@
         },
         "default_quantity": 5,
         "default_per_call_usd": 0.35
-      },
-      "replacement": "descript-lipsync-25"
+      }
     },
     "veo-i2v": {
       "output_kind": "video",
@@ -4504,7 +4543,7 @@
     "kling-45-t2v": {
       "output_kind": "video",
       "modality": "t2v",
-      "status": "retired",
+      "status": "active",
       "fal": {
         "model_id": "kling/v4.5-preview/text-to-video",
         "capacity": 4
@@ -4531,13 +4570,12 @@
         },
         "default_tier": "480p"
       },
-      "resolution_pins": "480p",
-      "replacement": "kling-o3-t2v"
+      "resolution_pins": "480p"
     },
     "kling-45-i2v": {
       "output_kind": "video",
       "modality": "i2v",
-      "status": "retired",
+      "status": "active",
       "fal": {
         "model_id": "kling/v4.5-preview/image-to-video",
         "capacity": 4,
@@ -4565,8 +4603,7 @@
         },
         "default_tier": "480p"
       },
-      "resolution_pins": "480p",
-      "replacement": "kling-o3-i2v"
+      "resolution_pins": "480p"
     },
     "happywan-t2v": {
       "output_kind": "video",
@@ -4969,26 +5006,6 @@
         "default_quantity": 1,
         "default_per_call_usd": 0.01,
         "cost_source": "fal.ai/models/meta/muse-image-2/edit (2026-12-17): \"$0.01 per generated image\""
-      }
-    },
-    "descript-lipsync-25": {
-      "output_kind": "video",
-      "modality": "t2v",
-      "status": "active",
-      "fal": {
-        "model_id": "descript/lipsync/v2.5",
-        "capacity": 4,
-        "source_key": "video_url"
-      },
-      "cost": {
-        "per_call_usd": 0.08,
-        "cost_basis": "provider_published",
-        "unit_usd": 0.08,
-        "unit": "second",
-        "min_quantity": 1.0,
-        "default_quantity": 5.0,
-        "default_per_call_usd": 0.4,
-        "cost_source": "fal.ai/models/descript/lipsync/v2.5 (2026-12-17): \"$0.08 per second of output video\"; fal's default sync_mode (silence) outputs the longer input, cut_off the shorter (COMBINE); 0.1 s pad"
       }
     },
     "seed3d-3-i3d": {

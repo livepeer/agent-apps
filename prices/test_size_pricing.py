@@ -240,8 +240,10 @@ def test_every_base_price_is_mains():
         base = (rates.get(cap) or {}).get("base") or {}
         if "catalogue_price" in base:
             assert base["catalogue_price"] == main[cap]["per_call_usd"] and e["price"] > main[cap]["per_call_usd"], cap
+            # "its job's cost under fal's current price": a model re-priced by tier (PixVerse C1, Ray 3.2 i2v,
+            # 2026-12-17) keeps its base job, at fal's price for it now
             placed = base["rule"].startswith(("30-day placement", "no traffic", "the biggest allowed job",
-                                               "the default request"))
+                                               "the default request", "its job's cost under fal's current price"))
             assert placed or e["price"] - main[cap]["per_call_usd"] <= 1.0001e-6, cap
         else:
             assert e["price"] == main[cap]["per_call_usd"], cap

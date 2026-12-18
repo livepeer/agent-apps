@@ -424,6 +424,26 @@
       },
       "default_tier": "1K"
     },
+    "pixverse-i2v": {
+      "param": "resolution",
+      "tiers": {
+        "360p": 0.03,
+        "540p": 0.04,
+        "720p": 0.05,
+        "1080p": 0.095
+      },
+      "default_tier": "720p"
+    },
+    "pixverse-transition": {
+      "param": "resolution",
+      "tiers": {
+        "360p": 0.03,
+        "540p": 0.04,
+        "720p": 0.05,
+        "1080p": 0.095
+      },
+      "default_tier": "720p"
+    },
     "pixverse-v7-i2v": {
       "param": "resolution",
       "tiers": {
@@ -453,6 +473,15 @@
         "2k": 0.2664
       },
       "default_tier": "720p"
+    },
+    "ray-32-i2v": {
+      "param": "resolution",
+      "tiers": {
+        "540p": 0.03,
+        "720p": 0.06,
+        "1080p": 0.24
+      },
+      "default_tier": "540p"
     },
     "seed3d-3-i3d": {
       "param": "geometry_quality",
@@ -597,9 +626,12 @@
     "kling-45-t2v": "480p",
     "nano-banana-3": "1K",
     "nano-banana-3-edit": "1K",
+    "pixverse-i2v": "720p",
+    "pixverse-transition": "720p",
     "pixverse-v7-i2v": "720p",
     "pixverse-v7-ref2v": "720p",
-    "pixverse-v7-t2v": "720p"
+    "pixverse-v7-t2v": "720p",
+    "ray-32-i2v": "540p"
   },
   "tier_pins": {
     "ideogram-v45": {

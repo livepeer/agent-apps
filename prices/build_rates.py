@@ -78,7 +78,6 @@ CUSTOM_SIZE = {"width": 1024, "height": 1024}
 # Models billed per second of an INPUT file (sdk-service measures it before routing): the media parameters whose
 # length the output follows. Lip sync follows the longer of its two inputs as an upper bound.
 INPUT_SECONDS = {
-    "descript-lipsync-25": ["video_url", "audio_url"],
     "lipsync": ["video_url", "audio_url"],
     "sync-lipsync-v3": ["audio_url"],  # an image animated for the length of the audio
     "veed-lipsync-v2": ["video_url", "audio_url"],
@@ -176,10 +175,8 @@ BUILD_CLOCK = sv.LIST_CLOCK  # 2100-01-01T00:00:00Z
 # (loop, bounce, silence, remap) keep the longer one (the higher reading: no page says how they bill). Every output
 # is a little longer than the input it follows (frame rounding; staging: lipsync +0.03 s, omnihuman 2.22 -> 2.28 s,
 # sonilo 5.042 -> 5.143 s, exactly 2.0% more): no page states the padding, so a margin above what was seen is added.
-COMBINE = {"lipsync": {"param": "sync_mode", "default": "cut_off", "min_when": ["cut_off"]},
-           "descript-lipsync-25": {"param": "sync_mode", "default": "silence", "min_when": ["cut_off"]}}
+COMBINE = {"lipsync": {"param": "sync_mode", "default": "cut_off", "min_when": ["cut_off"]}}
 OUTPUT_PAD = {
-    "descript-lipsync-25": ({"s": 0.1}, "one frame at 10 fps or more (as lipsync; measure on staging)"),
     "lipsync": ({"s": 0.1}, "one frame at 10 fps or more (staging: +0.03 s)"),
     "sync-lipsync-v3": ({"s": 0.1}, "one frame at 10 fps or more (staging: output 0.02 s SHORTER than the audio)"),
     "talking-head": ({"s": 0.25}, "up to six frames at 25 fps (staging: 2.22 s audio -> 2.28 s output)"),
@@ -286,6 +283,7 @@ def _fal_billing(cap: str, rec: dict, fields: dict) -> None:
 
 # Largest quantity we allow where fal's schema sets none (in the model's unit). Each with its reason.
 CHOSEN_MAX = {
+    "ray-32-i2v": (5, "fal: \"10s is not available for image-to-video (start-frame requirement)\""),
     "happywan-prime-t2v": (15, "one shot is 3-15 s (creative rule)"),
     "happywan-prime-i2v": (15, "one shot is 3-15 s (creative rule)"),
     "happywan-prime-ref2v": (15, "one shot is 3-15 s (creative rule)"),
@@ -297,7 +295,6 @@ CHOSEN_MAX = {
     "pixverse-v7-ref2v": (15, "one shot is 3-15 s (creative rule)"),
     "muse-video-2-v2v": (30, "a 15 s source and a 15 s output"),
     "muse-video-2-extend": (30, "a 15 s source and 15 s more"),
-    "descript-lipsync-25": (60, "a one-minute clip"),
     # seconds
     "happywan-i2v": (15, "one shot is 3-15 s (creative rule); fal allows 45 s"),
     "happywan-t2v": (15, "one shot is 3-15 s (creative rule); fal allows 45 s"),
@@ -470,6 +467,10 @@ def _duration_rule(cap: str, fields: dict, row: dict):
     if numbers:
         # "auto" lets fal pick the length: its size is unknown (sdk-service routes it to the largest payable app).
         # fal refuses any other length (unbilled), so the cost function refuses it too (LPA-819 v5 R2).
+        if cap in CHOSEN_MAX:  # fal lists a length it does not serve for this endpoint (Ray 3.2 image-to-video: 10 s)
+            limit, why = CHOSEN_MAX[cap]
+            rule["fal_values"] = sorted(n for n in set(numbers) if n <= limit + sv.EPSILON)
+            return rule, max(rule["fal_values"]), why
         rule["fal_values"] = sorted(set(numbers))
         return rule, max(numbers), "fal's largest duration"
     if cap not in CHOSEN_MAX:
@@ -763,7 +764,9 @@ RETIRED = (
     "gemini-tts--801c", "sonilo-t2m--158s", "happywan-edit--480p1s", "sonilo-v2m--4s",
     "h3-max-extend--480p1s", "veed-clean-audio--97s", "ltx-q-a2v--c4", "bria-video-bg-remove--1s",
     "heygen-translate-speed--2s", "heygen-twin--1s", "lipsync--1s", "talking-head--1s",
-    "grok-imagine-lite-i2v--720p1s", "mirelo-sfx--2s",
+    "grok-imagine-lite-i2v--720p1s",
+    "sync-lipsync-v3--1s", "grok-imagine-lite-t2v--480p2s",
+    "veed-lipsync-v2--1s", "ltx-q-ref2v--c4",
 )
 # Rungs no real job can reach once the cost is fal's real bill (LPA-819 fal-billing eval, 2026-12-17): cosmos bills
 # whole seconds, so its fractional-second rungs (priced between two whole-second costs) are never the cheapest

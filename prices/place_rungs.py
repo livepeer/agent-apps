@@ -158,6 +158,17 @@ def _base(cap: str, x: Model, recs: dict, previous: dict) -> dict:
         base = dict(previous[cap]["base"])
         if "job" in base:
             base["job"] = {"quantity": float(base["job"]["quantity"]), "args": base["job"]["args"]}
+        if "job" in base:  # fal's price for the base job changed (a model re-priced by tier): the base follows it
+            c, _, reason = sv.request_cost(br._size(recs[cap]), dict(base["job"]["args"]),
+                                           quantity=float(base["job"]["quantity"]))
+            if reason is not None and x.default:  # the base job is no longer allowed: the default request
+                return {"price": br._price(x.default["cost"]),
+                        "job": {k: x.default[k] for k in ("quantity", "args")},
+                        "why": f"the default request (the base job is no longer allowed: {reason})"}
+            cost = br._price(c) if reason is None else None
+            if cost is not None and abs(cost - float(base["price"])) > sv.EPSILON:
+                base["price"] = cost
+                base["why"] = f"its job's cost under fal's current price (was ${float(previous[cap]['base']['price']):g})"
         if float(base["price"]) > br.MAX_APP_USD + sv.EPSILON:  # one payment cannot carry it: the new biggest job
             return {"price": x.top["price"], "job": x.top["job"],
                     "why": f"the biggest allowed job (the base, ${float(base['price']):g}, is above one payment, "

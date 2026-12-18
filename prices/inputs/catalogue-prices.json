@@ -1430,16 +1430,18 @@
       "default_per_call_usd": 0.11
     },
     "pixverse-i2v": {
-      "per_call_usd": 0.065,
+      "per_call_usd": 0.05,
       "cost_basis": "provider_published",
-      "unit_usd": 0.065,
+      "unit_usd": 0.05,
       "unit": "second",
       "min_quantity": 1,
       "min_request": {
         "duration": 1
       },
       "default_quantity": 5,
-      "default_per_call_usd": 0.325
+      "default_per_call_usd": 0.25,
+      "tier": "720p",
+      "cost_source": "fal.ai/models/fal-ai/pixverse/c1/image-to-video (2026-12-17): \"Rates without audio / with audio are 360p: $0.030 / $0.040; 540p: $0.040 / $0.050; 720p: $0.050 / $0.065; 1080p: $0.095 / $0.120\"; priced without audio, generate_audio_switch: true refused (pixverse-v7 includes audio)"
     },
     "pixverse-ref2v": {
       "per_call_usd": 0.065,
@@ -1466,16 +1468,18 @@
       "default_per_call_usd": 0.325
     },
     "pixverse-transition": {
-      "per_call_usd": 0.065,
+      "per_call_usd": 0.05,
       "cost_basis": "provider_published",
-      "unit_usd": 0.065,
+      "unit_usd": 0.05,
       "unit": "second",
       "min_quantity": 1,
       "min_request": {
         "duration": 1
       },
       "default_quantity": 5,
-      "default_per_call_usd": 0.325
+      "default_per_call_usd": 0.25,
+      "tier": "720p",
+      "cost_source": "fal.ai/models/fal-ai/pixverse/c1/transition (2026-12-17): \"Rates without audio / with audio are 360p: $0.030 / $0.040; 540p: $0.040 / $0.050; 720p: $0.050 / $0.065; 1080p: $0.095 / $0.120\"; priced without audio, generate_audio_switch: true refused (pixverse-v7 includes audio)"
     },
     "qwen-2512-lora": {
       "per_call_usd": 0.00875,
@@ -1509,13 +1513,15 @@
       "default_per_call_usd": 0.04
     },
     "ray-32-i2v": {
-      "per_call_usd": 0.3,
+      "per_call_usd": 0.15,
       "cost_basis": "provider_published",
-      "unit_usd": 0.06,
+      "unit_usd": 0.03,
       "unit": "second",
       "min_quantity": 5,
       "default_quantity": 5,
-      "default_per_call_usd": 0.3
+      "default_per_call_usd": 0.15,
+      "tier": "540p",
+      "cost_source": "fal.ai/models/luma/agent/ray/v3.2/image-to-video (2026-12-17): \"For 5s video your request will cost $0.15 for 540p, $0.30 for 720p and $1.20 for 1080p. 10s is not available for image-to-video\"; HDR and EXR (billed extra) refused"
     },
     "ray-32-reframe": {
       "per_call_usd": 0.06,
@@ -1984,16 +1990,6 @@
       "tier": "480p",
       "default_quantity": 5.0625,
       "default_per_call_usd": 0.2025
-    },
-    "descript-lipsync-25": {
-      "per_call_usd": 0.08,
-      "cost_basis": "provider_published",
-      "unit_usd": 0.08,
-      "unit": "second",
-      "min_quantity": 1.0,
-      "default_quantity": 5.0,
-      "default_per_call_usd": 0.4,
-      "cost_source": "fal.ai/models/descript/lipsync/v2.5 (2026-12-17): \"$0.08 per second of output video\"; fal's default sync_mode (silence) outputs the longer input, cut_off the shorter (COMBINE); 0.1 s pad"
     },
     "happywan-edit": {
       "per_call_usd": 0.2,

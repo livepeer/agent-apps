@@ -459,27 +459,6 @@
         }
       }
     },
-    "descript-lipsync-25": {
-      "endpoint": "descript/lipsync/v2.5",
-      "required": [
-        "audio_url",
-        "video_url"
-      ],
-      "fields": {
-        "audio_url": {},
-        "sync_mode": {
-          "enum": [
-            "cut_off",
-            "loop",
-            "bounce",
-            "silence",
-            "remap"
-          ],
-          "default": "silence"
-        },
-        "video_url": {}
-      }
-    },
     "eleven-v4-tts": {
       "endpoint": "elevenlabs/tts/eleven-v4",
       "required": [
