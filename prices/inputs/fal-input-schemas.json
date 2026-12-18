@@ -6181,6 +6181,7 @@
             "properties": {
               "path": {
                 "type": "string",
+                "maxLength": 2048,
                 "description": "Direct HTTP(S) download URL of the LoRA file (.safetensors). The file is downloaded through an SSRF-safe downloader before it is loaded. Max size: 3 GB."
               },
               "scale": {
@@ -6439,6 +6440,7 @@
             "properties": {
               "path": {
                 "type": "string",
+                "maxLength": 2048,
                 "description": "Direct HTTP(S) download URL of the LoRA file (.safetensors). The file is downloaded through an SSRF-safe downloader before it is loaded. Max size: 3 GB."
               },
               "scale": {
@@ -6614,6 +6616,7 @@
             "properties": {
               "path": {
                 "type": "string",
+                "maxLength": 2048,
                 "description": "Direct HTTP(S) download URL of the LoRA file (.safetensors). The file is downloaded through an SSRF-safe downloader before it is loaded. Max size: 3 GB."
               },
               "scale": {
@@ -6874,6 +6877,7 @@
             "properties": {
               "path": {
                 "type": "string",
+                "maxLength": 2048,
                 "description": "Direct HTTP(S) download URL of the LoRA file (.safetensors). The file is downloaded through an SSRF-safe downloader before it is loaded. Max size: 3 GB."
               },
               "scale": {
@@ -7051,6 +7055,7 @@
             "properties": {
               "path": {
                 "type": "string",
+                "maxLength": 2048,
                 "description": "Direct HTTP(S) download URL of the LoRA file (.safetensors). The file is downloaded through an SSRF-safe downloader before it is loaded. Max size: 3 GB."
               },
               "scale": {
@@ -8039,8 +8044,9 @@
               "parts": {
                 "type": "array",
                 "items": {
-                  "type": "string"
+                  "type": "object"
                 },
+                "minItems": 1,
                 "description": "Ordered text, image, document, video, audio, and signature parts."
               },
               "role": {
