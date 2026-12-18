@@ -1869,6 +1869,16 @@ def _export_gif(inp: Path, work_dir: Path, *, fps: int, max_side: int) -> dict:
     with TemporaryDirectory(dir=work_dir) as scratch:
         palette = Path(scratch) / "palette.png"
         encoded = Path(scratch) / out.name
+        if source["video_frames"] is None:
+            # Container metadata may omit the frame count. Check before resampling.
+            frame_checks = Path(scratch) / "frames.crc"
+            sdk.run_ffmpeg([
+                *input_args, "-map", stream, "-filter_threads", "1", "-vf", "scale=1:1",
+                "-frames:v", "2", "-fps_mode", "passthrough", "-f", "framecrc", "-y", str(frame_checks),
+            ])
+            lines = frame_checks.read_text().splitlines()
+            if sum(bool(line) and not line.startswith("#") for line in lines) < 2:
+                raise ToolError("GIF export requires an animated source", status=400)
         sdk.run_ffmpeg([
             *input_args, "-map", stream, "-filter_threads", "1",
             "-vf", f"{filters},palettegen", "-frames:v", "1", "-update", "1",

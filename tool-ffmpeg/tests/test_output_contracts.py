@@ -28,9 +28,11 @@ def media(tmp_path_factory):
         "long.mp4": [*long_video, *tone, *av_codecs, "-f", "mp4"],
         "short.mp4": [*short_video, "-c:v", "libx264", "-f", "mp4"],
         "one-frame.mp4": [*short_video, "-frames:v", "1", "-c:v", "libx264", "-f", "mp4"],
+        "one-frame.mkv": [*short_video, "-frames:v", "1", "-c:v", "libx264", "-f", "matroska"],
         "two-frames.mp4": [
             "-itsoffset", "0.04", *short_video, *tone, "-frames:v", "2", *av_codecs, "-f", "mp4",
         ],
+        "two-frames.mkv": [*short_video, "-frames:v", "2", "-c:v", "libx264", "-f", "matroska"],
         "slow.mp4": [
             "-f", "lavfi", "-i", "testsrc2=s=160x90:r=1:d=2",
             "-c:v", "libx264", "-f", "mp4",
@@ -205,9 +207,10 @@ def test_twitter_export_dimensions(render, crop):
     assert (metadata["width"], metadata["height"]) == (video["width"], video["height"])
 
 
-def test_gif_export_preserves_two_frames_with_delayed_timestamps(render):
+@pytest.mark.parametrize("name", ["two-frames.mp4", "two-frames.mkv"])
+def test_gif_export_preserves_two_frames(render, name):
     metadata, streams = render(
-        "ffmpeg-export", source_url="https://example.com/two-frames.mp4", preset="gif", filename="out.gif",
+        "ffmpeg-export", source_url=f"https://example.com/{name}", preset="gif", filename="out.gif",
     )
     assert list(streams) == ["video"]
     video = streams["video"]
@@ -221,6 +224,7 @@ def test_gif_export_preserves_two_frames_with_delayed_timestamps(render):
 @pytest.mark.parametrize(("name", "options", "error"), [
     ("still.gif", {}, "GIF export requires an animated source"),
     ("one-frame.mp4", {"gif_fps": 50}, "GIF export requires an animated source"),
+    ("one-frame.mkv", {"gif_fps": 50}, "GIF export requires an animated source"),
     ("two-frames.mp4", {"gif_fps": 10}, "GIF export needs enough video for at least two frames at 10 fps"),
     ("music.wav", {}, "the source has no video stream"),
 ])
