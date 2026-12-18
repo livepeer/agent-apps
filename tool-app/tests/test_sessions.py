@@ -16,6 +16,7 @@ import pytest
 from aiohttp import ClientSession, web
 from aiohttp.test_utils import TestServer
 
+from livepeer_live_runner import artifacts
 from livepeer_tool_adapter.config import AdapterConfig, ToolCapability
 from livepeer_tool_adapter.lr_registrar import LrRegistrar
 from livepeer_tool_adapter.proxy import ProxyServer
@@ -143,7 +144,11 @@ BODY = {"params": {"source_url": "https://x/v.mp4", "start_sec": 0, "end_sec": 1
 
 
 @pytest.mark.parametrize(("ext", "content_type"), [("mp4", "video/mp4"), ("webp", "image/webp")])
-async def test_submit_answers_202_before_a_slow_tool_finishes_and_retains_artifacts(tmp_path, ext, content_type):
+async def test_submit_answers_202_before_a_slow_tool_finishes_and_retains_artifacts(
+    tmp_path, monkeypatch, ext, content_type,
+):
+    if ext == "webp":
+        monkeypatch.setattr(artifacts, "mimetypes", SimpleNamespace(guess_type=lambda _: (None, None)))
     async with Harness(tmp_path, Tool(delay=0.4, ext=ext)) as h:
         h.reserve()
         loop = asyncio.get_running_loop()
