@@ -40,7 +40,7 @@
    "note": "tier 1k"
   },
   {
-   "capability": "grok-imagine-lite-t2v",
+   "capability": "pixverse-v7-t2v",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "resolution": "480p",
@@ -59,7 +59,7 @@
    "note": "tier 480p"
   },
   {
-   "capability": "grok-imagine-lite-t2v",
+   "capability": "pixverse-v7-t2v",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "resolution": "1080p",
@@ -244,7 +244,7 @@
    "note": "tier medium"
   },
   {
-   "capability": "grok-imagine-lite-t2v",
+   "capability": "pixverse-v7-t2v",
    "params": {
     "prompt": "A short sample request for the LPA-850 price scorecard.",
     "resolution": "720p",

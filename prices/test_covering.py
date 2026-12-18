@@ -202,7 +202,7 @@ def test_a2_covering_josh_examples_cost_what_fal_publishes(cap, payload, cost):
     assert sv.covering(cap, e, got), cap  # and an app covers it
 
 
-@pytest.mark.parametrize("cap", ["ltx-q-t2v", "ltx-q-i2v", "ltx-q-extend", "ltx-q-hdr"])
+@pytest.mark.parametrize("cap", ["ltx-q-t2v", "ltx-q-i2v", "ltx-q-hdr"])  # ltx-q-extend retired 2026-12-17
 def test_ltx_allows_a_full_15_second_shot(cap):
     """One shot is 3-15 s; at 24 fps a 15 s shot is 24 x 15 + 1 = 361 frames (15.04 s). It was refused above max
     (the longest allowed was 353 frames); 361 is now the max and a placed app covers it."""

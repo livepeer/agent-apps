@@ -72,7 +72,7 @@ def test_every_eval_job_costs_at_least_fals_bill(job, cap, args, measured, fal, 
 # --- 1. HappyWan: fal's 50% offer until 2027-01-14 00:00 UTC, then the list rate, by itself ---------------------------
 
 
-@pytest.mark.parametrize("cap", br.HAPPYWAN)
+@pytest.mark.parametrize("cap", [c for c in br.HAPPYWAN if not c.startswith("happywan-prime-")])
 def test_happywan_bills_the_offer_rate_until_its_end_and_the_list_rate_from_then(cap):
     args = {"resolution": "720p", "duration": 5, "video_url": "u", "prompt": "p"}
     measured = {"video_url": 4.0}
@@ -102,6 +102,18 @@ def test_the_apps_are_priced_at_the_list_rate_and_meet_the_rule_on_both_sides_of
         with sv.clock_at(DURING):
             assert br.rule_breaks(cap, rec, own + br.shared_grid()) == [], cap
 
+
+
+@pytest.mark.parametrize("cap", [c for c in br.HAPPYWAN if c.startswith("happywan-prime-")])
+def test_happywan_prime_bills_half_its_list_rate_until_the_offer_ends(cap):
+    # fal's page (2026-12-17): "Before discounts, each second of output costs $0.068 at 480p, $0.14 at 720p, $0.28 at
+    # 1080p, $0.51 at 4K"; "Get 50% off this endpoint until January 14, 2027 at 00:00 UTC".
+    args = {"duration": 5, "prompt": "p", "hdr": False}
+    for res, rate in (("480p", 0.068), ("720p", 0.14), ("1080p", 0.28), ("4k", 0.51)):
+        after, q = _cost(cap, {**args, "resolution": res}, {}, now=AFTER)
+        during, q2 = _cost(cap, {**args, "resolution": res}, {}, now=DURING)
+        assert q == q2 == 5
+        assert after == pytest.approx(rate * 5) and during == pytest.approx(rate * 5 / 2)
 
 # --- 2. lip sync: fal bills its output, which cut_off ends at the shorter input --------------------------------------
 

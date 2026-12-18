@@ -58,7 +58,8 @@ def _flag_unset(monkeypatch):
 
 # Main's phase-1 app names that LPA-819 v5's 30-day placement no longer keeps (dropped, never renamed or reused for
 # another size): an LCC host no longer registers them, so main's golden cases for them do not apply.
-DROPPED_PHASE1 = {"kling-v3-turbo-i2v--5s", "seedance-25-i2v--5s", "sonilo-t2m--60s", "veo-t2v--6s"}
+# sonilo-t2m--60s is placed again at its phase-1 job by the 2026-12-17 catalog change, so registered again.
+DROPPED_PHASE1 = {"kling-v3-turbo-i2v--5s", "seedance-25-i2v--5s", "veo-t2v--6s"}
 
 
 def test_the_dropped_phase1_names_are_not_registered_and_every_other_golden_app_is():
@@ -104,7 +105,9 @@ def test_new_input_length_variants_are_not_served_on_lcc():
     """fal-app cannot measure an input file, so main's check would refuse every request on these new apps: an LCC
     host does not register or list them (none existed on main). Their route numbers stay reserved."""
     every = {v["name"] for c, e in MODELS.items() for v in sv.variants_of(c, e)}
-    assert len(NEVER_ON_LCC) == 192 and NEVER_ON_LCC <= every  # 204, less 12 input-sized rungs retired (LPA-819 d2)
+    # 204, less 12 input-sized rungs retired (LPA-819 d2); 197 after 2026-12-17 (Muse v2v/extend, Descript rungs in;
+    # retired caps' input-sized rungs out)
+    assert len(NEVER_ON_LCC) == 197 and NEVER_ON_LCC <= every
     assert not NEVER_ON_LCC & set(MANAGED)
     assert {n for n in every - set(MANAGED)} == NEVER_ON_LCC
 

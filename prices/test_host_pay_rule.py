@@ -55,22 +55,20 @@ def test_every_job_size_of_every_model_runs_within_the_rule(cap):
 
 
 def test_every_size_priced_offered_model_is_held_to_the_rule():
-    """103 models: every offered model whose cost depends on the job size or its options; none is left over. The
-    placement (rungs-v5.json, 101) predates Nano Banana 3's token bound, whose cost now follows the prompt and the
-    input images (LPA-819 fal-billing eval): it has no own rung, the shared apps cover it."""
-    assert RUNGS["_placement"]["rule"]["met"] == 101
-    assert len(RULED) == 103 and {"nano-banana-3", "nano-banana-3-edit"} <= set(RULED)
+    """84 models: every offered model whose cost depends on the job size or its options; none is left over, and the
+    placement gives each its rule rungs (Nano Banana 3's 1K rungs are retired as unreachable: the shared apps cover it)."""
+    assert RUNGS["_placement"]["rule"]["met"] == 84
+    assert len(RULED) == 84 and {"nano-banana-3", "nano-banana-3-edit"} <= set(RULED)
     assert "left_over" not in RUNGS["_placement"]["rule"]
-    for cap in ("kling-45-t2v", "kling-45-i2v", "happywan-t2v", "happywan-i2v", "happywan-edit", "happywan-extend",
-                "happywan-ref2v", "seedance-25-i2v", "kling-o3-i2v", "minimax-music-3", "meshy-v7-i3d",
-                "meshy-v7-mv3d"):
+    for cap in ("happywan-prime-t2v", "pixverse-v7-t2v", "muse-video-2-v2v", "descript-lipsync-25", "seed3d-3-i3d",
+                "happywan-t2v", "happywan-i2v", "happywan-edit", "happywan-extend",
+                "happywan-ref2v", "seedance-25-i2v", "kling-o3-i2v", "minimax-music-3", "meshy-v7-i3d"):
         assert cap in RULED, cap
 
 
 def test_the_owner_examples_now_run_on_an_app_priced_at_them():
-    """kling-45-t2v 480p 5 s ($0.245) ran on the $1.97 app; happywan-i2v 480p 3 s ($0.15) on the $1.00 app."""
-    for cap, args, cost in (("kling-45-t2v", {"resolution": "480p", "duration": 5}, 0.245),
-                            ("happywan-i2v", {"resolution": "480p", "duration": 3}, 0.15)):
+    """happywan-i2v 480p 3 s ($0.15) ran on the $1.00 app (kling-45-t2v, the other example, is retired)."""
+    for cap, args, cost in (("happywan-i2v", {"resolution": "480p", "duration": 3}, 0.15),):
         c = sv.request_cost(MODELS[cap]["size"], args)[0]
         assert c == pytest.approx(cost), cap
         assert _cheapest(cap, c) <= br.rule_bound(c), cap
@@ -98,7 +96,7 @@ def test_nano_banana_3_has_no_exemption_and_runs_on_a_shared_app_within_the_rule
     assert sv.request_cost(edit, {"prompt": "p", "resolution": "2K"})[2] == sv.UNPRICED
 
 
-@pytest.mark.parametrize("cap", ["kling-45-t2v", "happywan-i2v", "seedance-25-i2v", "minimax-music-3"])
+@pytest.mark.parametrize("cap", ["happywan-prime-t2v", "happywan-i2v", "seedance-25-i2v", "minimax-music-3"])
 def test_the_rule_ladder_meets_the_rule_with_the_fewest_rungs(cap):
     """_rule_rungs: from the base and top apps, the fewest rungs that meet the rule (checked against a plain greedy,
     which is optimal for interval cover), each at a job's own price."""
@@ -162,15 +160,14 @@ def test_happywan_edit_480p_with_a_6_second_input_runs_near_its_cost():
     ("ltx-q-t2v", {"num_frames": 25}, None),                  # 25 frames (fal allows 9+): paid the 2 s app
     ("wan-22-t2v-lora", {"num_frames": 17}, None),            # fal's minimum
     ("wan-22-t2v-lora", {"num_frames": 18}, None),
-    ("cosmos-3-i2v", {"num_frames": 25}, None),
     ("minimax-music-3", {"duration": 11}, None),              # between the 5 s grid points
     ("sonilo-t2m", {"duration": 21}, None),
     ("heygen-filler-removal", {"video_url": "u"}, {"video_url": 61}),
     ("veed-clean-audio", {"audio_url": "u"}, {"audio_url": 61}),
     ("meshy-v7-i3d", {"should_texture": False}, None),        # an option: $0.80 paid the $1.20 app
     ("meshy-v7-i3d", {"enable_animation": True}, None),
-    ("meshy-v7-mv3d", {"should_texture": False}, None),
-    ("minimax-h3-ref2v", {"resolution": "768P", "duration": 1, "reference_image_urls": ["x"] * 6}, None),
+    # fal's shortest length is 5 s (FAL_DURATION, refused below as fal_min since 2026-12-17)
+    ("minimax-h3-ref2v", {"resolution": "768P", "duration": 5, "reference_image_urls": ["x"] * 6}, None),
 ])
 def test_a_job_between_the_old_grid_points_or_with_an_option_runs_within_the_rule(cap, args, measured):
     e = MODELS[cap]
@@ -223,17 +220,19 @@ def test_the_shared_ladder_alone_meets_rule_1_for_any_cost_up_to_15_dollars():
     assert not [p for p in SHARED if sv.covers(p, 15.0 + 1e-6)]  # above one payment: no app (refused by max)
 
 
-def test_the_app_count_stays_960_with_the_29_shared_apps_and_29_retired_rungs():
-    """960 apps with the 29 shared apps and 29 rungs retired (LPA-819 d2); 955 once cosmos-3-i2v's five fractional-
-    second rungs are retired too (fal bills it in whole seconds, LPA-819 fal-billing eval)."""
-    assert br.MAX_APPS_PER_HOST == 960 and RATES["_policy"]["apps_per_host"] == 955
-    assert len(br.RETIRED) == 34 and len(set(br.RETIRED)) == 34 and len(br.RETIRED_UNREACHABLE) == 5
+def test_the_app_count_is_at_most_960_with_the_29_shared_apps_and_the_retired_rungs():
+    """A host registers at most 960 apps: the 29 shared apps, and every placed rung but those build_rates.RETIRED drops
+    (LPA-819 d2). place_rungs.placement_budget() lets it place 960 - 29 + len(RETIRED); 2026-12-17 it stops at 936,
+    when no further rung cuts the 30-day overpay (every duration now starts at fal's minimum length), so 948."""
+    assert br.MAX_APPS_PER_HOST == 960 and RATES["_policy"]["apps_per_host"] == 948
+    assert len(br.RETIRED) == len(set(br.RETIRED)) == 17 and len(br.RETIRED_UNREACHABLE) == 2
+    assert RUNGS["_placement"]["apps_per_host"] == 936 <= pr.placement_budget() == 960 - 29 + 17
     assert sorted(RATES["_policy"]["retired"]) == sorted(br.RETIRED)
     registered = {sv.variant_name(cap, v["label"]) for cap, e in MODELS.items()
                   for v in (e.get("size") or {}).get("variants") or []}
     assert not registered & set(br.RETIRED)
     active = [c for c, e in MODELS.items() if e.get("capacity") != 0]
-    assert len(active) + sum(len((MODELS[c].get("size") or {}).get("variants") or []) for c in active) + 29 == 955
+    assert len(active) + sum(len((MODELS[c].get("size") or {}).get("variants") or []) for c in active) + 29 == 948
 
 
 def test_every_offered_model_may_run_on_the_shared_apps():

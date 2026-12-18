@@ -861,7 +861,9 @@ def test_every_guarded_cap_schema_refuses_what_its_guard_refuses():
     schemas = json.loads((Path(__file__).resolve().parent.parent / "prices" / "schemas.json").read_text())["caps"]
     cat = fal_app._load_models(str(fal_app._MODELS_DEFAULT))
     guarded = sorted(cap for cap, meta in cat.items() if fal_app._guard(meta) and "variant" not in meta)
-    assert guarded == ["happywan-edit", "happywan-extend", "happywan-ref2v", "nano-banana-3", "nano-banana-3-edit"]
+    assert guarded == ["happywan-edit", "happywan-extend", "happywan-prime-i2v", "happywan-prime-ref2v",
+                       "happywan-prime-t2v", "happywan-ref2v", "muse-image-2-edit", "muse-video-2-v2v", "nano-banana-3",
+                       "nano-banana-3-edit", "pixverse-v7-ref2v", "seed3d-3-i3d", "seed3d-3-texture"]
     for cap in guarded:
         meta, schema = cat[cap], schemas[cap]["input_schema"]
         for probe in _GUARD_PROBES:
@@ -887,11 +889,16 @@ def test_happywan_refuses_extra_reference_videos_the_price_does_not_cover(cap):
 def test_source_url_reaches_the_parameter_each_new_cap_reads():
     cat = fal_app._load_models(str(fal_app._MODELS_DEFAULT))
     for cap, key in (("happywan-edit", "video_url"), ("happywan-extend", "video_url"),
-                     ("happywan-i2v", "start_image_url"), ("kling-45-i2v", "start_image_url")):
+                     ("happywan-i2v", "start_image_url"), ("happywan-prime-i2v", "start_image_url"),
+                     ("muse-video-2-i2v", "image_url"), ("pixverse-v7-i2v", "image_url"),
+                     ("muse-video-2-extend", "video_url"), ("descript-lipsync-25", "video_url"),
+                     ("seed3d-3-i3d", "image_url"), ("seed3d-3-texture", "mesh_url")):
         args = fal_app.build_input({"model_id": cat[cap]["model_id"], "prompt": "p", "source_url": "u"}, cat[cap])
         assert args[key] == "u", cap
-    args = fal_app.build_input({"model_id": "m", "prompt": "p", "source_url": "u"}, cat["nano-banana-3-edit"])
-    assert args["image_urls"] == ["u"]
+    for cap, key in (("nano-banana-3-edit", "image_urls"), ("muse-image-2-edit", "image_urls"),
+                     ("muse-video-2-v2v", "video_urls")):  # a list field
+        args = fal_app.build_input({"model_id": "m", "prompt": "p", "source_url": "u"}, cat[cap])
+        assert args[key] == ["u"], cap
 
 
 def test_the_per_job_cost_line_alerts_above_eight_tenths_of_the_price(caplog):

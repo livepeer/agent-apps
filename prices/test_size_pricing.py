@@ -240,7 +240,8 @@ def test_every_base_price_is_mains():
         base = (rates.get(cap) or {}).get("base") or {}
         if "catalogue_price" in base:
             assert base["catalogue_price"] == main[cap]["per_call_usd"] and e["price"] > main[cap]["per_call_usd"], cap
-            placed = base["rule"].startswith(("30-day placement", "no traffic", "the biggest allowed job"))
+            placed = base["rule"].startswith(("30-day placement", "no traffic", "the biggest allowed job",
+                                               "the default request"))
             assert placed or e["price"] - main[cap]["per_call_usd"] <= 1.0001e-6, cap
         else:
             assert e["price"] == main[cap]["per_call_usd"], cap
@@ -359,7 +360,9 @@ def test_a_sum_rule_without_the_measured_source_is_unknown_and_bounded_at_the_ma
     assert sv.request_quantity(edit["rule"], {"video_url": "v"}, {"video_url": 7}) == 14  # output follows the source
 
 
-@pytest.mark.parametrize("cap", ["happywan-ref2v", "kling-45-t2v", "kling-45-i2v", "happywan-t2v", "happywan-i2v"])
+@pytest.mark.parametrize("cap", ["happywan-ref2v", "happywan-t2v", "happywan-i2v", "happywan-prime-t2v",
+                                 "happywan-prime-i2v", "happywan-prime-ref2v", "pixverse-v7-t2v", "pixverse-v7-i2v",
+                                 "pixverse-v7-ref2v"])
 def test_new_duration_caps_are_covered_at_every_tier_and_length(cap):
     size = MODELS[cap]["size"]
     for res, rate in size["cost"]["tier"]["rates"].items():
