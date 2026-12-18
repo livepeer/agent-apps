@@ -89,3 +89,24 @@ def test_changes_and_probes():
     assert out and all(p["capability"] == "pixverse-v7-t2v" for p in out)
     for p in out:  # the Agent's estimate is the cost x the markup; the host is paid at least the cost
         assert p["estimate_usd"] == round(p["cost_usd"] * rs.MARKUP, 4) and p["host_pay_usd"] >= p["cost_usd"]
+
+
+def test_the_new_and_retired_tables_pass_on_a_stack_serving_the_release_and_name_a_leftover():
+    change = {"added": ["seedance-26-t2v"], "retired": ["seedance-mini-t2v"], "repriced": []}
+    want = rs.expected_apps()
+    card = rs.Card()
+    rs.check_listing(card, {c: dict(r) for c, r in SCHEMAS.items()}, change)
+    rs.check_routing(card, {"offerings": {c: {"app": rs.FAL + c} for c in CAPS}})
+    rs.check_hosts(card, _fleet(want, {rs.FAL + "seedance-mini-t2v": 0.93}), change, {"seedance-mini-t2v"})
+    card.fact("quote", "seedance-mini-t2v", offered=False, reason="retired", replacement="kling-o3-t2v")
+    table = {"seedance-26-t2v": {"failed": 0, "host_pay_within_rule": True, "host_pay_over_cost_max": 1.0,
+                                 "user_charge_min": 2.06, "user_charge_max": 15.44}}
+    [new] = rs.new_models(card, change, table, rs.MARKUP)
+    assert new["ok"] and new["on_hosts"] == "2/2" and new["listed"] and new["routed"]
+    [old] = rs.retired_models(card, change)
+    assert old["clean"] and old["fleet_hosts"] == 0 and old["external_hosts"] == 1  # external: advertised, not routed
+    # a fleet host that keeps a retired app is not clean
+    card = rs.Card()
+    rs.check_hosts(card, _fleet({**want, rs.FAL + "seedance-mini-t2v": 0.93}), change, {"seedance-mini-t2v"})
+    [old] = rs.retired_models(card, change)
+    assert not old["clean"] and old["fleet_hosts"] == 2 and card.level("retired") == "FAIL"
