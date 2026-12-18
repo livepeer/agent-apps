@@ -47,6 +47,14 @@ def webp_sources(tmp_path_factory):
         path = root / name
         subprocess.run([ffmpeg, "-v", "error", *args, str(path)], check=True, timeout=30)
         sources[name] = path
+    for name, args in {
+        "alpha_vp8": ["-i", str(sources["transparent"]), "-c:v", "libvpx", "-auto-alt-ref", "0", "-f", "webm"],
+        "alpha_vp9": ["-i", str(sources["transparent"]), "-c:v", "libvpx-vp9", "-f", "webm"],
+        "rotated": ["-display_rotation:v:0", "90", "-i", str(sources["transparent"]), "-c", "copy", "-f", "mov"],
+    }.items():
+        path = root / name
+        subprocess.run([ffmpeg, "-v", "error", *args, str(path)], check=True, timeout=30)
+        sources[name] = path
     return sources
 
 
@@ -78,7 +86,13 @@ def test_webp_animation(client, local_worker, webp_sources, tmp_path, source, pa
     assert (frames[0][0] != frames[-1][0]) == (source == "moving")
 
 
-@pytest.mark.parametrize(("source", "size"), [("transparent", (192, 64)), ("bt709", (96, 64))])
+@pytest.mark.parametrize(("source", "size"), [
+    ("transparent", (192, 64)),
+    ("alpha_vp8", (192, 64)),
+    ("alpha_vp9", (192, 64)),
+    ("rotated", (64, 192)),
+    ("bt709", (96, 64)),
+])
 def test_webp_preserves_video_appearance(client, local_worker, webp_sources, tmp_path, source, size):
     from PIL import Image
 
@@ -87,7 +101,7 @@ def test_webp_preserves_video_appearance(client, local_worker, webp_sources, tmp
     assert response.status_code == 200, response.text
     with Image.open(response.json()["_output_abs_path"]) as image:
         assert image.size == size
-        if source == "transparent":
+        if source != "bt709":
             assert image.getpixel((15, 15))[3] == 255
             image.seek(1)
             assert image.getpixel((15, 15))[3] == 0

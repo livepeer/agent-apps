@@ -1615,20 +1615,39 @@
   },
   "ffmpeg-webp": {
    "input_schema": {
-    "anyOf": [
+    "allOf": [
      {
-      "required": [
-       "source_url"
-      ]
-     },
-     {
-      "required": [
-       "video_url"
-      ]
-     },
-     {
-      "required": [
-       "url"
+      "anyOf": [
+       {
+        "properties": {
+         "source_url": {
+          "pattern": "\\S"
+         }
+        },
+        "required": [
+         "source_url"
+        ]
+       },
+       {
+        "properties": {
+         "video_url": {
+          "pattern": "\\S"
+         }
+        },
+        "required": [
+         "video_url"
+        ]
+       },
+       {
+        "properties": {
+         "url": {
+          "pattern": "\\S"
+         }
+        },
+        "required": [
+         "url"
+        ]
+       }
       ]
      }
     ],

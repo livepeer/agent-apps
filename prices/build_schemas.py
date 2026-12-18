@@ -233,8 +233,10 @@ def to_json_schema(schema: dict) -> dict:
     out: dict = {"type": "object", "properties": props}
     if schema.get("required"):
         out["required"] = schema["required"]
-    if schema.get("anyOf"):
-        out["anyOf"] = schema["anyOf"]
+    for aliases in schema.get("media_inputs", ()):
+        out.setdefault("allOf", []).append({"anyOf": [
+            {"required": [name], "properties": {name: {"pattern": r"\S"}}} for name in aliases
+        ]})
     if schema.get("endpoint"):
         out["x_endpoint"] = schema["endpoint"]
     return out

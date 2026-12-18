@@ -1962,15 +1962,17 @@ def ffmpeg_webp(params: dict, work_dir: Path, auth: dict) -> dict:
     video = _probe_real_video(inp)["video"]
     loop = params.get("loop", 0)
     out = work_dir / "out.webp"
-    # WebP uses square pixels and its lossy decoder uses the BT.601 matrix.
-    sar = _ratio(video.get("sample_aspect_ratio")) or (1, 1)
-    width = "iw" if sar[0] == sar[1] else f"'max(1,round(iw*{sar[0]}/{sar[1]}))'"
+    # The native VP8/VP9 decoders discard WebM's separate alpha plane.
+    decoder = {"vp8": "libvpx", "vp9": "libvpx-vp9"}.get(video.get("codec_name"))
+    decode = [f"-c:{video['index']}", decoder] if decoder and video.get("tags", {}).get("alpha_mode") == "1" else []
+    # Calculate square-pixel dimensions after FFmpeg applies any rotation.
     video_filter = (
-        f"scale={width}:ih:out_color_matrix=bt601:out_range=tv,setsar=1,format=yuv420p|yuva420p"
+        "scale='max(iw,round(iw*sar))':'if(gt(sar,0),max(ih,round(ih/sar)),ih)'"
+        ":out_color_matrix=bt601:out_range=tv,setsar=1,format=yuv420p|yuva420p"
     )
     # The muxer assembles the frames without libwebp_anim's merging of identical frames.
     sdk.run_ffmpeg([
-        "-i", str(inp), "-map", f"0:{video['index']}", "-an", "-vf", video_filter, "-c:v", "libwebp",
+        *decode, "-i", str(inp), "-map", f"0:{video['index']}", "-an", "-vf", video_filter, "-c:v", "libwebp",
         "-fps_mode", "passthrough", "-enc_time_base", "1/1000",
         "-loop", str(loop), "-y", str(out),
     ])

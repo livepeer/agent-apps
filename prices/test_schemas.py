@@ -371,6 +371,7 @@ def test_webp_requires_a_video_url_alias():
     validator = jsonschema.Draft202012Validator(schema)
     assert not validator.is_valid({"loop": 3})
     for alias in ("source_url", "video_url", "url"):
+        assert not validator.is_valid({alias: "  "})
         assert validator.is_valid({alias: "https://example.com/video.mp4", "loop": 3})
 
 
