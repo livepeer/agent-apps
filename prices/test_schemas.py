@@ -408,3 +408,23 @@ def test_a_required_extra_naming_an_unknown_field_stops_the_build(monkeypatch):
     models = {"models": {"kling-45-i2v": MODELS["kling-45-i2v"]}}
     with pytest.raises(SystemExit, match="no_such_field"):
         bs.build(models, FAL_INPUT, {"caps": {}}, [])
+
+
+def test_no_live_array_of_objects_hides_its_item_fields():
+    """A planner can only fill an object it can see (pixverse-v7-ref2v image_references; Kling multi_prompt)."""
+    bare = []
+    for cap, row in SCHEMAS.items():
+        if row.get("status") == "retired" or cap not in FAL_INPUT["caps"]:  # tools describe their own inputs
+            continue
+        for name, prop in (row.get("input_schema") or {}).get("properties", {}).items():
+            items = prop.get("items") or {}
+            if items.get("type") == "object" and prop.get("maxItems") != 0 and not items.get("properties"):
+                bare.append(f"{cap}.{name}")
+    assert not bare, f"arrays of objects without their fields (run add_cap.py --refresh-object-items): {bare}"
+
+
+def test_pixverse_v7_references_are_objects_with_a_url():
+    props = SCHEMAS["pixverse-v7-ref2v"]["input_schema"]["properties"]
+    items = props["image_references"]["items"]
+    assert items["required"] == ["image_url"] and set(items["properties"]) == {"image_url", "ref_name"}
+    assert props["video_references"]["maxItems"] == 0  # the guard still refuses reference videos
