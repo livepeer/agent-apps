@@ -223,7 +223,10 @@ def resolve_quantities(args: argparse.Namespace, schema: dict) -> list[str]:
 
 
 def row(args: argparse.Namespace) -> dict:
-    out: dict = {"output_kind": args.output_kind, "modality": args.modality, "status": "active",
+    display = {"name": args.name, "provider": args.provider}
+    if args.version:
+        display["version"] = args.version
+    out: dict = {"display": display, "output_kind": args.output_kind, "modality": args.modality, "status": "active",
                  "fal": {"model_id": args.endpoint, "capacity": args.capacity}}
     if args.unpriced:
         out["unpriced"] = args.unpriced
@@ -253,6 +256,9 @@ def check_args(parser: argparse.ArgumentParser, args: argparse.Namespace, doc: d
         parser.error(f"{args.cap} is already in caps.json; edit its row, or pass --refresh-schema")
     if not args.output_kind or not args.modality:
         parser.error("--output-kind and --modality are required")
+    if not args.name or not args.provider:
+        parser.error('--name and --provider are required: how the model is announced, e.g. '
+                     '--name "Seedance 2.6 · Text to video" --provider ByteDance --version 2.6')
     other = next((c for c, r in doc["caps"].items() if r["fal"].get("model_id") == args.endpoint), None)
     if other:
         parser.error(f"fal endpoint {args.endpoint} is already used by {other}; one endpoint is one cap")
@@ -278,6 +284,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("endpoint", help="fal endpoint id, e.g. alibaba/happy-wan/image-to-video")
     parser.add_argument("--output-kind", choices=caps.OUTPUT_KINDS)
     parser.add_argument("--modality", help="t2i, t2v, i2v, edit, ref2v, extend, tts, ...")
+    parser.add_argument("--name", help='display name with version and task, e.g. "Seedance 2.6 · Text to video"')
+    parser.add_argument("--provider", help="who makes the model, e.g. ByteDance")
+    parser.add_argument("--version", help="the model's version, e.g. 2.6 (leave out when it has none)")
     parser.add_argument("--capacity", type=int, default=1)
     parser.add_argument("--unit", choices=UNITS)
     parser.add_argument("--unit-usd", type=float, help="provider LIST cost per unit, without margin")
@@ -305,7 +314,7 @@ def main(argv: list[str] | None = None) -> int:
     # Everything is valid: only now is anything written.
     add_schema(args.cap, schema)
     if not args.refresh_schema:
-        caps.CAPS.write_text(json.dumps(doc, indent=2) + "\n")
+        caps.CAPS.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
     print(f"{args.cap}: wrote {'the schema' if args.refresh_schema else 'its caps.json row and schema'}; "
           "now run the generators, prices/place_rungs.py first (see this script's help)")
     return 0

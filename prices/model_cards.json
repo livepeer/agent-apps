@@ -1,0 +1,4585 @@
+{
+  "schema": "livepeer.model-card/v1",
+  "cards": {
+    "bg-remove": {
+      "id": "bg-remove",
+      "name": "BiRefNet · Background removal",
+      "provider": "fal",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/fal-ai/birefnet",
+      "required_inputs": [
+        "image_url"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "image",
+        "usd_per_unit": {
+          "default": 0.001
+        },
+        "min_job_usd": 0.001
+      },
+      "replaces": [
+        "ideogram-bg-remove"
+      ]
+    },
+    "bria-video-bg-remove": {
+      "id": "bria-video-bg-remove",
+      "name": "Bria Video Background Removal v3 · Video background removal",
+      "provider": "Bria",
+      "version": "3",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/bria/video/background-removal/v3",
+      "duration_s": {
+        "min": 1,
+        "max": 60,
+        "default": 5
+      },
+      "required_inputs": [
+        "video_url"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.05
+        },
+        "min_job_usd": 0.05
+      },
+      "replaces": [
+        "pixelcut-video-bg-remove"
+      ]
+    },
+    "bria-video-bg-remove-rt": {
+      "id": "bria-video-bg-remove-rt",
+      "name": "Bria Video Background Removal Realtime · Video background removal",
+      "provider": "Bria",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/bria/video/background-removal/realtime",
+      "duration_s": {
+        "min": 1,
+        "default": 5
+      },
+      "required_inputs": [],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.0042
+        },
+        "min_job_usd": 0.0042
+      },
+      "replaces": []
+    },
+    "chatterbox-tts": {
+      "id": "chatterbox-tts",
+      "name": "Chatterbox · Text to speech",
+      "provider": "Resemble AI",
+      "kind": "audio",
+      "fal_url": "https://fal.ai/models/fal-ai/chatterbox/text-to-speech",
+      "required_inputs": [
+        "text"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "1000_characters",
+        "usd_per_unit": {
+          "default": 0.025
+        },
+        "min_job_usd": 0.025
+      },
+      "replaces": []
+    },
+    "eleven-v4-tts": {
+      "id": "eleven-v4-tts",
+      "name": "Eleven v4 · Text to speech",
+      "provider": "ElevenLabs",
+      "version": "4",
+      "kind": "audio",
+      "fal_url": "https://fal.ai/models/elevenlabs/tts/eleven-v4",
+      "max_chars": 5000,
+      "required_inputs": [
+        "text"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "1000_characters",
+        "usd_per_unit": {
+          "default": 0.08
+        },
+        "min_job_usd": 8e-05
+      },
+      "replaces": []
+    },
+    "eleven-v4-turbo-tts": {
+      "id": "eleven-v4-turbo-tts",
+      "name": "Eleven v4 Turbo · Text to speech",
+      "provider": "ElevenLabs",
+      "version": "4",
+      "kind": "audio",
+      "fal_url": "https://fal.ai/models/elevenlabs/tts/eleven-v4-turbo",
+      "max_chars": 5000,
+      "required_inputs": [
+        "text"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "1000_characters",
+        "usd_per_unit": {
+          "default": 0.04
+        },
+        "min_job_usd": 4e-05
+      },
+      "replaces": []
+    },
+    "fashn-tryon": {
+      "id": "fashn-tryon",
+      "name": "FASHN Try-On v1.5 · Virtual try-on",
+      "provider": "FASHN",
+      "version": "1.5",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/fal-ai/fashn/tryon/v1.5",
+      "required_inputs": [
+        "garment_image",
+        "model_image"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "image",
+        "usd_per_unit": {
+          "default": 0.075
+        },
+        "min_job_usd": 0.075
+      },
+      "replaces": [
+        "flux-vto"
+      ]
+    },
+    "flux-2-lora": {
+      "id": "flux-2-lora",
+      "name": "FLUX.2 · Text to image with LoRA",
+      "provider": "Black Forest Labs",
+      "version": "2",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/fal-ai/flux-2/lora",
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [
+        {
+          "field": "loras",
+          "item_fields": [
+            "path*",
+            "scale"
+          ],
+          "max_items": 3
+        }
+      ],
+      "cost": {
+        "unit": "megapixel",
+        "usd_per_unit": {
+          "default": 0.021
+        },
+        "min_job_usd": 0.00525
+      },
+      "replaces": []
+    },
+    "flux-3-draft-enhance": {
+      "id": "flux-3-draft-enhance",
+      "name": "FLUX.3 Draft Enhance · Video enhance",
+      "provider": "Black Forest Labs",
+      "version": "3",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/blackforestlabs/flux-3/draft-enhance",
+      "duration_s": {
+        "min": 1,
+        "default": 5
+      },
+      "required_inputs": [
+        "draft_cache_url"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.29
+        },
+        "min_job_usd": 0.29
+      },
+      "replaces": []
+    },
+    "flux-3-draft-keyframes": {
+      "id": "flux-3-draft-keyframes",
+      "name": "FLUX.3 Draft · Keyframes to video",
+      "provider": "Black Forest Labs",
+      "version": "3",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/blackforestlabs/flux-3/keyframes-to-video/draft",
+      "duration_s": {
+        "min": 5,
+        "max": 20,
+        "default": 5
+      },
+      "aspect_ratios": [
+        "auto",
+        "21:9",
+        "2:1",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "audio": true,
+      "required_inputs": [
+        "keyframes",
+        "prompt"
+      ],
+      "references": [
+        {
+          "field": "keyframes",
+          "item_fields": [
+            "frame_index*",
+            "image_url*"
+          ],
+          "max_items": 10
+        }
+      ],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.06
+        },
+        "min_job_usd": 0.3
+      },
+      "replaces": []
+    },
+    "flux-3-draft-transition": {
+      "id": "flux-3-draft-transition",
+      "name": "FLUX.3 Draft · First and last frame to video",
+      "provider": "Black Forest Labs",
+      "version": "3",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/blackforestlabs/flux-3/first-last-frame-to-video/draft",
+      "duration_s": {
+        "min": 5,
+        "max": 20,
+        "default": 5
+      },
+      "aspect_ratios": [
+        "auto",
+        "21:9",
+        "2:1",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "audio": true,
+      "required_inputs": [
+        "end_image_url",
+        "prompt",
+        "start_image_url"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.06
+        },
+        "min_job_usd": 0.3
+      },
+      "replaces": []
+    },
+    "flux-3-image-edit": {
+      "id": "flux-3-image-edit",
+      "name": "FLUX.3 · Image edit",
+      "provider": "Black Forest Labs",
+      "version": "3",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/blackforestlabs/flux-3/edit-image",
+      "resolutions": [
+        "768sq",
+        "1k"
+      ],
+      "aspect_ratios": [
+        "auto",
+        "21:9",
+        "2:1",
+        "16:9",
+        "3:2",
+        "7:5",
+        "4:3",
+        "5:4",
+        "1:1",
+        "4:5",
+        "3:4",
+        "5:7",
+        "2:3",
+        "9:16",
+        "1:2"
+      ],
+      "required_inputs": [
+        "image_urls",
+        "prompt"
+      ],
+      "references": [
+        {
+          "field": "image_urls",
+          "max_items": 10
+        }
+      ],
+      "cost": {
+        "unit": "image",
+        "usd_per_unit": {
+          "768sq": 0.048,
+          "1k": 0.048
+        },
+        "min_job_usd": 0.048
+      },
+      "replaces": [
+        "bernini-r-edit-image",
+        "instant-id",
+        "ip-adapter-face"
+      ]
+    },
+    "flux-3-image-t2i": {
+      "id": "flux-3-image-t2i",
+      "name": "FLUX.3 · Text to image",
+      "provider": "Black Forest Labs",
+      "version": "3",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/blackforestlabs/flux-3/text-to-image",
+      "resolutions": [
+        "768sq",
+        "1k"
+      ],
+      "aspect_ratios": [
+        "auto",
+        "21:9",
+        "2:1",
+        "16:9",
+        "3:2",
+        "7:5",
+        "4:3",
+        "5:4",
+        "1:1",
+        "4:5",
+        "3:4",
+        "5:7",
+        "2:3",
+        "9:16",
+        "1:2"
+      ],
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "image",
+        "usd_per_unit": {
+          "768sq": 0.048,
+          "1k": 0.048
+        },
+        "min_job_usd": 0.048
+      },
+      "replaces": [
+        "cosmos-3-image",
+        "flux-flex",
+        "flux-pro",
+        "mai-image-2.5"
+      ]
+    },
+    "flux-3-keyframes": {
+      "id": "flux-3-keyframes",
+      "name": "FLUX.3 · Keyframes to video",
+      "provider": "Black Forest Labs",
+      "version": "3",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/blackforestlabs/flux-3/keyframes-to-video",
+      "duration_s": {
+        "min": 5,
+        "max": 20,
+        "default": 5
+      },
+      "resolutions": [
+        "720p",
+        "1080p"
+      ],
+      "aspect_ratios": [
+        "auto",
+        "21:9",
+        "2:1",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "audio": true,
+      "required_inputs": [
+        "keyframes",
+        "prompt"
+      ],
+      "references": [
+        {
+          "field": "keyframes",
+          "item_fields": [
+            "frame_index*",
+            "image_url*"
+          ],
+          "max_items": 10
+        }
+      ],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "1080p": 0.29
+        },
+        "min_job_usd": 0.85
+      },
+      "replaces": []
+    },
+    "flux-dev": {
+      "id": "flux-dev",
+      "name": "FLUX.1 [dev] · Text to image",
+      "provider": "Black Forest Labs",
+      "version": "1",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/fal-ai/flux/dev",
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "megapixel",
+        "usd_per_unit": {
+          "default": 0.025
+        },
+        "min_job_usd": 0.00625
+      },
+      "replaces": []
+    },
+    "flux-erase": {
+      "id": "flux-erase",
+      "name": "FLUX.1 Pro Erase · Erase",
+      "provider": "Black Forest Labs",
+      "version": "1",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/fal-ai/flux-pro/v1/erase",
+      "required_inputs": [
+        "image_url",
+        "mask_url"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "image",
+        "usd_per_unit": {
+          "default": 0.03
+        },
+        "min_job_usd": 0.03
+      },
+      "replaces": []
+    },
+    "flux-fill": {
+      "id": "flux-fill",
+      "name": "FLUX.1 Pro Fill · Inpaint",
+      "provider": "Black Forest Labs",
+      "version": "1",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/fal-ai/flux-pro/v1/fill",
+      "required_inputs": [
+        "image_url",
+        "mask_url",
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "megapixel",
+        "usd_per_unit": {
+          "default": 0.05
+        },
+        "min_job_usd": 0.0125
+      },
+      "replaces": []
+    },
+    "flux-schnell": {
+      "id": "flux-schnell",
+      "name": "FLUX.1 [schnell] · Text to image",
+      "provider": "Black Forest Labs",
+      "version": "1",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/fal-ai/flux/schnell",
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "megapixel",
+        "usd_per_unit": {
+          "default": 0.003
+        },
+        "min_job_usd": 0.00075
+      },
+      "replaces": []
+    },
+    "gemini-38-flash-tts": {
+      "id": "gemini-38-flash-tts",
+      "name": "Gemini 3.8 Flash TTS · Text to speech",
+      "provider": "Google",
+      "version": "3.8",
+      "kind": "audio",
+      "fal_url": "https://fal.ai/models/google/gemini-3.8-flash-tts",
+      "voices": 30,
+      "required_inputs": [],
+      "references": [
+        {
+          "field": "speakers",
+          "item_fields": [
+            "speaker_id*",
+            "voice*"
+          ],
+          "max_items": 2
+        },
+        {
+          "field": "turns",
+          "item_fields": [
+            "speaker_id*",
+            "style_instructions",
+            "text*"
+          ]
+        }
+      ],
+      "cost": {
+        "unit": "1000_characters",
+        "usd_per_unit": {
+          "default": 0.045
+        },
+        "min_job_usd": 4.5e-05
+      },
+      "replaces": [
+        "gemini-38-flash-lite-tts"
+      ]
+    },
+    "gemini-text": {
+      "id": "gemini-text",
+      "name": "Gemini (any-llm) · Text",
+      "provider": "Google",
+      "kind": "text",
+      "fal_url": "https://fal.ai/models/fal-ai/any-llm",
+      "required_inputs": [],
+      "references": [],
+      "cost": {
+        "unit": "1000_tokens",
+        "usd_per_unit": {
+          "default": 7.88e-05
+        },
+        "min_job_usd": 1e-06
+      },
+      "replaces": []
+    },
+    "gemini-tts": {
+      "id": "gemini-tts",
+      "name": "Gemini 3.1 Flash TTS · Text to speech",
+      "provider": "Google",
+      "version": "3.1",
+      "kind": "audio",
+      "fal_url": "https://fal.ai/models/fal-ai/gemini-3.1-flash-tts",
+      "max_chars": 50000,
+      "voices": 30,
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [
+        {
+          "field": "speakers",
+          "item_fields": [
+            "speaker_id*",
+            "voice*"
+          ],
+          "max_items": 10
+        }
+      ],
+      "cost": {
+        "unit": "1000_characters",
+        "usd_per_unit": {
+          "default": 0.05
+        },
+        "min_job_usd": 5e-05
+      },
+      "replaces": []
+    },
+    "gpt-image": {
+      "id": "gpt-image",
+      "name": "GPT Image 2 · Text to image",
+      "provider": "OpenAI",
+      "version": "2",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/openai/gpt-image-2",
+      "image_sizes": [
+        "square_hd",
+        "square",
+        "portrait_4_3",
+        "portrait_16_9",
+        "landscape_4_3",
+        "landscape_16_9",
+        "auto"
+      ],
+      "max_images": 1,
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "image",
+        "usd_per_unit": {
+          "default": 0.211
+        },
+        "min_job_usd": 0.211
+      },
+      "replaces": []
+    },
+    "gpt-image-edit": {
+      "id": "gpt-image-edit",
+      "name": "GPT Image 2 · Image edit",
+      "provider": "OpenAI",
+      "version": "2",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/openai/gpt-image-2/edit",
+      "image_sizes": [
+        "square_hd",
+        "square",
+        "portrait_4_3",
+        "portrait_16_9",
+        "landscape_4_3",
+        "landscape_16_9",
+        "auto"
+      ],
+      "max_images": 1,
+      "required_inputs": [
+        "image_urls",
+        "prompt"
+      ],
+      "references": [
+        {
+          "field": "image_urls",
+          "max_items": 16
+        }
+      ],
+      "cost": {
+        "unit": "image",
+        "usd_per_unit": {
+          "default": 0.219
+        },
+        "min_job_usd": 0.219
+      },
+      "replaces": []
+    },
+    "grok-image-2": {
+      "id": "grok-image-2",
+      "name": "Grok Imagine Image 2.0 · Text to image",
+      "provider": "xAI",
+      "version": "2.0",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/xai/grok-imagine-image/v2.0/text-to-image",
+      "resolutions": [
+        "1k",
+        "2k"
+      ],
+      "aspect_ratios": [
+        "2:1",
+        "20:9",
+        "19.5:9",
+        "16:9",
+        "4:3",
+        "3:2",
+        "1:1",
+        "2:3",
+        "3:4",
+        "9:16",
+        "9:19.5",
+        "9:20",
+        "1:2",
+        "auto",
+        "21:9",
+        "5:2"
+      ],
+      "max_images": 1,
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "image",
+        "usd_per_unit": {
+          "1k": 0.06,
+          "2k": 0.08
+        },
+        "min_job_usd": 0.06
+      },
+      "replaces": [
+        "grok-imagine-quality"
+      ]
+    },
+    "grok-image-2-edit": {
+      "id": "grok-image-2-edit",
+      "name": "Grok Imagine Image 2.0 · Image edit",
+      "provider": "xAI",
+      "version": "2.0",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/xai/grok-imagine-image/v2.0/edit",
+      "resolutions": [
+        "1k",
+        "2k"
+      ],
+      "aspect_ratios": [
+        "2:1",
+        "20:9",
+        "19.5:9",
+        "16:9",
+        "4:3",
+        "3:2",
+        "1:1",
+        "2:3",
+        "3:4",
+        "9:16",
+        "9:19.5",
+        "9:20",
+        "1:2",
+        "auto",
+        "21:9",
+        "5:2"
+      ],
+      "max_images": 1,
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [
+        {
+          "field": "image_urls"
+        }
+      ],
+      "cost": {
+        "unit": "image",
+        "usd_per_unit": {
+          "1k": 0.07,
+          "2k": 0.09
+        },
+        "min_job_usd": 0.07
+      },
+      "replaces": [
+        "grok-imagine-edit"
+      ]
+    },
+    "grok-imagine-lite-i2v": {
+      "id": "grok-imagine-lite-i2v",
+      "name": "Grok Imagine Video 1.5 Lite · Image to video",
+      "provider": "xAI",
+      "version": "1.5",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/xai/grok-imagine-video/v1.5/lite/image-to-video",
+      "duration_s": {
+        "min": 1,
+        "max": 15,
+        "default": 6
+      },
+      "resolutions": [
+        "480p",
+        "720p",
+        "1080p"
+      ],
+      "required_inputs": [
+        "image_url",
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "480p": 0.02,
+          "720p": 0.03,
+          "1080p": 0.14
+        },
+        "min_job_usd": 0.02
+      },
+      "replaces": []
+    },
+    "grok-imagine-lite-t2v": {
+      "id": "grok-imagine-lite-t2v",
+      "name": "Grok Imagine Video 1.5 Lite · Text to video",
+      "provider": "xAI",
+      "version": "1.5",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/xai/grok-imagine-video/v1.5/lite/text-to-video",
+      "duration_s": {
+        "min": 1,
+        "max": 15,
+        "default": 6
+      },
+      "resolutions": [
+        "480p",
+        "720p",
+        "1080p"
+      ],
+      "aspect_ratios": [
+        "16:9",
+        "4:3",
+        "3:2",
+        "1:1",
+        "2:3",
+        "3:4",
+        "9:16"
+      ],
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "480p": 0.02,
+          "720p": 0.03,
+          "1080p": 0.14
+        },
+        "min_job_usd": 0.02
+      },
+      "replaces": []
+    },
+    "grok-tts": {
+      "id": "grok-tts",
+      "name": "Grok TTS v1 · Text to speech",
+      "provider": "xAI",
+      "version": "1",
+      "kind": "audio",
+      "fal_url": "https://fal.ai/models/xai/tts/v1",
+      "max_chars": 15000,
+      "voices": 28,
+      "required_inputs": [
+        "text"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "1000_characters",
+        "usd_per_unit": {
+          "default": 0.015
+        },
+        "min_job_usd": 1.5e-05
+      },
+      "replaces": [
+        "inworld-tts"
+      ]
+    },
+    "h3-max-3d2v": {
+      "id": "h3-max-3d2v",
+      "name": "MiniMax H3 Max · 3D to video",
+      "provider": "MiniMax",
+      "version": "3",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/minimax/h3-max/3d-to-video",
+      "duration_s": {
+        "min": 1,
+        "max": 15,
+        "default": 5
+      },
+      "resolutions": [
+        "480P",
+        "768P",
+        "1080P"
+      ],
+      "required_inputs": [
+        "video_url"
+      ],
+      "references": [
+        {
+          "field": "reference_image_urls",
+          "max_items": 8
+        }
+      ],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "480P": 0.05,
+          "768P": 0.08,
+          "1080P": 0.16
+        },
+        "min_job_usd": 0.55
+      },
+      "replaces": []
+    },
+    "h3-max-extend": {
+      "id": "h3-max-extend",
+      "name": "MiniMax H3 Max · Video extend",
+      "provider": "MiniMax",
+      "version": "3",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/minimax/h3-max/extend-video",
+      "duration_s": {
+        "min": 1,
+        "max": 15,
+        "default": 5
+      },
+      "resolutions": [
+        "480P",
+        "768P",
+        "1080P",
+        "2K"
+      ],
+      "aspect_ratios": [
+        "auto",
+        "21:9",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "required_inputs": [
+        "prompt",
+        "video_url"
+      ],
+      "references": [
+        {
+          "field": "reference_audio_urls",
+          "max_items": 3
+        }
+      ],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "480P": 0.05,
+          "768P": 0.08,
+          "1080P": 0.16,
+          "2K": 0.32
+        },
+        "min_job_usd": 0.05
+      },
+      "replaces": [
+        "flux-3-draft-extend",
+        "ltx-extend",
+        "ltx-q-extend"
+      ]
+    },
+    "h3-max-insert": {
+      "id": "h3-max-insert",
+      "name": "MiniMax H3 Max · Video insert",
+      "provider": "MiniMax",
+      "version": "3",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/minimax/h3-max/insert-video",
+      "duration_s": {
+        "min": 1,
+        "max": 15,
+        "default": 5
+      },
+      "resolutions": [
+        "480p",
+        "768p"
+      ],
+      "required_inputs": [
+        "resume_time",
+        "start_time",
+        "video_url"
+      ],
+      "references": [
+        {
+          "field": "reference_image_urls",
+          "max_items": 9
+        },
+        {
+          "field": "reference_video_urls",
+          "max_items": 3
+        }
+      ],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "480p": 0.05,
+          "768p": 0.06
+        },
+        "min_job_usd": 0.05
+      },
+      "replaces": []
+    },
+    "h3-max-recast": {
+      "id": "h3-max-recast",
+      "name": "MiniMax H3 Max · Video recast",
+      "provider": "MiniMax",
+      "version": "3",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/minimax/h3-max/recast",
+      "duration_s": {
+        "min": 1,
+        "max": 15,
+        "default": 5
+      },
+      "resolutions": [
+        "768P",
+        "1080P"
+      ],
+      "required_inputs": [
+        "reference_image_urls",
+        "video_url"
+      ],
+      "references": [
+        {
+          "field": "reference_image_urls",
+          "max_items": 4
+        }
+      ],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "768P": 0.3,
+          "1080P": 0.45
+        },
+        "min_job_usd": 0.3
+      },
+      "replaces": [
+        "bernini-r-edit",
+        "bernini-r-ref-edit"
+      ]
+    },
+    "happywan-edit": {
+      "id": "happywan-edit",
+      "name": "Happy Wan · Video edit",
+      "provider": "Alibaba",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/alibaba/happy-wan/edit-video",
+      "duration_s": {
+        "min": 4,
+        "max": 30,
+        "default": 10
+      },
+      "resolutions": [
+        "480p",
+        "720p",
+        "1080p"
+      ],
+      "required_inputs": [
+        "prompt",
+        "video_url"
+      ],
+      "references": [
+        {
+          "field": "reference_audio_urls",
+          "max_items": 10
+        },
+        {
+          "field": "reference_image_urls",
+          "max_items": 50
+        }
+      ],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "480p": 0.05,
+          "720p": 0.1,
+          "1080p": 0.2
+        },
+        "min_job_usd": 0.2
+      },
+      "replaces": []
+    },
+    "happywan-extend": {
+      "id": "happywan-extend",
+      "name": "Happy Wan · Video extend",
+      "provider": "Alibaba",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/alibaba/happy-wan/extend-video",
+      "duration_s": {
+        "min": 4,
+        "max": 30,
+        "default": 10
+      },
+      "resolutions": [
+        "480p",
+        "720p",
+        "1080p"
+      ],
+      "required_inputs": [
+        "prompt",
+        "video_url"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "480p": 0.05,
+          "720p": 0.1,
+          "1080p": 0.2
+        },
+        "min_job_usd": 0.2
+      },
+      "replaces": [
+        "flux-3-extend"
+      ]
+    },
+    "happywan-i2v": {
+      "id": "happywan-i2v",
+      "name": "Happy Wan · Image to video",
+      "provider": "Alibaba",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/alibaba/happy-wan/image-to-video",
+      "duration_s": {
+        "min": 2,
+        "max": 15,
+        "default": 5
+      },
+      "resolutions": [
+        "480p",
+        "720p",
+        "1080p"
+      ],
+      "aspect_ratios": [
+        "adaptive",
+        "21:9",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "required_inputs": [
+        "prompt",
+        "start_image_url"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "480p": 0.05,
+          "720p": 0.1,
+          "1080p": 0.2
+        },
+        "min_job_usd": 0.1
+      },
+      "replaces": []
+    },
+    "happywan-prime-i2v": {
+      "id": "happywan-prime-i2v",
+      "name": "Happy Wan Prime · Image to video",
+      "provider": "Alibaba",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/alibaba/happy-wan/prime/image-to-video",
+      "duration_s": {
+        "min": 2,
+        "max": 15,
+        "default": 5
+      },
+      "resolutions": [
+        "480p",
+        "720p",
+        "1080p",
+        "4k"
+      ],
+      "aspect_ratios": [
+        "adaptive",
+        "21:9",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "480p": 0.068,
+          "720p": 0.14,
+          "1080p": 0.28,
+          "4k": 0.51
+        },
+        "min_job_usd": 0.136
+      },
+      "replaces": [
+        "flux-3-transition"
+      ]
+    },
+    "happywan-prime-ref2v": {
+      "id": "happywan-prime-ref2v",
+      "name": "Happy Wan Prime · Reference to video",
+      "provider": "Alibaba",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/alibaba/happy-wan/prime/reference-to-video",
+      "duration_s": {
+        "min": 2,
+        "max": 15,
+        "default": 5
+      },
+      "resolutions": [
+        "480p",
+        "720p",
+        "1080p",
+        "4k"
+      ],
+      "aspect_ratios": [
+        "adaptive",
+        "21:9",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [
+        {
+          "field": "reference_audio_urls",
+          "max_items": 10
+        },
+        {
+          "field": "reference_image_urls",
+          "max_items": 50
+        }
+      ],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "480p": 0.068,
+          "720p": 0.14,
+          "1080p": 0.28,
+          "4k": 0.51
+        },
+        "min_job_usd": 0.136
+      },
+      "replaces": []
+    },
+    "happywan-prime-t2v": {
+      "id": "happywan-prime-t2v",
+      "name": "Happy Wan Prime · Text to video",
+      "provider": "Alibaba",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/alibaba/happy-wan/prime/text-to-video",
+      "duration_s": {
+        "min": 2,
+        "max": 15,
+        "default": 5
+      },
+      "resolutions": [
+        "480p",
+        "720p",
+        "1080p",
+        "4k"
+      ],
+      "aspect_ratios": [
+        "adaptive",
+        "21:9",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "480p": 0.068,
+          "720p": 0.14,
+          "1080p": 0.28,
+          "4k": 0.51
+        },
+        "min_job_usd": 0.136
+      },
+      "replaces": []
+    },
+    "happywan-ref2v": {
+      "id": "happywan-ref2v",
+      "name": "Happy Wan · Reference to video",
+      "provider": "Alibaba",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/alibaba/happy-wan/reference-to-video",
+      "duration_s": {
+        "min": 2,
+        "max": 15,
+        "default": 5
+      },
+      "resolutions": [
+        "480p",
+        "720p",
+        "1080p"
+      ],
+      "aspect_ratios": [
+        "adaptive",
+        "21:9",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [
+        {
+          "field": "reference_audio_urls",
+          "max_items": 10
+        },
+        {
+          "field": "reference_image_urls",
+          "max_items": 50
+        }
+      ],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "480p": 0.05,
+          "720p": 0.1,
+          "1080p": 0.2
+        },
+        "min_job_usd": 0.1
+      },
+      "replaces": []
+    },
+    "happywan-t2v": {
+      "id": "happywan-t2v",
+      "name": "Happy Wan · Text to video",
+      "provider": "Alibaba",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/alibaba/happy-wan/text-to-video",
+      "duration_s": {
+        "min": 2,
+        "max": 15,
+        "default": 5
+      },
+      "resolutions": [
+        "480p",
+        "720p",
+        "1080p"
+      ],
+      "aspect_ratios": [
+        "adaptive",
+        "21:9",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "480p": 0.05,
+          "720p": 0.1,
+          "1080p": 0.2
+        },
+        "min_job_usd": 0.1
+      },
+      "replaces": [
+        "bernini-r-t2v",
+        "wan-22-5b-t2v"
+      ]
+    },
+    "heygen-filler-removal": {
+      "id": "heygen-filler-removal",
+      "name": "HeyGen v3 Filler Word Removal · Video edit",
+      "provider": "HeyGen",
+      "version": "3",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/fal-ai/heygen/v3/filler-word-removal",
+      "duration_s": {
+        "min": 60,
+        "max": 300,
+        "default": 60
+      },
+      "required_inputs": [
+        "video_url"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.01
+        },
+        "min_job_usd": 0.6
+      },
+      "replaces": []
+    },
+    "heygen-translate-speed": {
+      "id": "heygen-translate-speed",
+      "name": "HeyGen v2 Translate (speed) · Video translation",
+      "provider": "HeyGen",
+      "version": "2",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/fal-ai/heygen/v2/translate/speed",
+      "duration_s": {
+        "min": 1,
+        "max": 60,
+        "default": 5
+      },
+      "required_inputs": [
+        "output_language",
+        "video_url"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.05
+        },
+        "min_job_usd": 0.05
+      },
+      "replaces": [
+        "heygen-translate-precision"
+      ]
+    },
+    "heygen-twin": {
+      "id": "heygen-twin",
+      "name": "HeyGen Avatar 5 Digital Twin · Talking avatar",
+      "provider": "HeyGen",
+      "version": "5",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/fal-ai/heygen/avatar5/digital-twin",
+      "duration_s": {
+        "min": 1,
+        "max": 60,
+        "default": 5
+      },
+      "resolutions": [
+        "720p",
+        "1080p",
+        "4k"
+      ],
+      "aspect_ratios": [
+        "16:9",
+        "9:16",
+        "4:5",
+        "5:4",
+        "1:1",
+        "auto"
+      ],
+      "required_inputs": [],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.1
+        },
+        "min_job_usd": 0.1
+      },
+      "replaces": []
+    },
+    "ideogram-v45": {
+      "id": "ideogram-v45",
+      "name": "Ideogram 4.5 · Text to image",
+      "provider": "Ideogram",
+      "version": "4.5",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/ideogram/v4.5",
+      "image_sizes": [
+        "square_hd",
+        "square",
+        "portrait_4_3",
+        "portrait_16_9",
+        "landscape_4_3",
+        "landscape_16_9"
+      ],
+      "max_images": 1,
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "image",
+        "usd_per_unit": {
+          "low": 0.03,
+          "medium": 0.06,
+          "high": 0.22
+        },
+        "min_job_usd": 0.03
+      },
+      "replaces": [
+        "ideogram-v4",
+        "sensenova-u1-infographic"
+      ]
+    },
+    "ideogram-v45-edit": {
+      "id": "ideogram-v45-edit",
+      "name": "Ideogram 4.5 · Image edit",
+      "provider": "Ideogram",
+      "version": "4.5",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/ideogram/v4.5/edit",
+      "image_sizes": [
+        "auto",
+        "square",
+        "square_hd",
+        "portrait_4_3",
+        "landscape_4_3",
+        "portrait_16_9",
+        "landscape_16_9"
+      ],
+      "max_images": 1,
+      "required_inputs": [
+        "image_url",
+        "prompt"
+      ],
+      "references": [
+        {
+          "field": "reference_image_urls",
+          "max_items": 4
+        }
+      ],
+      "cost": {
+        "unit": "image",
+        "usd_per_unit": {
+          "very_low": 0.008,
+          "low": 0.03,
+          "medium": 0.06,
+          "high": 0.22
+        },
+        "min_job_usd": 0.008
+      },
+      "replaces": []
+    },
+    "illusion-diffusion": {
+      "id": "illusion-diffusion",
+      "name": "Illusion Diffusion · Text to image",
+      "provider": "fal",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/fal-ai/illusion-diffusion",
+      "image_sizes": [
+        "square_hd",
+        "square",
+        "portrait_4_3",
+        "portrait_16_9",
+        "landscape_4_3",
+        "landscape_16_9"
+      ],
+      "required_inputs": [
+        "image_url",
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "image",
+        "usd_per_unit": {
+          "default": 0.0380952381
+        },
+        "min_job_usd": 0.038095
+      },
+      "replaces": []
+    },
+    "kling-45-i2v": {
+      "id": "kling-45-i2v",
+      "name": "Kling 4.5 Preview · Image to video",
+      "provider": "Kling",
+      "version": "4.5",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/kling/v4.5-preview/image-to-video",
+      "duration_s": {
+        "min": 3,
+        "max": 15,
+        "default": 10
+      },
+      "resolutions": [
+        "480p",
+        "1080p"
+      ],
+      "required_inputs": [
+        "start_image_url"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "480p": 0.049,
+          "1080p": 0.197
+        },
+        "min_job_usd": 0.147
+      },
+      "replaces": []
+    },
+    "kling-45-t2v": {
+      "id": "kling-45-t2v",
+      "name": "Kling 4.5 Preview · Text to video",
+      "provider": "Kling",
+      "version": "4.5",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/kling/v4.5-preview/text-to-video",
+      "duration_s": {
+        "min": 3,
+        "max": 15,
+        "default": 10
+      },
+      "resolutions": [
+        "480p",
+        "1080p"
+      ],
+      "aspect_ratios": [
+        "auto",
+        "16:9",
+        "9:16",
+        "1:1",
+        "4:3",
+        "3:4",
+        "21:9"
+      ],
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "480p": 0.049,
+          "1080p": 0.197
+        },
+        "min_job_usd": 0.147
+      },
+      "replaces": []
+    },
+    "kling-o3-i2v": {
+      "id": "kling-o3-i2v",
+      "name": "Kling O3 Standard · Image to video",
+      "provider": "Kling",
+      "version": "O3",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/fal-ai/kling-video/o3/standard/image-to-video",
+      "duration_s": {
+        "min": 3,
+        "max": 15,
+        "default": 5
+      },
+      "audio": true,
+      "required_inputs": [
+        "image_url"
+      ],
+      "references": [
+        {
+          "field": "multi_prompt",
+          "item_fields": [
+            "duration",
+            "prompt*"
+          ]
+        }
+      ],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.112
+        },
+        "min_job_usd": 0.336
+      },
+      "replaces": [
+        "flux-3-i2v",
+        "grok-imagine-video",
+        "seedance-mini-i2v"
+      ]
+    },
+    "kling-o3-ref2v": {
+      "id": "kling-o3-ref2v",
+      "name": "Kling O3 Standard · Reference to video",
+      "provider": "Kling",
+      "version": "O3",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/fal-ai/kling-video/o3/standard/reference-to-video",
+      "duration_s": {
+        "min": 3,
+        "max": 15,
+        "default": 5
+      },
+      "aspect_ratios": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "audio": true,
+      "required_inputs": [],
+      "references": [
+        {
+          "field": "elements",
+          "item_fields": [
+            "frontal_image_url",
+            "reference_image_urls",
+            "video_url",
+            "voice_id"
+          ]
+        },
+        {
+          "field": "image_urls"
+        },
+        {
+          "field": "multi_prompt",
+          "item_fields": [
+            "duration",
+            "prompt*"
+          ]
+        }
+      ],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.112
+        },
+        "min_job_usd": 0.336
+      },
+      "replaces": [
+        "grok-imagine-video-ref2v",
+        "seedance-mini-ref2v"
+      ]
+    },
+    "kling-o3-t2v": {
+      "id": "kling-o3-t2v",
+      "name": "Kling O3 Standard · Text to video",
+      "provider": "Kling",
+      "version": "O3",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/fal-ai/kling-video/o3/standard/text-to-video",
+      "duration_s": {
+        "min": 3,
+        "max": 15,
+        "default": 5
+      },
+      "aspect_ratios": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "audio": true,
+      "required_inputs": [],
+      "references": [
+        {
+          "field": "multi_prompt",
+          "item_fields": [
+            "duration",
+            "prompt*"
+          ]
+        }
+      ],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.112
+        },
+        "min_job_usd": 0.336
+      },
+      "replaces": [
+        "flux-3-t2v",
+        "grok-imagine-video-t2v",
+        "ray-32-t2v",
+        "seedance-mini-t2v"
+      ]
+    },
+    "kling-v3-turbo-i2v": {
+      "id": "kling-v3-turbo-i2v",
+      "name": "Kling 3 Turbo Standard · Image to video",
+      "provider": "Kling",
+      "version": "3",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/fal-ai/kling-video/v3/turbo/standard/image-to-video",
+      "duration_s": {
+        "min": 3,
+        "max": 15,
+        "default": 5
+      },
+      "required_inputs": [
+        "image_url"
+      ],
+      "references": [
+        {
+          "field": "multi_prompt",
+          "item_fields": [
+            "duration",
+            "prompt*"
+          ]
+        }
+      ],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.112
+        },
+        "min_job_usd": 0.336
+      },
+      "replaces": []
+    },
+    "kling-v3-turbo-pro-i2v": {
+      "id": "kling-v3-turbo-pro-i2v",
+      "name": "Kling 3 Turbo Pro · Image to video",
+      "provider": "Kling",
+      "version": "3",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/fal-ai/kling-video/v3/turbo/pro/image-to-video",
+      "duration_s": {
+        "min": 3,
+        "max": 15,
+        "default": 5
+      },
+      "required_inputs": [
+        "image_url"
+      ],
+      "references": [
+        {
+          "field": "multi_prompt",
+          "item_fields": [
+            "duration",
+            "prompt*"
+          ]
+        }
+      ],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.14
+        },
+        "min_job_usd": 0.42
+      },
+      "replaces": []
+    },
+    "kling-v3-turbo-pro-t2v": {
+      "id": "kling-v3-turbo-pro-t2v",
+      "name": "Kling 3 Turbo Pro · Text to video",
+      "provider": "Kling",
+      "version": "3",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/fal-ai/kling-video/v3/turbo/pro/text-to-video",
+      "duration_s": {
+        "min": 3,
+        "max": 15,
+        "default": 5
+      },
+      "aspect_ratios": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "required_inputs": [],
+      "references": [
+        {
+          "field": "multi_prompt",
+          "item_fields": [
+            "duration",
+            "prompt*"
+          ]
+        }
+      ],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.14
+        },
+        "min_job_usd": 0.42
+      },
+      "replaces": []
+    },
+    "kling-v3-turbo-t2v": {
+      "id": "kling-v3-turbo-t2v",
+      "name": "Kling 3 Turbo Standard · Text to video",
+      "provider": "Kling",
+      "version": "3",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/fal-ai/kling-video/v3/turbo/standard/text-to-video",
+      "duration_s": {
+        "min": 3,
+        "max": 15,
+        "default": 5
+      },
+      "aspect_ratios": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "required_inputs": [],
+      "references": [
+        {
+          "field": "multi_prompt",
+          "item_fields": [
+            "duration",
+            "prompt*"
+          ]
+        }
+      ],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.112
+        },
+        "min_job_usd": 0.336
+      },
+      "replaces": []
+    },
+    "kontext-edit": {
+      "id": "kontext-edit",
+      "name": "FLUX.1 Kontext Pro · Image edit",
+      "provider": "Black Forest Labs",
+      "version": "1",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/fal-ai/flux-pro/kontext",
+      "aspect_ratios": [
+        "21:9",
+        "16:9",
+        "4:3",
+        "3:2",
+        "1:1",
+        "2:3",
+        "3:4",
+        "9:16",
+        "9:21"
+      ],
+      "max_images": 1,
+      "required_inputs": [
+        "image_url",
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "image",
+        "usd_per_unit": {
+          "default": 0.04
+        },
+        "min_job_usd": 0.04
+      },
+      "replaces": []
+    },
+    "krea-2": {
+      "id": "krea-2",
+      "name": "Krea 2 Medium · Text to image",
+      "provider": "Krea",
+      "version": "2",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/krea/v2/medium/text-to-image",
+      "aspect_ratios": [
+        "1:1",
+        "4:3",
+        "3:2",
+        "16:9",
+        "2.35:1",
+        "4:5",
+        "2:3",
+        "9:16"
+      ],
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [
+        {
+          "field": "image_style_references",
+          "item_fields": [
+            "image_url*",
+            "strength"
+          ],
+          "max_items": 10
+        },
+        {
+          "field": "moodboards",
+          "item_fields": [
+            "id*",
+            "strength"
+          ],
+          "max_items": 1
+        },
+        {
+          "field": "styles",
+          "item_fields": [
+            "id*",
+            "strength"
+          ],
+          "max_items": 10
+        }
+      ],
+      "cost": {
+        "unit": "image",
+        "usd_per_unit": {
+          "default": 0.03
+        },
+        "min_job_usd": 0.03
+      },
+      "replaces": []
+    },
+    "krea-2-large": {
+      "id": "krea-2-large",
+      "name": "Krea 2 Large · Text to image",
+      "provider": "Krea",
+      "version": "2",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/krea/v2/large/text-to-image",
+      "aspect_ratios": [
+        "1:1",
+        "4:3",
+        "3:2",
+        "16:9",
+        "2.35:1",
+        "4:5",
+        "2:3",
+        "9:16"
+      ],
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [
+        {
+          "field": "image_style_references",
+          "item_fields": [
+            "image_url*",
+            "strength"
+          ],
+          "max_items": 10
+        },
+        {
+          "field": "moodboards",
+          "item_fields": [
+            "id*",
+            "strength"
+          ],
+          "max_items": 1
+        },
+        {
+          "field": "styles",
+          "item_fields": [
+            "id*",
+            "strength"
+          ],
+          "max_items": 10
+        }
+      ],
+      "cost": {
+        "unit": "image",
+        "usd_per_unit": {
+          "default": 0.06
+        },
+        "min_job_usd": 0.06
+      },
+      "replaces": []
+    },
+    "krea-2-lora": {
+      "id": "krea-2-lora",
+      "name": "Krea 2 Turbo · Text to image with LoRA",
+      "provider": "Krea",
+      "version": "2",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/fal-ai/krea-2/turbo/lora",
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [
+        {
+          "field": "loras",
+          "item_fields": [
+            "path*",
+            "scale"
+          ],
+          "max_items": 3
+        }
+      ],
+      "cost": {
+        "unit": "megapixel",
+        "usd_per_unit": {
+          "default": 0.008
+        },
+        "min_job_usd": 0.002
+      },
+      "replaces": []
+    },
+    "krea-2-lora-training": {
+      "id": "krea-2-lora-training",
+      "name": "Krea 2 Trainer · LoRA training",
+      "provider": "Krea",
+      "version": "2",
+      "kind": "file",
+      "fal_url": "https://fal.ai/models/fal-ai/krea-2-trainer",
+      "resolutions": [
+        768,
+        1024
+      ],
+      "required_inputs": [
+        "images_data_url"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "call",
+        "usd_per_unit": {
+          "default": 3.0
+        },
+        "min_job_usd": 3
+      },
+      "replaces": [
+        "flux-2-lora-training",
+        "flux-lora-training",
+        "flux-portrait-lora-training",
+        "qwen-2512-lora-training",
+        "wan-22-i2v-lora-training",
+        "wan-22-t2v-lora-training"
+      ]
+    },
+    "krea-2-os": {
+      "id": "krea-2-os",
+      "name": "Krea 2 Turbo · Text to image",
+      "provider": "Krea",
+      "version": "2",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/fal-ai/krea-2/turbo",
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "megapixel",
+        "usd_per_unit": {
+          "default": 0.008
+        },
+        "min_job_usd": 0.002
+      },
+      "replaces": [
+        "krea-2-turbo"
+      ]
+    },
+    "lipsync": {
+      "id": "lipsync",
+      "name": "Sync Lipsync v3 · Lip sync",
+      "provider": "Sync Labs",
+      "version": "3",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/fal-ai/sync-lipsync/v3",
+      "duration_s": {
+        "min": 1,
+        "max": 60,
+        "default": 5
+      },
+      "required_inputs": [
+        "audio_url",
+        "video_url"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.1333333333
+        },
+        "min_job_usd": 0.133333
+      },
+      "replaces": []
+    },
+    "ltx-q-a2v": {
+      "id": "ltx-q-a2v",
+      "name": "LTX 2.3 Quality · Audio to video",
+      "provider": "Lightricks",
+      "version": "2.3",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/fal-ai/ltx-2.3-quality/audio-to-video",
+      "duration_s": {
+        "min": 1,
+        "max": 15.041666666666666,
+        "default": 5
+      },
+      "resolutions": [
+        "auto",
+        "square_hd",
+        "square",
+        "portrait_4_3",
+        "portrait_16_9",
+        "landscape_4_3",
+        "landscape_16_9"
+      ],
+      "audio": true,
+      "required_inputs": [
+        "audio_url",
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.0533047619
+        },
+        "min_job_usd": 0.053305
+      },
+      "replaces": [
+        "ltx-25-a2v-fast",
+        "ltx-25-a2v-pro",
+        "ltx-q-a2v-lora"
+      ]
+    },
+    "ltx-q-hdr": {
+      "id": "ltx-q-hdr",
+      "name": "LTX 2.3 Quality · HDR",
+      "provider": "Lightricks",
+      "version": "2.3",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/fal-ai/ltx-2.3-quality/hdr",
+      "duration_s": {
+        "min": 1,
+        "max": 15.041666666666666,
+        "default": 5
+      },
+      "resolutions": [
+        "auto",
+        "square_hd",
+        "square",
+        "portrait_4_3",
+        "portrait_16_9",
+        "landscape_4_3",
+        "landscape_16_9"
+      ],
+      "audio": true,
+      "required_inputs": [
+        "prompt",
+        "video_url"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.0598857143
+        },
+        "min_job_usd": 0.059886
+      },
+      "replaces": [
+        "ltx-q-hdr-lora"
+      ]
+    },
+    "ltx-q-i2v": {
+      "id": "ltx-q-i2v",
+      "name": "LTX 2.3 Quality · Image to video",
+      "provider": "Lightricks",
+      "version": "2.3",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/fal-ai/ltx-2.3-quality/image-to-video",
+      "duration_s": {
+        "min": 1,
+        "max": 15.041666666666666,
+        "default": 5
+      },
+      "resolutions": [
+        "auto",
+        "square_hd",
+        "square",
+        "portrait_4_3",
+        "portrait_16_9",
+        "landscape_4_3",
+        "landscape_16_9"
+      ],
+      "audio": true,
+      "required_inputs": [
+        "image_url",
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.0533047619
+        },
+        "min_job_usd": 0.053305
+      },
+      "replaces": [
+        "ltx-25-i2v-fast",
+        "ltx-25-i2v-pro",
+        "ltx-i2v",
+        "ltx-q-i2v-lora"
+      ]
+    },
+    "ltx-q-ref2v": {
+      "id": "ltx-q-ref2v",
+      "name": "LTX 2.3 Quality · Reference video to video",
+      "provider": "Lightricks",
+      "version": "2.3",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/fal-ai/ltx-2.3-quality/reference-video-to-video",
+      "duration_s": {
+        "min": 1,
+        "max": 15.041666666666666,
+        "default": 5
+      },
+      "resolutions": [
+        "auto",
+        "square_hd",
+        "square",
+        "portrait_4_3",
+        "portrait_16_9",
+        "landscape_4_3",
+        "landscape_16_9"
+      ],
+      "audio": true,
+      "required_inputs": [
+        "prompt",
+        "video_url"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.0533047619
+        },
+        "min_job_usd": 0.053305
+      },
+      "replaces": [
+        "ltx-q-ref2v-lora"
+      ]
+    },
+    "ltx-q-t2v": {
+      "id": "ltx-q-t2v",
+      "name": "LTX 2.3 Quality · Text to video",
+      "provider": "Lightricks",
+      "version": "2.3",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/fal-ai/ltx-2.3-quality/text-to-video",
+      "duration_s": {
+        "min": 1,
+        "max": 15.041666666666666,
+        "default": 5
+      },
+      "resolutions": [
+        "square_hd",
+        "square",
+        "portrait_4_3",
+        "portrait_16_9",
+        "landscape_4_3",
+        "landscape_16_9"
+      ],
+      "audio": true,
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.0533047619
+        },
+        "min_job_usd": 0.053305
+      },
+      "replaces": [
+        "ltx-25-t2v-fast",
+        "ltx-25-t2v-pro",
+        "ltx-q-t2v-lora",
+        "ltx-t2v"
+      ]
+    },
+    "marlin-video": {
+      "id": "marlin-video",
+      "name": "Marlin · Video to text",
+      "provider": "fal",
+      "kind": "text",
+      "fal_url": "https://fal.ai/models/fal-ai/marlin",
+      "max_chars": 2000,
+      "required_inputs": [
+        "prompt",
+        "video_url"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "1000_tokens",
+        "usd_per_unit": {
+          "default": 0.015
+        },
+        "min_job_usd": 3e-05
+      },
+      "replaces": []
+    },
+    "meshy-v7-i3d": {
+      "id": "meshy-v7-i3d",
+      "name": "Meshy 7 · Image to 3D",
+      "provider": "Meshy",
+      "version": "7",
+      "kind": "3d",
+      "fal_url": "https://fal.ai/models/meshy/v7/image-to-3d",
+      "required_inputs": [
+        "image_url"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "mesh",
+        "usd_per_unit": {
+          "default": 0.8
+        },
+        "min_job_usd": 0.8
+      },
+      "replaces": []
+    },
+    "meshy-v7-mv3d": {
+      "id": "meshy-v7-mv3d",
+      "name": "Meshy 7 · Multi-image to 3D",
+      "provider": "Meshy",
+      "version": "7",
+      "kind": "3d",
+      "fal_url": "https://fal.ai/models/meshy/v7/multi-image-to-3d",
+      "required_inputs": [
+        "image_urls"
+      ],
+      "references": [
+        {
+          "field": "image_urls"
+        },
+        {
+          "field": "texture_image_urls",
+          "max_items": 4
+        }
+      ],
+      "cost": {
+        "unit": "mesh",
+        "usd_per_unit": {
+          "default": 0.8
+        },
+        "min_job_usd": 0.8
+      },
+      "replaces": [
+        "tripo-mv3d"
+      ]
+    },
+    "minimax-h3-i2v": {
+      "id": "minimax-h3-i2v",
+      "name": "MiniMax H3 · Image to video",
+      "provider": "MiniMax",
+      "version": "3",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/minimax/h3/image-to-video",
+      "duration_s": {
+        "min": 1,
+        "max": 15,
+        "default": 5
+      },
+      "resolutions": [
+        "768P",
+        "2K"
+      ],
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "768P": 0.06,
+          "2K": 0.13
+        },
+        "min_job_usd": 0.06
+      },
+      "replaces": [
+        "flux-3-draft-i2v"
+      ]
+    },
+    "minimax-h3-ref2v": {
+      "id": "minimax-h3-ref2v",
+      "name": "MiniMax H3 · Reference to video",
+      "provider": "MiniMax",
+      "version": "3",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/minimax/h3/reference-to-video",
+      "duration_s": {
+        "min": 1,
+        "max": 15,
+        "default": 5
+      },
+      "resolutions": [
+        "768P",
+        "2K"
+      ],
+      "aspect_ratios": [
+        "adaptive",
+        "21:9",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [
+        {
+          "field": "reference_audio_urls",
+          "max_items": 3
+        },
+        {
+          "field": "reference_image_urls",
+          "max_items": 9
+        },
+        {
+          "field": "reference_video_urls",
+          "max_items": 3
+        }
+      ],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "768P": 0.06,
+          "2K": 0.13
+        },
+        "min_job_usd": 0.06
+      },
+      "replaces": []
+    },
+    "minimax-h3-t2v": {
+      "id": "minimax-h3-t2v",
+      "name": "MiniMax H3 · Text to video",
+      "provider": "MiniMax",
+      "version": "3",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/minimax/h3/text-to-video",
+      "duration_s": {
+        "min": 1,
+        "max": 15,
+        "default": 5
+      },
+      "resolutions": [
+        "768P",
+        "2K"
+      ],
+      "aspect_ratios": [
+        "21:9",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "768P": 0.06,
+          "2K": 0.13
+        },
+        "min_job_usd": 0.06
+      },
+      "replaces": [
+        "flux-3-draft-t2v"
+      ]
+    },
+    "minimax-music-3": {
+      "id": "minimax-music-3",
+      "name": "MiniMax Music 3 · Music",
+      "provider": "MiniMax",
+      "version": "3",
+      "kind": "audio",
+      "fal_url": "https://fal.ai/models/minimax/music-3",
+      "duration_s": {
+        "default": 60
+      },
+      "required_inputs": [
+        "lyrics",
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "audio_seconds",
+        "usd_per_unit": {
+          "default": 0.002
+        },
+        "min_job_usd": 0.12
+      },
+      "replaces": []
+    },
+    "muse-image-2": {
+      "id": "muse-image-2",
+      "name": "Muse Image 2 · Text to image",
+      "provider": "Meta",
+      "version": "2",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/meta/muse-image-2",
+      "image_sizes": [
+        "square_hd",
+        "square",
+        "portrait_4_3",
+        "portrait_16_9",
+        "landscape_4_3",
+        "landscape_16_9"
+      ],
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "image",
+        "usd_per_unit": {
+          "default": 0.01
+        },
+        "min_job_usd": 0.01
+      },
+      "replaces": []
+    },
+    "muse-image-2-edit": {
+      "id": "muse-image-2-edit",
+      "name": "Muse Image 2 · Image edit",
+      "provider": "Meta",
+      "version": "2",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/meta/muse-image-2/edit",
+      "image_sizes": [
+        "square_hd",
+        "square",
+        "portrait_4_3",
+        "portrait_16_9",
+        "landscape_4_3",
+        "landscape_16_9"
+      ],
+      "required_inputs": [
+        "image_urls",
+        "prompt"
+      ],
+      "references": [
+        {
+          "field": "image_urls",
+          "max_items": 10
+        }
+      ],
+      "cost": {
+        "unit": "image",
+        "usd_per_unit": {
+          "default": 0.01
+        },
+        "min_job_usd": 0.01
+      },
+      "replaces": []
+    },
+    "muse-video-2-extend": {
+      "id": "muse-video-2-extend",
+      "name": "Muse Video 2 · Video extend",
+      "provider": "Meta",
+      "version": "2",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/meta/muse-video-2/continue-video",
+      "duration_s": {
+        "min": 8,
+        "max": 30,
+        "default": 10
+      },
+      "resolutions": [
+        "720p"
+      ],
+      "aspect_ratios": [
+        "16:9",
+        "9:16",
+        "1:1",
+        "4:3",
+        "3:4",
+        "21:9"
+      ],
+      "required_inputs": [
+        "prompt",
+        "video_url"
+      ],
+      "references": [
+        {
+          "field": "reference_audio_urls",
+          "max_items": 5
+        },
+        {
+          "field": "reference_image_urls",
+          "max_items": 20
+        }
+      ],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.08
+        },
+        "min_job_usd": 0.64
+      },
+      "replaces": []
+    },
+    "muse-video-2-i2v": {
+      "id": "muse-video-2-i2v",
+      "name": "Muse Video 2 · Image to video",
+      "provider": "Meta",
+      "version": "2",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/meta/muse-video-2/image-to-video",
+      "duration_s": {
+        "min": 4,
+        "max": 15,
+        "default": 5
+      },
+      "resolutions": [
+        "720p"
+      ],
+      "aspect_ratios": [
+        "16:9",
+        "9:16",
+        "1:1",
+        "4:3",
+        "3:4",
+        "21:9"
+      ],
+      "required_inputs": [
+        "image_url",
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.08
+        },
+        "min_job_usd": 0.32
+      },
+      "replaces": []
+    },
+    "muse-video-2-ref2v": {
+      "id": "muse-video-2-ref2v",
+      "name": "Muse Video 2 · Reference to video",
+      "provider": "Meta",
+      "version": "2",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/meta/muse-video-2/reference-to-video",
+      "duration_s": {
+        "min": 4,
+        "max": 15,
+        "default": 5
+      },
+      "resolutions": [
+        "720p"
+      ],
+      "aspect_ratios": [
+        "16:9",
+        "9:16",
+        "1:1",
+        "4:3",
+        "3:4",
+        "21:9"
+      ],
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [
+        {
+          "field": "reference_audio_urls",
+          "max_items": 5
+        },
+        {
+          "field": "reference_image_urls",
+          "max_items": 20
+        }
+      ],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.08
+        },
+        "min_job_usd": 0.32
+      },
+      "replaces": []
+    },
+    "muse-video-2-t2v": {
+      "id": "muse-video-2-t2v",
+      "name": "Muse Video 2 · Text to video",
+      "provider": "Meta",
+      "version": "2",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/meta/muse-video-2/text-to-video",
+      "duration_s": {
+        "min": 4,
+        "max": 15,
+        "default": 5
+      },
+      "resolutions": [
+        "720p"
+      ],
+      "aspect_ratios": [
+        "16:9",
+        "9:16",
+        "1:1",
+        "4:3",
+        "3:4",
+        "21:9"
+      ],
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.08
+        },
+        "min_job_usd": 0.32
+      },
+      "replaces": []
+    },
+    "muse-video-2-v2v": {
+      "id": "muse-video-2-v2v",
+      "name": "Muse Video 2 · Video to video",
+      "provider": "Meta",
+      "version": "2",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/meta/muse-video-2/video-to-video",
+      "duration_s": {
+        "min": 8,
+        "max": 30,
+        "default": 10
+      },
+      "resolutions": [
+        "720p"
+      ],
+      "aspect_ratios": [
+        "16:9",
+        "9:16",
+        "1:1",
+        "4:3",
+        "3:4",
+        "21:9"
+      ],
+      "required_inputs": [
+        "prompt",
+        "video_urls"
+      ],
+      "references": [
+        {
+          "field": "reference_audio_urls",
+          "max_items": 5
+        },
+        {
+          "field": "reference_image_urls",
+          "max_items": 20
+        },
+        {
+          "field": "video_urls",
+          "max_items": 1
+        }
+      ],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.08
+        },
+        "min_job_usd": 0.64
+      },
+      "replaces": []
+    },
+    "music": {
+      "id": "music",
+      "name": "MiniMax Music 2 · Music",
+      "provider": "MiniMax",
+      "version": "2",
+      "kind": "audio",
+      "fal_url": "https://fal.ai/models/fal-ai/minimax-music/v2",
+      "max_chars": 2000,
+      "required_inputs": [
+        "lyrics_prompt",
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "track",
+        "usd_per_unit": {
+          "default": 0.03
+        },
+        "min_job_usd": 0.03
+      },
+      "replaces": []
+    },
+    "nano-banana-3": {
+      "id": "nano-banana-3",
+      "name": "Nano Banana 3 · Text to image",
+      "provider": "Google",
+      "version": "3",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/google/nano-banana-3",
+      "resolutions": [
+        "1K"
+      ],
+      "aspect_ratios": [
+        "auto",
+        "21:9",
+        "16:9",
+        "3:2",
+        "4:3",
+        "5:4",
+        "1:1",
+        "4:5",
+        "3:4",
+        "2:3",
+        "9:16",
+        "4:1",
+        "1:4",
+        "8:1",
+        "1:8"
+      ],
+      "max_images": 1,
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "image",
+        "usd_per_unit": {
+          "1K": 0.0416
+        },
+        "min_job_usd": 0.0416
+      },
+      "replaces": [
+        "gemini-image",
+        "nano-banana"
+      ]
+    },
+    "nano-banana-3-edit": {
+      "id": "nano-banana-3-edit",
+      "name": "Nano Banana 3 · Image edit",
+      "provider": "Google",
+      "version": "3",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/google/nano-banana-3/edit",
+      "resolutions": [
+        "1K"
+      ],
+      "aspect_ratios": [
+        "auto",
+        "21:9",
+        "16:9",
+        "3:2",
+        "4:3",
+        "5:4",
+        "1:1",
+        "4:5",
+        "3:4",
+        "2:3",
+        "9:16",
+        "4:1",
+        "1:4",
+        "8:1",
+        "1:8"
+      ],
+      "max_images": 1,
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [
+        {
+          "field": "image_urls",
+          "max_items": 4
+        }
+      ],
+      "cost": {
+        "unit": "image",
+        "usd_per_unit": {
+          "1K": 0.0416
+        },
+        "min_job_usd": 0.0416
+      },
+      "replaces": []
+    },
+    "nemotron-omni": {
+      "id": "nemotron-omni",
+      "name": "Nemotron 3 Nano Omni · Text",
+      "provider": "NVIDIA",
+      "version": "3",
+      "kind": "text",
+      "fal_url": "https://fal.ai/models/nvidia/nemotron-3-nano-omni",
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "1000_tokens",
+        "usd_per_unit": {
+          "default": 0.01
+        },
+        "min_job_usd": 2e-05
+      },
+      "replaces": []
+    },
+    "nemotron-omni-audio": {
+      "id": "nemotron-omni-audio",
+      "name": "Nemotron 3 Nano Omni · Audio to text",
+      "provider": "NVIDIA",
+      "version": "3",
+      "kind": "text",
+      "fal_url": "https://fal.ai/models/nvidia/nemotron-3-nano-omni/audio",
+      "required_inputs": [
+        "audio_url",
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "1000_tokens",
+        "usd_per_unit": {
+          "default": 0.01
+        },
+        "min_job_usd": 2e-05
+      },
+      "replaces": [
+        "nemotron-asr",
+        "wizper"
+      ]
+    },
+    "nemotron-omni-video": {
+      "id": "nemotron-omni-video",
+      "name": "Nemotron 3 Nano Omni · Video to text",
+      "provider": "NVIDIA",
+      "version": "3",
+      "kind": "text",
+      "fal_url": "https://fal.ai/models/nvidia/nemotron-3-nano-omni/video",
+      "required_inputs": [
+        "prompt",
+        "video_url"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "1000_tokens",
+        "usd_per_unit": {
+          "default": 0.006
+        },
+        "min_job_usd": 1.2e-05
+      },
+      "replaces": []
+    },
+    "nemotron-omni-vision": {
+      "id": "nemotron-omni-vision",
+      "name": "Nemotron 3 Nano Omni · Image to text",
+      "provider": "NVIDIA",
+      "version": "3",
+      "kind": "text",
+      "fal_url": "https://fal.ai/models/nvidia/nemotron-3-nano-omni/vision",
+      "required_inputs": [
+        "image_url",
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "1000_tokens",
+        "usd_per_unit": {
+          "default": 0.006
+        },
+        "min_job_usd": 1.2e-05
+      },
+      "replaces": []
+    },
+    "pixelcut-loop": {
+      "id": "pixelcut-loop",
+      "name": "Pixelcut Looping Video · Image to looping video",
+      "provider": "Pixelcut",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/pixelcut/looping-video",
+      "duration_s": {
+        "min": 1,
+        "max": 15,
+        "default": 5
+      },
+      "resolutions": [
+        "480p",
+        "768p",
+        "1080p"
+      ],
+      "audio": true,
+      "required_inputs": [
+        "image_url"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "480p": 0.08,
+          "768p": 0.16,
+          "1080p": 0.32
+        },
+        "min_job_usd": 0.08
+      },
+      "replaces": []
+    },
+    "pixelcut-product-photo": {
+      "id": "pixelcut-product-photo",
+      "name": "Pixelcut Product Photo · Image edit",
+      "provider": "Pixelcut",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/pixelcut/product-photo",
+      "image_sizes": [
+        "square_hd",
+        "square",
+        "portrait_4_3",
+        "portrait_16_9",
+        "landscape_4_3",
+        "landscape_16_9"
+      ],
+      "required_inputs": [
+        "image_url"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "image",
+        "usd_per_unit": {
+          "default": 0.024
+        },
+        "min_job_usd": 0.024
+      },
+      "replaces": []
+    },
+    "pixverse-i2v": {
+      "id": "pixverse-i2v",
+      "name": "PixVerse C1 · Image to video",
+      "provider": "PixVerse",
+      "version": "C1",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/fal-ai/pixverse/c1/image-to-video",
+      "duration_s": {
+        "min": 1,
+        "max": 15,
+        "default": 5
+      },
+      "resolutions": [
+        "360p",
+        "540p",
+        "720p",
+        "1080p"
+      ],
+      "audio": true,
+      "required_inputs": [
+        "image_url",
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "360p": 0.03,
+          "540p": 0.04,
+          "720p": 0.05,
+          "1080p": 0.095
+        },
+        "min_job_usd": 0.03
+      },
+      "replaces": []
+    },
+    "pixverse-transition": {
+      "id": "pixverse-transition",
+      "name": "PixVerse C1 · First and last frame to video",
+      "provider": "PixVerse",
+      "version": "C1",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/fal-ai/pixverse/c1/transition",
+      "duration_s": {
+        "min": 1,
+        "max": 15,
+        "default": 5
+      },
+      "resolutions": [
+        "360p",
+        "540p",
+        "720p",
+        "1080p"
+      ],
+      "aspect_ratios": [
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16",
+        "2:3",
+        "3:2",
+        "21:9"
+      ],
+      "audio": true,
+      "required_inputs": [
+        "end_image_url",
+        "first_image_url",
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "360p": 0.03,
+          "540p": 0.04,
+          "720p": 0.05,
+          "1080p": 0.095
+        },
+        "min_job_usd": 0.03
+      },
+      "replaces": []
+    },
+    "pixverse-v7-i2v": {
+      "id": "pixverse-v7-i2v",
+      "name": "PixVerse V7 · Image to video",
+      "provider": "PixVerse",
+      "version": "7",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/pixverse/v7/image-to-video",
+      "duration_s": {
+        "min": 3,
+        "max": 15,
+        "default": 5
+      },
+      "resolutions": [
+        "480p",
+        "720p",
+        "1080p",
+        "2k"
+      ],
+      "audio": true,
+      "required_inputs": [
+        "image_url"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "480p": 0.03552,
+          "720p": 0.07104,
+          "1080p": 0.14208,
+          "2k": 0.2664
+        },
+        "min_job_usd": 0.10656
+      },
+      "replaces": [
+        "cosmos-3-i2v"
+      ]
+    },
+    "pixverse-v7-ref2v": {
+      "id": "pixverse-v7-ref2v",
+      "name": "PixVerse V7 · Reference to video",
+      "provider": "PixVerse",
+      "version": "7",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/pixverse/v7/reference-to-video",
+      "duration_s": {
+        "min": 3,
+        "max": 15,
+        "default": 5
+      },
+      "resolutions": [
+        "480p",
+        "720p",
+        "1080p",
+        "2k"
+      ],
+      "aspect_ratios": [
+        "auto",
+        "16:9",
+        "4:3",
+        "3:2",
+        "21:9",
+        "1:1",
+        "9:16",
+        "3:4",
+        "2:3"
+      ],
+      "audio": true,
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [
+        {
+          "field": "audio_references",
+          "item_fields": [
+            "audio_url*",
+            "ref_name"
+          ],
+          "max_items": 5
+        },
+        {
+          "field": "image_references",
+          "item_fields": [
+            "image_url*",
+            "ref_name"
+          ],
+          "max_items": 30
+        }
+      ],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "480p": 0.03552,
+          "720p": 0.07104,
+          "1080p": 0.14208,
+          "2k": 0.2664
+        },
+        "min_job_usd": 0.10656
+      },
+      "replaces": [
+        "ltx-q-ingredient",
+        "pixverse-ref2v"
+      ]
+    },
+    "pixverse-v7-t2v": {
+      "id": "pixverse-v7-t2v",
+      "name": "PixVerse V7 · Text to video",
+      "provider": "PixVerse",
+      "version": "7",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/pixverse/v7/text-to-video",
+      "duration_s": {
+        "min": 3,
+        "max": 15,
+        "default": 5
+      },
+      "resolutions": [
+        "480p",
+        "720p",
+        "1080p",
+        "2k"
+      ],
+      "aspect_ratios": [
+        "16:9",
+        "4:3",
+        "3:2",
+        "21:9",
+        "1:1",
+        "9:16",
+        "3:4",
+        "2:3"
+      ],
+      "audio": true,
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "480p": 0.03552,
+          "720p": 0.07104,
+          "1080p": 0.14208,
+          "2k": 0.2664
+        },
+        "min_job_usd": 0.10656
+      },
+      "replaces": [
+        "pixverse-t2v"
+      ]
+    },
+    "qwen-2512-lora": {
+      "id": "qwen-2512-lora",
+      "name": "Qwen Image 2512 · Text to image with LoRA",
+      "provider": "Alibaba",
+      "version": "2512",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/fal-ai/qwen-image-2512/lora",
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [
+        {
+          "field": "loras",
+          "item_fields": [
+            "path*",
+            "scale"
+          ],
+          "max_items": 3
+        }
+      ],
+      "cost": {
+        "unit": "megapixel",
+        "usd_per_unit": {
+          "default": 0.035
+        },
+        "min_job_usd": 0.00875
+      },
+      "replaces": []
+    },
+    "qwen-image-3-edit": {
+      "id": "qwen-image-3-edit",
+      "name": "Qwen Image 3 · Image edit",
+      "provider": "Alibaba",
+      "version": "3",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/alibaba/qwen-image-3/edit",
+      "max_images": 1,
+      "required_inputs": [
+        "image_urls",
+        "prompt"
+      ],
+      "references": [
+        {
+          "field": "image_urls"
+        }
+      ],
+      "cost": {
+        "unit": "image",
+        "usd_per_unit": {
+          "default": 0.04
+        },
+        "min_job_usd": 0.04
+      },
+      "replaces": []
+    },
+    "qwen-image-3-t2i": {
+      "id": "qwen-image-3-t2i",
+      "name": "Qwen Image 3 · Text to image",
+      "provider": "Alibaba",
+      "version": "3",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/alibaba/qwen-image-3/text-to-image",
+      "max_images": 1,
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "image",
+        "usd_per_unit": {
+          "default": 0.04
+        },
+        "min_job_usd": 0.04
+      },
+      "replaces": []
+    },
+    "ray-32-i2v": {
+      "id": "ray-32-i2v",
+      "name": "Ray 3.2 · Image to video",
+      "provider": "Luma",
+      "version": "3.2",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/luma/agent/ray/v3.2/image-to-video",
+      "duration_s": {
+        "min": 5,
+        "max": 5,
+        "default": 5
+      },
+      "resolutions": [
+        "540p",
+        "720p",
+        "1080p"
+      ],
+      "aspect_ratios": [
+        "3:4",
+        "4:3",
+        "1:1",
+        "9:16",
+        "16:9",
+        "21:9"
+      ],
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "540p": 0.03,
+          "720p": 0.06,
+          "1080p": 0.24
+        },
+        "min_job_usd": 0.15
+      },
+      "replaces": []
+    },
+    "ray-32-reframe": {
+      "id": "ray-32-reframe",
+      "name": "Ray 3.2 · Reframe",
+      "provider": "Luma",
+      "version": "3.2",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/luma/agent/ray/v3.2/reframe",
+      "duration_s": {
+        "min": 1,
+        "max": 10,
+        "default": 10
+      },
+      "resolutions": [
+        "540p",
+        "720p",
+        "1080p"
+      ],
+      "aspect_ratios": [
+        "3:4",
+        "4:3",
+        "1:1",
+        "9:16",
+        "16:9",
+        "21:9"
+      ],
+      "required_inputs": [
+        "aspect_ratio",
+        "prompt",
+        "video_url"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "540p": 0.06,
+          "720p": 0.12,
+          "1080p": 0.36
+        },
+        "min_job_usd": 0.06
+      },
+      "replaces": []
+    },
+    "recraft-v41-flash": {
+      "id": "recraft-v41-flash",
+      "name": "Recraft 4.1 Flash · Text to image",
+      "provider": "Recraft",
+      "version": "4.1",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/recraft/v4.1/flash/text-to-image",
+      "image_sizes": [
+        "square_hd",
+        "square",
+        "portrait_4_3",
+        "portrait_16_9",
+        "landscape_4_3",
+        "landscape_16_9"
+      ],
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [
+        {
+          "field": "colors",
+          "item_fields": [
+            "b",
+            "g",
+            "r"
+          ]
+        }
+      ],
+      "cost": {
+        "unit": "image",
+        "usd_per_unit": {
+          "default": 0.007
+        },
+        "min_job_usd": 0.007
+      },
+      "replaces": [
+        "recraft-v4"
+      ]
+    },
+    "rodin-i3d": {
+      "id": "rodin-i3d",
+      "name": "Rodin 2.5 · Image to 3D",
+      "provider": "Hyper3D",
+      "version": "2.5",
+      "kind": "3d",
+      "fal_url": "https://fal.ai/models/fal-ai/hyper3d/rodin/v2.5",
+      "required_inputs": [],
+      "references": [
+        {
+          "field": "image_urls",
+          "max_items": 5
+        }
+      ],
+      "cost": {
+        "unit": "call",
+        "usd_per_unit": {
+          "default": 0.4
+        },
+        "min_job_usd": 0.4
+      },
+      "replaces": []
+    },
+    "sam3": {
+      "id": "sam3",
+      "name": "SAM 3 · Image segmentation",
+      "provider": "Meta",
+      "version": "3",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/fal-ai/sam-3/image",
+      "required_inputs": [
+        "image_url"
+      ],
+      "references": [
+        {
+          "field": "box_prompts",
+          "item_fields": [
+            "frame_index",
+            "object_id",
+            "x_max",
+            "x_min",
+            "y_max",
+            "y_min"
+          ]
+        },
+        {
+          "field": "point_prompts",
+          "item_fields": [
+            "frame_index",
+            "label",
+            "object_id",
+            "x",
+            "y"
+          ]
+        }
+      ],
+      "cost": {
+        "unit": "image",
+        "usd_per_unit": {
+          "default": 0.005
+        },
+        "min_job_usd": 0.005
+      },
+      "replaces": []
+    },
+    "seed-audio": {
+      "id": "seed-audio",
+      "name": "Seed Audio 1.0 · Audio",
+      "provider": "ByteDance",
+      "version": "1.0",
+      "kind": "audio",
+      "fal_url": "https://fal.ai/models/bytedance/seed-audio-1.0",
+      "duration_s": {
+        "min": 1,
+        "default": 5
+      },
+      "max_chars": 2048,
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [
+        {
+          "field": "audio_urls",
+          "max_items": 3
+        }
+      ],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.0031238095
+        },
+        "min_job_usd": 0.003124
+      },
+      "replaces": []
+    },
+    "seed3d-3-i3d": {
+      "id": "seed3d-3-i3d",
+      "name": "Seed3D 3 · Image to 3D",
+      "provider": "ByteDance",
+      "version": "3",
+      "kind": "3d",
+      "fal_url": "https://fal.ai/models/bytedance/seed3d/v3",
+      "required_inputs": [
+        "image_url"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "mesh",
+        "usd_per_unit": {
+          "low": 0.456,
+          "medium": 0.504,
+          "high": 0.696,
+          "xhigh": 0.792,
+          "ultra": 2.472
+        },
+        "min_job_usd": 0.456
+      },
+      "replaces": []
+    },
+    "seed3d-3-texture": {
+      "id": "seed3d-3-texture",
+      "name": "Seed3D 3 · 3D texture",
+      "provider": "ByteDance",
+      "version": "3",
+      "kind": "3d",
+      "fal_url": "https://fal.ai/models/bytedance/seed3d/v3/texture",
+      "required_inputs": [
+        "image_url",
+        "mesh_url"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "mesh",
+        "usd_per_unit": {
+          "default": 0.288
+        },
+        "min_job_usd": 0.288
+      },
+      "replaces": []
+    },
+    "seedance-25-i2v": {
+      "id": "seedance-25-i2v",
+      "name": "Seedance 2.5 · Image to video",
+      "provider": "ByteDance",
+      "version": "2.5",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/bytedance/seedance-2.5/image-to-video",
+      "duration_s": {
+        "min": 4,
+        "max": 30,
+        "default": 5
+      },
+      "resolutions": [
+        "480p",
+        "720p"
+      ],
+      "audio": true,
+      "required_inputs": [
+        "image_url"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "480p": 0.2205047619,
+          "720p": 0.473
+        },
+        "min_job_usd": 0.882019
+      },
+      "replaces": [
+        "seedance-i2v",
+        "seedance-i2v-fast"
+      ]
+    },
+    "seedance-25-ref2v": {
+      "id": "seedance-25-ref2v",
+      "name": "Seedance 2.5 · Reference to video",
+      "provider": "ByteDance",
+      "version": "2.5",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/bytedance/seedance-2.5/reference-to-video",
+      "duration_s": {
+        "min": 4,
+        "max": 30,
+        "default": 5
+      },
+      "resolutions": [
+        "480p",
+        "720p"
+      ],
+      "aspect_ratios": [
+        "auto",
+        "21:9",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "audio": true,
+      "required_inputs": [],
+      "references": [
+        {
+          "field": "audio_urls"
+        },
+        {
+          "field": "image_urls"
+        }
+      ],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "480p": 0.2205047619,
+          "720p": 0.473
+        },
+        "min_job_usd": 0.882019
+      },
+      "replaces": [
+        "bernini-r-ref2v"
+      ]
+    },
+    "seedance-25-t2v": {
+      "id": "seedance-25-t2v",
+      "name": "Seedance 2.5 · Text to video",
+      "provider": "ByteDance",
+      "version": "2.5",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/bytedance/seedance-2.5/text-to-video",
+      "duration_s": {
+        "min": 4,
+        "max": 30,
+        "default": 5
+      },
+      "resolutions": [
+        "480p",
+        "720p"
+      ],
+      "aspect_ratios": [
+        "auto",
+        "21:9",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "audio": true,
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "480p": 0.2205047619,
+          "720p": 0.473
+        },
+        "min_job_usd": 0.882019
+      },
+      "replaces": []
+    },
+    "seedance-26-i2v": {
+      "id": "seedance-26-i2v",
+      "name": "Seedance 2.6 · Image to video",
+      "provider": "ByteDance",
+      "version": "2.6",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/bytedance/seedance-2.6/image-to-video",
+      "duration_s": {
+        "min": 4,
+        "max": 30,
+        "default": 5
+      },
+      "resolutions": [
+        "720p"
+      ],
+      "audio": true,
+      "required_inputs": [
+        "image_url"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "720p": 0.491236
+        },
+        "min_job_usd": 1.964944
+      },
+      "replaces": []
+    },
+    "seedance-26-ref2v": {
+      "id": "seedance-26-ref2v",
+      "name": "Seedance 2.6 · Reference to video",
+      "provider": "ByteDance",
+      "version": "2.6",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/bytedance/seedance-2.6/reference-to-video",
+      "duration_s": {
+        "min": 4,
+        "max": 30,
+        "default": 5
+      },
+      "resolutions": [
+        "720p"
+      ],
+      "aspect_ratios": [
+        "auto",
+        "21:9",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "audio": true,
+      "required_inputs": [],
+      "references": [
+        {
+          "field": "audio_urls"
+        },
+        {
+          "field": "image_urls"
+        }
+      ],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "720p": 0.491236
+        },
+        "min_job_usd": 1.964944
+      },
+      "replaces": []
+    },
+    "seedance-26-t2v": {
+      "id": "seedance-26-t2v",
+      "name": "Seedance 2.6 · Text to video",
+      "provider": "ByteDance",
+      "version": "2.6",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/bytedance/seedance-2.6/text-to-video",
+      "duration_s": {
+        "min": 4,
+        "max": 30,
+        "default": 5
+      },
+      "resolutions": [
+        "720p"
+      ],
+      "aspect_ratios": [
+        "auto",
+        "21:9",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "audio": true,
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "720p": 0.491236
+        },
+        "min_job_usd": 1.964944
+      },
+      "replaces": []
+    },
+    "seedream-5-lite": {
+      "id": "seedream-5-lite",
+      "name": "Seedream 5 Lite · Text to image",
+      "provider": "ByteDance",
+      "version": "5",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/fal-ai/bytedance/seedream/v5/lite/text-to-image",
+      "image_sizes": [
+        "square_hd",
+        "square",
+        "portrait_4_3",
+        "portrait_16_9",
+        "landscape_4_3",
+        "landscape_16_9",
+        "auto_2K",
+        "auto_3K",
+        "auto_4K"
+      ],
+      "max_images": 1,
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "image",
+        "usd_per_unit": {
+          "default": 0.035
+        },
+        "min_job_usd": 0.035
+      },
+      "replaces": []
+    },
+    "sonilo-t2m": {
+      "id": "sonilo-t2m",
+      "name": "Sonilo 1.1 · Text to music",
+      "provider": "Sonilo",
+      "version": "1.1",
+      "kind": "audio",
+      "fal_url": "https://fal.ai/models/sonilo/v1.1/text-to-music",
+      "duration_s": {
+        "min": 1,
+        "max": 600,
+        "default": 90
+      },
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.0025047619
+        },
+        "min_job_usd": 0.002505
+      },
+      "replaces": []
+    },
+    "sonilo-v2m": {
+      "id": "sonilo-v2m",
+      "name": "Sonilo 1.1 · Video to music",
+      "provider": "Sonilo",
+      "version": "1.1",
+      "kind": "audio",
+      "fal_url": "https://fal.ai/models/sonilo/v1.1/video-to-music",
+      "duration_s": {
+        "min": 1,
+        "max": 120,
+        "default": 5
+      },
+      "required_inputs": [
+        "video_url"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.009
+        },
+        "min_job_usd": 0.009
+      },
+      "replaces": []
+    },
+    "sync-lipsync-v3": {
+      "id": "sync-lipsync-v3",
+      "name": "Sync Lipsync v3 · Image to lip-synced video",
+      "provider": "Sync Labs",
+      "version": "3",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/fal-ai/sync-lipsync/v3/image-to-video",
+      "duration_s": {
+        "min": 1,
+        "max": 60,
+        "default": 5
+      },
+      "required_inputs": [
+        "audio_url",
+        "image_url"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.1333047619
+        },
+        "min_job_usd": 0.133305
+      },
+      "replaces": []
+    },
+    "talking-head": {
+      "id": "talking-head",
+      "name": "OmniHuman 1.5 · Talking avatar",
+      "provider": "ByteDance",
+      "version": "1.5",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/fal-ai/bytedance/omnihuman/v1.5",
+      "duration_s": {
+        "min": 1,
+        "max": 60,
+        "default": 5
+      },
+      "resolutions": [
+        "720p",
+        "1080p"
+      ],
+      "required_inputs": [
+        "audio_url",
+        "image_url"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.16
+        },
+        "min_job_usd": 0.16
+      },
+      "replaces": []
+    },
+    "topaz-upscale": {
+      "id": "topaz-upscale",
+      "name": "AuraSR · Image upscale",
+      "provider": "fal",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/fal-ai/aura-sr",
+      "required_inputs": [
+        "image_url"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "image",
+        "usd_per_unit": {
+          "default": 0.0266666667
+        },
+        "min_job_usd": 0.026667
+      },
+      "replaces": []
+    },
+    "tripo-i3d": {
+      "id": "tripo-i3d",
+      "name": "Tripo H3.1 · Image to 3D",
+      "provider": "Tripo",
+      "version": "H3.1",
+      "kind": "3d",
+      "fal_url": "https://fal.ai/models/tripo3d/h3.1/image-to-3d",
+      "required_inputs": [
+        "image_url"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "mesh",
+        "usd_per_unit": {
+          "default": 0.3
+        },
+        "min_job_usd": 0.3
+      },
+      "replaces": [
+        "triposplat"
+      ]
+    },
+    "tripo-p1-i3d": {
+      "id": "tripo-p1-i3d",
+      "name": "Tripo P1 · Image to 3D",
+      "provider": "Tripo",
+      "version": "P1",
+      "kind": "3d",
+      "fal_url": "https://fal.ai/models/tripo3d/p1/image-to-3d",
+      "required_inputs": [
+        "image_url"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "mesh",
+        "usd_per_unit": {
+          "default": 0.5
+        },
+        "min_job_usd": 0.5
+      },
+      "replaces": []
+    },
+    "tripo-p1-t3d": {
+      "id": "tripo-p1-t3d",
+      "name": "Tripo P1 · Text to 3D",
+      "provider": "Tripo",
+      "version": "P1",
+      "kind": "3d",
+      "fal_url": "https://fal.ai/models/tripo3d/p1/text-to-3d",
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "mesh",
+        "usd_per_unit": {
+          "default": 0.2
+        },
+        "min_job_usd": 0.2
+      },
+      "replaces": [
+        "rodin-t3d",
+        "tripo-t3d"
+      ]
+    },
+    "uni-1-edit": {
+      "id": "uni-1-edit",
+      "name": "Uni-1 · Image edit",
+      "provider": "Luma",
+      "version": "1",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/luma/agent/uni-1/v1/edit",
+      "required_inputs": [
+        "image_url",
+        "prompt"
+      ],
+      "references": [
+        {
+          "field": "reference_image_urls",
+          "max_items": 8
+        }
+      ],
+      "cost": {
+        "unit": "image",
+        "usd_per_unit": {
+          "default": 0.042
+        },
+        "min_job_usd": 0.042
+      },
+      "replaces": []
+    },
+    "uni-1-max": {
+      "id": "uni-1-max",
+      "name": "Uni-1 Max · Text to image",
+      "provider": "Luma",
+      "version": "1",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/luma/agent/uni-1/v1/max",
+      "aspect_ratios": [
+        "3:1",
+        "2:1",
+        "16:9",
+        "3:2",
+        "1:1",
+        "2:3",
+        "9:16",
+        "1:2",
+        "1:3"
+      ],
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [
+        {
+          "field": "reference_image_urls",
+          "max_items": 9
+        }
+      ],
+      "cost": {
+        "unit": "image",
+        "usd_per_unit": {
+          "default": 0.102
+        },
+        "min_job_usd": 0.102
+      },
+      "replaces": []
+    },
+    "uni-1-max-edit": {
+      "id": "uni-1-max-edit",
+      "name": "Uni-1 Max · Image edit",
+      "provider": "Luma",
+      "version": "1",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/luma/agent/uni-1/v1/max/edit",
+      "required_inputs": [
+        "image_url",
+        "prompt"
+      ],
+      "references": [
+        {
+          "field": "reference_image_urls",
+          "max_items": 8
+        }
+      ],
+      "cost": {
+        "unit": "image",
+        "usd_per_unit": {
+          "default": 0.102
+        },
+        "min_job_usd": 0.102
+      },
+      "replaces": []
+    },
+    "uni-1-t2i": {
+      "id": "uni-1-t2i",
+      "name": "Uni-1 · Text to image",
+      "provider": "Luma",
+      "version": "1",
+      "kind": "image",
+      "fal_url": "https://fal.ai/models/luma/agent/uni-1/v1/text-to-image",
+      "aspect_ratios": [
+        "3:1",
+        "2:1",
+        "16:9",
+        "3:2",
+        "1:1",
+        "2:3",
+        "9:16",
+        "1:2",
+        "1:3"
+      ],
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [
+        {
+          "field": "reference_image_urls",
+          "max_items": 9
+        }
+      ],
+      "cost": {
+        "unit": "image",
+        "usd_per_unit": {
+          "default": 0.042
+        },
+        "min_job_usd": 0.042
+      },
+      "replaces": []
+    },
+    "veed-clean-audio": {
+      "id": "veed-clean-audio",
+      "name": "VEED Clean Audio · Audio cleanup",
+      "provider": "VEED",
+      "kind": "audio",
+      "fal_url": "https://fal.ai/models/veed/clean-audio",
+      "duration_s": {
+        "min": 60,
+        "max": 3600,
+        "default": 60
+      },
+      "required_inputs": [
+        "audio_url"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.0002095238
+        },
+        "min_job_usd": 0.012571
+      },
+      "replaces": []
+    },
+    "veed-lipsync-v2": {
+      "id": "veed-lipsync-v2",
+      "name": "VEED Lipsync v2 · Lip sync",
+      "provider": "VEED",
+      "version": "2",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/veed/lipsync/v2",
+      "duration_s": {
+        "min": 1,
+        "max": 60,
+        "default": 5
+      },
+      "required_inputs": [
+        "audio_url",
+        "video_url"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.07
+        },
+        "min_job_usd": 0.07
+      },
+      "replaces": []
+    },
+    "veo-i2v": {
+      "id": "veo-i2v",
+      "name": "Veo 3.1 · Image to video",
+      "provider": "Google",
+      "version": "3.1",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/fal-ai/veo3.1/image-to-video",
+      "duration_s": {
+        "min": 4,
+        "max": 8,
+        "default": 8
+      },
+      "resolutions": [
+        "720p",
+        "1080p",
+        "4k"
+      ],
+      "aspect_ratios": [
+        "auto",
+        "16:9",
+        "9:16"
+      ],
+      "audio": true,
+      "required_inputs": [
+        "image_url",
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "720p": 0.4,
+          "1080p": 0.4,
+          "4k": 0.6
+        },
+        "min_job_usd": 1.6
+      },
+      "replaces": []
+    },
+    "veo-t2v": {
+      "id": "veo-t2v",
+      "name": "Veo 3.1 Fast · Text to video",
+      "provider": "Google",
+      "version": "3.1",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/fal-ai/veo3.1/fast",
+      "duration_s": {
+        "min": 4,
+        "max": 8,
+        "default": 8
+      },
+      "resolutions": [
+        "720p",
+        "1080p",
+        "4k"
+      ],
+      "aspect_ratios": [
+        "16:9",
+        "9:16"
+      ],
+      "audio": true,
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "720p": 0.15,
+          "1080p": 0.15,
+          "4k": 0.35
+        },
+        "min_job_usd": 0.6
+      },
+      "replaces": []
+    },
+    "veo-transition": {
+      "id": "veo-transition",
+      "name": "Veo 3.1 · First and last frame to video",
+      "provider": "Google",
+      "version": "3.1",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/fal-ai/veo3.1/first-last-frame-to-video",
+      "duration_s": {
+        "min": 4,
+        "max": 8,
+        "default": 8
+      },
+      "resolutions": [
+        "720p",
+        "1080p",
+        "4k"
+      ],
+      "aspect_ratios": [
+        "auto",
+        "16:9",
+        "9:16"
+      ],
+      "audio": true,
+      "required_inputs": [
+        "first_frame_url",
+        "last_frame_url",
+        "prompt"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "720p": 0.4,
+          "1080p": 0.4,
+          "4k": 0.6
+        },
+        "min_job_usd": 1.6
+      },
+      "replaces": []
+    },
+    "void-inpaint": {
+      "id": "void-inpaint",
+      "name": "VOID Video Inpainting · Video inpaint",
+      "provider": "fal",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/fal-ai/void-video-inpainting",
+      "required_inputs": [
+        "prompt",
+        "video_url"
+      ],
+      "references": [],
+      "cost": {
+        "unit": "video",
+        "usd_per_unit": {
+          "default": 0.05
+        },
+        "min_job_usd": 0.05
+      },
+      "replaces": []
+    },
+    "wan-22-i2v-lora": {
+      "id": "wan-22-i2v-lora",
+      "name": "Wan 2.2 A14B · Image to video with LoRA",
+      "provider": "Alibaba",
+      "version": "2.2",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/fal-ai/wan/v2.2-a14b/image-to-video/lora",
+      "duration_s": {
+        "min": 1,
+        "max": 10,
+        "default": 5
+      },
+      "resolutions": [
+        "480p",
+        "580p",
+        "720p"
+      ],
+      "aspect_ratios": [
+        "auto",
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "required_inputs": [
+        "image_url",
+        "prompt"
+      ],
+      "references": [
+        {
+          "field": "loras",
+          "item_fields": [
+            "path*",
+            "scale",
+            "transformer",
+            "weight_name"
+          ]
+        }
+      ],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.1
+        },
+        "min_job_usd": 0.1
+      },
+      "replaces": []
+    },
+    "wan-22-t2v-lora": {
+      "id": "wan-22-t2v-lora",
+      "name": "Wan 2.2 A14B · Text to video with LoRA",
+      "provider": "Alibaba",
+      "version": "2.2",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/fal-ai/wan/v2.2-a14b/text-to-video/lora",
+      "duration_s": {
+        "min": 1.0625,
+        "max": 10,
+        "default": 5.0625
+      },
+      "resolutions": [
+        "480p",
+        "580p",
+        "720p"
+      ],
+      "aspect_ratios": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "required_inputs": [
+        "prompt"
+      ],
+      "references": [
+        {
+          "field": "loras",
+          "item_fields": [
+            "path*",
+            "scale",
+            "transformer",
+            "weight_name"
+          ]
+        }
+      ],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "default": 0.1
+        },
+        "min_job_usd": 0.10625
+      },
+      "replaces": []
+    },
+    "wan-vace-outpaint": {
+      "id": "wan-vace-outpaint",
+      "name": "Wan VACE 14B · Video outpaint",
+      "provider": "Alibaba",
+      "kind": "video",
+      "fal_url": "https://fal.ai/models/fal-ai/wan-vace-14b/outpainting",
+      "duration_s": {
+        "min": 5.0625,
+        "default": 5.0625
+      },
+      "resolutions": [
+        "auto",
+        "240p",
+        "360p",
+        "480p",
+        "580p",
+        "720p"
+      ],
+      "aspect_ratios": [
+        "auto",
+        "16:9",
+        "1:1",
+        "9:16"
+      ],
+      "required_inputs": [
+        "prompt",
+        "video_url"
+      ],
+      "references": [
+        {
+          "field": "ref_image_urls"
+        }
+      ],
+      "cost": {
+        "unit": "second",
+        "usd_per_unit": {
+          "480p": 0.04,
+          "580p": 0.06,
+          "720p": 0.08
+        },
+        "min_job_usd": 0.2025
+      },
+      "replaces": []
+    }
+  }
+}

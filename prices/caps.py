@@ -4,7 +4,8 @@
     python prices/caps.py            # write the inputs below from caps.json
     python prices/caps.py --check    # exit 1 if any input differs from caps.json
 
-One row per capability holds everything about it: what it makes (`output_kind`: image, video, audio, 3d, text or file)
+One row per capability holds everything about it: how people see it (`display`: name, provider and version),
+what it makes (`output_kind`: image, video, audio, 3d, text or file)
 and how (`modality`), whether it is offered (`status`: active or retired, optionally naming a `replacement`), the fal app settings (model_id, capacity, the arguments
 fal-app applies), its provider cost, and its tier, option, minimum, fee and pin tables. This script writes
 from it the files the existing generators read, so they are generated, never edited:
@@ -44,7 +45,10 @@ TIERS = HERE / "inputs" / "agent-tiers-and-pins.json"
 OUTPUT_KINDS = ("image", "video", "audio", "3d", "text", "file")
 STATUSES = ("active", "retired")
 # Row fields about the cap itself; the rest of a row is what this script writes into the inputs.
-META = ("output_kind", "modality", "status", "replacement", "lora")
+META = ("display", "output_kind", "modality", "status", "replacement", "lora")
+# How people see an active cap (prod's "new models" Discord thread, prices/model_cards.json).
+DISPLAY_REQUIRED = ("name", "provider")
+DISPLAY_FIELDS = DISPLAY_REQUIRED + ("version",)
 
 TABLES = (
     "tiers",
@@ -98,6 +102,20 @@ def problems(caps: dict) -> list[str]:
             out.append(f"{where} is active: only a retired cap has a replacement")
         if "lora" in row and row["lora"] is not True:
             out.append(f"{where}: lora, when present, must be true")
+        display = row.get("display")
+        if display is not None or status == "active":
+            if not isinstance(display, dict):
+                out.append(f"{where} is active: give it a display block, e.g. "
+                           '{"name": "Seedance 2.6 · Text to video", "provider": "ByteDance", "version": "2.6"}')
+            else:
+                missing = [k for k in DISPLAY_REQUIRED if not isinstance(display.get(k), str) or not display[k].strip()]
+                extra = sorted(set(display) - set(DISPLAY_FIELDS))
+                if missing:
+                    out.append(f"{where}: display needs a nonempty {' and '.join(missing)}")
+                if extra:
+                    out.append(f"{where}: display has unknown fields {', '.join(extra)}")
+                if "version" in display and (not isinstance(display["version"], str) or not display["version"].strip()):
+                    out.append(f"{where}: display.version, when present, must be a nonempty string")
     return out
 
 
