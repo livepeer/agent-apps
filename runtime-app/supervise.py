@@ -2,6 +2,7 @@
 import json
 import os
 
+from livepeer_tool_adapter.jobs import MAX_MANAGED_ARTIFACT_BYTES
 from livepeer_tool_ffmpeg.supervise import run
 
 
@@ -9,6 +10,7 @@ async def execute_process(worker_path, timeout, cap, params, work_dir, auth, rec
     # Each job gets a fresh process group and only the environment needed by FFmpeg.
     child_env = {key: os.environ[key] for key in ("PATH", "PYTHONPATH", "LANG") if key in os.environ}
     child_env.update(HOME="/tmp", TMPDIR="/tmp")
+    child_env["LIVEPEER_TOOL_MAX_ARTIFACT_BYTES"] = str(MAX_MANAGED_ARTIFACT_BYTES)
     payload = {"capability": cap.name, "params": params, "work_dir": str(work_dir)}
     code, output = await run(
         ["python", str(worker_path)], json.dumps(payload).encode(), timeout, child_env,

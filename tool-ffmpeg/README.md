@@ -83,3 +83,5 @@ returns HTTP 400. Omit optional numeric fields when unused.
 - Audio mix delays are limited to 30 minutes per track. Audio arrange output
   is limited to 30 minutes, and segment starts must remain below that limit
   when rounded to milliseconds.
+- Animated WebP preserves the display aspect ratio within 4096 pixels per side
+  and 4096 × 2160 pixels per frame. Each artifact is limited to 128 MiB.
