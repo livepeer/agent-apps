@@ -376,7 +376,7 @@ CHARACTERS_MAX_DEFAULT = (5.0, "5,000 characters (30-day max 4,373)")
 TOKENS_MAX = {"nemotron-omni": (16.0, "16,000 tokens in and out (30-day max 5,200)")}
 MEGAPIXELS_MAX = {"flux-dev": 16.0, "flux-schnell": 16.0}
 MEGAPIXELS_MAX_DEFAULT = (4.0, "4 megapixels in all (e.g. one 2048x2048 image, or four 1-megapixel images)")
-COUNT_MAX = {"flux-dev": 4, "flux-schnell": 4, "muse-image-2": 4, "muse-image-2-edit": 4}
+COUNT_MAX = {"flux-dev": 4, "flux-schnell": 4}
 COUNT_MAX_WHY = "num_images above 1 has no traffic in 30 days; refused rather than priced at 2-4x for every job"
 PER_ITEM_MAX = 9  # minimax-h3-ref2v reference images (5 free)
 
@@ -505,6 +505,8 @@ def _model(cap: str, entry: dict, row: dict, agent: dict, schema: dict) -> dict:
             found = _duration_rule(cap, fields, row)
             if found is not None:
                 rule["param"] = found[0]["param"]
+                if "fal_min" in found[0]:  # fal refuses a shorter output length: so does the cost function
+                    rule["fal_min"] = found[0]["fal_min"]
                 if "default" in found[0]:
                     rule["default"] = found[0]["default"]
                     defaults[rule["param"]] = rule["default"]
@@ -673,7 +675,7 @@ def _quantities(rec: dict) -> list[float]:
     if limit not in values:
         values.append(float(limit))
     low = [float(n) for n in range(1, step)]
-    floor = rule.get("fal_min") if kind == "duration" else None  # frames: fal_min counts frames, not seconds
+    floor = rule.get("fal_min") if kind in ("duration", "sum") else None  # frames: fal_min counts frames, not seconds
     # fal refuses a length below its minimum (fal_min): no such job is offered, so none gets a rung (2026-12-17:
     # minimax-h3's 1 s and 3 s rungs, below fal's 5 s, were placed from this grid)
     return sorted(v for v in set(low + values) if floor is None or v >= float(floor) - sv.EPSILON)
@@ -758,7 +760,7 @@ def shared_apps() -> list[dict]:
 # every other app keeps its name (no LCC churn) and the total stays at MAX_APPS_PER_HOST.
 RETIRED_WHY = "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)"
 RETIRED = (
-    "gemini-tts--801c", "sonilo-t2m--158s", "happywan-edit--480p1s", "happywan-extend--480p1s", "sonilo-v2m--4s",
+    "gemini-tts--801c", "sonilo-t2m--158s", "happywan-edit--480p1s", "sonilo-v2m--4s",
     "h3-max-extend--480p1s", "veed-clean-audio--97s", "ltx-q-a2v--c4", "bria-video-bg-remove--1s",
     "heygen-translate-speed--2s", "heygen-twin--1s", "lipsync--1s", "talking-head--1s",
     "grok-imagine-lite-i2v--720p1s", "mirelo-sfx--2s",
@@ -790,7 +792,8 @@ def _rule_quantities(rec: dict) -> list[float]:
         return _quantities(rec)
     if kind in ("input", "sum") or (kind == "duration" and not (rule.get("param") and rec.get("quantities"))):
         # a duration starts at fal's minimum (fal_min): fal refuses a shorter one, so the rule does not hold for it
-        first = int(math.ceil(float(rule["fal_min"]))) if kind == "duration" and rule.get("fal_min") else 1
+        # (a sum bills the inputs too, so its total is above the output's minimum: starting there is safe)
+        first = int(math.ceil(float(rule["fal_min"]))) if kind in ("duration", "sum") and rule.get("fal_min") else 1
         values = [float(n) for n in range(first, int(math.floor(limit + sv.EPSILON)) + 1)]
         return sorted(set(values) | {limit})
     return _quantities(rec)

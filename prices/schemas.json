@@ -4979,6 +4979,7 @@
      },
      "duration": {
       "default": 5,
+      "minimum": 2,
       "type": "number"
      },
      "enable_safety_checker": {
@@ -9638,7 +9639,6 @@
    },
    "modality": "ref2v",
    "output_kind": "video",
-   "replacement": "kling-o3-ref2v",
    "size": {
     "defaults": {
      "num_frames": 121,
@@ -9656,7 +9656,7 @@
     ],
     "tier_param": "resolution"
    },
-   "status": "retired",
+   "status": "active",
    "unit_kind": "second"
   },
   "ltx-q-ref2v-lora": {
@@ -9773,7 +9773,7 @@
    "lora": true,
    "modality": "ref2v",
    "output_kind": "video",
-   "replacement": "kling-o3-ref2v",
+   "replacement": "ltx-q-ref2v",
    "size": {
     "defaults": {
      "num_frames": 121,
@@ -11035,6 +11035,7 @@
      },
      "duration": {
       "default": 5,
+      "minimum": 4,
       "type": "number"
      },
      "prompt": {
@@ -11264,6 +11265,7 @@
      },
      "duration": {
       "default": 5,
+      "minimum": 4,
       "type": "number"
      },
      "prompt": {
@@ -14900,7 +14902,7 @@
    },
    "modality": "t2v",
    "output_kind": "video",
-   "replacement": "lipsync",
+   "replacement": "talking-head",
    "size": {
     "defaults": {},
     "max": 60,

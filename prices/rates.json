@@ -17,7 +17,7 @@
  "_policy": {
   "max_app_usd": 15.0,
   "max_apps_per_host": 960,
-  "apps_per_host": 948,
+  "apps_per_host": 960,
   "not_offered": {
    "bria-video-bg-remove-rt": "cost unknown before the job runs (no provable size)",
    "flux-3-draft-enhance": "cost unknown before the job runs (no provable size)",
@@ -32,12 +32,12 @@
    "whisper-word": "cost unknown before the job runs (no provable size)"
   },
   "placement": {
-   "apps_per_host": 936,
+   "apps_per_host": 947,
    "fal_usd_30d": 6192.21,
    "jobs_30d": 43721,
    "overpay_usd_30d": 67.04,
    "rule": {
-    "met": 84,
+    "met": 85,
     "ratio": 1.25,
     "slack_usd": 0.02
    },
@@ -47,7 +47,6 @@
    "gemini-tts--801c": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
    "sonilo-t2m--158s": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
    "happywan-edit--480p1s": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
-   "happywan-extend--480p1s": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
    "sonilo-v2m--4s": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
    "h3-max-extend--480p1s": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
    "veed-clean-audio--97s": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
@@ -243,6 +242,7 @@
    "ltx-q-a2v",
    "ltx-q-hdr",
    "ltx-q-i2v",
+   "ltx-q-ref2v",
    "ltx-q-t2v",
    "meshy-v7-i3d",
    "minimax-h3-i2v",
@@ -3073,6 +3073,7 @@
     ],
     "input_unit": "seconds",
     "param": "duration",
+    "fal_min": 2,
     "default": 5
    },
    "cost": {
@@ -3103,10 +3104,10 @@
    },
    "apps": [
     {
-     "label": "720p1s",
-     "quantity": 1.0,
+     "label": "480p2s",
+     "quantity": 2.0,
      "args": {
-      "resolution": "720p"
+      "resolution": "480p"
      }
     },
     {
@@ -6521,10 +6522,111 @@
    "max": 15.041666666666666,
    "max_why": "one 15 s shot: 361 frames (24 x 15 + 1) at 24 fps, 15.04 s (30-day max 361 frames)",
    "base": {
-    "rule": "catalogue smallest call",
-    "price": 0.053305
+    "rule": "no traffic in 30 days: the default request (main's price does not cover it)",
+    "price": 0.604283,
+    "catalogue_price": 0.053305
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "c3",
+     "quantity": 0.4166666666666667,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
+     "label": "c5",
+     "quantity": 0.7916666666666666,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
+     "label": "c7r2",
+     "quantity": 1.125,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
+     "label": "c4",
+     "quantity": 0.75,
+     "args": {}
+    },
+    {
+     "label": "c12",
+     "quantity": 0.9583333333333334,
+     "args": {}
+    },
+    {
+     "label": "c15",
+     "quantity": 1.2083333333333333,
+     "args": {}
+    },
+    {
+     "label": "c19",
+     "quantity": 1.5416666666666667,
+     "args": {}
+    },
+    {
+     "label": "c24",
+     "quantity": 3.8333333333333335,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
+     "label": "c30",
+     "quantity": 4.833333333333333,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
+     "label": "c37",
+     "quantity": 6.041666666666667,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
+     "label": "c47",
+     "quantity": 7.625,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
+     "label": "c59",
+     "quantity": 4.833333333333333,
+     "args": {}
+    },
+    {
+     "label": "c76",
+     "quantity": 6.291666666666667,
+     "args": {}
+    },
+    {
+     "label": "c95",
+     "quantity": 7.875,
+     "args": {}
+    },
+    {
+     "label": "c119",
+     "quantity": 9.875,
+     "args": {}
+    },
+    {
+     "label": "c149",
+     "quantity": 12.375,
+     "args": {}
+    },
+    {
+     "label": "c81",
+     "quantity": 15.041666666666666,
+     "args": {}
+    }
+   ]
   },
   "ltx-q-ref2v-lora": {
    "unit": "second",
@@ -7841,6 +7943,7 @@
     ],
     "input_unit": "seconds",
     "param": "duration",
+    "fal_min": 4,
     "default": 5
    },
    "cost": {
@@ -7856,21 +7959,6 @@
     "price": 0.64
    },
    "apps": [
-    {
-     "label": "1s",
-     "quantity": 1.0,
-     "args": {}
-    },
-    {
-     "label": "2s",
-     "quantity": 2.0,
-     "args": {}
-    },
-    {
-     "label": "3s",
-     "quantity": 3.0,
-     "args": {}
-    },
     {
      "label": "5s",
      "quantity": 5.0,
@@ -8057,6 +8145,7 @@
     ],
     "input_unit": "seconds",
     "param": "duration",
+    "fal_min": 4,
     "default": 5
    },
    "cost": {
@@ -8072,21 +8161,6 @@
     "price": 0.64
    },
    "apps": [
-    {
-     "label": "1s",
-     "quantity": 1.0,
-     "args": {}
-    },
-    {
-     "label": "2s",
-     "quantity": 2.0,
-     "args": {}
-    },
-    {
-     "label": "3s",
-     "quantity": 3.0,
-     "args": {}
-    },
     {
      "label": "5s",
      "quantity": 5.0,

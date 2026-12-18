@@ -462,7 +462,7 @@ def test_offline_passes_on_every_item_under_all_and_the_prod_list(selection):
     out = io.StringIO()
     tables = cq.load_tables(size_variants=cq.parse_size_variants(selection))
     assert cq.run(SAMPLE, tables, None, out=out) == 0, out.getvalue()
-    assert "offline: %d items, 0 failed" % len(SAMPLE["items"]) in out.getvalue()  # 871 after 2026-12-17
+    assert "offline: %d items, 0 failed" % len(SAMPLE["items"]) in out.getvalue()
     assert cq.main(["--offline", "--size-variants", selection]) == 0
     rows = _rows(out.getvalue())
     assert all(r["local"]["charge_usd"] > 0 and r["local"]["app"] for r in rows if r["local"]["offered"])

@@ -2647,7 +2647,7 @@
     "ltx-q-ref2v": {
       "output_kind": "video",
       "modality": "ref2v",
-      "status": "retired",
+      "status": "active",
       "fal": {
         "model_id": "fal-ai/ltx-2.3-quality/reference-video-to-video",
         "capacity": 4
@@ -2664,8 +2664,7 @@
         "default_quantity": 5,
         "default_per_call_usd": 0.266524
       },
-      "resolution_pins": "720p",
-      "replacement": "kling-o3-ref2v"
+      "resolution_pins": "720p"
     },
     "ltx-q-ref2v-lora": {
       "output_kind": "video",
@@ -2689,7 +2688,7 @@
         "default_per_call_usd": 0.266524
       },
       "resolution_pins": "720p",
-      "replacement": "kling-o3-ref2v"
+      "replacement": "ltx-q-ref2v"
     },
     "ltx-q-t2v": {
       "output_kind": "video",
@@ -3984,7 +3983,7 @@
         "default_quantity": 5,
         "default_per_call_usd": 0.666524
       },
-      "replacement": "lipsync"
+      "replacement": "talking-head"
     },
     "talking-head": {
       "output_kind": "video",
@@ -4989,7 +4988,7 @@
         "min_quantity": 1.0,
         "default_quantity": 5.0,
         "default_per_call_usd": 0.4,
-        "cost_source": "fal.ai/models/descript/lipsync/v2.5 (2026-12-17): \"$0.08 per second of output video\"; sync_mode pinned to cut_off (output ends at the shorter input)"
+        "cost_source": "fal.ai/models/descript/lipsync/v2.5 (2026-12-17): \"$0.08 per second of output video\"; fal's default sync_mode (silence) outputs the longer input, cut_off the shorter (COMBINE); 0.1 s pad"
       }
     },
     "seed3d-3-i3d": {

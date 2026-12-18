@@ -362,9 +362,9 @@ def test_the_placement_fills_the_host_and_covers_every_offered_model():
     rule for every character, frame (from fal's minimum), second and option (review, 2026-12-16) takes all but one of
     those overpay slots: $86.90 (1.4%), still well under main's."""
     # placed: the host's 960 less the 29 shared apps plus the RETIRED rungs the build drops (place_rungs.placement_budget)
-    # 936 placed, under the budget (960 - 29 + 17): no further rung cuts the overpay; 948 registered with the shared apps
-    assert RUNGS["_placement"]["apps_per_host"] == 936 <= br.MAX_APPS_PER_HOST - len(br.shared_apps()) + len(br.RETIRED)
-    assert RATES["_policy"]["apps_per_host"] == 948 <= br.MAX_APPS_PER_HOST
+    # placed: the host's 960 less the 29 shared apps plus the RETIRED rungs the build drops (place_rungs.placement_budget)
+    assert RUNGS["_placement"]["apps_per_host"] == br.MAX_APPS_PER_HOST - len(br.shared_apps()) + len(br.RETIRED) == 947
+    assert RATES["_policy"]["apps_per_host"] == br.MAX_APPS_PER_HOST == 960
     assert br.MAX_APPS_PER_HOST == br.NODE_MAX_APPS - br.NON_FAL_APPS_ON_ORCHESTRATOR - br.APP_HEADROOM
     assert set(RUNGS["models"]) == set(OFFERED)
     assert RUNGS["_placement"]["overpay_usd_30d"] < RUNGS["_placement"]["fal_usd_30d"] * 0.015

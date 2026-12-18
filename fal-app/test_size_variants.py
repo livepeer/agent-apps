@@ -413,7 +413,7 @@ def test_a_fal_host_registers_at_most_the_build_limit_of_apps():
     assert br.MAX_APPS_PER_HOST == 960 == NODE_MAX_APPS - br.NON_FAL_APPS_ON_ORCHESTRATOR - br.APP_HEADROOM
     variants = fal_app.with_variants(fal_app._load_models(str(HERE / "models.json")), True)
     everything = fal_app.with_shared(variants, fal_app.load_shared(HERE / "models.json"))
-    # own apps + 29 shared: 948, under the 960 limit (place_rungs stops when no rung cuts the overpay, 2026-12-17)
-    assert len(everything) == 948 <= br.MAX_APPS_PER_HOST == 960
+    # own apps + 29 shared: the host is full (place_rungs.placement_budget, 2026-12-17)
+    assert len(everything) == br.MAX_APPS_PER_HOST == 960
     assert len(everything) == len(variants) + 29 and len(variants) == len(ACTIVE) + sum(
         len(e["size"].get("variants") or []) for c, e in SIZED.items() if c in ACTIVE and not e["size"].get("exception"))

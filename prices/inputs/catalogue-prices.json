@@ -1993,7 +1993,7 @@
       "min_quantity": 1.0,
       "default_quantity": 5.0,
       "default_per_call_usd": 0.4,
-      "cost_source": "fal.ai/models/descript/lipsync/v2.5 (2026-12-17): \"$0.08 per second of output video\"; sync_mode pinned to cut_off (output ends at the shorter input)"
+      "cost_source": "fal.ai/models/descript/lipsync/v2.5 (2026-12-17): \"$0.08 per second of output video\"; fal's default sync_mode (silence) outputs the longer input, cut_off the shorter (COMBINE); 0.1 s pad"
     },
     "happywan-edit": {
       "per_call_usd": 0.2,

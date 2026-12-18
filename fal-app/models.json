@@ -4082,8 +4082,8 @@
     },
     "ltx-q-ref2v": {
       "model_id": "fal-ai/ltx-2.3-quality/reference-video-to-video",
-      "price": 0.053305,
-      "capacity": 0,
+      "price": 0.604283,
+      "capacity": 4,
       "size": {
         "rule": {
           "kind": "frames",
@@ -4131,8 +4131,77 @@
           "resolution": "auto"
         },
         "max": 15.041666666666666,
-        "base_max": 0.0,
-        "variants": []
+        "base_max": 5.0,
+        "variants": [
+          {
+            "label": "c3",
+            "price": 0.026483
+          },
+          {
+            "label": "c5",
+            "price": 0.04815
+          },
+          {
+            "label": "c7r2",
+            "price": 0.069818
+          },
+          {
+            "label": "c4",
+            "price": 0.091485
+          },
+          {
+            "label": "c12",
+            "price": 0.11556
+          },
+          {
+            "label": "c15",
+            "price": 0.146858
+          },
+          {
+            "label": "c19",
+            "price": 0.185378
+          },
+          {
+            "label": "c24",
+            "price": 0.233528
+          },
+          {
+            "label": "c30",
+            "price": 0.293715
+          },
+          {
+            "label": "c37",
+            "price": 0.368348
+          },
+          {
+            "label": "c47",
+            "price": 0.46224
+          },
+          {
+            "label": "c59",
+            "price": 0.580208
+          },
+          {
+            "label": "c76",
+            "price": 0.755955
+          },
+          {
+            "label": "c95",
+            "price": 0.94374
+          },
+          {
+            "label": "c119",
+            "price": 1.18449
+          },
+          {
+            "label": "c149",
+            "price": 1.48302
+          },
+          {
+            "label": "c81",
+            "price": 1.803218
+          }
+        ]
       }
     },
     "ltx-q-ref2v-lora": {
@@ -7992,6 +8061,7 @@
           ],
           "input_unit": "seconds",
           "param": "duration",
+          "fal_min": 2,
           "default": 5
         },
         "cost": {
@@ -8018,7 +8088,7 @@
         "base_max": 1.0,
         "variants": [
           {
-            "label": "720p1s",
+            "label": "480p2s",
             "price": 0.1
           },
           {
@@ -8364,6 +8434,7 @@
           ],
           "input_unit": "seconds",
           "param": "duration",
+          "fal_min": 4,
           "default": 5
         },
         "cost": {
@@ -8375,18 +8446,6 @@
         "max": 30,
         "base_max": 8.0,
         "variants": [
-          {
-            "label": "1s",
-            "price": 0.08
-          },
-          {
-            "label": "2s",
-            "price": 0.16
-          },
-          {
-            "label": "3s",
-            "price": 0.24
-          },
           {
             "label": "5s",
             "price": 0.4
@@ -8431,6 +8490,7 @@
           ],
           "input_unit": "seconds",
           "param": "duration",
+          "fal_min": 4,
           "default": 5
         },
         "cost": {
@@ -8442,18 +8502,6 @@
         "max": 30,
         "base_max": 8.0,
         "variants": [
-          {
-            "label": "1s",
-            "price": 0.08
-          },
-          {
-            "label": "2s",
-            "price": 0.16
-          },
-          {
-            "label": "3s",
-            "price": 0.24
-          },
           {
             "label": "5s",
             "price": 0.4
@@ -9583,6 +9631,7 @@
       "ltx-q-a2v",
       "ltx-q-hdr",
       "ltx-q-i2v",
+      "ltx-q-ref2v",
       "ltx-q-t2v",
       "meshy-v7-i3d",
       "minimax-h3-i2v",
