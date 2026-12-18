@@ -1684,6 +1684,69 @@
    "status": "active",
    "unit_kind": "call"
   },
+  "ffmpeg-webp": {
+   "input_schema": {
+    "allOf": [
+     {
+      "anyOf": [
+       {
+        "properties": {
+         "source_url": {
+          "pattern": "\\S"
+         }
+        },
+        "required": [
+         "source_url"
+        ]
+       },
+       {
+        "properties": {
+         "video_url": {
+          "pattern": "\\S"
+         }
+        },
+        "required": [
+         "video_url"
+        ]
+       },
+       {
+        "properties": {
+         "url": {
+          "pattern": "\\S"
+         }
+        },
+        "required": [
+         "url"
+        ]
+       }
+      ]
+     }
+    ],
+    "properties": {
+     "loop": {
+      "default": 0,
+      "maximum": 65535,
+      "minimum": 0,
+      "type": "integer"
+     },
+     "source_url": {
+      "type": "string"
+     },
+     "url": {
+      "type": "string"
+     },
+     "video_url": {
+      "type": "string"
+     }
+    },
+    "type": "object",
+    "x_endpoint": "/run/ffmpeg-webp"
+   },
+   "modality": "tool",
+   "output_kind": "image",
+   "status": "active",
+   "unit_kind": "call"
+  },
   "ffprobe-info": {
    "input_schema": {
     "properties": {

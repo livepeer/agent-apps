@@ -48,7 +48,8 @@ class Artifacts:
         self.entries: dict[str, tuple[Path, str]] = {}
 
     def manifest(self, path: Path, max_bytes: int | None) -> dict:
-        content_type = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+        content_type = "image/webp" if path.suffix.lower() == ".webp" else mimetypes.guess_type(path.name)[0]
+        content_type = content_type or "application/octet-stream"
         with open_artifact(self.work_dir, path) as source:
             size = os.fstat(source.fileno()).st_size
         if max_bytes is not None and size > max_bytes:
