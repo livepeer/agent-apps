@@ -346,6 +346,36 @@
       },
       "default_tier": "480p"
     },
+    "happywan-prime-i2v": {
+      "param": "resolution",
+      "tiers": {
+        "480p": 0.068,
+        "720p": 0.14,
+        "1080p": 0.28,
+        "4k": 0.51
+      },
+      "default_tier": "480p"
+    },
+    "happywan-prime-ref2v": {
+      "param": "resolution",
+      "tiers": {
+        "480p": 0.068,
+        "720p": 0.14,
+        "1080p": 0.28,
+        "4k": 0.51
+      },
+      "default_tier": "480p"
+    },
+    "happywan-prime-t2v": {
+      "param": "resolution",
+      "tiers": {
+        "480p": 0.068,
+        "720p": 0.14,
+        "1080p": 0.28,
+        "4k": 0.51
+      },
+      "default_tier": "480p"
+    },
     "happywan-ref2v": {
       "param": "resolution",
       "tiers": {
@@ -393,6 +423,97 @@
         "1K": 0.0416
       },
       "default_tier": "1K"
+    },
+    "pixverse-i2v": {
+      "param": "resolution",
+      "tiers": {
+        "360p": 0.03,
+        "540p": 0.04,
+        "720p": 0.05,
+        "1080p": 0.095
+      },
+      "default_tier": "720p"
+    },
+    "pixverse-transition": {
+      "param": "resolution",
+      "tiers": {
+        "360p": 0.03,
+        "540p": 0.04,
+        "720p": 0.05,
+        "1080p": 0.095
+      },
+      "default_tier": "720p"
+    },
+    "pixverse-v7-i2v": {
+      "param": "resolution",
+      "tiers": {
+        "480p": 0.03552,
+        "720p": 0.07104,
+        "1080p": 0.14208,
+        "2k": 0.2664
+      },
+      "default_tier": "720p"
+    },
+    "pixverse-v7-ref2v": {
+      "param": "resolution",
+      "tiers": {
+        "480p": 0.03552,
+        "720p": 0.07104,
+        "1080p": 0.14208,
+        "2k": 0.2664
+      },
+      "default_tier": "720p"
+    },
+    "pixverse-v7-t2v": {
+      "param": "resolution",
+      "tiers": {
+        "480p": 0.03552,
+        "720p": 0.07104,
+        "1080p": 0.14208,
+        "2k": 0.2664
+      },
+      "default_tier": "720p"
+    },
+    "ray-32-i2v": {
+      "param": "resolution",
+      "tiers": {
+        "540p": 0.03,
+        "720p": 0.06,
+        "1080p": 0.24
+      },
+      "default_tier": "540p"
+    },
+    "seed3d-3-i3d": {
+      "param": "geometry_quality",
+      "tiers": {
+        "low": 0.456,
+        "medium": 0.504,
+        "high": 0.696,
+        "xhigh": 0.792,
+        "ultra": 2.472
+      },
+      "default_tier": "medium"
+    },
+    "seedance-26-i2v": {
+      "param": "resolution",
+      "tiers": {
+        "720p": 0.491236
+      },
+      "default_tier": "720p"
+    },
+    "seedance-26-ref2v": {
+      "param": "resolution",
+      "tiers": {
+        "720p": 0.491236
+      },
+      "default_tier": "720p"
+    },
+    "seedance-26-t2v": {
+      "param": "resolution",
+      "tiers": {
+        "720p": 0.491236
+      },
+      "default_tier": "720p"
     }
   },
   "option_surcharges": {
@@ -433,6 +554,25 @@
         "param": "enable_animation",
         "when": true,
         "usd": 0.12
+      }
+    ],
+    "seed3d-3-i3d": [
+      {
+        "param": "texture_resolution",
+        "when": "8k",
+        "usd": 0.144
+      },
+      {
+        "param": "texture",
+        "when": false,
+        "usd": -0.288
+      }
+    ],
+    "seed3d-3-texture": [
+      {
+        "param": "texture_resolution",
+        "when": "8k",
+        "usd": 0.144
       }
     ]
   },
@@ -498,12 +638,24 @@
     "happywan-edit": "480p",
     "happywan-extend": "480p",
     "happywan-i2v": "480p",
+    "happywan-prime-i2v": "480p",
+    "happywan-prime-ref2v": "480p",
+    "happywan-prime-t2v": "480p",
     "happywan-ref2v": "480p",
     "happywan-t2v": "480p",
     "kling-45-i2v": "480p",
     "kling-45-t2v": "480p",
     "nano-banana-3": "1K",
-    "nano-banana-3-edit": "1K"
+    "nano-banana-3-edit": "1K",
+    "pixverse-i2v": "720p",
+    "pixverse-transition": "720p",
+    "pixverse-v7-i2v": "720p",
+    "pixverse-v7-ref2v": "720p",
+    "pixverse-v7-t2v": "720p",
+    "ray-32-i2v": "540p",
+    "seedance-26-i2v": "720p",
+    "seedance-26-ref2v": "720p",
+    "seedance-26-t2v": "720p"
   },
   "tier_pins": {
     "ideogram-v45": {
@@ -513,6 +665,10 @@
     "ideogram-v45-edit": {
       "param": "quality",
       "value": "very_low"
+    },
+    "seed3d-3-i3d": {
+      "param": "geometry_quality",
+      "value": "medium"
     }
   }
 }

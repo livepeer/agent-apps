@@ -5,7 +5,7 @@
     python prices/caps.py --check    # exit 1 if any input differs from caps.json
 
 One row per capability holds everything about it: what it makes (`output_kind`: image, video, audio, 3d, text or file)
-and how (`modality`), whether it is offered (`status`: active, or retired with a `replacement`), the fal app settings (model_id, capacity, the arguments
+and how (`modality`), whether it is offered (`status`: active or retired, optionally naming a `replacement`), the fal app settings (model_id, capacity, the arguments
 fal-app applies), its provider cost, and its tier, option, minimum, fee and pin tables. This script writes
 from it the files the existing generators read, so they are generated, never edited:
 
@@ -87,7 +87,7 @@ def problems(caps: dict) -> list[str]:
         status, replacement = row.get("status"), row.get("replacement")
         if status not in STATUSES:
             out.append(f"{where}: status must be one of {', '.join(STATUSES)}")
-        elif status == "retired":
+        elif status == "retired" and "replacement" in row:
             target = caps.get(replacement) if isinstance(replacement, str) else None
             if target is None or target.get("status") != "active":
                 out.append(f"{where} is retired: replacement must name an active cap")

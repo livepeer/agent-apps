@@ -17,7 +17,7 @@
  "_policy": {
   "max_app_usd": 15.0,
   "max_apps_per_host": 960,
-  "apps_per_host": 955,
+  "apps_per_host": 960,
   "not_offered": {
    "bria-video-bg-remove-rt": "cost unknown before the job runs (no provable size)",
    "flux-3-draft-enhance": "cost unknown before the job runs (no provable size)",
@@ -32,52 +32,37 @@
    "whisper-word": "cost unknown before the job runs (no provable size)"
   },
   "placement": {
-   "apps_per_host": 960,
+   "apps_per_host": 950,
    "fal_usd_30d": 6192.21,
    "jobs_30d": 43721,
-   "overpay_usd_30d": 86.9,
+   "overpay_usd_30d": 75.01,
    "rule": {
-    "met": 101,
+    "met": 95,
     "ratio": 1.25,
     "slack_usd": 0.02
    },
-   "rungs_added": 1
+   "rungs_added": 30
   },
   "retired": {
    "gemini-tts--801c": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
    "sonilo-t2m--158s": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
    "happywan-edit--480p1s": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
-   "happywan-extend--480p1s": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
    "sonilo-v2m--4s": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
    "h3-max-extend--480p1s": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
-   "sync-lipsync-v3--1s": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
    "veed-clean-audio--97s": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
    "ltx-q-a2v--c4": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
-   "ltx-q-extend--c4": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
-   "ltx-q-i2v--c4": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
-   "ltx-q-t2v--c4": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
-   "grok-imagine-lite-t2v--480p2s": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
-   "ltx-q-hdr--c5": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
    "bria-video-bg-remove--1s": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
-   "veed-lipsync-v2--1s": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
    "heygen-translate-speed--2s": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
    "heygen-twin--1s": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
    "lipsync--1s": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
    "talking-head--1s": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
    "grok-imagine-lite-i2v--720p1s": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
-   "ltx-q-ingredient--c4": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
+   "sync-lipsync-v3--1s": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
+   "grok-imagine-lite-t2v--480p2s": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
+   "veed-lipsync-v2--1s": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
    "ltx-q-ref2v--c4": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
-   "mirelo-sfx--2s": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
-   "kling-45-i2v--480p1s": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
-   "kling-45-t2v--480p1s": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
-   "happywan-i2v--480p1s": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
-   "happywan-ref2v--480p1s": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
-   "happywan-t2v--480p1s": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
-   "cosmos-3-i2v--c3": "fal bills cosmos-3-i2v in whole seconds: no job costs this rung's fractional second",
-   "cosmos-3-i2v--c8": "fal bills cosmos-3-i2v in whole seconds: no job costs this rung's fractional second",
-   "cosmos-3-i2v--c10": "fal bills cosmos-3-i2v in whole seconds: no job costs this rung's fractional second",
-   "cosmos-3-i2v--c15": "fal bills cosmos-3-i2v in whole seconds: no job costs this rung's fractional second",
-   "cosmos-3-i2v--c40r2": "fal bills cosmos-3-i2v in whole seconds: no job costs this rung's fractional second"
+   "nano-banana-3--1k": "placed at a 30-day job's cost recorded under the flat price; under the token bound even a one-character 1K request costs more, so no job is paid by it (2026-12-17)",
+   "nano-banana-3-edit--1k": "placed at a 30-day job's cost recorded under the flat price; under the token bound even a one-character 1K request costs more, so no job is paid by it (2026-12-17)"
   }
  },
  "shared": {
@@ -210,27 +195,18 @@
    "bg-remove",
    "bria-video-bg-remove",
    "chatterbox-tts",
-   "cosmos-3-i2v",
    "eleven-v4-tts",
    "eleven-v4-turbo-tts",
    "fashn-tryon",
    "flux-2-lora",
-   "flux-3-draft-extend",
-   "flux-3-draft-i2v",
    "flux-3-draft-keyframes",
-   "flux-3-draft-t2v",
    "flux-3-draft-transition",
-   "flux-3-extend",
-   "flux-3-i2v",
    "flux-3-image-edit",
    "flux-3-image-t2i",
    "flux-3-keyframes",
-   "flux-3-t2v",
-   "flux-3-transition",
    "flux-dev",
    "flux-erase",
    "flux-fill",
-   "flux-pro",
    "flux-schnell",
    "gemini-38-flash-tts",
    "gemini-tts",
@@ -240,9 +216,6 @@
    "grok-image-2-edit",
    "grok-imagine-lite-i2v",
    "grok-imagine-lite-t2v",
-   "grok-imagine-video",
-   "grok-imagine-video-ref2v",
-   "grok-imagine-video-t2v",
    "grok-tts",
    "h3-max-3d2v",
    "h3-max-extend",
@@ -251,6 +224,9 @@
    "happywan-edit",
    "happywan-extend",
    "happywan-i2v",
+   "happywan-prime-i2v",
+   "happywan-prime-ref2v",
+   "happywan-prime-t2v",
    "happywan-ref2v",
    "happywan-t2v",
    "heygen-filler-removal",
@@ -259,7 +235,6 @@
    "ideogram-v45",
    "ideogram-v45-edit",
    "illusion-diffusion",
-   "inworld-tts",
    "kling-45-i2v",
    "kling-45-t2v",
    "kling-o3-i2v",
@@ -277,10 +252,8 @@
    "krea-2-os",
    "lipsync",
    "ltx-q-a2v",
-   "ltx-q-extend",
    "ltx-q-hdr",
    "ltx-q-i2v",
-   "ltx-q-ingredient",
    "ltx-q-ref2v",
    "ltx-q-t2v",
    "meshy-v7-i3d",
@@ -289,37 +262,39 @@
    "minimax-h3-ref2v",
    "minimax-h3-t2v",
    "minimax-music-3",
-   "mirelo-sfx",
-   "mirelo-sfx-extend",
-   "mirelo-sfx-inpaint",
-   "mirelo-sfx-v2v",
+   "muse-image-2",
+   "muse-image-2-edit",
+   "muse-video-2-extend",
+   "muse-video-2-i2v",
+   "muse-video-2-ref2v",
+   "muse-video-2-t2v",
+   "muse-video-2-v2v",
    "music",
-   "nano-banana",
    "nano-banana-3",
    "nano-banana-3-edit",
    "pixelcut-loop",
    "pixelcut-product-photo",
    "pixverse-i2v",
-   "pixverse-ref2v",
-   "pixverse-t2v",
    "pixverse-transition",
+   "pixverse-v7-i2v",
+   "pixverse-v7-ref2v",
+   "pixverse-v7-t2v",
    "qwen-2512-lora",
    "qwen-image-3-edit",
    "qwen-image-3-t2i",
    "ray-32-i2v",
    "ray-32-reframe",
-   "ray-32-t2v",
-   "recraft-v4",
    "recraft-v41-flash",
    "rodin-i3d",
-   "rodin-t3d",
    "sam3",
+   "seed3d-3-i3d",
+   "seed3d-3-texture",
    "seedance-25-i2v",
    "seedance-25-ref2v",
    "seedance-25-t2v",
-   "seedance-mini-i2v",
-   "seedance-mini-ref2v",
-   "seedance-mini-t2v",
+   "seedance-26-i2v",
+   "seedance-26-ref2v",
+   "seedance-26-t2v",
    "seedream-5-lite",
    "sonilo-t2m",
    "sonilo-v2m",
@@ -329,7 +304,6 @@
    "tripo-i3d",
    "tripo-p1-i3d",
    "tripo-p1-t3d",
-   "tripo-t3d",
    "uni-1-edit",
    "uni-1-max",
    "uni-1-max-edit",
@@ -646,42 +620,10 @@
    "max": 10,
    "max_why": "10 s (30-day max 8 s)",
    "base": {
-    "rule": "30-day placement: one app at the biggest allowed job (no rung cut more overpay)",
-    "price": 0.5,
-    "catalogue_price": 0.05
+    "rule": "catalogue smallest call",
+    "price": 0.05
    },
-   "apps": [
-    {
-     "label": "1s",
-     "quantity": 1.0,
-     "args": {}
-    },
-    {
-     "label": "c12",
-     "quantity": 2.3333333333333335,
-     "args": {}
-    },
-    {
-     "label": "c19",
-     "quantity": 3.75,
-     "args": {}
-    },
-    {
-     "label": "c24",
-     "quantity": 4.708333333333333,
-     "args": {}
-    },
-    {
-     "label": "c30",
-     "quantity": 5.916666666666667,
-     "args": {}
-    },
-    {
-     "label": "c38",
-     "quantity": 7.416666666666667,
-     "args": {}
-    }
-   ]
+   "apps": []
   },
   "cosmos-3-image": {
    "unit": "image",
@@ -978,36 +920,10 @@
     20.0
    ],
    "base": {
-    "rule": "no traffic in 30 days: main's price",
+    "rule": "catalogue smallest call",
     "price": 0.6
    },
-   "apps": [
-    {
-     "label": "7s",
-     "quantity": 7.0,
-     "args": {}
-    },
-    {
-     "label": "10s",
-     "quantity": 10.0,
-     "args": {}
-    },
-    {
-     "label": "13s",
-     "quantity": 13.0,
-     "args": {}
-    },
-    {
-     "label": "17s",
-     "quantity": 17.0,
-     "args": {}
-    },
-    {
-     "label": "20s",
-     "quantity": 20.0,
-     "args": {}
-    }
-   ]
+   "apps": []
   },
   "flux-3-draft-i2v": {
    "unit": "second",
@@ -1065,32 +981,10 @@
     20.0
    ],
    "base": {
-    "rule": "30-day placement: one app at the biggest allowed job (no rung cut more overpay)",
-    "price": 1.2,
-    "catalogue_price": 0.3
+    "rule": "catalogue smallest call",
+    "price": 0.3
    },
-   "apps": [
-    {
-     "label": "6s",
-     "quantity": 6.0,
-     "args": {}
-    },
-    {
-     "label": "8s",
-     "quantity": 8.0,
-     "args": {}
-    },
-    {
-     "label": "11s",
-     "quantity": 11.0,
-     "args": {}
-    },
-    {
-     "label": "15s",
-     "quantity": 15.0,
-     "args": {}
-    }
-   ]
+   "apps": []
   },
   "flux-3-draft-keyframes": {
    "unit": "second",
@@ -1233,32 +1127,10 @@
     20.0
    ],
    "base": {
-    "rule": "30-day placement: one app at the biggest allowed job (no rung cut more overpay)",
-    "price": 1.2,
-    "catalogue_price": 0.3
+    "rule": "catalogue smallest call",
+    "price": 0.3
    },
-   "apps": [
-    {
-     "label": "6s",
-     "quantity": 6.0,
-     "args": {}
-    },
-    {
-     "label": "8s",
-     "quantity": 8.0,
-     "args": {}
-    },
-    {
-     "label": "11s",
-     "quantity": 11.0,
-     "args": {}
-    },
-    {
-     "label": "15s",
-     "quantity": 15.0,
-     "args": {}
-    }
-   ]
+   "apps": []
   },
   "flux-3-draft-transition": {
    "unit": "second",
@@ -1412,47 +1284,10 @@
     20.0
    ],
    "base": {
-    "rule": "no traffic in 30 days: main's price",
+    "rule": "catalogue smallest call",
     "price": 2.05
    },
-   "apps": [
-    {
-     "label": "720p7s",
-     "quantity": 7.0,
-     "args": {}
-    },
-    {
-     "label": "1080p7s",
-     "quantity": 7.0,
-     "args": {
-      "resolution": "1080p"
-     }
-    },
-    {
-     "label": "720p12s",
-     "quantity": 12.0,
-     "args": {}
-    },
-    {
-     "label": "720p16s",
-     "quantity": 16.0,
-     "args": {}
-    },
-    {
-     "label": "1080p16s",
-     "quantity": 16.0,
-     "args": {
-      "resolution": "1080p"
-     }
-    },
-    {
-     "label": "1080p20s",
-     "quantity": 20.0,
-     "args": {
-      "resolution": "1080p"
-     }
-    }
-   ]
+   "apps": []
   },
   "flux-3-i2v": {
    "unit": "second",
@@ -1521,53 +1356,10 @@
     20.0
    ],
    "base": {
-    "rule": "30-day placement: the cheapest rung",
-    "price": 1.45,
-    "catalogue_price": 0.85
+    "rule": "catalogue smallest call",
+    "price": 0.85
    },
-   "apps": [
-    {
-     "label": "720p6s",
-     "quantity": 6.0,
-     "args": {}
-    },
-    {
-     "label": "720p11s",
-     "quantity": 11.0,
-     "args": {}
-    },
-    {
-     "label": "720p14s",
-     "quantity": 14.0,
-     "args": {}
-    },
-    {
-     "label": "720p18s",
-     "quantity": 18.0,
-     "args": {}
-    },
-    {
-     "label": "1080p13s",
-     "quantity": 13.0,
-     "args": {
-      "resolution": "1080p"
-     }
-    },
-    {
-     "label": "1080p17s",
-     "quantity": 17.0,
-     "args": {
-      "resolution": "1080p"
-     }
-    },
-    {
-     "label": "1080p20s",
-     "quantity": 20.0,
-     "args": {
-      "resolution": "1080p"
-     }
-    }
-   ]
+   "apps": []
   },
   "flux-3-image-edit": {
    "unit": "image",
@@ -1820,53 +1612,10 @@
     20.0
    ],
    "base": {
-    "rule": "30-day placement: the cheapest rung",
-    "price": 1.45,
-    "catalogue_price": 0.85
+    "rule": "catalogue smallest call",
+    "price": 0.85
    },
-   "apps": [
-    {
-     "label": "720p6s",
-     "quantity": 6.0,
-     "args": {}
-    },
-    {
-     "label": "720p11s",
-     "quantity": 11.0,
-     "args": {}
-    },
-    {
-     "label": "720p14s",
-     "quantity": 14.0,
-     "args": {}
-    },
-    {
-     "label": "720p18s",
-     "quantity": 18.0,
-     "args": {}
-    },
-    {
-     "label": "1080p13s",
-     "quantity": 13.0,
-     "args": {
-      "resolution": "1080p"
-     }
-    },
-    {
-     "label": "1080p17s",
-     "quantity": 17.0,
-     "args": {
-      "resolution": "1080p"
-     }
-    },
-    {
-     "label": "1080p20s",
-     "quantity": 20.0,
-     "args": {
-      "resolution": "1080p"
-     }
-    }
-   ]
+   "apps": []
   },
   "flux-3-transition": {
    "unit": "second",
@@ -1933,53 +1682,10 @@
     20.0
    ],
    "base": {
-    "rule": "30-day placement: the cheapest rung",
-    "price": 1.45,
-    "catalogue_price": 0.85
+    "rule": "catalogue smallest call",
+    "price": 0.85
    },
-   "apps": [
-    {
-     "label": "720p6s",
-     "quantity": 6.0,
-     "args": {}
-    },
-    {
-     "label": "720p11s",
-     "quantity": 11.0,
-     "args": {}
-    },
-    {
-     "label": "720p14s",
-     "quantity": 14.0,
-     "args": {}
-    },
-    {
-     "label": "720p18s",
-     "quantity": 18.0,
-     "args": {}
-    },
-    {
-     "label": "1080p13s",
-     "quantity": 13.0,
-     "args": {
-      "resolution": "1080p"
-     }
-    },
-    {
-     "label": "1080p17s",
-     "quantity": 17.0,
-     "args": {
-      "resolution": "1080p"
-     }
-    },
-    {
-     "label": "1080p20s",
-     "quantity": 20.0,
-     "args": {
-      "resolution": "1080p"
-     }
-    }
-   ]
+   "apps": []
   },
   "flux-dev": {
    "unit": "megapixel",
@@ -2179,7 +1885,7 @@
    "max": 1,
    "max_why": "num_images above 1 has no traffic in 30 days; refused rather than priced at 2-4x for every job",
    "base": {
-    "rule": "30-day placement: one app at the biggest allowed job (no rung cut more overpay)",
+    "rule": "catalogue smallest call",
     "price": 0.06
    },
    "apps": []
@@ -2576,7 +2282,16 @@
     "price": 0.09,
     "catalogue_price": 0.07
    },
-   "apps": []
+   "apps": [
+    {
+     "label": "1k1x",
+     "quantity": 1.0,
+     "args": {
+      "num_images": 1,
+      "resolution": "1k"
+     }
+    }
+   ]
   },
   "grok-imagine-edit": {
    "unit": "image",
@@ -2866,68 +2581,10 @@
     "480p"
    ],
    "base": {
-    "rule": "30-day placement: the cheapest rung",
-    "price": 0.25,
-    "catalogue_price": 0.14
+    "rule": "catalogue smallest call",
+    "price": 0.14
    },
-   "apps": [
-    {
-     "label": "720p1s",
-     "quantity": 1.0,
-     "args": {}
-    },
-    {
-     "label": "720p2s",
-     "quantity": 2.0,
-     "args": {}
-    },
-    {
-     "label": "1080p2s",
-     "quantity": 2.0,
-     "args": {
-      "resolution": "1080p"
-     }
-    },
-    {
-     "label": "720p5s",
-     "quantity": 5.0,
-     "args": {}
-    },
-    {
-     "label": "720p6s",
-     "quantity": 6.0,
-     "args": {}
-    },
-    {
-     "label": "720p8s",
-     "quantity": 8.0,
-     "args": {}
-    },
-    {
-     "label": "720p11s",
-     "quantity": 11.0,
-     "args": {}
-    },
-    {
-     "label": "720p15s",
-     "quantity": 15.0,
-     "args": {}
-    },
-    {
-     "label": "1080p11s",
-     "quantity": 11.0,
-     "args": {
-      "resolution": "1080p"
-     }
-    },
-    {
-     "label": "1080p15s",
-     "quantity": 15.0,
-     "args": {
-      "resolution": "1080p"
-     }
-    }
-   ]
+   "apps": []
   },
   "grok-imagine-video-ref2v": {
    "unit": "second",
@@ -2947,47 +2604,10 @@
    "max": 15,
    "max_why": "one shot is 3-15 s (creative rule)",
    "base": {
-    "rule": "30-day placement: the cheapest rung",
-    "price": 0.7,
-    "catalogue_price": 0.14
+    "rule": "catalogue smallest call",
+    "price": 0.14
    },
-   "apps": [
-    {
-     "label": "1s",
-     "quantity": 1.0,
-     "args": {}
-    },
-    {
-     "label": "2s",
-     "quantity": 2.0,
-     "args": {}
-    },
-    {
-     "label": "3s",
-     "quantity": 3.0,
-     "args": {}
-    },
-    {
-     "label": "7s",
-     "quantity": 7.0,
-     "args": {}
-    },
-    {
-     "label": "10s",
-     "quantity": 10.0,
-     "args": {}
-    },
-    {
-     "label": "13s",
-     "quantity": 13.0,
-     "args": {}
-    },
-    {
-     "label": "15s",
-     "quantity": 15.0,
-     "args": {}
-    }
-   ]
+   "apps": []
   },
   "grok-imagine-video-t2v": {
    "unit": "second",
@@ -3017,68 +2637,10 @@
     "480p"
    ],
    "base": {
-    "rule": "30-day placement: the cheapest rung",
-    "price": 0.25,
-    "catalogue_price": 0.14
+    "rule": "catalogue smallest call",
+    "price": 0.14
    },
-   "apps": [
-    {
-     "label": "720p1s",
-     "quantity": 1.0,
-     "args": {}
-    },
-    {
-     "label": "720p2s",
-     "quantity": 2.0,
-     "args": {}
-    },
-    {
-     "label": "1080p2s",
-     "quantity": 2.0,
-     "args": {
-      "resolution": "1080p"
-     }
-    },
-    {
-     "label": "720p5s",
-     "quantity": 5.0,
-     "args": {}
-    },
-    {
-     "label": "720p6s",
-     "quantity": 6.0,
-     "args": {}
-    },
-    {
-     "label": "720p8s",
-     "quantity": 8.0,
-     "args": {}
-    },
-    {
-     "label": "720p11s",
-     "quantity": 11.0,
-     "args": {}
-    },
-    {
-     "label": "720p15s",
-     "quantity": 15.0,
-     "args": {}
-    },
-    {
-     "label": "1080p11s",
-     "quantity": 11.0,
-     "args": {
-      "resolution": "1080p"
-     }
-    },
-    {
-     "label": "1080p15s",
-     "quantity": 15.0,
-     "args": {
-      "resolution": "1080p"
-     }
-    }
-   ]
+   "apps": []
   },
   "grok-tts": {
    "unit": "1000_characters",
@@ -3650,6 +3212,7 @@
     ],
     "input_unit": "seconds",
     "param": "duration",
+    "fal_min": 2,
     "default": 5
    },
    "cost": {
@@ -3680,10 +3243,10 @@
    },
    "apps": [
     {
-     "label": "720p1s",
-     "quantity": 1.0,
+     "label": "480p2s",
+     "quantity": 2.0,
      "args": {
-      "resolution": "720p"
+      "resolution": "480p"
      }
     },
     {
@@ -3779,7 +3342,8 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": 5
+    "default": 5,
+    "fal_min": 2
    },
    "cost": {
     "tier": {
@@ -3810,10 +3374,10 @@
    },
    "apps": [
     {
-     "label": "720p1s",
-     "quantity": 1.0,
+     "label": "480p2s",
+     "quantity": 2.0,
      "args": {
-      "resolution": "720p"
+      "resolution": "480p"
      }
     },
     {
@@ -3880,6 +3444,378 @@
     }
    ]
   },
+  "happywan-prime-i2v": {
+   "unit": "second",
+   "basis": "provider_published",
+   "catalogue_per_call_usd": 0.136,
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 5,
+    "fal_min": 2
+   },
+   "cost": {
+    "tier": {
+     "param": "resolution",
+     "rates": {
+      "480p": 0.068,
+      "720p": 0.14,
+      "1080p": 0.28,
+      "4k": 0.51
+     }
+    },
+    "offer": {
+     "factor": 0.5,
+     "until": "2027-01-14T00:00:00Z",
+     "until_unix": 1799884800,
+     "source": "fal.ai/models/alibaba/happy-wan: 50% off until January 14, 2027 at 00:00 UTC"
+    }
+   },
+   "defaults": {
+    "duration": 5,
+    "resolution": "1080p"
+   },
+   "max": 15,
+   "max_why": "one shot is 3-15 s (creative rule)",
+   "base": {
+    "rule": "the default request (main's price does not cover it)",
+    "price": 1.4,
+    "catalogue_price": 0.136
+   },
+   "apps": [
+    {
+     "label": "480p2s",
+     "quantity": 2.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p3s",
+     "quantity": 3.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p7s",
+     "quantity": 7.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p10s",
+     "quantity": 10.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "1080p3s",
+     "quantity": 3.0,
+     "args": {}
+    },
+    {
+     "label": "4k2s",
+     "quantity": 2.0,
+     "args": {
+      "resolution": "4k"
+     }
+    },
+    {
+     "label": "720p13s",
+     "quantity": 13.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "1080p8s",
+     "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "1080p11s",
+     "quantity": 11.0,
+     "args": {}
+    },
+    {
+     "label": "1080p15s",
+     "quantity": 15.0,
+     "args": {}
+    },
+    {
+     "label": "4k11s",
+     "quantity": 11.0,
+     "args": {
+      "resolution": "4k"
+     }
+    },
+    {
+     "label": "4k15s",
+     "quantity": 15.0,
+     "args": {
+      "resolution": "4k"
+     }
+    }
+   ]
+  },
+  "happywan-prime-ref2v": {
+   "unit": "second",
+   "basis": "provider_published",
+   "catalogue_per_call_usd": 0.136,
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 5,
+    "fal_min": 2
+   },
+   "cost": {
+    "tier": {
+     "param": "resolution",
+     "rates": {
+      "480p": 0.068,
+      "720p": 0.14,
+      "1080p": 0.28,
+      "4k": 0.51
+     }
+    },
+    "offer": {
+     "factor": 0.5,
+     "until": "2027-01-14T00:00:00Z",
+     "until_unix": 1799884800,
+     "source": "fal.ai/models/alibaba/happy-wan: 50% off until January 14, 2027 at 00:00 UTC"
+    }
+   },
+   "defaults": {
+    "duration": 5,
+    "resolution": "1080p"
+   },
+   "max": 15,
+   "max_why": "one shot is 3-15 s (creative rule)",
+   "base": {
+    "rule": "the default request (main's price does not cover it)",
+    "price": 1.4,
+    "catalogue_price": 0.136
+   },
+   "apps": [
+    {
+     "label": "480p2s",
+     "quantity": 2.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p3s",
+     "quantity": 3.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p7s",
+     "quantity": 7.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p10s",
+     "quantity": 10.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "1080p3s",
+     "quantity": 3.0,
+     "args": {}
+    },
+    {
+     "label": "4k2s",
+     "quantity": 2.0,
+     "args": {
+      "resolution": "4k"
+     }
+    },
+    {
+     "label": "720p13s",
+     "quantity": 13.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "1080p8s",
+     "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "1080p11s",
+     "quantity": 11.0,
+     "args": {}
+    },
+    {
+     "label": "1080p15s",
+     "quantity": 15.0,
+     "args": {}
+    },
+    {
+     "label": "4k11s",
+     "quantity": 11.0,
+     "args": {
+      "resolution": "4k"
+     }
+    },
+    {
+     "label": "4k15s",
+     "quantity": 15.0,
+     "args": {
+      "resolution": "4k"
+     }
+    }
+   ]
+  },
+  "happywan-prime-t2v": {
+   "unit": "second",
+   "basis": "provider_published",
+   "catalogue_per_call_usd": 0.136,
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 5,
+    "fal_min": 2
+   },
+   "cost": {
+    "tier": {
+     "param": "resolution",
+     "rates": {
+      "480p": 0.068,
+      "720p": 0.14,
+      "1080p": 0.28,
+      "4k": 0.51
+     }
+    },
+    "offer": {
+     "factor": 0.5,
+     "until": "2027-01-14T00:00:00Z",
+     "until_unix": 1799884800,
+     "source": "fal.ai/models/alibaba/happy-wan: 50% off until January 14, 2027 at 00:00 UTC"
+    }
+   },
+   "defaults": {
+    "duration": 5,
+    "resolution": "1080p"
+   },
+   "max": 15,
+   "max_why": "one shot is 3-15 s (creative rule)",
+   "base": {
+    "rule": "the default request (main's price does not cover it)",
+    "price": 1.4,
+    "catalogue_price": 0.136
+   },
+   "apps": [
+    {
+     "label": "480p2s",
+     "quantity": 2.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p3s",
+     "quantity": 3.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p7s",
+     "quantity": 7.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p10s",
+     "quantity": 10.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "1080p3s",
+     "quantity": 3.0,
+     "args": {}
+    },
+    {
+     "label": "4k2s",
+     "quantity": 2.0,
+     "args": {
+      "resolution": "4k"
+     }
+    },
+    {
+     "label": "720p13s",
+     "quantity": 13.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "1080p8s",
+     "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "1080p11s",
+     "quantity": 11.0,
+     "args": {}
+    },
+    {
+     "label": "1080p15s",
+     "quantity": 15.0,
+     "args": {}
+    },
+    {
+     "label": "4k11s",
+     "quantity": 11.0,
+     "args": {
+      "resolution": "4k"
+     }
+    },
+    {
+     "label": "4k15s",
+     "quantity": 15.0,
+     "args": {
+      "resolution": "4k"
+     }
+    }
+   ]
+  },
   "happywan-ref2v": {
    "unit": "second",
    "basis": "provider_published",
@@ -3887,7 +3823,8 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": 5
+    "default": 5,
+    "fal_min": 2
    },
    "cost": {
     "tier": {
@@ -3918,10 +3855,10 @@
    },
    "apps": [
     {
-     "label": "720p1s",
-     "quantity": 1.0,
+     "label": "480p2s",
+     "quantity": 2.0,
      "args": {
-      "resolution": "720p"
+      "resolution": "480p"
      }
     },
     {
@@ -3995,7 +3932,8 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": 5
+    "default": 5,
+    "fal_min": 2
    },
    "cost": {
     "tier": {
@@ -4026,10 +3964,10 @@
    },
    "apps": [
     {
-     "label": "720p1s",
-     "quantity": 1.0,
+     "label": "480p2s",
+     "quantity": 2.0,
      "args": {
-      "resolution": "720p"
+      "resolution": "480p"
      }
     },
     {
@@ -4558,16 +4496,10 @@
    "max": 2.0,
    "max_why": "fal's maxLength",
    "base": {
-    "rule": "no traffic in 30 days: main's price",
+    "rule": "catalogue smallest call",
     "price": 1e-05
    },
-   "apps": [
-    {
-     "label": "2000c",
-     "quantity": 2.0,
-     "args": {}
-    }
-   ]
+   "apps": []
   },
   "ip-adapter-face": {
    "unit": "image",
@@ -4601,7 +4533,8 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": 10
+    "default": 10,
+    "fal_min": 3
    },
    "cost": {
     "tier": {
@@ -4624,13 +4557,6 @@
     "catalogue_price": 0.147
    },
    "apps": [
-    {
-     "label": "480p2s",
-     "quantity": 2.0,
-     "args": {
-      "resolution": "480p"
-     }
-    },
     {
      "label": "480p3s",
      "quantity": 3.0,
@@ -4700,7 +4626,8 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": 10
+    "default": 10,
+    "fal_min": 3
    },
    "cost": {
     "tier": {
@@ -4723,13 +4650,6 @@
     "catalogue_price": 0.147
    },
    "apps": [
-    {
-     "label": "480p2s",
-     "quantity": 2.0,
-     "args": {
-      "resolution": "480p"
-     }
-    },
     {
      "label": "480p3s",
      "quantity": 3.0,
@@ -4845,6 +4765,11 @@
    },
    "apps": [
     {
+     "label": "4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
      "label": "5s",
      "quantity": 5.0,
      "args": {},
@@ -4856,10 +4781,25 @@
      "args": {}
     },
     {
+     "label": "7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
      "label": "8s",
      "quantity": 8.0,
      "args": {},
      "phase1_max": 8.0
+    },
+    {
+     "label": "9s",
+     "quantity": 9.0,
+     "args": {}
+    },
+    {
+     "label": "10s",
+     "quantity": 10.0,
+     "args": {}
     },
     {
      "label": "11s",
@@ -4935,6 +4875,12 @@
      "label": "4s",
      "quantity": 4.0,
      "args": {}
+    },
+    {
+     "label": "5s",
+     "quantity": 5.0,
+     "args": {},
+     "phase1_max": 5.0
     },
     {
      "label": "6s",
@@ -5018,10 +4964,20 @@
    },
    "apps": [
     {
+     "label": "4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
      "label": "5s",
      "quantity": 5.0,
      "args": {},
      "phase1_max": 5.0
+    },
+    {
+     "label": "6s",
+     "quantity": 6.0,
+     "args": {}
     },
     {
      "label": "7s",
@@ -5029,8 +4985,19 @@
      "args": {}
     },
     {
+     "label": "8s",
+     "quantity": 8.0,
+     "args": {},
+     "phase1_max": 8.0
+    },
+    {
      "label": "10s",
      "quantity": 10.0,
+     "args": {}
+    },
+    {
+     "label": "12s",
+     "quantity": 12.0,
      "args": {}
     },
     {
@@ -5110,8 +5077,18 @@
      "args": {}
     },
     {
+     "label": "4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
      "label": "6s",
      "quantity": 6.0,
+     "args": {}
+    },
+    {
+     "label": "7s",
+     "quantity": 7.0,
      "args": {}
     },
     {
@@ -5119,6 +5096,11 @@
      "quantity": 8.0,
      "args": {},
      "phase1_max": 8.0
+    },
+    {
+     "label": "10s",
+     "quantity": 10.0,
+     "args": {}
     },
     {
      "label": "11s",
@@ -5360,8 +5342,18 @@
      "args": {}
     },
     {
+     "label": "7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
      "label": "8s",
      "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "10s",
+     "quantity": 10.0,
      "args": {}
     },
     {
@@ -6005,58 +5997,95 @@
    },
    "apps": [
     {
+     "label": "c3",
+     "quantity": 0.4166666666666667,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
+     "label": "c5",
+     "quantity": 0.7916666666666666,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
      "label": "c7",
-     "quantity": 1.1666666666666667,
+     "quantity": 1.125,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
+     "label": "c12",
+     "quantity": 0.9583333333333334,
      "args": {}
     },
     {
-     "label": "c9",
-     "quantity": 1.5833333333333333,
+     "label": "c15",
+     "quantity": 1.2083333333333333,
      "args": {}
     },
     {
-     "label": "2s",
-     "quantity": 2.0,
+     "label": "c19",
+     "quantity": 1.5416666666666667,
      "args": {}
     },
     {
-     "label": "c14",
-     "quantity": 2.5416666666666665,
-     "args": {}
-    },
-    {
-     "label": "c18",
-     "quantity": 3.2083333333333335,
-     "args": {}
-    },
-    {
-     "label": "c22",
-     "quantity": 4.041666666666667,
-     "args": {}
+     "label": "c24",
+     "quantity": 3.8333333333333335,
+     "args": {
+      "resolution": "square_hd"
+     }
     },
     {
      "label": "c27",
-     "quantity": 5.041666666666667,
+     "quantity": 2.25,
      "args": {}
     },
     {
      "label": "c34",
-     "quantity": 6.333333333333333,
-     "args": {}
+     "quantity": 5.583333333333333,
+     "args": {
+      "resolution": "square_hd"
+     }
     },
     {
      "label": "c43",
-     "quantity": 7.958333333333333,
+     "quantity": 3.5416666666666665,
      "args": {}
     },
     {
      "label": "c54",
-     "quantity": 9.958333333333334,
+     "quantity": 4.458333333333333,
      "args": {}
     },
     {
      "label": "c67",
-     "quantity": 12.458333333333334,
+     "quantity": 5.583333333333333,
+     "args": {}
+    },
+    {
+     "label": "c84",
+     "quantity": 13.791666666666666,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
+     "label": "c105",
+     "quantity": 8.75,
+     "args": {}
+    },
+    {
+     "label": "c132",
+     "quantity": 10.958333333333334,
+     "args": {}
+    },
+    {
+     "label": "c165",
+     "quantity": 13.708333333333334,
      "args": {}
     },
     {
@@ -6181,72 +6210,10 @@
    "max": 15.041666666666666,
    "max_why": "one 15 s shot: 361 frames (24 x 15 + 1) at 24 fps, 15.04 s (30-day max 361 frames)",
    "base": {
-    "rule": "30-day placement: one app at the biggest allowed job (no rung cut more overpay)",
-    "price": 1.798403,
-    "catalogue_price": 0.108831
+    "rule": "catalogue smallest call",
+    "price": 0.108831
    },
-   "apps": [
-    {
-     "label": "c7",
-     "quantity": 1.1666666666666667,
-     "args": {}
-    },
-    {
-     "label": "c9",
-     "quantity": 1.5833333333333333,
-     "args": {}
-    },
-    {
-     "label": "2s",
-     "quantity": 2.0,
-     "args": {}
-    },
-    {
-     "label": "c14",
-     "quantity": 2.5416666666666665,
-     "args": {}
-    },
-    {
-     "label": "c18",
-     "quantity": 3.2083333333333335,
-     "args": {}
-    },
-    {
-     "label": "c22",
-     "quantity": 4.041666666666667,
-     "args": {}
-    },
-    {
-     "label": "c28",
-     "quantity": 5.083333333333333,
-     "args": {}
-    },
-    {
-     "label": "c33r2",
-     "quantity": 6.125,
-     "args": {}
-    },
-    {
-     "label": "c41",
-     "quantity": 7.666666666666667,
-     "args": {}
-    },
-    {
-     "label": "c52",
-     "quantity": 9.625,
-     "args": {}
-    },
-    {
-     "label": "c65",
-     "quantity": 12.041666666666666,
-     "args": {}
-    },
-    {
-     "label": "c81",
-     "quantity": 15.041666666666666,
-     "args": {}
-    }
-   ]
+   "apps": []
   },
   "ltx-q-hdr": {
    "unit": "second",
@@ -6307,58 +6274,97 @@
    },
    "apps": [
     {
-     "label": "c7",
-     "quantity": 1.0833333333333333,
+     "label": "c3",
+     "quantity": 0.4166666666666667,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
+     "label": "c5r2",
+     "quantity": 0.7916666666666666,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
+     "label": "c7r2",
+     "quantity": 1.125,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
+     "label": "c10",
+     "quantity": 0.75,
      "args": {}
     },
     {
-     "label": "c9",
-     "quantity": 1.4583333333333333,
+     "label": "c12",
+     "quantity": 0.9583333333333334,
      "args": {}
     },
     {
-     "label": "c11",
-     "quantity": 1.8333333333333333,
+     "label": "c15",
+     "quantity": 1.2083333333333333,
      "args": {}
     },
     {
-     "label": "c14",
-     "quantity": 2.3333333333333335,
+     "label": "c19",
+     "quantity": 1.5416666666666667,
      "args": {}
     },
     {
-     "label": "c18",
-     "quantity": 2.9583333333333335,
+     "label": "c24",
+     "quantity": 3.8333333333333335,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
+     "label": "c30",
+     "quantity": 4.833333333333333,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
+     "label": "c37",
+     "quantity": 6.041666666666667,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
+     "label": "c47",
+     "quantity": 7.625,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
+     "label": "c59",
+     "quantity": 4.833333333333333,
      "args": {}
     },
     {
-     "label": "c23",
-     "quantity": 3.7083333333333335,
+     "label": "c76",
+     "quantity": 6.291666666666667,
      "args": {}
     },
     {
-     "label": "c28",
-     "quantity": 4.666666666666667,
+     "label": "c95",
+     "quantity": 7.875,
      "args": {}
     },
     {
-     "label": "c38",
-     "quantity": 6.333333333333333,
+     "label": "c119",
+     "quantity": 9.875,
      "args": {}
     },
     {
-     "label": "c48",
-     "quantity": 7.958333333333333,
-     "args": {}
-    },
-    {
-     "label": "c60",
-     "quantity": 9.958333333333334,
-     "args": {}
-    },
-    {
-     "label": "c75",
-     "quantity": 12.458333333333334,
+     "label": "c149",
+     "quantity": 12.375,
      "args": {}
     },
     {
@@ -6485,58 +6491,99 @@
    },
    "apps": [
     {
-     "label": "c7",
-     "quantity": 1.1666666666666667,
+     "label": "c3",
+     "quantity": 0.4166666666666667,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
+     "label": "c5",
+     "quantity": 0.7916666666666666,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
+     "label": "c7r2",
+     "quantity": 1.0833333333333333,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
+     "label": "c9r2",
+     "quantity": 1.4583333333333333,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
+     "label": "c12",
+     "quantity": 1.8333333333333333,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
+     "label": "c15",
+     "quantity": 2.375,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
+     "label": "squarehd3s",
+     "quantity": 3.0,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
+     "label": "c24",
+     "quantity": 1.9166666666666667,
      "args": {}
     },
     {
-     "label": "c9",
-     "quantity": 1.5833333333333333,
+     "label": "c30",
+     "quantity": 2.4166666666666665,
      "args": {}
     },
     {
-     "label": "2s",
-     "quantity": 2.0,
+     "label": "c37",
+     "quantity": 3.0416666666666665,
      "args": {}
     },
     {
-     "label": "c14",
-     "quantity": 2.5416666666666665,
+     "label": "c46",
+     "quantity": 3.8333333333333335,
      "args": {}
     },
     {
-     "label": "c18",
-     "quantity": 3.2083333333333335,
+     "label": "c58",
+     "quantity": 9.5,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
+     "label": "c81r2",
+     "quantity": 6.708333333333333,
      "args": {}
     },
     {
-     "label": "c22",
-     "quantity": 4.041666666666667,
+     "label": "c101",
+     "quantity": 8.375,
      "args": {}
     },
     {
-     "label": "c27",
-     "quantity": 5.041666666666667,
+     "label": "c126",
+     "quantity": 10.5,
      "args": {}
     },
     {
-     "label": "c41",
-     "quantity": 7.583333333333333,
-     "args": {}
-    },
-    {
-     "label": "c49",
-     "quantity": 9.041666666666666,
-     "args": {}
-    },
-    {
-     "label": "c54",
-     "quantity": 10.041666666666666,
-     "args": {}
-    },
-    {
-     "label": "c68",
-     "quantity": 12.583333333333334,
+     "label": "c158",
+     "quantity": 13.166666666666666,
      "args": {}
     },
     {
@@ -6660,67 +6707,10 @@
    "max": 15.041666666666666,
    "max_why": "one 15 s shot: 361 frames (24 x 15 + 1) at 24 fps, 15.04 s (30-day max 361 frames)",
    "base": {
-    "rule": "no traffic in 30 days: the default request (main's price does not cover it)",
-    "price": 0.402053,
-    "catalogue_price": 0.053305
+    "rule": "catalogue smallest call",
+    "price": 0.053305
    },
-   "apps": [
-    {
-     "label": "c7",
-     "quantity": 1.1666666666666667,
-     "args": {}
-    },
-    {
-     "label": "c9",
-     "quantity": 1.5833333333333333,
-     "args": {}
-    },
-    {
-     "label": "2s",
-     "quantity": 2.0,
-     "args": {}
-    },
-    {
-     "label": "c14",
-     "quantity": 2.5416666666666665,
-     "args": {}
-    },
-    {
-     "label": "c18",
-     "quantity": 3.2083333333333335,
-     "args": {}
-    },
-    {
-     "label": "c22",
-     "quantity": 4.041666666666667,
-     "args": {}
-    },
-    {
-     "label": "c34",
-     "quantity": 6.333333333333333,
-     "args": {}
-    },
-    {
-     "label": "c43",
-     "quantity": 7.958333333333333,
-     "args": {}
-    },
-    {
-     "label": "c54",
-     "quantity": 9.958333333333334,
-     "args": {}
-    },
-    {
-     "label": "c67",
-     "quantity": 12.458333333333334,
-     "args": {}
-    },
-    {
-     "label": "c81",
-     "quantity": 15.041666666666666,
-     "args": {}
-    }
-   ]
+   "apps": []
   },
   "ltx-q-ref2v": {
    "unit": "second",
@@ -6781,53 +6771,92 @@
    },
    "apps": [
     {
-     "label": "c7",
-     "quantity": 1.1666666666666667,
+     "label": "c3",
+     "quantity": 0.4166666666666667,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
+     "label": "c5",
+     "quantity": 0.7916666666666666,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
+     "label": "c7r2",
+     "quantity": 1.125,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
+     "label": "c12",
+     "quantity": 0.9583333333333334,
      "args": {}
     },
     {
-     "label": "c9",
-     "quantity": 1.5833333333333333,
+     "label": "c15",
+     "quantity": 1.2083333333333333,
      "args": {}
     },
     {
-     "label": "2s",
-     "quantity": 2.0,
+     "label": "c19",
+     "quantity": 1.5416666666666667,
      "args": {}
     },
     {
-     "label": "c14",
-     "quantity": 2.5416666666666665,
+     "label": "c24",
+     "quantity": 3.8333333333333335,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
+     "label": "c30",
+     "quantity": 4.833333333333333,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
+     "label": "c37",
+     "quantity": 6.041666666666667,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
+     "label": "c47",
+     "quantity": 7.625,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
+     "label": "c59",
+     "quantity": 4.833333333333333,
      "args": {}
     },
     {
-     "label": "c18",
-     "quantity": 3.2083333333333335,
+     "label": "c76",
+     "quantity": 6.291666666666667,
      "args": {}
     },
     {
-     "label": "c22",
-     "quantity": 4.041666666666667,
+     "label": "c95",
+     "quantity": 7.875,
      "args": {}
     },
     {
-     "label": "c34",
-     "quantity": 6.333333333333333,
+     "label": "c119",
+     "quantity": 9.875,
      "args": {}
     },
     {
-     "label": "c43",
-     "quantity": 7.958333333333333,
-     "args": {}
-    },
-    {
-     "label": "c54",
-     "quantity": 9.958333333333334,
-     "args": {}
-    },
-    {
-     "label": "c67",
-     "quantity": 12.458333333333334,
+     "label": "c149",
+     "quantity": 12.375,
      "args": {}
     },
     {
@@ -6952,64 +6981,80 @@
    },
    "apps": [
     {
-     "label": "c7",
-     "quantity": 1.1666666666666667,
+     "label": "c3",
+     "quantity": 0.7083333333333334,
      "args": {}
     },
     {
-     "label": "c9",
-     "quantity": 1.5833333333333333,
+     "label": "c5",
+     "quantity": 1.375,
      "args": {}
     },
     {
-     "label": "2s",
-     "quantity": 2.0,
+     "label": "c7r2",
+     "quantity": 1.7083333333333333,
      "args": {}
     },
     {
-     "label": "c14",
-     "quantity": 2.5416666666666665,
+     "label": "c9r2",
+     "quantity": 2.3333333333333335,
      "args": {}
     },
     {
-     "label": "c18",
-     "quantity": 3.2083333333333335,
+     "label": "landscape1693s",
+     "quantity": 3.0,
      "args": {}
     },
     {
-     "label": "c22",
-     "quantity": 4.041666666666667,
+     "label": "c14r2",
+     "quantity": 3.75,
      "args": {}
     },
     {
-     "label": "c27",
-     "quantity": 5.041666666666667,
+     "label": "c17r2",
+     "quantity": 4.75,
      "args": {}
     },
     {
-     "label": "c41",
-     "quantity": 7.583333333333333,
+     "label": "c24",
+     "quantity": 6.791666666666667,
      "args": {}
     },
     {
-     "label": "c43",
-     "quantity": 8.041666666666666,
+     "label": "c30",
+     "quantity": 8.583333333333334,
      "args": {}
     },
     {
-     "label": "c54",
-     "quantity": 10.041666666666666,
+     "label": "c37",
+     "quantity": 10.75,
      "args": {}
     },
     {
-     "label": "c68",
-     "quantity": 12.583333333333334,
+     "label": "c47",
+     "quantity": 13.5,
      "args": {}
     },
     {
-     "label": "c81",
+     "label": "c59",
+     "quantity": 9.541666666666666,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
+     "label": "squarehd12s",
+     "quantity": 12.0,
+     "args": {
+      "resolution": "square_hd"
+     }
+    },
+    {
+     "label": "c92",
      "quantity": 15.041666666666666,
-     "args": {}
+     "args": {
+      "resolution": "square_hd"
+     }
     }
    ]
   },
@@ -7188,6 +7233,16 @@
      }
     },
     {
+     "label": "c120r2",
+     "quantity": 1.0,
+     "args": {
+      "enable_animation": false,
+      "enable_rigging": false,
+      "should_texture": true,
+      "ultra_mode": false
+     }
+    },
+    {
      "label": "c132",
      "quantity": 1.0,
      "args": {
@@ -7261,7 +7316,8 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": 5
+    "default": 5,
+    "fal_min": 5
    },
    "cost": {
     "tier": {
@@ -7288,25 +7344,6 @@
     "catalogue_price": 0.06
    },
    "apps": [
-    {
-     "label": "768p1s",
-     "quantity": 1.0,
-     "args": {
-      "resolution": "768P"
-     }
-    },
-    {
-     "label": "2k1s",
-     "quantity": 1.0,
-     "args": {}
-    },
-    {
-     "label": "768p3s",
-     "quantity": 3.0,
-     "args": {
-      "resolution": "768P"
-     }
-    },
     {
      "label": "768p5s",
      "quantity": 5.0,
@@ -7357,7 +7394,8 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": 5
+    "default": 5,
+    "fal_min": 5
    },
    "cost": {
     "tier": {
@@ -7391,15 +7429,8 @@
    },
    "apps": [
     {
-     "label": "768p1s",
-     "quantity": 1.0,
-     "args": {
-      "resolution": "768P"
-     }
-    },
-    {
-     "label": "c14",
-     "quantity": 1.0,
+     "label": "c44",
+     "quantity": 6.0,
      "args": {
       "reference_image_urls": [
        "x",
@@ -7413,11 +7444,10 @@
      }
     },
     {
-     "label": "c22",
-     "quantity": 1.0,
+     "label": "c56",
+     "quantity": 8.0,
      "args": {
       "reference_image_urls": [
-       "x",
        "x",
        "x",
        "x",
@@ -7426,59 +7456,29 @@
        "x"
       ],
       "resolution": "768P"
-     }
-    },
-    {
-     "label": "2k3s",
-     "quantity": 3.0,
-     "args": {}
-    },
-    {
-     "label": "c50",
-     "quantity": 2.0,
-     "args": {
-      "reference_image_urls": [
-       "x",
-       "x",
-       "x",
-       "x",
-       "x",
-       "x",
-       "x",
-       "x"
-      ]
      }
     },
     {
      "label": "2k5s",
      "quantity": 5.0,
-     "args": {}
-    },
-    {
-     "label": "2k6s",
-     "quantity": 6.0,
-     "args": {}
-    },
-    {
-     "label": "c98",
-     "quantity": 11.0,
      "args": {
-      "reference_image_urls": [
-       "x",
-       "x",
-       "x",
-       "x",
-       "x",
-       "x",
-       "x",
-       "x",
-       "x"
-      ],
+      "resolution": "2K"
+     }
+    },
+    {
+     "label": "768p12s",
+     "quantity": 12.0,
+     "args": {
       "resolution": "768P"
      }
     },
     {
-     "label": "c123",
+     "label": "2k7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "c115",
      "quantity": 7.0,
      "args": {
       "reference_image_urls": [
@@ -7489,20 +7489,26 @@
        "x",
        "x",
        "x",
-       "x",
        "x"
       ]
      }
     },
     {
-     "label": "2k12s",
-     "quantity": 12.0,
+     "label": "2k11s",
+     "quantity": 11.0,
+     "args": {}
+    },
+    {
+     "label": "2k14s",
+     "quantity": 14.0,
      "args": {}
     },
     {
      "label": "2k15s",
      "quantity": 15.0,
-     "args": {}
+     "args": {
+      "resolution": "2K"
+     }
     },
     {
      "label": "c227",
@@ -7530,7 +7536,8 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": 5
+    "default": 5,
+    "fal_min": 5
    },
    "cost": {
     "tier": {
@@ -7557,25 +7564,6 @@
     "catalogue_price": 0.06
    },
    "apps": [
-    {
-     "label": "768p1s",
-     "quantity": 1.0,
-     "args": {
-      "resolution": "768P"
-     }
-    },
-    {
-     "label": "2k1s",
-     "quantity": 1.0,
-     "args": {}
-    },
-    {
-     "label": "768p3s",
-     "quantity": 3.0,
-     "args": {
-      "resolution": "768P"
-     }
-    },
     {
      "label": "768p5s",
      "quantity": 5.0,
@@ -7720,73 +7708,10 @@
    "max": 60,
    "max_why": "one minute of effects; 30-day max 18 s",
    "base": {
-    "rule": "30-day placement: the cheapest rung",
-    "price": 0.14,
-    "catalogue_price": 0.02
+    "rule": "catalogue smallest call",
+    "price": 0.02
    },
-   "apps": [
-    {
-     "label": "4s",
-     "quantity": 4.0,
-     "args": {}
-    },
-    {
-     "label": "6s",
-     "quantity": 6.0,
-     "args": {}
-    },
-    {
-     "label": "10s",
-     "quantity": 10.0,
-     "args": {}
-    },
-    {
-     "label": "13s",
-     "quantity": 13.0,
-     "args": {}
-    },
-    {
-     "label": "16s",
-     "quantity": 16.0,
-     "args": {}
-    },
-    {
-     "label": "20s",
-     "quantity": 20.0,
-     "args": {}
-    },
-    {
-     "label": "26s",
-     "quantity": 26.0,
-     "args": {}
-    },
-    {
-     "label": "31s",
-     "quantity": 31.0,
-     "args": {}
-    },
-    {
-     "label": "39s",
-     "quantity": 39.0,
-     "args": {}
-    },
-    {
-     "label": "47s",
-     "quantity": 47.0,
-     "args": {}
-    },
-    {
-     "label": "60s",
-     "quantity": 60.0,
-     "args": {},
-     "phase1_max": 60.0
-    }
-   ],
-   "phase1_rule": {
-    "kind": "duration",
-    "param": "duration",
-    "default": 10
-   }
+   "apps": []
   },
   "mirelo-sfx-extend": {
    "unit": "second",
@@ -7810,52 +7735,10 @@
    "max": 30,
    "max_why": "30 s appended",
    "base": {
-    "rule": "30-day placement: one app at the biggest allowed job (no rung cut more overpay)",
-    "price": 0.6,
-    "catalogue_price": 0.02
+    "rule": "catalogue smallest call",
+    "price": 0.02
    },
-   "apps": [
-    {
-     "label": "2s",
-     "quantity": 2.0,
-     "args": {}
-    },
-    {
-     "label": "4s",
-     "quantity": 4.0,
-     "args": {}
-    },
-    {
-     "label": "6s",
-     "quantity": 6.0,
-     "args": {}
-    },
-    {
-     "label": "8s",
-     "quantity": 8.0,
-     "args": {}
-    },
-    {
-     "label": "11s",
-     "quantity": 11.0,
-     "args": {}
-    },
-    {
-     "label": "15s",
-     "quantity": 15.0,
-     "args": {}
-    },
-    {
-     "label": "20s",
-     "quantity": 20.0,
-     "args": {}
-    },
-    {
-     "label": "26s",
-     "quantity": 26.0,
-     "args": {}
-    }
-   ]
+   "apps": []
   },
   "mirelo-sfx-inpaint": {
    "unit": "second",
@@ -7880,51 +7763,10 @@
    "max": 30,
    "max_why": "a 30 s clip",
    "base": {
-    "rule": "no traffic in 30 days: main's price",
+    "rule": "catalogue smallest call",
     "price": 0.01
    },
-   "apps": [
-    {
-     "label": "4s",
-     "quantity": 4.0,
-     "args": {}
-    },
-    {
-     "label": "7s",
-     "quantity": 7.0,
-     "args": {}
-    },
-    {
-     "label": "10s",
-     "quantity": 10.0,
-     "args": {}
-    },
-    {
-     "label": "13s",
-     "quantity": 13.0,
-     "args": {}
-    },
-    {
-     "label": "17s",
-     "quantity": 17.0,
-     "args": {}
-    },
-    {
-     "label": "22s",
-     "quantity": 22.0,
-     "args": {}
-    },
-    {
-     "label": "28s",
-     "quantity": 28.0,
-     "args": {}
-    },
-    {
-     "label": "30s",
-     "quantity": 30.0,
-     "args": {}
-    }
-   ]
+   "apps": []
   },
   "mirelo-sfx-v2v": {
    "unit": "second",
@@ -7948,29 +7790,92 @@
    "max": 30,
    "max_why": "effects for a clip of up to 30 s; 30-day max 15 s",
    "base": {
-    "rule": "30-day placement: one app at the biggest allowed job (no rung cut more overpay)",
-    "price": 0.6,
-    "catalogue_price": 0.02
+    "rule": "catalogue smallest call",
+    "price": 0.02
+   },
+   "apps": []
+  },
+  "muse-image-2": {
+   "unit": "image",
+   "basis": "provider_published",
+   "catalogue_per_call_usd": 0.01,
+   "max_count": 1,
+   "rule": {
+    "kind": "count",
+    "default_num_images": 1
+   },
+   "cost": {
+    "unit_usd": 0.01
+   },
+   "defaults": {
+    "num_images": 1
+   },
+   "max": 1,
+   "max_why": "num_images above 1 has no traffic in 30 days; refused rather than priced at 2-4x for every job",
+   "base": {
+    "rule": "main's price",
+    "price": 0.01
+   },
+   "apps": []
+  },
+  "muse-image-2-edit": {
+   "unit": "image",
+   "basis": "provider_published",
+   "catalogue_per_call_usd": 0.01,
+   "max_count": 1,
+   "rule": {
+    "kind": "count",
+    "default_num_images": 1
+   },
+   "cost": {
+    "unit_usd": 0.01
+   },
+   "defaults": {
+    "num_images": 1
+   },
+   "max": 1,
+   "max_why": "num_images above 1 has no traffic in 30 days; refused rather than priced at 2-4x for every job",
+   "base": {
+    "rule": "main's price",
+    "price": 0.01
+   },
+   "apps": []
+  },
+  "muse-video-2-extend": {
+   "unit": "second",
+   "basis": "provider_published",
+   "catalogue_per_call_usd": 0.64,
+   "rule": {
+    "kind": "sum",
+    "inputs": [
+     "video_url"
+    ],
+    "input_unit": "seconds",
+    "param": "duration",
+    "fal_min": 4,
+    "default": 5
+   },
+   "cost": {
+    "unit_usd": 0.08
+   },
+   "defaults": {
+    "duration": 5
+   },
+   "max": 30,
+   "max_why": "a 15 s source and 15 s more",
+   "base": {
+    "rule": "main's price",
+    "price": 0.64
    },
    "apps": [
     {
-     "label": "2s",
-     "quantity": 2.0,
+     "label": "5s",
+     "quantity": 5.0,
      "args": {}
     },
     {
-     "label": "4s",
-     "quantity": 4.0,
-     "args": {}
-    },
-    {
-     "label": "6s",
-     "quantity": 6.0,
-     "args": {}
-    },
-    {
-     "label": "8s",
-     "quantity": 8.0,
+     "label": "7s",
+     "quantity": 7.0,
      "args": {}
     },
     {
@@ -7991,6 +7896,213 @@
     {
      "label": "26s",
      "quantity": 26.0,
+     "args": {}
+    },
+    {
+     "label": "30s",
+     "quantity": 30.0,
+     "args": {}
+    }
+   ]
+  },
+  "muse-video-2-i2v": {
+   "unit": "second",
+   "basis": "provider_published",
+   "catalogue_per_call_usd": 0.32,
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 5,
+    "fal_min": 4
+   },
+   "cost": {
+    "unit_usd": 0.08
+   },
+   "defaults": {
+    "duration": 5
+   },
+   "max": 15,
+   "max_why": "one shot is 3-15 s (creative rule)",
+   "base": {
+    "rule": "the default request (main's price does not cover it)",
+    "price": 0.4,
+    "catalogue_price": 0.32
+   },
+   "apps": [
+    {
+     "label": "7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "10s",
+     "quantity": 10.0,
+     "args": {}
+    },
+    {
+     "label": "13s",
+     "quantity": 13.0,
+     "args": {}
+    },
+    {
+     "label": "15s",
+     "quantity": 15.0,
+     "args": {}
+    }
+   ]
+  },
+  "muse-video-2-ref2v": {
+   "unit": "second",
+   "basis": "provider_published",
+   "catalogue_per_call_usd": 0.32,
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 5,
+    "fal_min": 4
+   },
+   "cost": {
+    "unit_usd": 0.08
+   },
+   "defaults": {
+    "duration": 5
+   },
+   "max": 15,
+   "max_why": "one shot is 3-15 s (creative rule)",
+   "base": {
+    "rule": "the default request (main's price does not cover it)",
+    "price": 0.4,
+    "catalogue_price": 0.32
+   },
+   "apps": [
+    {
+     "label": "7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "10s",
+     "quantity": 10.0,
+     "args": {}
+    },
+    {
+     "label": "13s",
+     "quantity": 13.0,
+     "args": {}
+    },
+    {
+     "label": "15s",
+     "quantity": 15.0,
+     "args": {}
+    }
+   ]
+  },
+  "muse-video-2-t2v": {
+   "unit": "second",
+   "basis": "provider_published",
+   "catalogue_per_call_usd": 0.32,
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 5,
+    "fal_min": 4
+   },
+   "cost": {
+    "unit_usd": 0.08
+   },
+   "defaults": {
+    "duration": 5
+   },
+   "max": 15,
+   "max_why": "one shot is 3-15 s (creative rule)",
+   "base": {
+    "rule": "the default request (main's price does not cover it)",
+    "price": 0.4,
+    "catalogue_price": 0.32
+   },
+   "apps": [
+    {
+     "label": "7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "10s",
+     "quantity": 10.0,
+     "args": {}
+    },
+    {
+     "label": "13s",
+     "quantity": 13.0,
+     "args": {}
+    },
+    {
+     "label": "15s",
+     "quantity": 15.0,
+     "args": {}
+    }
+   ]
+  },
+  "muse-video-2-v2v": {
+   "unit": "second",
+   "basis": "provider_published",
+   "catalogue_per_call_usd": 0.64,
+   "rule": {
+    "kind": "sum",
+    "inputs": [
+     "video_urls"
+    ],
+    "input_unit": "seconds",
+    "param": "duration",
+    "fal_min": 4,
+    "default": 5
+   },
+   "cost": {
+    "unit_usd": 0.08
+   },
+   "defaults": {
+    "duration": 5
+   },
+   "max": 30,
+   "max_why": "a 15 s source and a 15 s output",
+   "base": {
+    "rule": "main's price",
+    "price": 0.64
+   },
+   "apps": [
+    {
+     "label": "5s",
+     "quantity": 5.0,
+     "args": {}
+    },
+    {
+     "label": "7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "11s",
+     "quantity": 11.0,
+     "args": {}
+    },
+    {
+     "label": "15s",
+     "quantity": 15.0,
+     "args": {}
+    },
+    {
+     "label": "20s",
+     "quantity": 20.0,
+     "args": {}
+    },
+    {
+     "label": "26s",
+     "quantity": 26.0,
+     "args": {}
+    },
+    {
+     "label": "30s",
+     "quantity": 30.0,
      "args": {}
     }
    ]
@@ -8032,7 +8144,7 @@
    "max": 1,
    "max_why": "num_images above 1 has no traffic in 30 days; refused rather than priced at 2-4x for every job",
    "base": {
-    "rule": "30-day placement: one app at the biggest allowed job (no rung cut more overpay)",
+    "rule": "catalogue smallest call",
     "price": 0.08
    },
    "apps": []
@@ -8203,7 +8315,8 @@
    "rule": {
     "kind": "duration",
     "param": "duration",
-    "default": 5
+    "default": 5,
+    "fal_min": 5
    },
    "cost": {
     "tier": {
@@ -8228,27 +8341,6 @@
    },
    "apps": [
     {
-     "label": "480p1s",
-     "quantity": 1.0,
-     "args": {
-      "resolution": "480p"
-     }
-    },
-    {
-     "label": "768p1s",
-     "quantity": 1.0,
-     "args": {
-      "resolution": "768p"
-     }
-    },
-    {
-     "label": "480p3s",
-     "quantity": 3.0,
-     "args": {
-      "resolution": "480p"
-     }
-    },
-    {
      "label": "480p7s",
      "quantity": 7.0,
      "args": {
@@ -8270,9 +8362,11 @@
      }
     },
     {
-     "label": "1080p4s",
-     "quantity": 4.0,
-     "args": {}
+     "label": "768p8s",
+     "quantity": 8.0,
+     "args": {
+      "resolution": "768p"
+     }
     },
     {
      "label": "768p11s",
@@ -8350,25 +8444,41 @@
   "pixverse-i2v": {
    "unit": "second",
    "basis": "provider_published",
-   "catalogue_per_call_usd": 0.065,
+   "catalogue_per_call_usd": 0.05,
    "rule": {
     "kind": "duration",
     "param": "duration",
     "default": 5
    },
    "cost": {
-    "unit_usd": 0.065
+    "tier": {
+     "param": "resolution",
+     "rates": {
+      "360p": 0.03,
+      "540p": 0.04,
+      "720p": 0.05,
+      "1080p": 0.095
+     }
+    }
    },
    "defaults": {
-    "duration": 5
+    "duration": 5,
+    "resolution": "720p"
    },
    "max": 15,
    "max_why": "one shot is 3-15 s (creative rule)",
    "base": {
-    "rule": "30-day placement: the cheapest rung",
-    "price": 0.065
+    "rule": "its job's cost under fal's current price (was $0.065)",
+    "price": 0.05
    },
    "apps": [
+    {
+     "label": "540p2s",
+     "quantity": 2.0,
+     "args": {
+      "resolution": "540p"
+     }
+    },
     {
      "label": "2s",
      "quantity": 2.0,
@@ -8380,29 +8490,59 @@
      "args": {}
     },
     {
+     "label": "720p4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
      "label": "5s",
      "quantity": 5.0,
      "args": {}
     },
     {
-     "label": "7s",
-     "quantity": 7.0,
+     "label": "360p11s",
+     "quantity": 11.0,
+     "args": {
+      "resolution": "360p"
+     }
+    },
+    {
+     "label": "360p14s",
+     "quantity": 14.0,
+     "args": {
+      "resolution": "360p"
+     }
+    },
+    {
+     "label": "720p11s",
+     "quantity": 11.0,
      "args": {}
     },
     {
-     "label": "10s",
-     "quantity": 10.0,
+     "label": "720p14s",
+     "quantity": 14.0,
      "args": {}
     },
     {
-     "label": "13s",
-     "quantity": 13.0,
-     "args": {}
+     "label": "1080p9s",
+     "quantity": 9.0,
+     "args": {
+      "resolution": "1080p"
+     }
     },
     {
-     "label": "15s",
+     "label": "1080p12s",
+     "quantity": 12.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
+     "label": "1080p15s",
      "quantity": 15.0,
-     "args": {}
+     "args": {
+      "resolution": "1080p"
+     }
     }
    ]
   },
@@ -8424,47 +8564,10 @@
    "max": 15,
    "max_why": "one shot is 3-15 s (creative rule)",
    "base": {
-    "rule": "no traffic in 30 days: the default request (main's price does not cover it)",
-    "price": 0.325,
-    "catalogue_price": 0.065
+    "rule": "catalogue smallest call",
+    "price": 0.065
    },
-   "apps": [
-    {
-     "label": "1s",
-     "quantity": 1.0,
-     "args": {}
-    },
-    {
-     "label": "2s",
-     "quantity": 2.0,
-     "args": {}
-    },
-    {
-     "label": "3s",
-     "quantity": 3.0,
-     "args": {}
-    },
-    {
-     "label": "7s",
-     "quantity": 7.0,
-     "args": {}
-    },
-    {
-     "label": "10s",
-     "quantity": 10.0,
-     "args": {}
-    },
-    {
-     "label": "13s",
-     "quantity": 13.0,
-     "args": {}
-    },
-    {
-     "label": "15s",
-     "quantity": 15.0,
-     "args": {}
-    }
-   ]
+   "apps": []
   },
   "pixverse-t2v": {
    "unit": "second",
@@ -8484,10 +8587,55 @@
    "max": 15,
    "max_why": "one shot is 3-15 s (creative rule)",
    "base": {
-    "rule": "30-day placement: the cheapest rung",
+    "rule": "catalogue smallest call",
     "price": 0.065
    },
+   "apps": []
+  },
+  "pixverse-transition": {
+   "unit": "second",
+   "basis": "provider_published",
+   "catalogue_per_call_usd": 0.05,
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 5
+   },
+   "cost": {
+    "tier": {
+     "param": "resolution",
+     "rates": {
+      "360p": 0.03,
+      "540p": 0.04,
+      "720p": 0.05,
+      "1080p": 0.095
+     }
+    }
+   },
+   "defaults": {
+    "duration": 5,
+    "resolution": "720p"
+   },
+   "max": 15,
+   "max_why": "one shot is 3-15 s (creative rule)",
+   "base": {
+    "rule": "its job's cost under fal's current price (was $0.26)",
+    "price": 0.2,
+    "catalogue_price": 0.05
+   },
    "apps": [
+    {
+     "label": "1s",
+     "quantity": 1.0,
+     "args": {}
+    },
+    {
+     "label": "540p2s",
+     "quantity": 2.0,
+     "args": {
+      "resolution": "540p"
+     }
+    },
     {
      "label": "2s",
      "quantity": 2.0,
@@ -8501,89 +8649,55 @@
     {
      "label": "5s",
      "quantity": 5.0,
-     "args": {}
+     "args": {},
+     "phase1_max": 5.0
     },
     {
-     "label": "7s",
-     "quantity": 7.0,
-     "args": {}
-    },
-    {
-     "label": "10s",
-     "quantity": 10.0,
-     "args": {}
-    },
-    {
-     "label": "13s",
-     "quantity": 13.0,
-     "args": {}
-    },
-    {
-     "label": "15s",
-     "quantity": 15.0,
-     "args": {}
-    }
-   ]
-  },
-  "pixverse-transition": {
-   "unit": "second",
-   "basis": "provider_published",
-   "catalogue_per_call_usd": 0.065,
-   "rule": {
-    "kind": "duration",
-    "param": "duration",
-    "default": 5
-   },
-   "cost": {
-    "unit_usd": 0.065
-   },
-   "defaults": {
-    "duration": 5
-   },
-   "max": 15,
-   "max_why": "one shot is 3-15 s (creative rule)",
-   "base": {
-    "rule": "30-day placement: the cheapest rung",
-    "price": 0.26,
-    "catalogue_price": 0.065
-   },
-   "apps": [
-    {
-     "label": "1s",
-     "quantity": 1.0,
-     "args": {}
-    },
-    {
-     "label": "2s",
-     "quantity": 2.0,
-     "args": {}
-    },
-    {
-     "label": "3s",
+     "label": "1080p3s",
      "quantity": 3.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
+     "label": "540p9s",
+     "quantity": 9.0,
+     "args": {
+      "resolution": "540p"
+     }
+    },
+    {
+     "label": "1080p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
+     "label": "720p12s",
+     "quantity": 12.0,
      "args": {}
     },
     {
-     "label": "6s",
-     "quantity": 6.0,
-     "args": {}
-    },
-    {
-     "label": "8s",
+     "label": "1080p8s",
      "quantity": 8.0,
-     "args": {},
-     "phase1_max": 8.0
+     "args": {
+      "resolution": "1080p"
+     }
     },
     {
-     "label": "11s",
+     "label": "1080p11s",
      "quantity": 11.0,
-     "args": {}
+     "args": {
+      "resolution": "1080p"
+     }
     },
     {
-     "label": "15s",
+     "label": "1080p15s",
      "quantity": 15.0,
-     "args": {},
-     "phase1_max": 15.0
+     "args": {
+      "resolution": "1080p"
+     }
     }
    ],
    "phase1_rule": {
@@ -8591,6 +8705,351 @@
     "param": "duration",
     "default": 5
    }
+  },
+  "pixverse-v7-i2v": {
+   "unit": "second",
+   "basis": "provider_published",
+   "catalogue_per_call_usd": 0.21312,
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 5,
+    "fal_min": 3
+   },
+   "cost": {
+    "tier": {
+     "param": "resolution",
+     "rates": {
+      "480p": 0.03552,
+      "720p": 0.07104,
+      "1080p": 0.14208,
+      "2k": 0.2664
+     }
+    }
+   },
+   "defaults": {
+    "duration": 5,
+    "resolution": "720p"
+   },
+   "max": 15,
+   "max_why": "one shot is 3-15 s (creative rule)",
+   "base": {
+    "rule": "the default request (main's price does not cover it)",
+    "price": 0.3552,
+    "catalogue_price": 0.21312
+   },
+   "apps": [
+    {
+     "label": "480p3s",
+     "quantity": 3.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p7s",
+     "quantity": 7.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p13s",
+     "quantity": 13.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "720p8s",
+     "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "2k3s",
+     "quantity": 3.0,
+     "args": {
+      "resolution": "2k"
+     }
+    },
+    {
+     "label": "720p15s",
+     "quantity": 15.0,
+     "args": {}
+    },
+    {
+     "label": "1080p10s",
+     "quantity": 10.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
+     "label": "2k7s",
+     "quantity": 7.0,
+     "args": {
+      "resolution": "2k"
+     }
+    },
+    {
+     "label": "2k9s",
+     "quantity": 9.0,
+     "args": {
+      "resolution": "2k"
+     }
+    },
+    {
+     "label": "2k12s",
+     "quantity": 12.0,
+     "args": {
+      "resolution": "2k"
+     }
+    },
+    {
+     "label": "2k15s",
+     "quantity": 15.0,
+     "args": {
+      "resolution": "2k"
+     }
+    }
+   ]
+  },
+  "pixverse-v7-ref2v": {
+   "unit": "second",
+   "basis": "provider_published",
+   "catalogue_per_call_usd": 0.21312,
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 5,
+    "fal_min": 3
+   },
+   "cost": {
+    "tier": {
+     "param": "resolution",
+     "rates": {
+      "480p": 0.03552,
+      "720p": 0.07104,
+      "1080p": 0.14208,
+      "2k": 0.2664
+     }
+    }
+   },
+   "defaults": {
+    "duration": 5,
+    "resolution": "720p"
+   },
+   "max": 15,
+   "max_why": "one shot is 3-15 s (creative rule)",
+   "base": {
+    "rule": "the default request (main's price does not cover it)",
+    "price": 0.3552,
+    "catalogue_price": 0.21312
+   },
+   "apps": [
+    {
+     "label": "480p3s",
+     "quantity": 3.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p7s",
+     "quantity": 7.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p13s",
+     "quantity": 13.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "720p8s",
+     "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "2k3s",
+     "quantity": 3.0,
+     "args": {
+      "resolution": "2k"
+     }
+    },
+    {
+     "label": "720p15s",
+     "quantity": 15.0,
+     "args": {}
+    },
+    {
+     "label": "1080p10s",
+     "quantity": 10.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
+     "label": "2k7s",
+     "quantity": 7.0,
+     "args": {
+      "resolution": "2k"
+     }
+    },
+    {
+     "label": "2k9s",
+     "quantity": 9.0,
+     "args": {
+      "resolution": "2k"
+     }
+    },
+    {
+     "label": "2k12s",
+     "quantity": 12.0,
+     "args": {
+      "resolution": "2k"
+     }
+    },
+    {
+     "label": "2k15s",
+     "quantity": 15.0,
+     "args": {
+      "resolution": "2k"
+     }
+    }
+   ]
+  },
+  "pixverse-v7-t2v": {
+   "unit": "second",
+   "basis": "provider_published",
+   "catalogue_per_call_usd": 0.21312,
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": 5,
+    "fal_min": 3
+   },
+   "cost": {
+    "tier": {
+     "param": "resolution",
+     "rates": {
+      "480p": 0.03552,
+      "720p": 0.07104,
+      "1080p": 0.14208,
+      "2k": 0.2664
+     }
+    }
+   },
+   "defaults": {
+    "duration": 5,
+    "resolution": "720p"
+   },
+   "max": 15,
+   "max_why": "one shot is 3-15 s (creative rule)",
+   "base": {
+    "rule": "the default request (main's price does not cover it)",
+    "price": 0.3552,
+    "catalogue_price": 0.21312
+   },
+   "apps": [
+    {
+     "label": "480p3s",
+     "quantity": 3.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p7s",
+     "quantity": 7.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p13s",
+     "quantity": 13.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "720p8s",
+     "quantity": 8.0,
+     "args": {}
+    },
+    {
+     "label": "2k3s",
+     "quantity": 3.0,
+     "args": {
+      "resolution": "2k"
+     }
+    },
+    {
+     "label": "720p15s",
+     "quantity": 15.0,
+     "args": {}
+    },
+    {
+     "label": "1080p10s",
+     "quantity": 10.0,
+     "args": {
+      "resolution": "1080p"
+     }
+    },
+    {
+     "label": "2k7s",
+     "quantity": 7.0,
+     "args": {
+      "resolution": "2k"
+     }
+    },
+    {
+     "label": "2k9s",
+     "quantity": 9.0,
+     "args": {
+      "resolution": "2k"
+     }
+    },
+    {
+     "label": "2k12s",
+     "quantity": 12.0,
+     "args": {
+      "resolution": "2k"
+     }
+    },
+    {
+     "label": "2k15s",
+     "quantity": 15.0,
+     "args": {
+      "resolution": "2k"
+     }
+    }
+   ]
   },
   "qwen-2512-lora": {
    "unit": "megapixel",
@@ -8730,38 +9189,53 @@
   "ray-32-i2v": {
    "unit": "second",
    "basis": "provider_published",
-   "catalogue_per_call_usd": 0.3,
+   "catalogue_per_call_usd": 0.15,
    "rule": {
     "kind": "duration",
     "param": "duration",
     "default": "5s",
     "fal_values": [
-     5.0,
-     10.0
+     5.0
     ]
    },
    "cost": {
-    "unit_usd": 0.06
+    "tier": {
+     "param": "resolution",
+     "rates": {
+      "540p": 0.03,
+      "720p": 0.06,
+      "1080p": 0.24
+     }
+    }
    },
    "defaults": {
-    "duration": "5s"
+    "duration": "5s",
+    "resolution": "540p"
    },
-   "max": 10.0,
-   "max_why": "fal's largest duration",
+   "max": 5.0,
+   "max_why": "fal: \"10s is not available for image-to-video (start-frame requirement)\"",
    "quantities": [
     5.0,
     10.0
    ],
    "base": {
-    "rule": "30-day placement: one app at the biggest allowed job (no rung cut more overpay)",
-    "price": 0.6,
-    "catalogue_price": 0.3
+    "rule": "the default request (the base job is no longer allowed: size_above_max)",
+    "price": 0.15
    },
    "apps": [
     {
-     "label": "5s",
+     "label": "720p5s",
      "quantity": 5.0,
-     "args": {}
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "1080p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "1080p"
+     }
     }
    ]
   },
@@ -8860,17 +9334,10 @@
     10.0
    ],
    "base": {
-    "rule": "30-day placement: one app at the biggest allowed job (no rung cut more overpay)",
-    "price": 0.6,
-    "catalogue_price": 0.3
+    "rule": "catalogue smallest call",
+    "price": 0.3
    },
-   "apps": [
-    {
-     "label": "5s",
-     "quantity": 5.0,
-     "args": {}
-    }
-   ]
+   "apps": []
   },
   "recraft-v4": {
    "unit": "image",
@@ -8886,7 +9353,7 @@
    "max": 1,
    "max_why": "one image per call",
    "base": {
-    "rule": "30-day placement: one app at the biggest allowed job (no rung cut more overpay)",
+    "rule": "catalogue smallest call",
     "price": 0.25
    },
    "apps": []
@@ -8943,7 +9410,7 @@
    "max": 1,
    "max_why": "one call per call",
    "base": {
-    "rule": "30-day placement: one app at the biggest allowed job (no rung cut more overpay)",
+    "rule": "catalogue smallest call",
     "price": 0.4
    },
    "apps": []
@@ -8966,6 +9433,141 @@
     "price": 0.005
    },
    "apps": []
+  },
+  "seed3d-3-i3d": {
+   "unit": "mesh",
+   "basis": "provider_published",
+   "catalogue_per_call_usd": 0.504,
+   "rule": {
+    "kind": "fixed"
+   },
+   "cost": {
+    "tier": {
+     "param": "geometry_quality",
+     "rates": {
+      "low": 0.456,
+      "medium": 0.504,
+      "high": 0.696,
+      "xhigh": 0.792,
+      "ultra": 2.472
+     }
+    },
+    "options": [
+     {
+      "param": "texture_resolution",
+      "when": "8k",
+      "usd": 0.144
+     },
+     {
+      "param": "texture",
+      "when": false,
+      "usd": -0.288
+     }
+    ]
+   },
+   "defaults": {
+    "geometry_quality": "medium",
+    "texture": true,
+    "texture_resolution": "4k"
+   },
+   "max": 1,
+   "max_why": "one mesh per call",
+   "base": {
+    "rule": "main's price",
+    "price": 0.504
+   },
+   "apps": [
+    {
+     "label": "c17",
+     "quantity": 1.0,
+     "args": {
+      "geometry_quality": "low",
+      "texture": false
+     }
+    },
+    {
+     "label": "c22",
+     "quantity": 1.0,
+     "args": {
+      "texture": false
+     }
+    },
+    {
+     "label": "c36",
+     "quantity": 1.0,
+     "args": {
+      "texture": false,
+      "texture_resolution": "8k"
+     }
+    },
+    {
+     "label": "c65",
+     "quantity": 1.0,
+     "args": {
+      "texture_resolution": "8k"
+     }
+    },
+    {
+     "label": "c84",
+     "quantity": 1.0,
+     "args": {
+      "geometry_quality": "high",
+      "texture_resolution": "8k"
+     }
+    },
+    {
+     "label": "c94",
+     "quantity": 1.0,
+     "args": {
+      "geometry_quality": "xhigh",
+      "texture_resolution": "8k"
+     }
+    },
+    {
+     "label": "c262",
+     "quantity": 1.0,
+     "args": {
+      "geometry_quality": "ultra",
+      "texture_resolution": "8k"
+     }
+    }
+   ]
+  },
+  "seed3d-3-texture": {
+   "unit": "mesh",
+   "basis": "provider_published",
+   "catalogue_per_call_usd": 0.288,
+   "rule": {
+    "kind": "fixed"
+   },
+   "cost": {
+    "options": [
+     {
+      "param": "texture_resolution",
+      "when": "8k",
+      "usd": 0.144
+     }
+    ],
+    "unit_usd": 0.288
+   },
+   "defaults": {
+    "texture_resolution": "4k"
+   },
+   "max": 1,
+   "max_why": "one mesh per call",
+   "base": {
+    "rule": "main's price",
+    "price": 0.288
+   },
+   "apps": [
+    {
+     "label": "c44",
+     "quantity": 1.0,
+     "args": {
+      "texture_resolution": "8k"
+     }
+    }
+   ]
   },
   "seedance-25-i2v": {
    "unit": "second",
@@ -9089,8 +9691,8 @@
    },
    "apps": [
     {
-     "label": "480p4s",
-     "quantity": 4.0,
+     "label": "480p6s",
+     "quantity": 6.0,
      "args": {
       "resolution": "480p"
      }
@@ -9098,6 +9700,13 @@
     {
      "label": "480p7s",
      "quantity": 7.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p8s",
+     "quantity": 8.0,
      "args": {
       "resolution": "480p"
      }
@@ -9117,8 +9726,30 @@
      }
     },
     {
+     "label": "10s",
+     "quantity": 10.0,
+     "args": {
+      "resolution": "480p"
+     },
+     "phase1_max": 10.0
+    },
+    {
+     "label": "720p5s",
+     "quantity": 5.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
      "label": "480p12s",
      "quantity": 12.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p15s",
+     "quantity": 15.0,
      "args": {
       "resolution": "480p"
      }
@@ -9131,8 +9762,15 @@
      }
     },
     {
-     "label": "c442",
-     "quantity": 20.0,
+     "label": "720p9s",
+     "quantity": 9.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "480p21s",
+     "quantity": 21.0,
      "args": {
       "resolution": "480p"
      }
@@ -9140,21 +9778,30 @@
     {
      "label": "720p12s",
      "quantity": 12.0,
+     "args": {
+      "resolution": "720p"
+     }
+    },
+    {
+     "label": "480p27s",
+     "quantity": 27.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "720p16s",
+     "quantity": 16.0,
      "args": {}
     },
     {
-     "label": "720p15s",
-     "quantity": 15.0,
+     "label": "720p21s",
+     "quantity": 21.0,
      "args": {}
     },
     {
-     "label": "720p20s",
-     "quantity": 20.0,
-     "args": {}
-    },
-    {
-     "label": "720p26s",
-     "quantity": 26.0,
+     "label": "720p27s",
+     "quantity": 27.0,
      "args": {}
     },
     {
@@ -9162,7 +9809,20 @@
      "quantity": 30.0,
      "args": {}
     }
-   ]
+   ],
+   "phase1_rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": "auto",
+    "auto": 30.0,
+    "tier": {
+     "param": "resolution",
+     "allowed": [
+      "480p"
+     ],
+     "default": "480p"
+    }
+   }
   },
   "seedance-25-ref2v": {
    "unit": "second",
@@ -9286,8 +9946,8 @@
    },
    "apps": [
     {
-     "label": "480p4s",
-     "quantity": 4.0,
+     "label": "480p5s",
+     "quantity": 5.0,
      "args": {
       "resolution": "480p"
      }
@@ -9305,8 +9965,8 @@
      }
     },
     {
-     "label": "480p14s",
-     "quantity": 14.0,
+     "label": "480p15s",
+     "quantity": 15.0,
      "args": {
       "resolution": "480p"
      }
@@ -9319,9 +9979,11 @@
      }
     },
     {
-     "label": "720p11s",
-     "quantity": 11.0,
-     "args": {}
+     "label": "480p23s",
+     "quantity": 23.0,
+     "args": {
+      "resolution": "480p"
+     }
     },
     {
      "label": "480p29s",
@@ -9331,18 +9993,18 @@
      }
     },
     {
-     "label": "720p15s",
-     "quantity": 15.0,
+     "label": "720p16s",
+     "quantity": 16.0,
      "args": {}
     },
     {
-     "label": "720p20s",
-     "quantity": 20.0,
+     "label": "720p21s",
+     "quantity": 21.0,
      "args": {}
     },
     {
-     "label": "720p26s",
-     "quantity": 26.0,
+     "label": "720p27s",
+     "quantity": 27.0,
      "args": {}
     },
     {
@@ -9474,8 +10136,8 @@
    },
    "apps": [
     {
-     "label": "480p4s",
-     "quantity": 4.0,
+     "label": "480p5s",
+     "quantity": 5.0,
      "args": {
       "resolution": "480p"
      }
@@ -9488,26 +10150,32 @@
      }
     },
     {
-     "label": "720p5s",
-     "quantity": 5.0,
-     "args": {}
-    },
-    {
-     "label": "480p13s",
-     "quantity": 13.0,
+     "label": "480p9s",
+     "quantity": 9.0,
      "args": {
       "resolution": "480p"
      }
     },
     {
-     "label": "720p8s",
-     "quantity": 8.0,
-     "args": {}
+     "label": "480p12s",
+     "quantity": 12.0,
+     "args": {
+      "resolution": "480p"
+     }
     },
     {
-     "label": "720p10s",
-     "quantity": 10.0,
-     "args": {}
+     "label": "480p16s",
+     "quantity": 16.0,
+     "args": {
+      "resolution": "480p"
+     }
+    },
+    {
+     "label": "480p21s",
+     "quantity": 21.0,
+     "args": {
+      "resolution": "480p"
+     }
     },
     {
      "label": "480p27s",
@@ -9517,18 +10185,477 @@
      }
     },
     {
-     "label": "720p15s",
-     "quantity": 15.0,
+     "label": "720p16s",
+     "quantity": 16.0,
      "args": {}
     },
     {
-     "label": "720p20s",
-     "quantity": 20.0,
+     "label": "720p21s",
+     "quantity": 21.0,
      "args": {}
     },
     {
-     "label": "720p26s",
-     "quantity": 26.0,
+     "label": "720p27s",
+     "quantity": 27.0,
+     "args": {}
+    },
+    {
+     "label": "720p30s",
+     "quantity": 30.0,
+     "args": {}
+    }
+   ]
+  },
+  "seedance-26-i2v": {
+   "unit": "second",
+   "basis": "provider_published (output tokens, LPA-819 fal-billing eval)",
+   "catalogue_per_call_usd": 1.964944,
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": "5",
+    "default_why": "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)",
+    "fal_default": "auto",
+    "fal_values": [
+     4.0,
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     11.0,
+     12.0,
+     13.0,
+     14.0,
+     15.0,
+     16.0,
+     17.0,
+     18.0,
+     19.0,
+     20.0,
+     21.0,
+     22.0,
+     23.0,
+     24.0,
+     25.0,
+     26.0,
+     27.0,
+     28.0,
+     29.0,
+     30.0
+    ]
+   },
+   "cost": {
+    "tier": {
+     "param": "resolution",
+     "rates": {
+      "720p": 0.491236425
+     }
+    },
+    "grid": {
+     "params": [
+      "resolution",
+      "aspect_ratio"
+     ],
+     "rates": {
+      "720p": {
+       "21:9": 0.4905435937,
+       "16:9": 0.48816,
+       "4:3": 0.491236425,
+       "1:1": 0.48816,
+       "3:4": 0.491236425,
+       "9:16": 0.48816,
+       "auto": 0.491236425
+      }
+     }
+    }
+   },
+   "defaults": {
+    "aspect_ratio": "auto",
+    "duration": "5",
+    "resolution": "720p"
+   },
+   "max": 30.0,
+   "max_why": "fal's largest duration",
+   "unpriced_tiers": [
+    "1080p",
+    "4k"
+   ],
+   "quantities": [
+    4.0,
+    5.0,
+    6.0,
+    7.0,
+    8.0,
+    9.0,
+    10.0,
+    11.0,
+    12.0,
+    13.0,
+    14.0,
+    15.0,
+    16.0,
+    17.0,
+    18.0,
+    19.0,
+    20.0,
+    21.0,
+    22.0,
+    23.0,
+    24.0,
+    25.0,
+    26.0,
+    27.0,
+    28.0,
+    29.0,
+    30.0
+   ],
+   "base": {
+    "rule": "the default request (main's price does not cover it)",
+    "price": 2.456183,
+    "catalogue_price": 1.964944
+   },
+   "apps": [
+    {
+     "label": "720p4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
+     "label": "720p7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "720p9s",
+     "quantity": 9.0,
+     "args": {}
+    },
+    {
+     "label": "720p12s",
+     "quantity": 12.0,
+     "args": {}
+    },
+    {
+     "label": "720p16s",
+     "quantity": 16.0,
+     "args": {}
+    },
+    {
+     "label": "720p21s",
+     "quantity": 21.0,
+     "args": {}
+    },
+    {
+     "label": "720p27s",
+     "quantity": 27.0,
+     "args": {}
+    },
+    {
+     "label": "720p30s",
+     "quantity": 30.0,
+     "args": {}
+    }
+   ]
+  },
+  "seedance-26-ref2v": {
+   "unit": "second",
+   "basis": "provider_published (output tokens, LPA-819 fal-billing eval)",
+   "catalogue_per_call_usd": 1.964944,
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": "5",
+    "default_why": "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)",
+    "fal_default": "auto",
+    "fal_values": [
+     4.0,
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     11.0,
+     12.0,
+     13.0,
+     14.0,
+     15.0,
+     16.0,
+     17.0,
+     18.0,
+     19.0,
+     20.0,
+     21.0,
+     22.0,
+     23.0,
+     24.0,
+     25.0,
+     26.0,
+     27.0,
+     28.0,
+     29.0,
+     30.0
+    ]
+   },
+   "cost": {
+    "tier": {
+     "param": "resolution",
+     "rates": {
+      "720p": 0.491236425
+     }
+    },
+    "grid": {
+     "params": [
+      "resolution",
+      "aspect_ratio"
+     ],
+     "rates": {
+      "720p": {
+       "21:9": 0.4905435937,
+       "16:9": 0.48816,
+       "4:3": 0.491236425,
+       "1:1": 0.48816,
+       "3:4": 0.491236425,
+       "9:16": 0.48816,
+       "auto": 0.491236425
+      }
+     }
+    }
+   },
+   "defaults": {
+    "aspect_ratio": "auto",
+    "duration": "5",
+    "resolution": "720p"
+   },
+   "max": 30.0,
+   "max_why": "fal's largest duration",
+   "unpriced_tiers": [
+    "1080p",
+    "4k"
+   ],
+   "quantities": [
+    4.0,
+    5.0,
+    6.0,
+    7.0,
+    8.0,
+    9.0,
+    10.0,
+    11.0,
+    12.0,
+    13.0,
+    14.0,
+    15.0,
+    16.0,
+    17.0,
+    18.0,
+    19.0,
+    20.0,
+    21.0,
+    22.0,
+    23.0,
+    24.0,
+    25.0,
+    26.0,
+    27.0,
+    28.0,
+    29.0,
+    30.0
+   ],
+   "base": {
+    "rule": "the default request (main's price does not cover it)",
+    "price": 2.456183,
+    "catalogue_price": 1.964944
+   },
+   "apps": [
+    {
+     "label": "720p4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
+     "label": "720p7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "720p9s",
+     "quantity": 9.0,
+     "args": {}
+    },
+    {
+     "label": "720p12s",
+     "quantity": 12.0,
+     "args": {}
+    },
+    {
+     "label": "720p16s",
+     "quantity": 16.0,
+     "args": {}
+    },
+    {
+     "label": "720p21s",
+     "quantity": 21.0,
+     "args": {}
+    },
+    {
+     "label": "720p27s",
+     "quantity": 27.0,
+     "args": {}
+    },
+    {
+     "label": "720p30s",
+     "quantity": 30.0,
+     "args": {}
+    }
+   ]
+  },
+  "seedance-26-t2v": {
+   "unit": "second",
+   "basis": "provider_published (output tokens, LPA-819 fal-billing eval)",
+   "catalogue_per_call_usd": 1.964944,
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": "5",
+    "default_why": "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)",
+    "fal_default": "auto",
+    "fal_values": [
+     4.0,
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     11.0,
+     12.0,
+     13.0,
+     14.0,
+     15.0,
+     16.0,
+     17.0,
+     18.0,
+     19.0,
+     20.0,
+     21.0,
+     22.0,
+     23.0,
+     24.0,
+     25.0,
+     26.0,
+     27.0,
+     28.0,
+     29.0,
+     30.0
+    ]
+   },
+   "cost": {
+    "tier": {
+     "param": "resolution",
+     "rates": {
+      "720p": 0.491236425
+     }
+    },
+    "grid": {
+     "params": [
+      "resolution",
+      "aspect_ratio"
+     ],
+     "rates": {
+      "720p": {
+       "21:9": 0.4905435937,
+       "16:9": 0.48816,
+       "4:3": 0.491236425,
+       "1:1": 0.48816,
+       "3:4": 0.491236425,
+       "9:16": 0.48816,
+       "auto": 0.491236425
+      }
+     }
+    }
+   },
+   "defaults": {
+    "aspect_ratio": "auto",
+    "duration": "5",
+    "resolution": "720p"
+   },
+   "max": 30.0,
+   "max_why": "fal's largest duration",
+   "unpriced_tiers": [
+    "1080p",
+    "4k"
+   ],
+   "quantities": [
+    4.0,
+    5.0,
+    6.0,
+    7.0,
+    8.0,
+    9.0,
+    10.0,
+    11.0,
+    12.0,
+    13.0,
+    14.0,
+    15.0,
+    16.0,
+    17.0,
+    18.0,
+    19.0,
+    20.0,
+    21.0,
+    22.0,
+    23.0,
+    24.0,
+    25.0,
+    26.0,
+    27.0,
+    28.0,
+    29.0,
+    30.0
+   ],
+   "base": {
+    "rule": "the default request (main's price does not cover it)",
+    "price": 2.456183,
+    "catalogue_price": 1.964944
+   },
+   "apps": [
+    {
+     "label": "720p4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
+     "label": "720p7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "720p9s",
+     "quantity": 9.0,
+     "args": {}
+    },
+    {
+     "label": "720p12s",
+     "quantity": 12.0,
+     "args": {}
+    },
+    {
+     "label": "720p16s",
+     "quantity": 16.0,
+     "args": {}
+    },
+    {
+     "label": "720p21s",
+     "quantity": 21.0,
+     "args": {}
+    },
+    {
+     "label": "720p27s",
+     "quantity": 27.0,
      "args": {}
     },
     {
@@ -9693,37 +10820,11 @@
     15.0
    ],
    "base": {
-    "rule": "30-day placement: one app at the biggest allowed job (no rung cut more overpay)",
-    "price": 2.320572,
+    "rule": "catalogue smallest call, rounded up to the micro-dollar",
+    "price": 0.61882,
     "catalogue_price": 0.618819
    },
-   "apps": [
-    {
-     "label": "4s",
-     "quantity": 4.0,
-     "args": {}
-    },
-    {
-     "label": "6s",
-     "quantity": 6.0,
-     "args": {}
-    },
-    {
-     "label": "8s",
-     "quantity": 8.0,
-     "args": {}
-    },
-    {
-     "label": "11s",
-     "quantity": 11.0,
-     "args": {}
-    },
-    {
-     "label": "14s",
-     "quantity": 14.0,
-     "args": {}
-    }
-   ]
+   "apps": []
   },
   "seedance-mini-ref2v": {
    "unit": "second",
@@ -9773,40 +10874,10 @@
     15.0
    ],
    "base": {
-    "rule": "30-day placement: the cheapest rung",
-    "price": 0.9072,
-    "catalogue_price": 0.6048
+    "rule": "catalogue smallest call",
+    "price": 0.6048
    },
-   "apps": [
-    {
-     "label": "c76",
-     "quantity": 5.0,
-     "args": {}
-    },
-    {
-     "label": "8s",
-     "quantity": 8.0,
-     "args": {},
-     "phase1_max": 8.0
-    },
-    {
-     "label": "11s",
-     "quantity": 11.0,
-     "args": {}
-    },
-    {
-     "label": "15s",
-     "quantity": 15.0,
-     "args": {},
-     "phase1_max": 15.0
-    }
-   ],
-   "phase1_rule": {
-    "kind": "duration",
-    "param": "duration",
-    "default": "auto",
-    "auto": 15.0
-   }
+   "apps": []
   },
   "seedance-mini-t2v": {
    "unit": "second",
@@ -9856,37 +10927,11 @@
     15.0
    ],
    "base": {
-    "rule": "30-day placement: the cheapest rung",
-    "price": 0.928229,
+    "rule": "catalogue smallest call, rounded up to the micro-dollar",
+    "price": 0.61882,
     "catalogue_price": 0.618819
    },
-   "apps": [
-    {
-     "label": "4s",
-     "quantity": 4.0,
-     "args": {}
-    },
-    {
-     "label": "8s",
-     "quantity": 8.0,
-     "args": {}
-    },
-    {
-     "label": "11s",
-     "quantity": 11.0,
-     "args": {}
-    },
-    {
-     "label": "14s",
-     "quantity": 14.0,
-     "args": {}
-    },
-    {
-     "label": "15s",
-     "quantity": 15.0,
-     "args": {}
-    }
-   ]
+   "apps": []
   },
   "seedream-5-lite": {
    "unit": "image",
@@ -10465,7 +11510,7 @@
    "max": 1,
    "max_why": "one mesh per call",
    "base": {
-    "rule": "30-day placement: one app at the biggest allowed job (no rung cut more overpay)",
+    "rule": "catalogue smallest call",
     "price": 0.2
    },
    "apps": []
@@ -10783,6 +11828,14 @@
      "args": {}
     },
     {
+     "label": "8s",
+     "quantity": 8.0,
+     "args": {
+      "resolution": "1080p"
+     },
+     "phase1_max": 8.0
+    },
+    {
      "label": "4k6s",
      "quantity": 6.0,
      "args": {
@@ -10796,7 +11849,20 @@
       "resolution": "4k"
      }
     }
-   ]
+   ],
+   "phase1_rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": "8s",
+    "tier": {
+     "param": "resolution",
+     "allowed": [
+      "1080p",
+      "720p"
+     ],
+     "default": "1080p"
+    }
+   }
   },
   "veo-t2v": {
    "unit": "second",
@@ -10913,6 +11979,14 @@
      "args": {}
     },
     {
+     "label": "8s",
+     "quantity": 8.0,
+     "args": {
+      "resolution": "1080p"
+     },
+     "phase1_max": 8.0
+    },
+    {
      "label": "4k6s",
      "quantity": 6.0,
      "args": {
@@ -10926,7 +12000,20 @@
       "resolution": "4k"
      }
     }
-   ]
+   ],
+   "phase1_rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": "8s",
+    "tier": {
+     "param": "resolution",
+     "allowed": [
+      "1080p",
+      "720p"
+     ],
+     "default": "1080p"
+    }
+   }
   },
   "void-inpaint": {
    "unit": "video",
@@ -11151,7 +12238,13 @@
   "seedance-25-ref2v resolution=1080p": "no established rate for this tier value: requests for it are refused",
   "seedance-25-ref2v resolution=4k": "no established rate for this tier value: requests for it are refused",
   "seedance-25-t2v resolution=1080p": "no established rate for this tier value: requests for it are refused",
-  "seedance-25-t2v resolution=4k": "no established rate for this tier value: requests for it are refused"
+  "seedance-25-t2v resolution=4k": "no established rate for this tier value: requests for it are refused",
+  "seedance-26-i2v resolution=1080p": "no established rate for this tier value: requests for it are refused",
+  "seedance-26-i2v resolution=4k": "no established rate for this tier value: requests for it are refused",
+  "seedance-26-ref2v resolution=1080p": "no established rate for this tier value: requests for it are refused",
+  "seedance-26-ref2v resolution=4k": "no established rate for this tier value: requests for it are refused",
+  "seedance-26-t2v resolution=1080p": "no established rate for this tier value: requests for it are refused",
+  "seedance-26-t2v resolution=4k": "no established rate for this tier value: requests for it are refused"
  },
  "exceptions": {
   "bria-video-bg-remove-rt": "input video_url is not a parameter in fal's schema",

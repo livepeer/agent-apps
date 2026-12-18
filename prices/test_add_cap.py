@@ -50,6 +50,33 @@ def test_prune_keeps_what_the_generators_read_in_their_order():
     }
 
 
+def test_an_array_of_objects_keeps_its_item_fields():
+    """pixverse-v7-ref2v: fal refuses plain URLs in image_references (422); the planner needs {image_url, ref_name}."""
+    doc = {"components": {"schemas": {
+        "ReferenceToVideoInput": {"properties": {
+            "prompt": {"type": "string"},
+            "image_references": {"type": "array", "maxItems": 30,
+                                 "items": {"$ref": "#/components/schemas/ImageReferenceV7"}},
+        }},
+        "ImageReferenceV7": {"required": ["image_url"], "properties": {
+            "image_url": {"type": "string", "description": "URL of the reference image"},
+            "ref_name": {"anyOf": [{"type": "string"}, {"type": "null"}],
+                         "description": "A unique name.  Use @ref_name in the prompt " + "x" * 300},
+            "angles": {"type": "array", "items": {"type": "string"}},
+            "mask": {"$ref": "#/components/schemas/Mask"},
+        }},
+    }}}
+    items = add_cap.prune(doc, "pixverse/v7/reference-to-video")["fields"]["image_references"]["items"]
+    assert items["type"] == "object" and items["required"] == ["image_url"]
+    props = items["properties"]
+    assert props["image_url"] == {"type": "string", "description": "URL of the reference image"}
+    assert props["ref_name"]["type"] == "string"  # the null alternative is dropped
+    assert props["ref_name"]["description"].startswith("A unique name. Use @ref_name")  # whitespace folded
+    assert len(props["ref_name"]["description"]) == add_cap.ITEM_DESCRIPTION_MAX
+    assert props["angles"] == {"type": "array", "items": {"type": "string"}}  # strict consumers need items
+    assert props["mask"] == {"type": "object"}
+
+
 def test_prune_refuses_a_document_without_an_input_schema():
     with pytest.raises(SystemExit):
         add_cap.prune({"components": {"schemas": {"Output": {"properties": {"url": {}}}}}}, "fal-ai/x")
