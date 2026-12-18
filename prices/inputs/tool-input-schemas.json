@@ -586,22 +586,43 @@
    "endpoint": "/run/ffmpeg-reframe",
    "container": "tool-ffmpeg",
    "required": [],
+   "allOf": [
+    {
+     "if": {"anyOf": [{"required": ["width"]}, {"required": ["height"]}]},
+     "then": {
+      "required": ["width", "height"],
+      "not": {"required": ["aspect"]},
+      "properties": {"fill": {"const": "crop"}}
+     }
+    },
+    {
+     "if": {"required": ["fill"], "properties": {"fill": {"enum": ["pad", "blur"]}}},
+     "then": {"properties": {"aspect": {"enum": ["9:16", "16:9", "1:1", "4:5", "4:3", "3:4", "2:3"]}}}
+    }
+   ],
    "fields": {
     "source_url": {
      "type": "string"
     },
     "aspect": {
      "type": "string",
-     "enum": [
-      "9:16",
-      "16:9",
-      "1:1",
-      "4:5",
-      "4:3",
-      "3:4",
-      "2:3"
-     ],
-     "default": "9:16"
+     "pattern": "^[1-9][0-9]{0,8}:[1-9][0-9]{0,8}$",
+     "default": "9:16",
+     "description": "W:H ratio with 1–9 digits per positive integer. Custom crops use the display ratio and round down to even pixels. Pad and blur support 9:16, 16:9, 1:1, 4:5, 4:3, 3:4, and 2:3."
+    },
+    "width": {
+     "type": "integer",
+     "minimum": 2,
+     "maximum": 16384,
+     "multipleOf": 2,
+     "description": "Exact crop size in pixels. Send width and height together instead of aspect."
+    },
+    "height": {
+     "type": "integer",
+     "minimum": 2,
+     "maximum": 16384,
+     "multipleOf": 2,
+     "description": "Exact crop size in pixels. Send width and height together instead of aspect."
     },
     "bias": {
      "type": "string",

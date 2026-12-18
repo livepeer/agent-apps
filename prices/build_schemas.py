@@ -219,7 +219,8 @@ def to_json_schema(schema: dict) -> dict:
         if default is not None:
             p["default"] = default
         # minItems/maxItems/minLength are kept too (Go drops them), so a consumer sees the list and text limits.
-        for key in ("minimum", "maximum", "minLength", "maxLength", "minItems", "maxItems"):
+        for key in ("minimum", "maximum", "minLength", "maxLength", "minItems", "maxItems",
+                    "description", "multipleOf", "pattern"):
             if f.get(key) is not None:
                 p[key] = f[key]
         items = f.get("items")
@@ -232,6 +233,8 @@ def to_json_schema(schema: dict) -> dict:
     out: dict = {"type": "object", "properties": props}
     if schema.get("required"):
         out["required"] = schema["required"]
+    if schema.get("allOf"):
+        out["allOf"] = schema["allOf"]
     if schema.get("endpoint"):
         out["x_endpoint"] = schema["endpoint"]
     return out

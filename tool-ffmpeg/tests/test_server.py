@@ -79,6 +79,30 @@ def test_run_validation_error_returns_400(client):
     assert "0 items" in body["error"]
 
 
+@pytest.mark.parametrize(
+    "params,error",
+    [
+        ({"aspect": "7:0"}, "positive integer W:H ratio"),
+        ({"aspect": "7:5,crop=2:2"}, "positive integer W:H ratio"),
+        ({"aspect": "7:5", "fill": "pad"}, "require crop fill"),
+        ({"width": 704}, "send both"),
+        ({"width": 704, "height": 401}, "even integers"),
+        ({"width": 16386, "height": 400}, "at most 16384"),
+        ({"width": 704, "height": 400, "aspect": "7:5"}, "instead of 'aspect'"),
+        ({"width": 704, "height": 400, "fill": "blur"}, "with crop fill"),
+    ],
+)
+def test_reframe_invalid_target_is_rejected_before_fetch(tmp_path, client, inline_worker, params, error):
+    with patch.object(sdk, "fetch_inputs") as fetch:
+        response = client.post(
+            "/run/ffmpeg-reframe",
+            json={"params": {"source_url": "https://e/in.mp4", **params}, "work_dir": str(tmp_path)},
+        )
+    assert response.status_code == 400, response.text
+    assert error in response.json()["error"]
+    fetch.assert_not_called()
+
+
 @pytest.mark.parametrize("queued", [False, True])
 def test_run_enforces_adapter_deadline(tmp_path, client, monkeypatch, queued):
     auth = {"bearer": "example"}

@@ -35,6 +35,7 @@ class ToolDef:
     description: str = ""
     media_inputs: tuple[tuple[str, ...], ...] = ()
     exactly_one: tuple[str, ...] = ()
+    all_of: tuple[dict[str, Any], ...] = ()
 
     def validate(self, params: dict[str, Any]) -> None:
         """Best-effort param validation. Raises ``ToolError`` on
@@ -129,6 +130,7 @@ def tool(
     description: str = "",
     media_inputs: tuple[tuple[str, ...], ...] = (),
     exactly_one: tuple[str, ...] = (),
+    all_of: tuple[dict[str, Any], ...] = (),
 ) -> Callable[[ToolHandler], ToolHandler]:
     """Decorator that registers a function as a tool capability.
 
@@ -137,13 +139,15 @@ def tool(
     ``ToolApp`` consumes.
 
     Request documentation can declare required media inputs as groups of URL
-    aliases and a set of parameters from which callers must choose exactly one.
+    aliases, parameters from which callers must choose exactly one, and
+    additional JSON Schema constraints.
     """
 
     def wrap(fn: ToolHandler) -> ToolHandler:
         td = ToolDef(
             name=name, handler=fn, schema=schema or {}, description=description,
             media_inputs=media_inputs, exactly_one=exactly_one,
+            all_of=all_of,
         )
         if name in _REGISTRY:
             raise ValueError(

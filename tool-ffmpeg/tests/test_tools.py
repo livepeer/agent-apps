@@ -1378,14 +1378,13 @@ def test_reframe_blur_builds_split_blur_overlay_graph(tmp_path):
     assert result["metadata"]["fill"] == "blur"
 
 
-def test_reframe_unknown_fill_is_refused_like_unknown_aspect(tmp_path):
+def test_reframe_unknown_fill_is_refused(tmp_path):
     from livepeer_tool_sdk.registry import get_registered_tools
 
     reframe = next(t for t in get_registered_tools() if t.name == "ffmpeg-reframe")
-    for bad in ({"fill": "stretch"}, {"aspect": "5:7"}):
-        with pytest.raises(ToolError) as exc:
-            reframe.validate(bad)
-        assert exc.value.status == 400
+    with pytest.raises(ToolError) as exc:
+        reframe.validate({"fill": "stretch"})
+    assert exc.value.status == 400
     # And a caller that skips the validator gets the same 400, not a filtergraph.
     with pytest.raises(ToolError) as exc:
         ffmpeg_reframe({"source_url": "https://e/in.mp4", "fill": "stretch"},
