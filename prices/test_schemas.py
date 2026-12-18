@@ -5,7 +5,9 @@ Run:  python -m pytest prices/test_schemas.py -q
 import hashlib
 import json
 import pathlib
+import subprocess
 import sys
+import tarfile
 
 import pytest
 
@@ -17,6 +19,8 @@ import build_schemas as bs  # noqa: E402
 import size_variants as sv  # noqa: E402
 
 REPO = HERE.parent
+BUNDLE_REPOSITORY = "livepeer/agent-apps"
+BUNDLE_COMMIT = "a" * 40
 SCHEMAS = json.loads((HERE / "schemas.json").read_text())["caps"]
 MODELS = json.loads((REPO / "fal-app" / "models.json").read_text())["models"]
 TOOLS = json.loads((REPO / "tool-app" / "capabilities.ffmpeg.json").read_text())
@@ -36,6 +40,42 @@ def test_the_manifest_hashes_every_file_a_fleet_consumer_reads():
     assert list(files) == list(build_manifest.FILES)
     for path, digest in files.items():
         assert hashlib.sha256((REPO / path).read_bytes()).hexdigest() == digest, path
+
+
+def test_bundle_is_deterministic_and_carries_the_exact_locked_bytes(tmp_path, monkeypatch):
+    manifest_path = "prices/MANIFEST.json"
+    tracked = json.loads((REPO / manifest_path).read_bytes())
+    first = tmp_path / "fleet-data-v1.tar.gz"
+    second = tmp_path / "another-name.tar.gz"
+
+    monkeypatch.setenv("GITHUB_REPOSITORY", BUNDLE_REPOSITORY)
+    monkeypatch.setenv("GITHUB_SHA", BUNDLE_COMMIT)
+    subprocess.run([sys.executable, str(HERE / "build_manifest.py"), "--bundle", str(first)], check=True)
+    build_manifest.write_bundle(REPO, second, BUNDLE_REPOSITORY, BUNDLE_COMMIT)
+
+    assert first.read_bytes() == second.read_bytes()
+    with tarfile.open(first) as bundle:
+        assert bundle.getnames() == sorted([manifest_path, *tracked["files"]])
+        assert all(member.isfile() and member.mtime == 0 for member in bundle)
+        assert json.load(bundle.extractfile(manifest_path)) == {
+            "version": 1, "repo": BUNDLE_REPOSITORY, "commit": BUNDLE_COMMIT, **tracked,
+        }
+        for path in tracked["files"]:
+            assert bundle.extractfile(path).read() == (REPO / path).read_bytes()
+
+
+def test_bundle_refuses_stale_manifest_before_writing(tmp_path):
+    repo = tmp_path / "source"
+    for path in (*build_manifest.FILES, "prices/MANIFEST.json"):
+        dest = repo / path
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes((REPO / path).read_bytes())
+    (repo / build_manifest.FILES[0]).write_bytes(b"changed")
+    output = tmp_path / "fleet-data-v1.tar.gz"
+
+    with pytest.raises(ValueError, match="MANIFEST.json differs"):
+        build_manifest.write_bundle(repo, output, BUNDLE_REPOSITORY, BUNDLE_COMMIT)
+    assert not output.exists()
 
 
 def test_every_fal_model_and_every_ffmpeg_tool_has_an_entry():

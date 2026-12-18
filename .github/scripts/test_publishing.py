@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import call, patch
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 
 import ghcr_image
 import publish_release
@@ -98,6 +98,11 @@ class ReleaseTests(unittest.TestCase):
             (self.directory / name).write_bytes(contents)
             self.assets.append({"name": name, "state": "uploaded", "digest": "sha256:" + hashlib.sha256(contents).hexdigest()})
 
+        bundle = self.directory / publish_release.FLEET_DATA_ASSET
+        self.download_url = f"{SOURCE}/releases/download/{TAG}/{bundle.name}"
+        self.download = self.enterContext(patch.object(publish_release, "urlopen"))
+        self.download.side_effect = lambda *_, **__: io.BytesIO(bundle.read_bytes())
+
     def publish(self):
         return publish_release.publish(REPOSITORY, COMMIT, self.directory, self.images)
 
@@ -108,7 +113,7 @@ class ReleaseTests(unittest.TestCase):
         ]) as gh:
             self.assertEqual(self.publish(), URL)
         self.assertEqual(gh.call_args_list[3], call(
-            "release", "upload", TAG, str(self.directory / "daydream-livepeer.openapi.json"),
+            "release", "upload", TAG, str(self.directory / publish_release.FLEET_DATA_ASSET),
             "--repo", REPOSITORY, json_output=False,
         ))
         self.assertEqual(gh.call_args.args, ("api", "--method", "PATCH", RELEASE_API, "--input", "-"))
@@ -136,6 +141,7 @@ class ReleaseTests(unittest.TestCase):
             {"html_url": URL, "body": notes, "prerelease": False},
         ]) as gh:
             self.assertEqual(self.publish(), URL)
+        self.download.assert_called_once_with(self.download_url, timeout=30)
         self.assertEqual(gh.call_args_list[2], call("api", f"repos/{REPOSITORY}/git/tags/" + "b" * 40))
         self.assertFalse(any("--method" in command.args or "upload" in command.args for command in gh.call_args_list))
 
@@ -149,9 +155,26 @@ class ReleaseTests(unittest.TestCase):
         with patch.object(publish_release, "gh", side_effect=[
             {"databaseId": 10, "isDraft": False}, TAG_REF, self.assets,
         ]) as gh:
-            with self.assertRaisesRegex(ValueError, r"existing release asset daydream-livepeer\.openapi\.json differs"):
+            with self.assertRaisesRegex(ValueError, r"existing release asset fleet-data-v1\.tar\.gz differs"):
                 self.publish()
         self.assertEqual(gh.call_count, 3)
+
+    def test_public_download_must_match_the_uploaded_bundle(self):
+        self.download.side_effect = None
+        self.download.return_value = io.BytesIO(b"incorrect bundle")
+        with patch.object(publish_release, "gh", side_effect=[
+            {"databaseId": 10, "isDraft": True}, TAG_REF, self.assets, {"html_url": URL},
+        ]):
+            with self.assertRaisesRegex(ValueError, "public download .* differs"):
+                self.publish()
+
+    def test_public_download_error_identifies_the_asset(self):
+        self.download.side_effect = URLError("unavailable")
+        with patch.object(publish_release, "gh", side_effect=[
+            {"databaseId": 10, "isDraft": True}, TAG_REF, self.assets, {"html_url": URL},
+        ]):
+            with self.assertRaisesRegex(RuntimeError, "cannot verify public download .*fleet-data-v1.*unavailable"):
+                self.publish()
 
     def test_toml_must_link_to_its_release_asset(self):
         (self.directory / "daydream.toml").write_text(
