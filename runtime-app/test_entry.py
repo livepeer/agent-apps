@@ -313,25 +313,31 @@ runpy.run_path(sys.argv[1], run_name="__main__")
 """, command[-1], str(video)], payload, timeout, env)
 
         with patch.object(supervise, "run", side_effect=worker):
-            response = await self.call("POST", "/ffmpeg-export", path="export", json={
-                "video_url": "https://example.invalid/source.mp4", "preset": "gif",
-            })
-            self.assertEqual(response.status, 202, await response.text())
-            await self.sessions.jobs["one"].execution
-        result = await self.call("GET", "/result", path="export")
-        self.assertEqual(result.status, 200, await result.text())
-        data = (await result.json())["data"]
-        artifact, = data["artifacts"]
-        self.assertEqual((artifact["filename"], artifact["content_type"]), ("out.gif", "image/gif"))
-        response = await self.call("GET", artifact["url"], path="export")
-        self.assertEqual((response.status, response.content_type), (200, "image/gif"))
-        content = await response.read()
-        self.assertEqual(artifact["size_bytes"], len(content))
-        with Image.open(io.BytesIO(content)) as image:
-            self.assertEqual((image.format, image.size, image.n_frames), ("GIF", (480, 270), 15))
-            self.assertEqual(image.info["loop"], 0)
-            frames = {frame.convert("RGB").tobytes() for frame in ImageSequence.Iterator(image)}
-            self.assertEqual(len(frames), image.n_frames)
+            for sid, options, size, fps in (
+                ("default", {}, (480, 270), 15),
+                ("configured", {"gif_fps": 10, "gif_max_side": 640}, (640, 360), 10),
+            ):
+                with self.subTest(sid=sid):
+                    response = await self.call("POST", "/ffmpeg-export", sid=sid, path="export", json={
+                        "video_url": "https://example.invalid/source.mp4", "preset": "gif", **options,
+                    })
+                    self.assertEqual(response.status, 202, await response.text())
+                    await self.sessions.jobs[sid].execution
+                    result = await self.call("GET", "/result", sid=sid, path="export")
+                    self.assertEqual(result.status, 200, await result.text())
+                    data = (await result.json())["data"]
+                    self.assertEqual(data["metadata"]["fps"], fps)
+                    artifact, = data["artifacts"]
+                    self.assertEqual((artifact["filename"], artifact["content_type"]), ("out.gif", "image/gif"))
+                    response = await self.call("GET", artifact["url"], sid=sid, path="export")
+                    self.assertEqual((response.status, response.content_type), (200, "image/gif"))
+                    content = await response.read()
+                    self.assertEqual(artifact["size_bytes"], len(content))
+                    with Image.open(io.BytesIO(content)) as image:
+                        self.assertEqual((image.format, image.size, image.n_frames), ("GIF", size, fps))
+                        self.assertEqual(image.info["loop"], 0)
+                        frames = {frame.convert("RGB").tobytes() for frame in ImageSequence.Iterator(image)}
+                        self.assertEqual(len(frames), image.n_frames)
 
     async def test_tool_failures_and_cancellation_remove_outputs(self):
         await self.start(capacity=1)

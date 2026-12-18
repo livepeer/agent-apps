@@ -215,18 +215,32 @@ def test_gif_export_preserves_two_frames_with_delayed_timestamps(render):
     assert (video["width"], video["height"]) == (160, 90)
     assert (metadata["format"], metadata["preset"]) == ("gif", "gif")
     assert (metadata["width"], metadata["height"]) == (160, 90)
+    assert metadata["fps"] == 15
 
 
-@pytest.mark.parametrize(("name", "error"), [
-    ("still.gif", "GIF export requires an animated source"),
-    ("one-frame.mp4", "GIF export needs enough video for at least two frames at 15 fps"),
-    ("music.wav", "the source has no video stream"),
+@pytest.mark.parametrize(("name", "options", "error"), [
+    ("still.gif", {}, "GIF export requires an animated source"),
+    ("one-frame.mp4", {"gif_fps": 50}, "GIF export requires an animated source"),
+    ("two-frames.mp4", {"gif_fps": 10}, "GIF export needs enough video for at least two frames at 10 fps"),
+    ("music.wav", {}, "the source has no video stream"),
 ])
-def test_gif_export_rejects_non_animated_output(tmp_path, client, local_worker, media, name, error):
+def test_gif_export_rejects_non_animated_output(tmp_path, client, local_worker, media, name, options, error):
     local_worker(media)
     response = client.post("/run/ffmpeg-export", json={
-        "params": {"source_url": f"https://example.com/{name}", "preset": "gif"},
+        "params": {"source_url": f"https://example.com/{name}", "preset": "gif", **options},
         "work_dir": str(tmp_path),
     })
     assert response.status_code == 400, response.text
     assert response.json()["error"] == error
+
+
+@pytest.mark.parametrize(("field", "value"), [
+    ("gif_fps", 0), ("gif_fps", 51), ("gif_fps", 12.5),
+    ("gif_max_side", 0), ("gif_max_side", 1921), ("gif_max_side", True),
+])
+def test_gif_export_validates_options(client, tmp_path, field, value):
+    response = client.post("/run/ffmpeg-export", json={
+        "params": {"preset": "gif", field: value}, "work_dir": str(tmp_path),
+    })
+    assert response.status_code == 400
+    assert f"param '{field}'" in response.json()["error"]

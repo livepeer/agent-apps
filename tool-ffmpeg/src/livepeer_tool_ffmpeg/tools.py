@@ -1827,13 +1827,15 @@ _EXPORT_PRESETS: dict[str, dict] = {
     "wav":                 {"audio_only": "wav"},
     "gif":                 {},
 }
+_GIF_DEFAULT_FPS = 15
+_GIF_DEFAULT_MAX_SIDE = 480
 
 
-def _export_gif(inp: Path, work_dir: Path) -> dict:
+def _export_gif(inp: Path, work_dir: Path, *, fps: int, max_side: int) -> dict:
     source = _probe_stream(inp, grid=True, skip_cover_art=True)
     if not source["vcodec"]:
         raise ToolError("the source has no video stream", status=400)
-    if source["is_still"]:
+    if source["is_still"] or source["video_frames"] == 1:
         raise ToolError("GIF export requires an animated source", status=400)
     if not source["width"] or not source["height"]:
         raise ToolError("the source video has no dimensions", status=400)
@@ -1841,7 +1843,7 @@ def _export_gif(inp: Path, work_dir: Path) -> dict:
     width, height = source["width"] * sar_num / sar_den, source["height"]
     if round(source["rotation"]) % 180 == 90:
         width, height = height, width
-    scale = min(1, 480 / max(width, height))
+    scale = min(1, max_side / max(width, height))
     scaled_w, scaled_h = width * scale, height * scale
     w, h = max(1, round(scaled_w)), max(1, round(scaled_h))
 
@@ -1849,7 +1851,7 @@ def _export_gif(inp: Path, work_dir: Path) -> dict:
     # Keep the output canvas stable if the source changes resolution.
     input_args = ["-reinit_filter", "0", "-i", str(inp)]
     filters = (
-        "setpts=PTS-STARTPTS,fps=15:eof_action=pass,"
+        f"setpts=PTS-STARTPTS,fps={fps}:eof_action=pass,"
         f"scale=w='max(1,min({w},round({scaled_h}*dar)))':h='max(1,min({h},round({scaled_w}/dar)))'"
         f":flags=lanczos:eval=frame,setsar=1,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:eval=frame"
     )
@@ -1871,11 +1873,11 @@ def _export_gif(inp: Path, work_dir: Path) -> dict:
     if probe["vcodec"] != "gif":
         raise ToolError("ffmpeg-export could not read the GIF output", status=502)
     if (probe["video_frames"] or 0) < 2:
-        raise ToolError("GIF export needs enough video for at least two frames at 15 fps", status=400)
+        raise ToolError(f"GIF export needs enough video for at least two frames at {fps} fps", status=400)
     return {
         "output": out.name,
         "metadata": _output_metadata(
-            out, format="gif", preset="gif", width=probe["width"], height=probe["height"],
+            out, format="gif", preset="gif", width=probe["width"], height=probe["height"], fps=fps,
         ),
     }
 
@@ -1901,11 +1903,21 @@ def _export_gif(inp: Path, work_dir: Path) -> dict:
             "enum": ["letterbox", "center-crop"],
             "default": "letterbox",
         },
+        # GIF delays use centiseconds. At 50 fps every frame still gets two ticks.
+        "gif_fps": {
+            "type": "integer", "min": 1, "max": 50, "default": _GIF_DEFAULT_FPS,
+            "description": "GIF frame rate. Applies to the gif preset.",
+        },
+        "gif_max_side": {
+            "type": "integer", "min": 1, "max": 1920, "default": _GIF_DEFAULT_MAX_SIDE,
+            "description": "Longest GIF side in pixels. Preserves aspect ratio and avoids upscaling.",
+        },
     },
     description=(
         "Export video using social platform, 720p, 1080p, or audio-only "
         "(mp3/aac/wav) presets. The 'gif' preset exports a continuously "
-        "looping animation at 15 fps, up to 480 pixels per side. For MP4 "
+        "looping animation. Set 'gif_fps' and 'gif_max_side' to override "
+        "the defaults of 15 fps and 480 pixels on the longest side. For MP4 "
         "exports, 'letterbox' preserves aspect ratio with bars, and "
         "'center-crop' fills the frame and crops overflow."
     ),
@@ -1925,7 +1937,10 @@ def ffmpeg_export(params: dict, work_dir: Path, auth: dict) -> dict:
         )
     [inp] = sdk.fetch_inputs([src], work_dir)
     if preset == "gif":
-        return _export_gif(inp, work_dir)
+        return _export_gif(
+            inp, work_dir, fps=params.get("gif_fps", _GIF_DEFAULT_FPS),
+            max_side=params.get("gif_max_side", _GIF_DEFAULT_MAX_SIDE),
+        )
     if "audio_only" in cfg:
         ext = cfg["audio_only"]
         out = work_dir / f"out.{ext}"

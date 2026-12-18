@@ -1188,6 +1188,18 @@
       ],
       "type": "string"
      },
+     "gif_fps": {
+      "default": 15,
+      "maximum": 50,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "gif_max_side": {
+      "default": 480,
+      "maximum": 1920,
+      "minimum": 1,
+      "type": "integer"
+     },
      "preset": {
       "enum": [
        "instagram-square",
