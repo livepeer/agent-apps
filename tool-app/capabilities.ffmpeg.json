@@ -51,7 +51,7 @@
     "name": "ffmpeg-export",
     "container": "tool-ffmpeg",
     "endpoint": "/run/ffmpeg-export",
-    "description": "Re-encode for platform spec (ig/tiktok/yt/720p/1080p/mp3/aac/wav)",
+    "description": "Export video for social platforms, 720p, 1080p, audio, or animated GIF",
     "capacity": 1,
     "price_usd": 0.007143
   },

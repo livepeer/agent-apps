@@ -1200,7 +1200,8 @@
        "1080p",
        "mp3",
        "aac",
-       "wav"
+       "wav",
+       "gif"
       ],
       "type": "string"
      },

@@ -4,9 +4,9 @@
     "prices/size_variants.py": "2aa4e764dc0040b4a132edd0c1439a6063ea004cc97816171989b1a1b9b48f51",
     "prices/size_phase1.py": "955dc227e2a02dc2a018f03cc2036e28429fae07fdb1f3ce82ad3d3e6d16af3b",
     "prices/phase1_payloads.py": "b89399aeedb54e08446b7f08194bb1d7429b0b3c8fa9ec2d242fdd9273e11cdd",
-    "prices/schemas.json": "e2c147581d630dce9d81bb8490c1e894e40d2c667a2b0ab0ac2c462f7fc83560",
+    "prices/schemas.json": "02299d76418ad73981b87c309f8ece7a4f6ee57e13cf16816894f8044f04555d",
     "prices/model_cards.json": "f421f97dfd655323b8ba5de60098dc010937bfae0b50ea973d5aef8698d3a15d",
     "fal-app/models.json": "9a8725e8a450b831ea2c1aef622f575c431870905dd3bbe38be531557ee940f6",
-    "tool-app/capabilities.ffmpeg.json": "65e4e9d3ebb6ed517c8c8a49173506976731ba711750aba4a695ac97a02b0080"
+    "tool-app/capabilities.ffmpeg.json": "31089536bdb0de263476c054471ce067460e81d286fb877156c3b1b1659633e1"
   }
 }

@@ -27,6 +27,10 @@ def media(tmp_path_factory):
     fixtures = {
         "long.mp4": [*long_video, *tone, *av_codecs, "-f", "mp4"],
         "short.mp4": [*short_video, "-c:v", "libx264", "-f", "mp4"],
+        "one-frame.mp4": [*short_video, "-frames:v", "1", "-c:v", "libx264", "-f", "mp4"],
+        "two-frames.mp4": [
+            "-itsoffset", "0.04", *short_video, *tone, "-frames:v", "2", *av_codecs, "-f", "mp4",
+        ],
         "slow.mp4": [
             "-f", "lavfi", "-i", "testsrc2=s=160x90:r=1:d=2",
             "-c:v", "libx264", "-f", "mp4",
@@ -78,7 +82,7 @@ def _tile_pixels(path, at, x=0, y=0):
 
 @pytest.fixture
 def render(tmp_path, client, local_worker, media):
-    def run(tool, **params):
+    def run(tool, *, filename="out.mp4", **params):
         local_worker(media)
         response = client.post(
             f"/run/{tool}", json={"params": params, "work_dir": str(tmp_path), "auth": {}},
@@ -86,7 +90,7 @@ def render(tmp_path, client, local_worker, media):
         assert response.status_code == 200, response.text
         body = response.json()
         assert set(body) == {"output", "metadata", "_output_abs_path"}
-        assert body["output"] == "out.mp4"
+        assert body["output"] == filename
         path = Path(body["_output_abs_path"])
         assert path == tmp_path.resolve() / body["output"]
         assert body["metadata"]["size_bytes"] == path.stat().st_size
@@ -199,3 +203,30 @@ def test_twitter_export_dimensions(render, crop):
     video = streams["video"]
     assert (video["width"], video["height"]) == (1200, 674)
     assert (metadata["width"], metadata["height"]) == (video["width"], video["height"])
+
+
+def test_gif_export_preserves_two_frames_with_delayed_timestamps(render):
+    metadata, streams = render(
+        "ffmpeg-export", source_url="https://example.com/two-frames.mp4", preset="gif", filename="out.gif",
+    )
+    assert list(streams) == ["video"]
+    video = streams["video"]
+    assert video["nb_frames"] == "2"
+    assert (video["width"], video["height"]) == (160, 90)
+    assert (metadata["format"], metadata["preset"]) == ("gif", "gif")
+    assert (metadata["width"], metadata["height"]) == (160, 90)
+
+
+@pytest.mark.parametrize(("name", "error"), [
+    ("still.gif", "GIF export requires an animated source"),
+    ("one-frame.mp4", "GIF export needs enough video for at least two frames at 15 fps"),
+    ("music.wav", "the source has no video stream"),
+])
+def test_gif_export_rejects_non_animated_output(tmp_path, client, local_worker, media, name, error):
+    local_worker(media)
+    response = client.post("/run/ffmpeg-export", json={
+        "params": {"source_url": f"https://example.com/{name}", "preset": "gif"},
+        "work_dir": str(tmp_path),
+    })
+    assert response.status_code == 400, response.text
+    assert response.json()["error"] == error

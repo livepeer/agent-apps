@@ -151,6 +151,7 @@ class DefinitionTests(unittest.TestCase):
             {"/heartbeat", "/status", "/result", "/artifacts/{id}"} | {f"/{app['name']}" for app in tools["apps"]},
         )
         schemas = tool_spec["components"]["schemas"]
+        self.assertIn("gif", schemas["ffmpeg-export-params"]["properties"]["preset"]["enum"])
         params = schemas["ffmpeg-trim-params"]
         self.assertEqual(params["required"], ["start_sec"])
         self.assertEqual(params["properties"]["duration_sec"]["minimum"], 0.05)

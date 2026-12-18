@@ -1,7 +1,9 @@
 """Exercise managed admission and both backends through the actual HTTP entrypoint."""
 import asyncio
+import io
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -15,7 +17,7 @@ import entry
 import supervise
 
 FAL_APPS = {"text": "storyboard/fal-gemini-text", "image": "storyboard/fal-flux-schnell"}
-TOOL_APPS = {"probe": "ffprobe-info", "trim": "ffmpeg-trim"}
+TOOL_APPS = {"probe": "ffprobe-info", "trim": "ffmpeg-trim", "export": "ffmpeg-export"}
 
 
 class Provider:
@@ -53,7 +55,7 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue((context / "fal_app.py").is_file(), "run in the app image or set RUNTIME_APP_TEST_CONTEXT")
         self.enterContext(patch.object(sys, "path", [str(context), *sys.path]))
         self.enterContext(patch.object(entry, "HERE", context))
-        directory = self.enterContext(tempfile.TemporaryDirectory())
+        directory = str(Path(self.enterContext(tempfile.TemporaryDirectory())).resolve())
         self.enterContext(patch.object(tempfile, "gettempdir", return_value=directory))
         config = entry.load_config(kind)
         if apps is not None:
@@ -285,6 +287,51 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
         await self.expire("one")
         self.assertFalse(directory.exists())
         self.assertEqual((await self.call("GET", url)).status, 410)
+
+    async def test_export_animated_gif_artifact(self):
+        from PIL import Image, ImageSequence
+
+        await self.start()
+        video = Path(tempfile.gettempdir()) / "source.mp4"
+        subprocess.run([
+            "ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=size=640x480:rate=15:duration=1",
+            "-vf", "setsar=4/3", "-c:v", "libx264", "-video_track_timescale", "1000", str(video),
+        ], check=True)
+
+        # Run the managed worker and substitute only input download.
+        run_worker = supervise.run
+
+        async def worker(command, payload, timeout, env):
+            return await run_worker([sys.executable, "-c", """
+import runpy
+import sys
+from pathlib import Path
+from livepeer_tool_sdk import sdk
+
+sdk.fetch_inputs = lambda urls, work_dir: [Path(sys.argv[2])]
+runpy.run_path(sys.argv[1], run_name="__main__")
+""", command[-1], str(video)], payload, timeout, env)
+
+        with patch.object(supervise, "run", side_effect=worker):
+            response = await self.call("POST", "/ffmpeg-export", path="export", json={
+                "video_url": "https://example.invalid/source.mp4", "preset": "gif",
+            })
+            self.assertEqual(response.status, 202, await response.text())
+            await self.sessions.jobs["one"].execution
+        result = await self.call("GET", "/result", path="export")
+        self.assertEqual(result.status, 200, await result.text())
+        data = (await result.json())["data"]
+        artifact, = data["artifacts"]
+        self.assertEqual((artifact["filename"], artifact["content_type"]), ("out.gif", "image/gif"))
+        response = await self.call("GET", artifact["url"], path="export")
+        self.assertEqual((response.status, response.content_type), (200, "image/gif"))
+        content = await response.read()
+        self.assertEqual(artifact["size_bytes"], len(content))
+        with Image.open(io.BytesIO(content)) as image:
+            self.assertEqual((image.format, image.size, image.n_frames), ("GIF", (480, 270), 15))
+            self.assertEqual(image.info["loop"], 0)
+            frames = {frame.convert("RGB").tobytes() for frame in ImageSequence.Iterator(image)}
+            self.assertEqual(len(frames), image.n_frames)
 
     async def test_tool_failures_and_cancellation_remove_outputs(self):
         await self.start(capacity=1)

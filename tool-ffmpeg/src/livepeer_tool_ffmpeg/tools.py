@@ -74,7 +74,7 @@ _X264_NORMALIZE = [
 ]
 
 
-def _probe_stream(path: Path, *, grid: bool = False) -> dict:
+def _probe_stream(path: Path, *, grid: bool = False, skip_cover_art: bool = False) -> dict:
     """Probe a file's primary video + audio stream via ffprobe.
 
     Returns the fields that determine concat compatibility plus the
@@ -96,6 +96,8 @@ def _probe_stream(path: Path, *, grid: bool = False) -> dict:
     except Exception:  # noqa: BLE001 — probe is best-effort
         return {"vcodec": None, "has_audio": False, "duration": 0.0}
     streams = data.get("streams", [])
+    if skip_cover_art:
+        streams = [s for s in streams if not (s.get("disposition") or {}).get("attached_pic")]
     fmt = data.get("format", {})
     v = next((s for s in streams if s.get("codec_type") == "video"), {})
     tags = fmt.get("tags") or {}
@@ -126,6 +128,10 @@ def _probe_stream(path: Path, *, grid: bool = False) -> dict:
         "is_still": image_container and (video_frames or _int_or_none(v.get("nb_read_packets"))) == 1,
         "width": v.get("width"),
         "height": v.get("height"),
+        "sar": v.get("sample_aspect_ratio"),
+        "rotation": next(
+            (side["rotation"] for side in v.get("side_data_list", []) if "rotation" in side), 0,
+        ),
         "pix_fmt": v.get("pix_fmt"),
         "fps": v.get("r_frame_rate"),
         "has_audio": a is not None,
@@ -1819,7 +1825,59 @@ _EXPORT_PRESETS: dict[str, dict] = {
     "mp3":                 {"audio_only": "mp3"},
     "aac":                 {"audio_only": "aac"},
     "wav":                 {"audio_only": "wav"},
+    "gif":                 {},
 }
+
+
+def _export_gif(inp: Path, work_dir: Path) -> dict:
+    source = _probe_stream(inp, grid=True, skip_cover_art=True)
+    if not source["vcodec"]:
+        raise ToolError("the source has no video stream", status=400)
+    if source["is_still"]:
+        raise ToolError("GIF export requires an animated source", status=400)
+    if not source["width"] or not source["height"]:
+        raise ToolError("the source video has no dimensions", status=400)
+    sar_num, sar_den = _ratio(source["sar"]) or (1, 1)
+    width, height = source["width"] * sar_num / sar_den, source["height"]
+    if round(source["rotation"]) % 180 == 90:
+        width, height = height, width
+    scale = min(1, 480 / max(width, height))
+    scaled_w, scaled_h = width * scale, height * scale
+    w, h = max(1, round(scaled_w)), max(1, round(scaled_h))
+
+    stream = f"0:{source['video_index']}"
+    # Keep the output canvas stable if the source changes resolution.
+    input_args = ["-reinit_filter", "0", "-i", str(inp)]
+    filters = (
+        "setpts=PTS-STARTPTS,fps=15:eof_action=pass,"
+        f"scale=w='max(1,min({w},round({scaled_h}*dar)))':h='max(1,min({h},round({scaled_w}/dar)))'"
+        f":flags=lanczos:eval=frame,setsar=1,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:eval=frame"
+    )
+    palette = work_dir / "palette.png"
+    out = work_dir / "out.gif"
+    # Use two passes to keep memory bounded during palette generation.
+    sdk.run_ffmpeg([
+        *input_args, "-map", stream, "-filter_threads", "1",
+        "-vf", f"{filters},palettegen", "-frames:v", "1", "-update", "1",
+        "-y", str(palette),
+    ])
+    sdk.run_ffmpeg([
+        *input_args, "-i", str(palette), "-filter_complex_threads", "1",
+        "-filter_complex", f"[{stream}]{filters}[gif];[gif][1:v]paletteuse[out]",
+        "-map", "[out]", "-loop", "0", "-y", str(out),
+    ])
+    _require_output(out, "ffmpeg-export", min_bytes=1)
+    probe = _probe_stream(out)
+    if probe["vcodec"] != "gif":
+        raise ToolError("ffmpeg-export could not read the GIF output", status=502)
+    if (probe["video_frames"] or 0) < 2:
+        raise ToolError("GIF export needs enough video for at least two frames at 15 fps", status=400)
+    return {
+        "output": out.name,
+        "metadata": _output_metadata(
+            out, format="gif", preset="gif", width=probe["width"], height=probe["height"],
+        ),
+    }
 
 
 @tool(
@@ -1845,9 +1903,10 @@ _EXPORT_PRESETS: dict[str, dict] = {
         },
     },
     description=(
-        "Re-encode a video for a platform target. Presets cover the "
-        "main social specs plus generic 720p/1080p and audio-only "
-        "(mp3/aac/wav). 'letterbox' preserves aspect ratio with bars; "
+        "Export video using social platform, 720p, 1080p, or audio-only "
+        "(mp3/aac/wav) presets. The 'gif' preset exports a continuously "
+        "looping animation at 15 fps, up to 480 pixels per side. For MP4 "
+        "exports, 'letterbox' preserves aspect ratio with bars, and "
         "'center-crop' fills the frame and crops overflow."
     ),
 )
@@ -1865,6 +1924,8 @@ def ffmpeg_export(params: dict, work_dir: Path, auth: dict) -> dict:
             status=400,
         )
     [inp] = sdk.fetch_inputs([src], work_dir)
+    if preset == "gif":
+        return _export_gif(inp, work_dir)
     if "audio_only" in cfg:
         ext = cfg["audio_only"]
         out = work_dir / f"out.{ext}"
