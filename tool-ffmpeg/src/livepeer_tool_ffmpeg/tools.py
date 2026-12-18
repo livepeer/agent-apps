@@ -1843,45 +1843,49 @@ def _export_gif(inp: Path, work_dir: Path, *, fps: int, max_side: int) -> dict:
         raise ToolError("the source has no video stream", status=400)
     if source["is_still"] or source["video_frames"] == 1:
         raise ToolError("GIF export requires an animated source", status=400)
-    if not source["width"] or not source["height"]:
-        raise ToolError("the source video has no dimensions", status=400)
-    sar_num, sar_den = _ratio(source["sar"]) or (1, 1)
-    width, height = source["width"] * sar_num / sar_den, source["height"]
-    rotated = round(source["rotation"]) % 180 == 90
-    if rotated:
-        width, height = height, width
-    scale = min(1, max_side / max(width, height))
-    scaled_w, scaled_h = width * scale, height * scale
-    w, h = max(1, round(scaled_w)), max(1, round(scaled_h))
-    frame_limit = _MAX_RENDER_PIXEL_FRAMES // (2 * w * h)
-
     stream = f"0:{source['video_index']}"
     # Keep the output canvas stable if the source changes resolution.
     input_args = ["-reinit_filter", "0", "-i", str(inp)]
-    # Autorotation swaps the axes and inverts the sample aspect ratio.
-    display_h = "iw/dar" if rotated else "ih"
-    filters = (
-        # Keep one extra frame to detect when either pass reaches the render limit.
-        f"setpts=PTS-STARTPTS,fps={fps}:eof_action=pass,trim=end_frame={frame_limit + 1},"
-        f"scale=w='max(1,min({w},round(min({scaled_h},{display_h})*dar)))'"
-        f":h='max(1,min({h},round(min({display_h},{scaled_w}/dar))))'"
-        f":flags=lanczos:eval=frame,setsar=1,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:eval=frame"
-    )
     out = work_dir / "out.gif"
-    # Use two passes to keep memory bounded during palette generation.
     with TemporaryDirectory(dir=work_dir) as scratch:
+        # Read the first frame's geometry after autorotation and check for motion before resampling.
+        frame_checks = Path(scratch) / "frames.crc"
+        sdk.run_ffmpeg([
+            *input_args, "-map", stream, "-filter_threads", "1", "-c:v", "wrapped_avframe", "-frames:v", "2",
+            "-fps_mode", "passthrough", "-f", "framecrc", "-y", str(frame_checks),
+        ])
+        lines = frame_checks.read_text().splitlines()
+        if sum(bool(line) and not line.startswith("#") for line in lines) < 2:
+            raise ToolError("GIF export requires an animated source", status=400)
+        headers = dict(line.split(": ", 1) for line in lines if line.startswith(("#dimensions 0: ", "#sar 0: ")))
+        width, height = map(int, headers.get("#dimensions 0", "0x0").split("x"))
+        if not width or not height:
+            raise ToolError("the source video has no dimensions", status=400)
+        sar_num, sar_den = _ratio(headers.get("#sar 0")) or (1, 1)
+        # A quarter-turn inverts SAR. For square pixels, the dimensions can reveal the swap.
+        if sar_num == sar_den:
+            transposed = round(source["rotation"]) % 180 == 90 or (
+                width != height and (width, height) == (source["height"], source["width"])
+            )
+        else:
+            source_num, source_den = _ratio(source["sar"]) or (1, 1)
+            transposed = sar_num * source_num == sar_den * source_den
+        width, height = (width, height * sar_den / sar_num) if transposed else (width * sar_num / sar_den, height)
+        scale = min(1, max_side / max(width, height))
+        scaled_w, scaled_h = width * scale, height * scale
+        w, h = max(1, round(scaled_w)), max(1, round(scaled_h))
+        frame_limit = _MAX_RENDER_PIXEL_FRAMES // (2 * w * h)
+        display_h = "iw/dar" if transposed else "ih"
+        filters = (
+            # Keep one extra frame to detect when either pass reaches the render limit.
+            f"setpts=PTS-STARTPTS,fps={fps}:eof_action=pass,trim=end_frame={frame_limit + 1},"
+            f"scale=w='max(1,min({w},round(min({scaled_h},{display_h})*dar)))'"
+            f":h='max(1,min({h},round(min({display_h},{scaled_w}/dar))))'"
+            f":flags=lanczos:eval=frame,setsar=1,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:eval=frame"
+        )
+        # Generate the palette separately to keep encoding memory bounded.
         palette = Path(scratch) / "palette.png"
         encoded = Path(scratch) / out.name
-        if source["video_frames"] is None:
-            # Container metadata may omit the frame count. Check before resampling.
-            frame_checks = Path(scratch) / "frames.crc"
-            sdk.run_ffmpeg([
-                *input_args, "-map", stream, "-filter_threads", "1", "-vf", "scale=1:1",
-                "-frames:v", "2", "-fps_mode", "passthrough", "-f", "framecrc", "-y", str(frame_checks),
-            ])
-            lines = frame_checks.read_text().splitlines()
-            if sum(bool(line) and not line.startswith("#") for line in lines) < 2:
-                raise ToolError("GIF export requires an animated source", status=400)
         sdk.run_ffmpeg([
             *input_args, "-map", stream, "-filter_threads", "1",
             "-vf", f"{filters},palettegen", "-frames:v", "1", "-update", "1",

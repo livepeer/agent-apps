@@ -303,21 +303,32 @@ def test_gif_export_pads_smaller_frames_without_upscaling(render, media, monkeyp
         assert gif.convert("L").getbbox() == (160, 90, 320, 180)
 
 
-def test_gif_export_fills_rotated_anamorphic_canvas(render, media, monkeypatch, tmp_path):
+@pytest.mark.parametrize(("orientation", "coded_size", "sar", "max_side", "size"), [
+    ("stream", "320x240", "2/1", 480, (180, 480)),
+    ("frame", "320x240", "2/1", 480, (180, 480)),
+    ("frame", "320x240", "2/1", 800, (240, 640)),
+    ("frame", "240x240", "2/1", 480, (240, 480)),
+    ("frame", "320x240", "1/2", 480, (240, 160)),
+])
+def test_gif_export_fills_rotated_anamorphic_canvas(
+    render, media, monkeypatch, tmp_path, orientation, coded_size, sar, max_side, size,
+):
     from PIL import Image
 
     source = tmp_path / "wide.mp4"
     rotated = tmp_path / "rotated.mp4"
     subprocess.run([
-        "ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=white:s=320x240:r=15:d=1",
-        "-vf", "setsar=2", "-c:v", "libx264", str(source),
+        "ffmpeg", "-v", "error", "-f", "lavfi", "-i", f"color=white:s={coded_size}:r=15:d=1",
+        "-vf", f"setsar={sar}", "-c:v", "libx264", str(source),
     ], check=True, timeout=30)
+    input_args = ["-display_rotation", "90"] if orientation == "stream" else []
+    output_args = ["-bsf:v", "h264_metadata=display_orientation=insert:rotate=90"] if orientation == "frame" else []
     subprocess.run([
-        "ffmpeg", "-v", "error", "-display_rotation", "90", "-i", str(source), "-c", "copy", str(rotated),
+        "ffmpeg", "-v", "error", *input_args, "-i", str(source), "-c", "copy", *output_args, str(rotated),
     ], check=True, timeout=30)
     url = "https://example.com/rotated.mp4"
     monkeypatch.setitem(media, url, rotated)
-    render("ffmpeg-export", source_url=url, preset="gif", filename="out.gif")
+    render("ffmpeg-export", source_url=url, preset="gif", filename="out.gif", gif_max_side=max_side)
     with Image.open(tmp_path / "out.gif") as gif:
-        assert gif.size == (180, 480)
-        assert gif.convert("L").getbbox() == (0, 0, 180, 480)
+        assert gif.size == size
+        assert gif.convert("L").getbbox() == (0, 0, *size)
