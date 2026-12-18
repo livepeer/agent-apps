@@ -28,9 +28,8 @@ read-only and set `LR_MODELS_FILE` to its path inside the container. The path
 may also be passed with `--models`. Startup stops if an explicit catalog is
 missing, unreadable, or has invalid model entries.
 
-Set capacities in `models.json`. Prices and size blocks in `models.json` are generated:
-edit the inputs under `../prices/inputs/` and run `prices/build_rates.py` and
-`prices/sync_prices.py` (see `prices/` for the cost function the image copies).
+Set bundled capacities under `fal.capacity` in [caps.json](../caps.json). Run
+`python3 prices/sync_prices.py` from the repository root to rebuild the catalog.
 
 `FAL_PRICE_GUARD` decides what an app does with a request whose fal cost is
 above the app's own price. `log` (the default) runs it and logs it, as before.

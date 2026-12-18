@@ -169,7 +169,7 @@ def check_routing(card: Card, offerings: dict):
 
 
 def check_quotes(card: Card, sdk: str, change: dict, bearer: str | None, markup: float) -> dict:
-    sample = json.loads(cq.SAMPLE.read_text())
+    sample = cq.generate_sample()
     items = list(sample["items"]) + [{"capability": c, "params": {}, "expect": "refused",
                                       "note": "retired by this change"}
                                      for c in change["retired"]]
@@ -473,7 +473,7 @@ def probes(change: dict, markup: float, per: int = 3) -> list[dict]:
     estimate_cost the Agent must show (cost x markup) and the app and host pay /quote must name."""
     tables = cq.load_tables()
     out = []
-    items = json.loads(cq.SAMPLE.read_text())["items"]
+    items = cq.generate_sample()["items"]
     for cap in change["added"] + change["repriced"]:
         offered = []
         for item in items:

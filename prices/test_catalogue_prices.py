@@ -1,4 +1,4 @@
-"""models.json prices come from the Agent's catalogue (catalogue-prices.json) through rates.json, never by hand.
+"""models.json prices come from the catalogue and rates derived from caps.json.
 
 Run:  python -m pytest prices/test_catalogue_prices.py -q
 """
@@ -12,37 +12,31 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
+import caps  # noqa: E402
 import sync_prices  # noqa: E402
 
+_, CATALOGUE, _ = caps.load()
 
-def _load(path):
-    return json.loads(path.read_text())
-
-
-def test_models_json_matches_the_catalogue():
-    """A hand-edited models.json price (or a re-export that was not synced) fails here."""
-    assert sync_prices.main(["--check"]) == 0, "run prices/sync_prices.py"
+MODELS = json.loads(sync_prices.MODELS.read_text())["models"]
 
 
 def test_catalogue_accounts_for_every_registered_capability():
     """Each capability is either priced by the catalogue or listed as unpriced with a reason, so a new
     models.json entry cannot silently keep a hand-written price."""
-    models = set(_load(sync_prices.MODELS)["models"])
-    catalogue = _load(sync_prices.CATALOGUE)
-    priced, unpriced = set(catalogue["prices"]), set(catalogue["unpriced"])
+    priced, unpriced = set(CATALOGUE["prices"]), set(CATALOGUE["unpriced"])
     assert not priced & unpriced
-    assert priced | unpriced == models
-    assert all(reason.strip() for reason in catalogue["unpriced"].values())
+    assert priced | unpriced == set(MODELS)
+    assert all(reason.strip() for reason in CATALOGUE["unpriced"].values())
 
 
 def test_catalogue_records_where_it_came_from():
-    source = _load(sync_prices.CATALOGUE)["_source"]
+    source = CATALOGUE["_source"]
     assert source["repo"] == "livepeer/livepeer-agent"
     assert re.fullmatch(r"[0-9a-f]{40}", source["commit"])
 
 
 def test_every_catalogue_price_is_a_positive_per_call_price():
-    for cap, row in _load(sync_prices.CATALOGUE)["prices"].items():
+    for cap, row in CATALOGUE["prices"].items():
         assert row["per_call_usd"] > 0, cap
         assert row["default_quantity"] > 0, cap
         assert row["unit"], cap
@@ -53,7 +47,7 @@ def test_the_network_is_never_paid_more_than_the_user_is_charged_for_the_smalles
     provider cost of the smallest billable call, which is at most what that call (and so any call) is charged. The
     export also refused to write a catalogue where any probed request, at any size or tier, is charged less. The
     charge is now this cost times (1 + AGENT_PRICE_MARKUP), never below it (LPA-855), so the cost is what is checked."""
-    for cap, row in _load(sync_prices.CATALOGUE)["prices"].items():
+    for cap, row in CATALOGUE["prices"].items():
         assert row["per_call_usd"] <= row["default_per_call_usd"], cap
         assert row["min_quantity"] <= row["default_quantity"], cap
 
@@ -67,7 +61,7 @@ def test_the_network_is_never_paid_more_than_the_user_is_charged_for_the_smalles
     ],
 )
 def test_the_lpa_347_short_calls_book_no_more_than_they_were_charged(cap, charged):
-    assert _load(sync_prices.CATALOGUE)["prices"][cap]["per_call_usd"] <= charged
+    assert CATALOGUE["prices"][cap]["per_call_usd"] <= charged
 
 
 def test_sync_sets_only_catalogue_priced_capabilities():
@@ -105,19 +99,16 @@ RETIRED = {
 def test_retired_capabilities_stay_out_of_every_fal_app_registry_and_the_catalogue():
     """Re-exporting the catalogue lists a retired id as `unpriced` when models.json still registers it, which
     is how one would creep back in. Both models.json and the export must stay free of them."""
-    catalogue = _load(sync_prices.CATALOGUE)
-    registry = set(_load(sync_prices.MODELS)["models"])
-    assert not registry & RETIRED
-    assert not (set(catalogue["prices"]) | set(catalogue["unpriced"])) & RETIRED
-    assert {"heygen-translate-precision", "heygen-translate-speed"} <= registry
+    assert not set(MODELS) & RETIRED
+    assert not (set(CATALOGUE["prices"]) | set(CATALOGUE["unpriced"])) & RETIRED
+    assert {"heygen-translate-precision", "heygen-translate-speed"} <= MODELS.keys()
 
 
 def test_a_base_price_is_never_below_the_catalogue_smallest_call():
     """LPA-819 phase 2: a base app is priced at the catalogue's smallest call, or (a cheap model, D3) at its largest
     job up to $0.25, which costs at least as much."""
-    models = _load(sync_prices.MODELS)["models"]
-    for cap, row in _load(sync_prices.CATALOGUE)["prices"].items():
-        assert models[cap]["price"] >= row["per_call_usd"] - 1e-9, cap
+    for cap, row in CATALOGUE["prices"].items():
+        assert MODELS[cap]["price"] >= row["per_call_usd"] - 1e-9, cap
 
 
 def test_sync_writes_the_price_and_size_block_from_rates():

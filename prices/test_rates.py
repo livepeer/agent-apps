@@ -13,15 +13,16 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import build_rates as br  # noqa: E402
+import caps  # noqa: E402
 import size_variants as sv  # noqa: E402
 import sync_prices  # noqa: E402
 
-RATES = json.loads((HERE / "rates.json").read_text())
+RATES = br.load_rates()
 MODELS = json.loads((HERE.parent / "fal-app" / "models.json").read_text())["models"]
 import build_schemas  # noqa: E402
 
 SCHEMA = build_schemas.trimmed(json.loads((HERE / "inputs" / "fal-input-schemas.json").read_text()))
-CATALOGUE = json.loads((HERE / "inputs" / "catalogue-prices.json").read_text())
+_, CATALOGUE, _ = caps.load()
 PRICED = RATES["models"]
 
 # The most one call can carry: the signer's $16 and 0.015 ETH of tickets ($15 at ETH >= $1,000) on node v1.0.13.
@@ -45,10 +46,6 @@ def _cheapest_covering(cap, cost):
 
 
 # --- generated files are what the generators produce -----------------------------------------------------------
-
-
-def test_rates_json_is_what_build_rates_generates():
-    assert br.main(["--check"]) == 0, "rates.json differs from a fresh build; run build_rates.py"
 
 
 def test_models_json_and_sdk_size_variants_json_are_what_sync_prices_generates():

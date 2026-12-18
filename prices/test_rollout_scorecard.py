@@ -112,22 +112,25 @@ def test_the_new_and_retired_tables_pass_on_a_stack_serving_the_release_and_name
     assert not old["clean"] and old["fleet_hosts"] == 2 and card.level("retired") == "FAIL"
 
 
-def test_a_retired_name_the_sdk_refuses_passes_the_quote_check(tmp_path, monkeypatch):
-    sample = tmp_path / "sample.json"
-    sample.write_text('{"items": []}')
-    monkeypatch.setattr(rs.cq, "SAMPLE", sample)
-    monkeypatch.setattr(rs.cq, "post_quotes", lambda sdk, items, bearer: [
-        {"capability": i["capability"], "offered": False, "reason": "retired", "replacement": "kling-o3-t2v"}
-        for i in items])
+def test_a_retired_name_the_sdk_refuses_passes_the_quote_check(monkeypatch):
+    retired = "seedance-mini-t2v"
+    change = {"added": ["pixverse-v7-t2v"], "retired": [retired], "repriced": []}
+    tables = rs.cq.load_tables()
+    offer_retired = False
+
+    def post_quotes(sdk, items, bearer):
+        assert items[-1]["capability"] == retired and items[-1]["expect"] == "refused"
+        return [dict(rs.cq.local_quote(item, tables), offered=True)
+                if offer_retired and item["capability"] == retired else rs.cq.local_quote(item, tables)
+                for item in items]
+
+    monkeypatch.setattr(rs.cq, "post_quotes", post_quotes)
     card = rs.Card()
-    rs.check_quotes(card, "https://sdk.example", {"added": [], "retired": ["seedance-mini-t2v"], "repriced": []},
-                    None, rs.MARKUP)
+    table = rs.check_quotes(card, "https://sdk.example", change, None, rs.MARKUP)
     assert card.level("quotes") == "PASS", [r for r in card.rows if r["level"] != "INFO"]
-    # and one the SDK still quotes fails
-    monkeypatch.setattr(rs.cq, "post_quotes", lambda sdk, items, bearer: [
-        {"capability": i["capability"], "offered": True, "cost_usd": 1.0, "charge_usd": 1.05, "app": "x"}
-        for i in items])
+    assert table["pixverse-v7-t2v"]["items"] > 0
+
+    offer_retired = True
     card = rs.Card()
-    rs.check_quotes(card, "https://sdk.example", {"added": [], "retired": ["seedance-mini-t2v"], "repriced": []},
-                    None, rs.MARKUP)
+    rs.check_quotes(card, "https://sdk.example", change, None, rs.MARKUP)
     assert card.level("quotes") == "FAIL"

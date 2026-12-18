@@ -7,9 +7,15 @@
     python prices/add_cap.py happywan-i2v alibaba/happy-wan/image-to-video --refresh-schema   # schema only
     python prices/add_cap.py --refresh-object-items   # every array of objects: refetch its item fields from fal
 
-Then run the generators (prices/caps.py, place_rungs.py with the 30-day job history, build_rates.py, sync_prices.py,
-build_schemas.py, build_manifest.py, check_quotes.py --generate-sample) and open the PR; CI fails if any generated file
-is stale. A new priced cap has no apps until place_rungs.py places them (build_rates.py names the caps it lacks).
+For a new priced capability, place its rungs with prices/place_rungs.py and 30 days of job history.
+Then run these commands from the repository root.
+
+    python3 prices/sync_prices.py
+    python3 prices/build_schemas.py
+    python3 prices/build_model_cards.py
+    python3 prices/build_manifest.py
+    python3 runtime-app/route-table/route_table.py
+    python3 prices/check_quotes.py --offline
 
 The schema comes from fal's public OpenAPI for the endpoint and is written to inputs/fal-input-schemas.json in the
 shape the generators read (each field's enum, default, maxLength, array type, items and item counts). The price is
