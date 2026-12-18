@@ -16,7 +16,7 @@ Placement (plan v5, then the host-pay rule, owner 2026-12-16):
   - the host-pay rule (build_rates.RULE_RATIO, RULE_SLACK_USD): for every job size (tier value x allowed quantity,
     fal's defaults otherwise), the cheapest app whose price covers the job is paid at most max(1.25 x its cost, its
     cost + $0.02). Every model it covers gets the fewest rungs that meet it and, among those, the ones that leave the
-    least 30-day overpay (an exact dynamic program). A placement that cannot fit them under MAX_APPS_PER_HOST fails.
+    least 30-day overpay (an exact dynamic program). A placement that cannot fit them under placement_budget() fails.
     A rung may sit below the base app (routing takes the cheapest covering app of the sorted ladder);
   - slots still free go, one at a time, to the rung that cuts the 30-day overpay most. Overpay = sum of n x (price
     of the cheapest app whose price covers the job - its cost); any app whose price covers a job may run it
@@ -158,6 +158,17 @@ def _base(cap: str, x: Model, recs: dict, previous: dict) -> dict:
         base = dict(previous[cap]["base"])
         if "job" in base:
             base["job"] = {"quantity": float(base["job"]["quantity"]), "args": base["job"]["args"]}
+        if "job" in base:  # fal's price for the base job changed (a model re-priced by tier): the base follows it
+            c, _, reason = sv.request_cost(br._size(recs[cap]), dict(base["job"]["args"]),
+                                           quantity=float(base["job"]["quantity"]))
+            if reason is not None and x.default:  # the base job is no longer allowed: the default request
+                return {"price": br._price(x.default["cost"]),
+                        "job": {k: x.default[k] for k in ("quantity", "args")},
+                        "why": f"the default request (the base job is no longer allowed: {reason})"}
+            cost = br._price(c) if reason is None else None
+            if cost is not None and abs(cost - float(base["price"])) > sv.EPSILON:
+                base["price"] = cost
+                base["why"] = f"its job's cost under fal's current price (was ${float(previous[cap]['base']['price']):g})"
         if float(base["price"]) > br.MAX_APP_USD + sv.EPSILON:  # one payment cannot carry it: the new biggest job
             return {"price": x.top["price"], "job": x.top["job"],
                     "why": f"the biggest allowed job (the base, ${float(base['price']):g}, is above one payment, "
@@ -274,6 +285,14 @@ def _phase1_names_safe(cap: str, rec: dict, entry: dict, base_price: float, vari
         v["label"] = label
 
 
+def placement_budget() -> int:
+    """The apps this placement may make. A host registers MAX_APPS_PER_HOST in all, and the build adds the shared
+    apps (build_rates.shared_apps) to every host and drops each rung named in build_rates.RETIRED (each must be placed).
+    So: MAX_APPS_PER_HOST - shared apps + RETIRED rungs. Without this a fresh placement goes over by the difference
+    and build_rates stops ("971 apps per host")."""
+    return br.MAX_APPS_PER_HOST - len(br.shared_apps()) + len(br.RETIRED)
+
+
 def place(models: dict, recs: dict, traffic: list, existing: dict, pinned: dict,
           phase1: dict, previous: dict) -> tuple[dict, dict]:
     offered = br.offered_caps(models, recs)
@@ -303,8 +322,9 @@ def place(models: dict, recs: dict, traffic: list, existing: dict, pinned: dict,
         apps[cap].update(rungs)
         m[cap].prices += list(rungs)
         count += len(rungs)
-    if count > br.MAX_APPS_PER_HOST:
-        raise SystemExit(f"the host-pay rule needs {count} apps per host, above {br.MAX_APPS_PER_HOST}")
+    budget = placement_budget()
+    if count > budget:
+        raise SystemExit(f"the host-pay rule needs {count} placed apps, above {budget} (placement_budget)")
     # Slots still free: the rung that cuts the 30-day overpay most, over the models with traffic (plan v5's greedy).
     steps = []
     busy = {cap: x for cap, x in m.items() if x.jobs}
@@ -312,7 +332,7 @@ def place(models: dict, recs: dict, traffic: list, existing: dict, pinned: dict,
         for p, job in _rule_rungs(recs[cap], [x.top["price"]]).items():
             x.candidates.setdefault(p, job)
         x.candidates = {p: j for p, j in x.candidates.items() if p not in x.prices}
-    while count < br.MAX_APPS_PER_HOST:
+    while count < budget:
         gain, cap, price = _best(busy)
         if price is None:
             break

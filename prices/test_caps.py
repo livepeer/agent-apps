@@ -57,7 +57,7 @@ def test_a_retired_cap_gets_no_runner_and_names_an_active_replacement():
 @pytest.mark.parametrize(
     "change, message",
     [
-        ({"status": "retired"}, "replacement must name an active cap"),
+        ({"status": "retired", "replacement": None}, "replacement must name an active cap"),
         ({"status": "retired", "replacement": "no-such-cap"}, "replacement must name an active cap"),
         ({"replacement": "flux-schnell"}, "only a retired cap has a replacement"),
         ({"status": "gone"}, "status must be one of"),

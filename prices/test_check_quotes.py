@@ -12,6 +12,7 @@ import pytest
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+import build_rates as br  # noqa: E402
 import check_quotes as cq  # noqa: E402
 import size_variants as sv  # noqa: E402
 
@@ -34,9 +35,10 @@ def test_offline_prints_every_item_and_passes_on_the_committed_sample():
 
 def test_the_sample_covers_the_scorecard_set():
     caps = {i["capability"] for i in SAMPLE["items"]}
-    for cap in ("flux-3-image-t2i", "flux-3-image-edit", "grok-imagine-lite-t2v", "ideogram-v45",
-                "ideogram-v45-edit", "h3-max-extend", "qwen-image-3-t2i", "sonilo-t2m", "minimax-h3-t2v",
-                "ltx-q-t2v", "flux-schnell", "chatterbox-tts", "ffmpeg-trim"):
+    for cap in ("flux-3-image-t2i", "flux-3-image-edit", "grok-imagine-lite-i2v", "ideogram-v45",
+                "h3-max-extend", "qwen-image-3-t2i", "sonilo-t2m", "minimax-h3-t2v",
+                "ltx-q-t2v", "flux-schnell", "chatterbox-tts", "ffmpeg-trim", "happywan-prime-t2v",
+                "pixverse-v7-t2v", "muse-video-2-v2v", "veed-lipsync-v2", "seed3d-3-i3d"):
         assert cap in caps, cap
     negatives = [(i["capability"], json.dumps(i["params"], sort_keys=True)) for i in SAMPLE["items"]
                  if i.get("expect") == "unoffered" and not i.get("note", "").startswith("not offered")]
@@ -57,8 +59,8 @@ def test_the_sample_covers_the_scorecard_set():
                 assert tier.get("absent"), item  # an omitted size is sent only where the table rates it
             else:
                 assert sent in tier["rates"], item  # every tiered item is at a rated tier
-    for cap in ("flux-3-image-t2i", "flux-3-image-edit", "grok-imagine-lite-t2v", "ideogram-v45",
-                "ideogram-v45-edit", "h3-max-extend", "qwen-image-3-t2i"):
+    for cap in ("flux-3-image-t2i", "flux-3-image-edit", "grok-imagine-lite-i2v", "ideogram-v45",
+                "h3-max-extend", "qwen-image-3-t2i"):
         tier = TABLES["sized"][cap]["size"]["cost"]["tier"]
         sent = {i["params"][tier["param"]] for i in SAMPLE["items"]
                 if i["capability"] == cap and i.get("expect") != "unoffered"
@@ -152,7 +154,9 @@ def test_a_listed_price_difference_warns_unless_strict():
 
 
 def test_a_retired_cap_is_quoted_as_retired_with_its_replacement():
-    for cap, replacement in (("tripo-mv3d", "meshy-v7-mv3d"), ("flux-vto", "fashn-tryon")):
+    for cap, replacement in (("tripo-mv3d", "meshy-v7-mv3d"), ("flux-vto", "fashn-tryon"), ("flux-3-t2v", "kling-o3-t2v"),
+                             ("inworld-tts", "grok-tts"), ("cosmos-3-i2v", "pixverse-v7-i2v"),
+                             ("ltx-q-extend", "h3-max-extend")):
         got = cq.local_quote({"capability": cap, "params": {}}, TABLES)
         assert got == {"capability": cap, "offered": False, "reason": "retired", "replacement": replacement}
         assert not TABLES["retired"] or TABLES["retired"][cap] == replacement
@@ -161,9 +165,10 @@ def test_a_retired_cap_is_quoted_as_retired_with_its_replacement():
 def test_a_retired_cap_is_found_by_its_stripped_name_and_omits_a_missing_replacement():
     got = cq.local_quote({"capability": " tripo-mv3d ", "params": {}}, TABLES)
     assert got == {"capability": " tripo-mv3d ", "offered": False, "reason": "retired", "replacement": "meshy-v7-mv3d"}
-    tables = {**TABLES, "retired": {"gone-cap": None}}
-    got = cq.local_quote({"capability": "gone-cap", "params": {}}, tables)
-    assert got == {"capability": "gone-cap", "offered": False, "reason": "retired"}
+    # fal withdrew Mirelo SFX 1.6 (2026-12-15) and no live cap makes sound effects: retired with no replacement
+    for cap in ("mirelo-sfx", "mirelo-sfx-extend", "mirelo-sfx-inpaint", "mirelo-sfx-v2v", "sfx"):
+        got = cq.local_quote({"capability": cap, "params": {}}, TABLES)
+        assert got == {"capability": cap, "offered": False, "reason": "retired"}
 
 
 def test_a_stale_sample_fails_offline():
@@ -193,6 +198,13 @@ def test_the_generated_sample_covers_every_model_tier_and_rung():
             assert {str(v).lower() for v in tier["rates"]} <= {str(v).lower() for v in sent}, cap
         if cq._laddered(size):  # not sized by an input's length (the quote bounds those)
             rungs = {i["note"].rsplit(" ", 1)[-1] for i in items if i["capability"] == cap and "rung" in i["note"]}
+            offer = (size.get("cost") or {}).get("offer")
+            if offer:  # the sample is at list rates; a rung only an offer-priced job reaches (happywan-prime 480p 2 s
+                # at $0.068 until 2027-01-14) is reached by that job while fal's offer lasts
+                fal_schema = json.loads(cq.FAL_INPUT.read_text())["caps"].get(cap) or {}
+                with sv.clock_at(offer["until_unix"] - 86400):
+                    rungs |= {i["note"].rsplit(" ", 1)[-1]
+                              for i in cq._rung_items(cap, entry, fal_schema, cq._base_params(fal_schema))}
             # every variant rung, and the base rung too. seedance-25-t2v/i2v/ref2v's base ($0.882019, a cost rounded
             # down) covered no request until LPA-819 v5 rounded it up to $0.882020 (ltx-25-t2v-fast: retired, M4).
             assert {name for name, _ in sv.ladder(cap, entry) if name != cap} <= rungs, cap
@@ -251,7 +263,7 @@ def test_an_unmeasurable_input_must_be_quoted_at_its_bound_as_a_plan_estimate():
 
 def test_a_measured_item_still_compares_its_tier():
     """Copilot review on #15: the resolution tier is read from the params, not measured."""
-    sample = {"items": [{"capability": "h3-max-recast", "measured": {"video_url": 4.0},
+    sample = {"items": [{"capability": "h3-max-extend", "measured": {"video_url": 4.0},
                          "params": {"prompt": "p", "video_url": "https://x/a.mp4", "resolution": "768P"}}]}
     local = cq.local_quote(sample["items"][0], TABLES)
     assert local["how"] == "measured" and local["tier"] == "768P"
@@ -331,7 +343,7 @@ def test_the_agent_sample_has_30_items_that_check_offline_cleanly():
     caps_used = {i["capability"] for i in items}
     assert {"flux-3-image-t2i", "flux-3-image-edit", "ideogram-v45", "h3-max-extend", "qwen-image-3-t2i", "ltx-q-t2v",
             "sonilo-t2m", "minimax-h3-t2v", "ffmpeg-concat", "ffmpeg-trim"} <= caps_used
-    assert {"grok-imagine-lite-t2v", "grok-imagine-lite-i2v"} & caps_used
+    assert {"pixverse-v7-t2v", "grok-imagine-lite-i2v"} <= caps_used  # grok-imagine-lite-t2v retired 2026-12-17
     assert sorted(i["params"]["duration"] for i in items if i["capability"] == "sonilo-t2m") == [10, 30, 60]
     assert sorted(i["params"]["duration"] for i in items if i["capability"] == "minimax-h3-t2v") == [6, 10]
     assert any(isinstance(i["params"].get("image_size"), dict) for i in items)  # a custom qwen size
@@ -355,6 +367,11 @@ def _fields(q):
     return (q["app"], q["charge_usd"])
 
 
+def br_rule_ok(got: dict) -> bool:
+    """The host-pay rule: the app's price is at most max(1.25 x the cost, the cost + $0.02)."""
+    return got["charge_usd"] <= max(1.25 * got["cost_usd"], got["cost_usd"] + 0.02) + 1e-9
+
+
 def test_charge_and_app_of_the_three_pr_examples():
     p = "storyboard/fal-"
     got = _quote("minimax-h3-t2v", {"prompt": "p", "resolution": "2K", "duration": 5})
@@ -363,13 +380,16 @@ def test_charge_and_app_of_the_three_pr_examples():
     assert _fields(got) == (p + "minimax-h3-t2v--2k6s", 0.78)
     got = _quote("veo-t2v", {"prompt": "p", "resolution": "720p", "duration": 8})
     # was the $2.80 4k8s app, then the $1.40 4K 4 s app (1.17x); the shared $1.21 app is cheaper and within the rule
-    # (LPA-819 d2, ladder-design.md section 4: veo-t2v 720p 8 s)
+    # (LPA-819 d2, ladder-design.md section 4: veo-t2v 720p 8 s); the 2026-12-17 placement gives it back its own
+    # phase-1 8 s rung; the final 2026-12-17 placement spends that slot elsewhere, so the shared $1.21 app serves it
     assert got["cost_usd"] == 1.2 and _fields(got) == ("storyboard/falpay-c121", 1.21)
+    assert 1.21 <= br.rule_bound(1.2)
     got = _quote("seedance-25-i2v", {"prompt": "p", "image_url": "u", "resolution": "480p", "duration": 4})
     # fal's token rule at the largest 480p output (aspect "auto"): 992 x 432 x 4 s x 24 / 1024 tokens at $0.0214/1k
     # (LPA-819 fal-billing eval; the flat $0.2205/s it replaces was 2.6% above)
     assert got["cost_usd"] == pytest.approx(0.8597664, abs=1e-6)
-    assert _fields(got) == (p + "seedance-25-i2v--480p4s", 0.859767)  # its own rung, below the $1.07 base app
+    # 2026-12-17 placement: the shared $0.97 app (1.13x, within the rule); its own 480p 4 s rung went to busier jobs
+    assert _fields(got) == ("storyboard/falpay-c97", 0.97) and br_rule_ok(got)
     assert "charge_expected_usd" not in got and "app_max" not in got
 
 
@@ -402,7 +422,7 @@ def test_charge_below_cost_is_reported_not_asserted():
 def test_a_rung_below_the_base_app_wins_over_the_base_app():
     """simple-infra#1669: the cheapest covering app, not the base app because it covers the job."""
     got = _quote("seedance-25-i2v", {"prompt": "p", "image_url": "u", "resolution": "480p", "duration": 4})
-    assert _fields(got) == ("storyboard/fal-seedance-25-i2v--480p4s", 0.859767) and got["cost_usd"] <= 0.859767
+    assert _fields(got)[1] < 1.07 and got["cost_usd"] <= _fields(got)[1]  # a cheaper covering app wins over the base
     # 3 s is below fal's shortest length (4 s): fal refuses it, so it has no price (LPA-819 v5 R2; it was sold on
     # the 4 s app at 1.33x its 3 s cost).
     got = _quote("seedance-25-i2v", {"prompt": "p", "image_url": "u", "resolution": "480p", "duration": 3})
@@ -416,7 +436,7 @@ def test_a_model_outside_size_variants_charges_the_base_app():
     assert _fields(got) == ("storyboard/fal-minimax-h3-t2v", 0.36)  # not sized here: the base app, the base price
     assert got["cost_usd"] == pytest.approx(0.65)  # fal's cost does not depend on the stack's list
     got = _quote("veo-t2v", {"prompt": "p", "resolution": "720p", "duration": 8}, tables)
-    assert got["charge_usd"] == 1.21  # sized here: the shared $1.21 app (LPA-819 d2)
+    assert got["charge_usd"] == 1.21  # sized here: the shared $1.21 app (2026-12-17 placement)
 
 
 def test_a_tool_charges_its_own_name_and_the_live_row_may_differ():
@@ -446,7 +466,7 @@ def test_offline_passes_on_every_item_under_all_and_the_prod_list(selection):
     out = io.StringIO()
     tables = cq.load_tables(size_variants=cq.parse_size_variants(selection))
     assert cq.run(SAMPLE, tables, None, out=out) == 0, out.getvalue()
-    assert "offline: 893 items, 0 failed" in out.getvalue()
+    assert "offline: %d items, 0 failed" % len(SAMPLE["items"]) in out.getvalue()
     assert cq.main(["--offline", "--size-variants", selection]) == 0
     rows = _rows(out.getvalue())
     assert all(r["local"]["charge_usd"] > 0 and r["local"]["app"] for r in rows if r["local"]["offered"])
@@ -496,7 +516,7 @@ def test_quote_tier_maps_to_the_rates_key_case():
 
 @pytest.mark.parametrize("cap,params,measured,chained", [
     ("ltx-q-a2v", {"prompt": "p"}, None, "audio_url"),
-    ("veed-lipsync-v2", {"prompt": "p", "video_url": "https://x/v.mp4"}, {"video_url": 3.0}, "audio_url"),
+    ("veed-lipsync-v2", {"video_url": "https://x/v.mp4"}, {"video_url": 3.0}, "audio_url"),
     ("lipsync", {"prompt": "p", "video_url": "https://x/v.mp4", "sync_mode": "loop"}, {"video_url": 3.0}, "audio_url"),
     ("sonilo-v2m", {"prompt": "p", "duration": 5}, None, "video_url"),
 ])

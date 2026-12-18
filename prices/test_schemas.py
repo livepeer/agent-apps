@@ -73,8 +73,11 @@ def test_offered_tiers_are_exactly_the_rated_ones_in_the_schema_too():
         for value in unrated:
             assert sv.request_cost(MODELS[cap]["size"], {tier["param"]: value})[2] == sv.UNPRICED, (cap, value)
     # LPA-855 M4: + kling-45-t2v/-i2v, happywan-t2v/-i2v/-edit/-extend/-ref2v, nano-banana-3(-edit); LPA-819 fal-billing
-    # eval: + the 12 ltx-q models, priced by resolution (their real output size)
-    assert checked == 59
+    # eval: + the 12 ltx-q models, priced by resolution (their real output size); 2026-12-17: + happywan-prime-t2v/-i2v/
+    # -ref2v and pixverse-v7-t2v/-i2v/-ref2v (resolution), seed3d-3-i3d (geometry_quality); + pixverse-i2v,
+    # pixverse-transition and ray-32-i2v, priced by resolution as fal bills them; 2026-12-18: + seedance-26-t2v/-i2v/
+    # -ref2v (720p only)
+    assert checked == 72
 
 
 @pytest.mark.parametrize("cap,unrated", [
@@ -101,7 +104,8 @@ def test_nineteen_models_have_a_fal_tier_with_no_rate():
             if set(fal_enum) - set(size["offered_tiers"]):
                 models.add(cap)
     # 19: the 17 of the design doc, plus nano-banana-3 and -edit, offered at 1K only (owner 2026-12-16; 2K+ unmeasured).
-    assert len(models) == 19, sorted(models)
+    # 22: + seedance-26-t2v/-i2v/-ref2v, offered at 720p only (2026-12-18; fal publishes no 1080p/4K output size).
+    assert len(models) == 22, sorted(models)
 
 
 def test_an_unrated_offer_is_reported():

@@ -251,8 +251,8 @@
     },
     "cosmos-3-i2v": {
       "model_id": "nvidia/cosmos-3-super/image-to-video",
-      "price": 0.5,
-      "capacity": 4,
+      "price": 0.05,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "frames",
@@ -269,33 +269,8 @@
           "num_frames": 189
         },
         "max": 10,
-        "base_max": 10.0,
-        "variants": [
-          {
-            "label": "1s",
-            "price": 0.05
-          },
-          {
-            "label": "c12",
-            "price": 0.116667
-          },
-          {
-            "label": "c19",
-            "price": 0.1875
-          },
-          {
-            "label": "c24",
-            "price": 0.235417
-          },
-          {
-            "label": "c30",
-            "price": 0.295834
-          },
-          {
-            "label": "c38",
-            "price": 0.370834
-          }
-        ]
+        "base_max": 1.0,
+        "variants": []
       }
     },
     "cosmos-3-image": {
@@ -519,7 +494,7 @@
     "flux-3-draft-extend": {
       "model_id": "blackforestlabs/flux-3/extend-video/draft",
       "price": 0.6,
-      "capacity": 4,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "duration",
@@ -553,34 +528,13 @@
         },
         "max": 20.0,
         "base_max": 5.0,
-        "variants": [
-          {
-            "label": "7s",
-            "price": 0.84
-          },
-          {
-            "label": "10s",
-            "price": 1.2
-          },
-          {
-            "label": "13s",
-            "price": 1.56
-          },
-          {
-            "label": "17s",
-            "price": 2.04
-          },
-          {
-            "label": "20s",
-            "price": 2.4
-          }
-        ]
+        "variants": []
       }
     },
     "flux-3-draft-i2v": {
       "model_id": "blackforestlabs/flux-3/image-to-video/draft",
-      "price": 1.2,
-      "capacity": 4,
+      "price": 0.3,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "duration",
@@ -613,25 +567,8 @@
           "duration": 5
         },
         "max": 20.0,
-        "base_max": 20.0,
-        "variants": [
-          {
-            "label": "6s",
-            "price": 0.36
-          },
-          {
-            "label": "8s",
-            "price": 0.48
-          },
-          {
-            "label": "11s",
-            "price": 0.66
-          },
-          {
-            "label": "15s",
-            "price": 0.9
-          }
-        ]
+        "base_max": 5.0,
+        "variants": []
       }
     },
     "flux-3-draft-keyframes": {
@@ -696,8 +633,8 @@
     },
     "flux-3-draft-t2v": {
       "model_id": "blackforestlabs/flux-3/text-to-video/draft",
-      "price": 1.2,
-      "capacity": 4,
+      "price": 0.3,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "duration",
@@ -730,25 +667,8 @@
           "duration": 5
         },
         "max": 20.0,
-        "base_max": 20.0,
-        "variants": [
-          {
-            "label": "6s",
-            "price": 0.36
-          },
-          {
-            "label": "8s",
-            "price": 0.48
-          },
-          {
-            "label": "11s",
-            "price": 0.66
-          },
-          {
-            "label": "15s",
-            "price": 0.9
-          }
-        ]
+        "base_max": 5.0,
+        "variants": []
       }
     },
     "flux-3-draft-transition": {
@@ -814,7 +734,7 @@
     "flux-3-extend": {
       "model_id": "blackforestlabs/flux-3/extend-video",
       "price": 2.05,
-      "capacity": 4,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "duration",
@@ -855,38 +775,13 @@
         },
         "max": 20.0,
         "base_max": 5.0,
-        "variants": [
-          {
-            "label": "720p7s",
-            "price": 2.87
-          },
-          {
-            "label": "1080p7s",
-            "price": 3.71
-          },
-          {
-            "label": "720p12s",
-            "price": 4.92
-          },
-          {
-            "label": "720p16s",
-            "price": 6.56
-          },
-          {
-            "label": "1080p16s",
-            "price": 8.48
-          },
-          {
-            "label": "1080p20s",
-            "price": 10.6
-          }
-        ]
+        "variants": []
       }
     },
     "flux-3-i2v": {
       "model_id": "blackforestlabs/flux-3/image-to-video",
-      "price": 1.45,
-      "capacity": 4,
+      "price": 0.85,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "duration",
@@ -926,37 +821,8 @@
           "resolution": "720p"
         },
         "max": 20.0,
-        "base_max": 8.0,
-        "variants": [
-          {
-            "label": "720p6s",
-            "price": 1.02
-          },
-          {
-            "label": "720p11s",
-            "price": 1.87
-          },
-          {
-            "label": "720p14s",
-            "price": 2.38
-          },
-          {
-            "label": "720p18s",
-            "price": 3.06
-          },
-          {
-            "label": "1080p13s",
-            "price": 3.77
-          },
-          {
-            "label": "1080p17s",
-            "price": 4.93
-          },
-          {
-            "label": "1080p20s",
-            "price": 5.8
-          }
-        ]
+        "base_max": 5.0,
+        "variants": []
       }
     },
     "flux-3-image-edit": {
@@ -1092,8 +958,8 @@
     },
     "flux-3-t2v": {
       "model_id": "blackforestlabs/flux-3/text-to-video",
-      "price": 1.45,
-      "capacity": 4,
+      "price": 0.85,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "duration",
@@ -1133,43 +999,14 @@
           "resolution": "720p"
         },
         "max": 20.0,
-        "base_max": 8.0,
-        "variants": [
-          {
-            "label": "720p6s",
-            "price": 1.02
-          },
-          {
-            "label": "720p11s",
-            "price": 1.87
-          },
-          {
-            "label": "720p14s",
-            "price": 2.38
-          },
-          {
-            "label": "720p18s",
-            "price": 3.06
-          },
-          {
-            "label": "1080p13s",
-            "price": 3.77
-          },
-          {
-            "label": "1080p17s",
-            "price": 4.93
-          },
-          {
-            "label": "1080p20s",
-            "price": 5.8
-          }
-        ]
+        "base_max": 5.0,
+        "variants": []
       }
     },
     "flux-3-transition": {
       "model_id": "blackforestlabs/flux-3/first-last-frame-to-video",
-      "price": 1.45,
-      "capacity": 4,
+      "price": 0.85,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "duration",
@@ -1208,37 +1045,8 @@
           "resolution": "720p"
         },
         "max": 20.0,
-        "base_max": 8.0,
-        "variants": [
-          {
-            "label": "720p6s",
-            "price": 1.02
-          },
-          {
-            "label": "720p11s",
-            "price": 1.87
-          },
-          {
-            "label": "720p14s",
-            "price": 2.38
-          },
-          {
-            "label": "720p18s",
-            "price": 3.06
-          },
-          {
-            "label": "1080p13s",
-            "price": 3.77
-          },
-          {
-            "label": "1080p17s",
-            "price": 4.93
-          },
-          {
-            "label": "1080p20s",
-            "price": 5.8
-          }
-        ]
+        "base_max": 5.0,
+        "variants": []
       }
     },
     "flux-dev": {
@@ -1407,7 +1215,7 @@
     "flux-pro": {
       "model_id": "fal-ai/flux-pro/v1.1-ultra",
       "price": 0.06,
-      "capacity": 12,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "count",
@@ -1774,7 +1582,12 @@
         "max": 1,
         "max_count": 1,
         "base_max": 1.0,
-        "variants": []
+        "variants": [
+          {
+            "label": "1k1x",
+            "price": 0.07
+          }
+        ]
       }
     },
     "grok-imagine-edit": {
@@ -1973,8 +1786,8 @@
     },
     "grok-imagine-video": {
       "model_id": "xai/grok-imagine-video/v1.5/image-to-video",
-      "price": 0.25,
-      "capacity": 4,
+      "price": 0.14,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "duration",
@@ -1996,54 +1809,13 @@
         },
         "max": 15,
         "base_max": 1.0,
-        "variants": [
-          {
-            "label": "720p1s",
-            "price": 0.14
-          },
-          {
-            "label": "720p2s",
-            "price": 0.28
-          },
-          {
-            "label": "1080p2s",
-            "price": 0.5
-          },
-          {
-            "label": "720p5s",
-            "price": 0.7
-          },
-          {
-            "label": "720p6s",
-            "price": 0.84
-          },
-          {
-            "label": "720p8s",
-            "price": 1.12
-          },
-          {
-            "label": "720p11s",
-            "price": 1.54
-          },
-          {
-            "label": "720p15s",
-            "price": 2.1
-          },
-          {
-            "label": "1080p11s",
-            "price": 2.75
-          },
-          {
-            "label": "1080p15s",
-            "price": 3.75
-          }
-        ]
+        "variants": []
       }
     },
     "grok-imagine-video-ref2v": {
       "model_id": "xai/grok-imagine-video/v1.5/reference-to-video",
-      "price": 0.7,
-      "capacity": 4,
+      "price": 0.14,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "duration",
@@ -2057,43 +1829,14 @@
           "duration": 8
         },
         "max": 15,
-        "base_max": 5.0,
-        "variants": [
-          {
-            "label": "1s",
-            "price": 0.14
-          },
-          {
-            "label": "2s",
-            "price": 0.28
-          },
-          {
-            "label": "3s",
-            "price": 0.42
-          },
-          {
-            "label": "7s",
-            "price": 0.98
-          },
-          {
-            "label": "10s",
-            "price": 1.4
-          },
-          {
-            "label": "13s",
-            "price": 1.82
-          },
-          {
-            "label": "15s",
-            "price": 2.1
-          }
-        ]
+        "base_max": 1.0,
+        "variants": []
       }
     },
     "grok-imagine-video-t2v": {
       "model_id": "xai/grok-imagine-video/v1.5/text-to-video",
-      "price": 0.25,
-      "capacity": 4,
+      "price": 0.14,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "duration",
@@ -2115,48 +1858,7 @@
         },
         "max": 15,
         "base_max": 1.0,
-        "variants": [
-          {
-            "label": "720p1s",
-            "price": 0.14
-          },
-          {
-            "label": "720p2s",
-            "price": 0.28
-          },
-          {
-            "label": "1080p2s",
-            "price": 0.5
-          },
-          {
-            "label": "720p5s",
-            "price": 0.7
-          },
-          {
-            "label": "720p6s",
-            "price": 0.84
-          },
-          {
-            "label": "720p8s",
-            "price": 1.12
-          },
-          {
-            "label": "720p11s",
-            "price": 1.54
-          },
-          {
-            "label": "720p15s",
-            "price": 2.1
-          },
-          {
-            "label": "1080p11s",
-            "price": 2.75
-          },
-          {
-            "label": "1080p15s",
-            "price": 3.75
-          }
-        ]
+        "variants": []
       }
     },
     "grok-tts": {
@@ -2864,7 +2566,7 @@
     "inworld-tts": {
       "model_id": "fal-ai/inworld-tts",
       "price": 1e-05,
-      "capacity": 4,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "characters",
@@ -2876,12 +2578,7 @@
         "defaults": {},
         "max": 2.0,
         "base_max": 0.001,
-        "variants": [
-          {
-            "label": "2000c",
-            "price": 0.02
-          }
-        ]
+        "variants": []
       }
     },
     "ip-adapter-face": {
@@ -2946,6 +2643,10 @@
         "base_max": 3.0,
         "variants": [
           {
+            "label": "4s",
+            "price": 0.448
+          },
+          {
             "label": "5s",
             "price": 0.56,
             "phase1_max": 5.0
@@ -2955,9 +2656,21 @@
             "price": 0.672
           },
           {
+            "label": "7s",
+            "price": 0.784
+          },
+          {
             "label": "8s",
             "price": 0.896,
             "phase1_max": 8.0
+          },
+          {
+            "label": "9s",
+            "price": 1.008
+          },
+          {
+            "label": "10s",
+            "price": 1.12
           },
           {
             "label": "11s",
@@ -3013,6 +2726,11 @@
           {
             "label": "4s",
             "price": 0.448
+          },
+          {
+            "label": "5s",
+            "price": 0.56,
+            "phase1_max": 5.0
           },
           {
             "label": "6s",
@@ -3075,17 +2793,34 @@
         "base_max": 3.0,
         "variants": [
           {
+            "label": "4s",
+            "price": 0.448
+          },
+          {
             "label": "5s",
             "price": 0.56,
             "phase1_max": 5.0
+          },
+          {
+            "label": "6s",
+            "price": 0.672
           },
           {
             "label": "7s",
             "price": 0.784
           },
           {
+            "label": "8s",
+            "price": 0.896,
+            "phase1_max": 8.0
+          },
+          {
             "label": "10s",
             "price": 1.12
+          },
+          {
+            "label": "12s",
+            "price": 1.344
           },
           {
             "label": "13s",
@@ -3143,13 +2878,25 @@
             "price": 0.336
           },
           {
+            "label": "4s",
+            "price": 0.448
+          },
+          {
             "label": "6s",
             "price": 0.672
+          },
+          {
+            "label": "7s",
+            "price": 0.784
           },
           {
             "label": "8s",
             "price": 0.896,
             "phase1_max": 8.0
+          },
+          {
+            "label": "10s",
+            "price": 1.12
           },
           {
             "label": "11s",
@@ -3320,8 +3067,16 @@
             "price": 0.672
           },
           {
+            "label": "7s",
+            "price": 0.784
+          },
+          {
             "label": "8s",
             "price": 0.896
+          },
+          {
+            "label": "10s",
+            "price": 1.12
           },
           {
             "label": "11s",
@@ -3868,48 +3623,68 @@
         "base_max": 15.0,
         "variants": [
           {
+            "label": "c3",
+            "price": 0.026483
+          },
+          {
+            "label": "c5",
+            "price": 0.04815
+          },
+          {
             "label": "c7",
-            "price": 0.142043
+            "price": 0.069818
           },
           {
-            "label": "c9",
-            "price": 0.190193
+            "label": "c12",
+            "price": 0.11556
           },
           {
-            "label": "2s",
-            "price": 0.24075
+            "label": "c15",
+            "price": 0.146858
           },
           {
-            "label": "c14",
-            "price": 0.305753
+            "label": "c19",
+            "price": 0.185378
           },
           {
-            "label": "c18",
-            "price": 0.3852
-          },
-          {
-            "label": "c22",
-            "price": 0.486315
+            "label": "c24",
+            "price": 0.233528
           },
           {
             "label": "c27",
-            "price": 0.604283
+            "price": 0.26964
           },
           {
             "label": "c34",
-            "price": 0.76077
+            "price": 0.339458
           },
           {
             "label": "c43",
-            "price": 0.955778
+            "price": 0.426128
           },
           {
             "label": "c54",
-            "price": 1.19412
+            "price": 0.534465
           },
           {
             "label": "c67",
-            "price": 1.495058
+            "price": 0.669285
+          },
+          {
+            "label": "c84",
+            "price": 0.83781
+          },
+          {
+            "label": "c105",
+            "price": 1.04967
+          },
+          {
+            "label": "c132",
+            "price": 1.314495
+          },
+          {
+            "label": "c165",
+            "price": 1.644323
           },
           {
             "label": "c81",
@@ -3979,8 +3754,8 @@
     },
     "ltx-q-extend": {
       "model_id": "fal-ai/ltx-2.3-quality/extend-video",
-      "price": 1.798403,
-      "capacity": 4,
+      "price": 0.108831,
+      "capacity": 0,
       "source_key": "video_url",
       "size": {
         "rule": {
@@ -4029,57 +3804,8 @@
           "resolution": "auto"
         },
         "max": 15.041666666666666,
-        "base_max": 15.0,
-        "variants": [
-          {
-            "label": "c7",
-            "price": 0.142043
-          },
-          {
-            "label": "c9",
-            "price": 0.190193
-          },
-          {
-            "label": "2s",
-            "price": 0.24075
-          },
-          {
-            "label": "c14",
-            "price": 0.305753
-          },
-          {
-            "label": "c18",
-            "price": 0.3852
-          },
-          {
-            "label": "c22",
-            "price": 0.486315
-          },
-          {
-            "label": "c28",
-            "price": 0.609098
-          },
-          {
-            "label": "c33r2",
-            "price": 0.734288
-          },
-          {
-            "label": "c41",
-            "price": 0.919665
-          },
-          {
-            "label": "c52",
-            "price": 1.1556
-          },
-          {
-            "label": "c65",
-            "price": 1.4445
-          },
-          {
-            "label": "c81",
-            "price": 1.803218
-          }
-        ]
+        "base_max": 0.0,
+        "variants": []
       }
     },
     "ltx-q-hdr": {
@@ -4136,48 +3862,68 @@
         "base_max": 5.0,
         "variants": [
           {
-            "label": "c7",
-            "price": 0.130005
+            "label": "c3",
+            "price": 0.026483
           },
           {
-            "label": "c9",
-            "price": 0.175748
+            "label": "c5r2",
+            "price": 0.04815
           },
           {
-            "label": "c11",
-            "price": 0.22149
+            "label": "c7r2",
+            "price": 0.069818
           },
           {
-            "label": "c14",
-            "price": 0.281678
+            "label": "c10",
+            "price": 0.091485
           },
           {
-            "label": "c18",
-            "price": 0.35631
+            "label": "c12",
+            "price": 0.11556
           },
           {
-            "label": "c23",
-            "price": 0.445388
+            "label": "c15",
+            "price": 0.146858
           },
           {
-            "label": "c28",
-            "price": 0.560948
+            "label": "c19",
+            "price": 0.185378
           },
           {
-            "label": "c38",
-            "price": 0.76077
+            "label": "c24",
+            "price": 0.233528
           },
           {
-            "label": "c48",
-            "price": 0.955778
+            "label": "c30",
+            "price": 0.293715
           },
           {
-            "label": "c60",
-            "price": 1.19412
+            "label": "c37",
+            "price": 0.368348
           },
           {
-            "label": "c75",
-            "price": 1.495058
+            "label": "c47",
+            "price": 0.46224
+          },
+          {
+            "label": "c59",
+            "price": 0.580208
+          },
+          {
+            "label": "c76",
+            "price": 0.755955
+          },
+          {
+            "label": "c95",
+            "price": 0.94374
+          },
+          {
+            "label": "c119",
+            "price": 1.18449
+          },
+          {
+            "label": "c149",
+            "price": 1.48302
           },
           {
             "label": "c91",
@@ -4295,48 +4041,68 @@
         "base_max": 6.0,
         "variants": [
           {
-            "label": "c7",
-            "price": 0.142043
+            "label": "c3",
+            "price": 0.026483
           },
           {
-            "label": "c9",
-            "price": 0.190193
+            "label": "c5",
+            "price": 0.04815
           },
           {
-            "label": "2s",
-            "price": 0.24075
+            "label": "c7r2",
+            "price": 0.06741
           },
           {
-            "label": "c14",
-            "price": 0.305753
+            "label": "c9r2",
+            "price": 0.089078
           },
           {
-            "label": "c18",
-            "price": 0.3852
+            "label": "c12",
+            "price": 0.113153
           },
           {
-            "label": "c22",
-            "price": 0.486315
+            "label": "c15",
+            "price": 0.14445
           },
           {
-            "label": "c27",
-            "price": 0.604283
+            "label": "squarehd3s",
+            "price": 0.18297
           },
           {
-            "label": "c41",
-            "price": 0.910035
+            "label": "c24",
+            "price": 0.23112
           },
           {
-            "label": "c49",
-            "price": 1.083375
+            "label": "c30",
+            "price": 0.291308
           },
           {
-            "label": "c54",
-            "price": 1.20375
+            "label": "c37",
+            "price": 0.36594
           },
           {
-            "label": "c68",
-            "price": 1.509503
+            "label": "c46",
+            "price": 0.459833
+          },
+          {
+            "label": "c58",
+            "price": 0.5778
+          },
+          {
+            "label": "c81r2",
+            "price": 0.804105
+          },
+          {
+            "label": "c101",
+            "price": 1.003928
+          },
+          {
+            "label": "c126",
+            "price": 1.259123
+          },
+          {
+            "label": "c158",
+            "price": 1.57932
           },
           {
             "label": "c81",
@@ -4402,8 +4168,8 @@
     },
     "ltx-q-ingredient": {
       "model_id": "fal-ai/ltx-2.3-quality/ingredient",
-      "price": 0.402053,
-      "capacity": 4,
+      "price": 0.053305,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "frames",
@@ -4454,53 +4220,8 @@
           }
         },
         "max": 15.041666666666666,
-        "base_max": 5.0,
-        "variants": [
-          {
-            "label": "c7",
-            "price": 0.093893
-          },
-          {
-            "label": "c9",
-            "price": 0.127598
-          },
-          {
-            "label": "2s",
-            "price": 0.161303
-          },
-          {
-            "label": "c14",
-            "price": 0.20223
-          },
-          {
-            "label": "c18",
-            "price": 0.255195
-          },
-          {
-            "label": "c22",
-            "price": 0.322605
-          },
-          {
-            "label": "c34",
-            "price": 0.505575
-          },
-          {
-            "label": "c43",
-            "price": 0.633173
-          },
-          {
-            "label": "c54",
-            "price": 0.792068
-          },
-          {
-            "label": "c67",
-            "price": 0.99189
-          },
-          {
-            "label": "c81",
-            "price": 1.196528
-          }
-        ]
+        "base_max": 0.0,
+        "variants": []
       }
     },
     "ltx-q-ref2v": {
@@ -4557,44 +4278,64 @@
         "base_max": 5.0,
         "variants": [
           {
-            "label": "c7",
-            "price": 0.142043
+            "label": "c3",
+            "price": 0.026483
           },
           {
-            "label": "c9",
-            "price": 0.190193
+            "label": "c5",
+            "price": 0.04815
           },
           {
-            "label": "2s",
-            "price": 0.24075
+            "label": "c7r2",
+            "price": 0.069818
           },
           {
-            "label": "c14",
-            "price": 0.305753
+            "label": "c12",
+            "price": 0.11556
           },
           {
-            "label": "c18",
-            "price": 0.3852
+            "label": "c15",
+            "price": 0.146858
           },
           {
-            "label": "c22",
-            "price": 0.486315
+            "label": "c19",
+            "price": 0.185378
           },
           {
-            "label": "c34",
-            "price": 0.76077
+            "label": "c24",
+            "price": 0.233528
           },
           {
-            "label": "c43",
-            "price": 0.955778
+            "label": "c30",
+            "price": 0.293715
           },
           {
-            "label": "c54",
-            "price": 1.19412
+            "label": "c37",
+            "price": 0.368348
           },
           {
-            "label": "c67",
-            "price": 1.495058
+            "label": "c47",
+            "price": 0.46224
+          },
+          {
+            "label": "c59",
+            "price": 0.580208
+          },
+          {
+            "label": "c76",
+            "price": 0.755955
+          },
+          {
+            "label": "c95",
+            "price": 0.94374
+          },
+          {
+            "label": "c119",
+            "price": 1.18449
+          },
+          {
+            "label": "c149",
+            "price": 1.48302
           },
           {
             "label": "c81",
@@ -4710,52 +4451,60 @@
         "base_max": 6.0,
         "variants": [
           {
-            "label": "c7",
-            "price": 0.040928
+            "label": "c3",
+            "price": 0.026483
           },
           {
-            "label": "c9",
-            "price": 0.055373
+            "label": "c5",
+            "price": 0.04815
           },
           {
-            "label": "2s",
-            "price": 0.069818
+            "label": "c7r2",
+            "price": 0.060188
           },
           {
-            "label": "c14",
-            "price": 0.08667
+            "label": "c9r2",
+            "price": 0.081855
           },
           {
-            "label": "c18",
-            "price": 0.110745
+            "label": "landscape1693s",
+            "price": 0.103523
           },
           {
-            "label": "c22",
-            "price": 0.139635
+            "label": "c14r2",
+            "price": 0.130005
           },
           {
-            "label": "c27",
-            "price": 0.17334
+            "label": "c17r2",
+            "price": 0.16371
           },
           {
-            "label": "c41",
-            "price": 0.26001
+            "label": "c24",
+            "price": 0.233528
           },
           {
-            "label": "c43",
-            "price": 0.274455
+            "label": "c30",
+            "price": 0.293715
           },
           {
-            "label": "c54",
-            "price": 0.344273
+            "label": "c37",
+            "price": 0.368348
           },
           {
-            "label": "c68",
-            "price": 0.430943
+            "label": "c47",
+            "price": 0.46224
           },
           {
-            "label": "c81",
-            "price": 0.512798
+            "label": "c59",
+            "price": 0.580208
+          },
+          {
+            "label": "squarehd12s",
+            "price": 0.727065
+          },
+          {
+            "label": "c92",
+            "price": 0.912443
           }
         ]
       }
@@ -4923,6 +4672,10 @@
             "price": 1.0
           },
           {
+            "label": "c120r2",
+            "price": 1.2
+          },
+          {
             "label": "c132",
             "price": 1.32
           }
@@ -4984,7 +4737,8 @@
         "rule": {
           "kind": "duration",
           "param": "duration",
-          "default": 5
+          "default": 5,
+          "fal_min": 5
         },
         "cost": {
           "tier": {
@@ -5002,18 +4756,6 @@
         "max": 15,
         "base_max": 2.0,
         "variants": [
-          {
-            "label": "768p1s",
-            "price": 0.06
-          },
-          {
-            "label": "2k1s",
-            "price": 0.13
-          },
-          {
-            "label": "768p3s",
-            "price": 0.18
-          },
           {
             "label": "768p5s",
             "price": 0.3
@@ -5053,7 +4795,8 @@
         "rule": {
           "kind": "duration",
           "param": "duration",
-          "default": 5
+          "default": 5,
+          "fal_min": 5
         },
         "cost": {
           "tier": {
@@ -5078,44 +4821,36 @@
         "base_max": 2.0,
         "variants": [
           {
-            "label": "768p1s",
-            "price": 0.06
+            "label": "c44",
+            "price": 0.44
           },
           {
-            "label": "c14",
-            "price": 0.14
-          },
-          {
-            "label": "c22",
-            "price": 0.22
-          },
-          {
-            "label": "2k3s",
-            "price": 0.39
-          },
-          {
-            "label": "c50",
-            "price": 0.5
+            "label": "c56",
+            "price": 0.56
           },
           {
             "label": "2k5s",
             "price": 0.65
           },
           {
-            "label": "2k6s",
-            "price": 0.78
+            "label": "768p12s",
+            "price": 0.72
           },
           {
-            "label": "c98",
-            "price": 0.98
+            "label": "2k7s",
+            "price": 0.91
           },
           {
-            "label": "c123",
-            "price": 1.23
+            "label": "c115",
+            "price": 1.15
           },
           {
-            "label": "2k12s",
-            "price": 1.56
+            "label": "2k11s",
+            "price": 1.43
+          },
+          {
+            "label": "2k14s",
+            "price": 1.82
           },
           {
             "label": "2k15s",
@@ -5136,7 +4871,8 @@
         "rule": {
           "kind": "duration",
           "param": "duration",
-          "default": 5
+          "default": 5,
+          "fal_min": 5
         },
         "cost": {
           "tier": {
@@ -5154,18 +4890,6 @@
         "max": 15,
         "base_max": 2.0,
         "variants": [
-          {
-            "label": "768p1s",
-            "price": 0.06
-          },
-          {
-            "label": "2k1s",
-            "price": 0.13
-          },
-          {
-            "label": "768p3s",
-            "price": 0.18
-          },
           {
             "label": "768p5s",
             "price": 0.3
@@ -5265,8 +4989,8 @@
     },
     "mirelo-sfx": {
       "model_id": "Mirelo-AI/sfx1.6/text-to-audio",
-      "price": 0.14,
-      "capacity": 4,
+      "price": 0.02,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "duration",
@@ -5284,65 +5008,14 @@
           "num_samples": 2
         },
         "max": 60,
-        "phase1_rule": {
-          "kind": "duration",
-          "param": "duration",
-          "default": 10
-        },
-        "base_max": 7.0,
-        "variants": [
-          {
-            "label": "4s",
-            "price": 0.08
-          },
-          {
-            "label": "6s",
-            "price": 0.12
-          },
-          {
-            "label": "10s",
-            "price": 0.2
-          },
-          {
-            "label": "13s",
-            "price": 0.26
-          },
-          {
-            "label": "16s",
-            "price": 0.32
-          },
-          {
-            "label": "20s",
-            "price": 0.4
-          },
-          {
-            "label": "26s",
-            "price": 0.52
-          },
-          {
-            "label": "31s",
-            "price": 0.62
-          },
-          {
-            "label": "39s",
-            "price": 0.78
-          },
-          {
-            "label": "47s",
-            "price": 0.94
-          },
-          {
-            "label": "60s",
-            "price": 1.2,
-            "phase1_max": 60.0
-          }
-        ]
+        "base_max": 1.0,
+        "variants": []
       }
     },
     "mirelo-sfx-extend": {
       "model_id": "Mirelo-AI/sfx1.6/extend-audio",
-      "price": 0.6,
-      "capacity": 4,
+      "price": 0.02,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "duration",
@@ -5360,47 +5033,14 @@
           "num_samples": 2
         },
         "max": 30,
-        "base_max": 30.0,
-        "variants": [
-          {
-            "label": "2s",
-            "price": 0.04
-          },
-          {
-            "label": "4s",
-            "price": 0.08
-          },
-          {
-            "label": "6s",
-            "price": 0.12
-          },
-          {
-            "label": "8s",
-            "price": 0.16
-          },
-          {
-            "label": "11s",
-            "price": 0.22
-          },
-          {
-            "label": "15s",
-            "price": 0.3
-          },
-          {
-            "label": "20s",
-            "price": 0.4
-          },
-          {
-            "label": "26s",
-            "price": 0.52
-          }
-        ]
+        "base_max": 1.0,
+        "variants": []
       }
     },
     "mirelo-sfx-inpaint": {
       "model_id": "Mirelo-AI/sfx1.6/inpaint-audio",
       "price": 0.01,
-      "capacity": 2,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "input",
@@ -5420,46 +5060,13 @@
         },
         "max": 30,
         "base_max": 1.0,
-        "variants": [
-          {
-            "label": "4s",
-            "price": 0.04
-          },
-          {
-            "label": "7s",
-            "price": 0.07
-          },
-          {
-            "label": "10s",
-            "price": 0.1
-          },
-          {
-            "label": "13s",
-            "price": 0.13
-          },
-          {
-            "label": "17s",
-            "price": 0.17
-          },
-          {
-            "label": "22s",
-            "price": 0.22
-          },
-          {
-            "label": "28s",
-            "price": 0.28
-          },
-          {
-            "label": "30s",
-            "price": 0.3
-          }
-        ]
+        "variants": []
       }
     },
     "mirelo-sfx-v2v": {
       "model_id": "Mirelo-AI/sfx1.6/video-to-video",
-      "price": 0.6,
-      "capacity": 4,
+      "price": 0.02,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "duration",
@@ -5477,41 +5084,8 @@
           "num_samples": 2
         },
         "max": 30,
-        "base_max": 30.0,
-        "variants": [
-          {
-            "label": "2s",
-            "price": 0.04
-          },
-          {
-            "label": "4s",
-            "price": 0.08
-          },
-          {
-            "label": "6s",
-            "price": 0.12
-          },
-          {
-            "label": "8s",
-            "price": 0.16
-          },
-          {
-            "label": "11s",
-            "price": 0.22
-          },
-          {
-            "label": "15s",
-            "price": 0.3
-          },
-          {
-            "label": "20s",
-            "price": 0.4
-          },
-          {
-            "label": "26s",
-            "price": 0.52
-          }
-        ]
+        "base_max": 1.0,
+        "variants": []
       }
     },
     "music": {
@@ -5537,7 +5111,7 @@
     "nano-banana": {
       "model_id": "fal-ai/nano-banana-2",
       "price": 0.08,
-      "capacity": 12,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "count",
@@ -5628,7 +5202,8 @@
         "rule": {
           "kind": "duration",
           "param": "duration",
-          "default": 5
+          "default": 5,
+          "fal_min": 5
         },
         "cost": {
           "tier": {
@@ -5648,18 +5223,6 @@
         "base_max": 1.0,
         "variants": [
           {
-            "label": "480p1s",
-            "price": 0.08
-          },
-          {
-            "label": "768p1s",
-            "price": 0.16
-          },
-          {
-            "label": "480p3s",
-            "price": 0.24
-          },
-          {
             "label": "480p7s",
             "price": 0.56
           },
@@ -5672,7 +5235,7 @@
             "price": 1.04
           },
           {
-            "label": "1080p4s",
+            "label": "768p8s",
             "price": 1.28
           },
           {
@@ -5738,8 +5301,13 @@
     },
     "pixverse-i2v": {
       "model_id": "fal-ai/pixverse/c1/image-to-video",
-      "price": 0.065,
+      "price": 0.05,
       "capacity": 4,
+      "guard": {
+        "require": {
+          "generate_audio_switch": false
+        }
+      },
       "size": {
         "rule": {
           "kind": "duration",
@@ -5747,99 +5315,78 @@
           "default": 5
         },
         "cost": {
-          "unit_usd": 0.065
+          "tier": {
+            "param": "resolution",
+            "rates": {
+              "360p": 0.03,
+              "540p": 0.04,
+              "720p": 0.05,
+              "1080p": 0.095
+            }
+          }
         },
         "defaults": {
-          "duration": 5
+          "duration": 5,
+          "resolution": "720p"
         },
         "max": 15,
         "base_max": 1.0,
         "variants": [
           {
+            "label": "540p2s",
+            "price": 0.08
+          },
+          {
             "label": "2s",
-            "price": 0.13
+            "price": 0.1
           },
           {
             "label": "3s",
-            "price": 0.195
+            "price": 0.15
+          },
+          {
+            "label": "720p4s",
+            "price": 0.2
           },
           {
             "label": "5s",
-            "price": 0.325
+            "price": 0.25
           },
           {
-            "label": "7s",
-            "price": 0.455
+            "label": "360p11s",
+            "price": 0.33
           },
           {
-            "label": "10s",
-            "price": 0.65
+            "label": "360p14s",
+            "price": 0.42
           },
           {
-            "label": "13s",
-            "price": 0.845
+            "label": "720p11s",
+            "price": 0.55
           },
           {
-            "label": "15s",
-            "price": 0.975
+            "label": "720p14s",
+            "price": 0.7
+          },
+          {
+            "label": "1080p9s",
+            "price": 0.855
+          },
+          {
+            "label": "1080p12s",
+            "price": 1.14
+          },
+          {
+            "label": "1080p15s",
+            "price": 1.425
           }
         ]
       }
     },
     "pixverse-ref2v": {
       "model_id": "fal-ai/pixverse/c1/reference-to-video",
-      "price": 0.325,
-      "capacity": 4,
-      "size": {
-        "rule": {
-          "kind": "duration",
-          "param": "duration",
-          "default": 5
-        },
-        "cost": {
-          "unit_usd": 0.065
-        },
-        "defaults": {
-          "duration": 5
-        },
-        "max": 15,
-        "base_max": 5.0,
-        "variants": [
-          {
-            "label": "1s",
-            "price": 0.065
-          },
-          {
-            "label": "2s",
-            "price": 0.13
-          },
-          {
-            "label": "3s",
-            "price": 0.195
-          },
-          {
-            "label": "7s",
-            "price": 0.455
-          },
-          {
-            "label": "10s",
-            "price": 0.65
-          },
-          {
-            "label": "13s",
-            "price": 0.845
-          },
-          {
-            "label": "15s",
-            "price": 0.975
-          }
-        ]
-      }
-    },
-    "pixverse-t2v": {
-      "model_id": "fal-ai/pixverse/c1/text-to-video",
       "price": 0.065,
-      "capacity": 4,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "duration",
@@ -5854,42 +5401,13 @@
         },
         "max": 15,
         "base_max": 1.0,
-        "variants": [
-          {
-            "label": "2s",
-            "price": 0.13
-          },
-          {
-            "label": "3s",
-            "price": 0.195
-          },
-          {
-            "label": "5s",
-            "price": 0.325
-          },
-          {
-            "label": "7s",
-            "price": 0.455
-          },
-          {
-            "label": "10s",
-            "price": 0.65
-          },
-          {
-            "label": "13s",
-            "price": 0.845
-          },
-          {
-            "label": "15s",
-            "price": 0.975
-          }
-        ]
+        "variants": []
       }
     },
-    "pixverse-transition": {
-      "model_id": "fal-ai/pixverse/c1/transition",
-      "price": 0.26,
-      "capacity": 4,
+    "pixverse-t2v": {
+      "model_id": "fal-ai/pixverse/c1/text-to-video",
+      "price": 0.065,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "duration",
@@ -5901,6 +5419,41 @@
         },
         "defaults": {
           "duration": 5
+        },
+        "max": 15,
+        "base_max": 1.0,
+        "variants": []
+      }
+    },
+    "pixverse-transition": {
+      "model_id": "fal-ai/pixverse/c1/transition",
+      "price": 0.2,
+      "capacity": 4,
+      "guard": {
+        "require": {
+          "generate_audio_switch": false
+        }
+      },
+      "size": {
+        "rule": {
+          "kind": "duration",
+          "param": "duration",
+          "default": 5
+        },
+        "cost": {
+          "tier": {
+            "param": "resolution",
+            "rates": {
+              "360p": 0.03,
+              "540p": 0.04,
+              "720p": 0.05,
+              "1080p": 0.095
+            }
+          }
+        },
+        "defaults": {
+          "duration": 5,
+          "resolution": "720p"
         },
         "max": 15,
         "phase1_rule": {
@@ -5912,33 +5465,52 @@
         "variants": [
           {
             "label": "1s",
-            "price": 0.065
+            "price": 0.05
+          },
+          {
+            "label": "540p2s",
+            "price": 0.08
           },
           {
             "label": "2s",
-            "price": 0.13
+            "price": 0.1
           },
           {
             "label": "3s",
-            "price": 0.195
+            "price": 0.15
           },
           {
-            "label": "6s",
-            "price": 0.39
+            "label": "5s",
+            "price": 0.25,
+            "phase1_max": 5.0
           },
           {
-            "label": "8s",
-            "price": 0.52,
-            "phase1_max": 8.0
+            "label": "1080p3s",
+            "price": 0.285
           },
           {
-            "label": "11s",
-            "price": 0.715
+            "label": "540p9s",
+            "price": 0.36
           },
           {
-            "label": "15s",
-            "price": 0.975,
-            "phase1_max": 15.0
+            "label": "1080p5s",
+            "price": 0.475
+          },
+          {
+            "label": "720p12s",
+            "price": 0.6
+          },
+          {
+            "label": "1080p8s",
+            "price": 0.76
+          },
+          {
+            "label": "1080p11s",
+            "price": 1.045
+          },
+          {
+            "label": "1080p15s",
+            "price": 1.425
           }
         ]
       }
@@ -6064,30 +5636,47 @@
     },
     "ray-32-i2v": {
       "model_id": "luma/agent/ray/v3.2/image-to-video",
-      "price": 0.6,
+      "price": 0.15,
       "capacity": 4,
+      "guard": {
+        "require": {
+          "hdr": false,
+          "exr_export": false
+        }
+      },
       "size": {
         "rule": {
           "kind": "duration",
           "param": "duration",
           "default": "5s",
           "fal_values": [
-            5.0,
-            10.0
+            5.0
           ]
         },
         "cost": {
-          "unit_usd": 0.06
+          "tier": {
+            "param": "resolution",
+            "rates": {
+              "540p": 0.03,
+              "720p": 0.06,
+              "1080p": 0.24
+            }
+          }
         },
         "defaults": {
-          "duration": "5s"
+          "duration": "5s",
+          "resolution": "540p"
         },
-        "max": 10.0,
-        "base_max": 10.0,
+        "max": 5.0,
+        "base_max": 5.0,
         "variants": [
           {
-            "label": "5s",
+            "label": "720p5s",
             "price": 0.3
+          },
+          {
+            "label": "1080p5s",
+            "price": 1.2
           }
         ]
       }
@@ -6149,8 +5738,8 @@
     },
     "ray-32-t2v": {
       "model_id": "luma/agent/ray/v3.2/text-to-video",
-      "price": 0.6,
-      "capacity": 4,
+      "price": 0.3,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "duration",
@@ -6168,19 +5757,14 @@
           "duration": "5s"
         },
         "max": 10.0,
-        "base_max": 10.0,
-        "variants": [
-          {
-            "label": "5s",
-            "price": 0.3
-          }
-        ]
+        "base_max": 5.0,
+        "variants": []
       }
     },
     "recraft-v4": {
       "model_id": "fal-ai/recraft/v4/pro/text-to-image",
       "price": 0.25,
-      "capacity": 12,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "fixed"
@@ -6231,7 +5815,7 @@
     "rodin-t3d": {
       "model_id": "fal-ai/hyper3d/rodin/v2.5/text-to-3d",
       "price": 0.4,
-      "capacity": 2,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "fixed"
@@ -6351,15 +5935,32 @@
           "resolution": "720p"
         },
         "max": 30.0,
+        "phase1_rule": {
+          "kind": "duration",
+          "param": "duration",
+          "default": "auto",
+          "auto": 30.0,
+          "tier": {
+            "param": "resolution",
+            "allowed": [
+              "480p"
+            ],
+            "default": "480p"
+          }
+        },
         "base_max": 2.0,
         "variants": [
           {
-            "label": "480p4s",
-            "price": 0.859767
+            "label": "480p6s",
+            "price": 1.28965
           },
           {
             "label": "480p7s",
             "price": 1.504592
+          },
+          {
+            "label": "480p8s",
+            "price": 1.719533
           },
           {
             "label": "720p4s",
@@ -6370,32 +5971,53 @@
             "price": 1.934475
           },
           {
+            "label": "10s",
+            "price": 2.149416,
+            "phase1_max": 10.0
+          },
+          {
+            "label": "720p5s",
+            "price": 2.325766
+          },
+          {
             "label": "480p12s",
             "price": 2.5793
+          },
+          {
+            "label": "480p15s",
+            "price": 3.224124
           },
           {
             "label": "480p16s",
             "price": 3.439066
           },
           {
-            "label": "c442",
-            "price": 4.298832
+            "label": "720p9s",
+            "price": 4.186378
+          },
+          {
+            "label": "480p21s",
+            "price": 4.513774
           },
           {
             "label": "720p12s",
             "price": 5.581837
           },
           {
-            "label": "720p15s",
-            "price": 6.977297
+            "label": "480p27s",
+            "price": 5.803424
           },
           {
-            "label": "720p20s",
-            "price": 9.303062
+            "label": "720p16s",
+            "price": 7.44245
           },
           {
-            "label": "720p26s",
-            "price": 12.09398
+            "label": "720p21s",
+            "price": 9.768215
+          },
+          {
+            "label": "720p27s",
+            "price": 12.559134
           },
           {
             "label": "720p30s",
@@ -6408,6 +6030,11 @@
       "model_id": "bytedance/seedance-2.5/reference-to-video",
       "price": 1.28965,
       "capacity": 4,
+      "guard": {
+        "reject": [
+          "video_urls"
+        ]
+      },
       "size": {
         "rule": {
           "kind": "duration",
@@ -6488,8 +6115,8 @@
         "base_max": 2.0,
         "variants": [
           {
-            "label": "480p4s",
-            "price": 0.859767
+            "label": "480p5s",
+            "price": 1.074708
           },
           {
             "label": "720p4s",
@@ -6500,32 +6127,32 @@
             "price": 2.364358
           },
           {
-            "label": "480p14s",
-            "price": 3.009183
+            "label": "480p15s",
+            "price": 3.224124
           },
           {
             "label": "480p18s",
             "price": 3.868949
           },
           {
-            "label": "720p11s",
-            "price": 5.116684
+            "label": "480p23s",
+            "price": 4.943657
           },
           {
             "label": "480p29s",
             "price": 6.233307
           },
           {
-            "label": "720p15s",
-            "price": 6.977297
+            "label": "720p16s",
+            "price": 7.44245
           },
           {
-            "label": "720p20s",
-            "price": 9.303062
+            "label": "720p21s",
+            "price": 9.768215
           },
           {
-            "label": "720p26s",
-            "price": 12.09398
+            "label": "720p27s",
+            "price": 12.559134
           },
           {
             "label": "720p30s",
@@ -6618,44 +6245,44 @@
         "base_max": 4.0,
         "variants": [
           {
-            "label": "480p4s",
-            "price": 0.859767
+            "label": "480p5s",
+            "price": 1.074708
           },
           {
             "label": "480p6s",
             "price": 1.28965
           },
           {
-            "label": "720p5s",
-            "price": 2.325766
+            "label": "480p9s",
+            "price": 1.934475
           },
           {
-            "label": "480p13s",
-            "price": 2.794241
+            "label": "480p12s",
+            "price": 2.5793
           },
           {
-            "label": "720p8s",
-            "price": 3.721225
+            "label": "480p16s",
+            "price": 3.439066
           },
           {
-            "label": "720p10s",
-            "price": 4.651531
+            "label": "480p21s",
+            "price": 4.513774
           },
           {
             "label": "480p27s",
             "price": 5.803424
           },
           {
-            "label": "720p15s",
-            "price": 6.977297
+            "label": "720p16s",
+            "price": 7.44245
           },
           {
-            "label": "720p20s",
-            "price": 9.303062
+            "label": "720p21s",
+            "price": 9.768215
           },
           {
-            "label": "720p26s",
-            "price": 12.09398
+            "label": "720p27s",
+            "price": 12.559134
           },
           {
             "label": "720p30s",
@@ -6738,8 +6365,8 @@
     },
     "seedance-mini-i2v": {
       "model_id": "bytedance/seedance-2.0/mini/image-to-video",
-      "price": 2.320572,
-      "capacity": 4,
+      "price": 0.61882,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "duration",
@@ -6768,35 +6395,14 @@
           "duration": "5"
         },
         "max": 15.0,
-        "base_max": 15.0,
-        "variants": [
-          {
-            "label": "4s",
-            "price": 0.61882
-          },
-          {
-            "label": "6s",
-            "price": 0.928229
-          },
-          {
-            "label": "8s",
-            "price": 1.237639
-          },
-          {
-            "label": "11s",
-            "price": 1.701753
-          },
-          {
-            "label": "14s",
-            "price": 2.165867
-          }
-        ]
+        "base_max": 4.0,
+        "variants": []
       }
     },
     "seedance-mini-ref2v": {
       "model_id": "bytedance/seedance-2.0/mini/reference-to-video",
-      "price": 0.9072,
-      "capacity": 4,
+      "price": 0.6048,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "duration",
@@ -6825,39 +6431,14 @@
           "duration": "5"
         },
         "max": 15.0,
-        "phase1_rule": {
-          "kind": "duration",
-          "param": "duration",
-          "default": "auto",
-          "auto": 15.0
-        },
-        "base_max": 6.0,
-        "variants": [
-          {
-            "label": "c76",
-            "price": 0.756
-          },
-          {
-            "label": "8s",
-            "price": 1.2096,
-            "phase1_max": 8.0
-          },
-          {
-            "label": "11s",
-            "price": 1.6632
-          },
-          {
-            "label": "15s",
-            "price": 2.268,
-            "phase1_max": 15.0
-          }
-        ]
+        "base_max": 4.0,
+        "variants": []
       }
     },
     "seedance-mini-t2v": {
       "model_id": "bytedance/seedance-2.0/mini/text-to-video",
-      "price": 0.928229,
-      "capacity": 4,
+      "price": 0.61882,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "duration",
@@ -6886,29 +6467,8 @@
           "duration": "5"
         },
         "max": 15.0,
-        "base_max": 6.0,
-        "variants": [
-          {
-            "label": "4s",
-            "price": 0.61882
-          },
-          {
-            "label": "8s",
-            "price": 1.237639
-          },
-          {
-            "label": "11s",
-            "price": 1.701753
-          },
-          {
-            "label": "14s",
-            "price": 2.165867
-          },
-          {
-            "label": "15s",
-            "price": 2.320572
-          }
-        ]
+        "base_max": 4.0,
+        "variants": []
       }
     },
     "seedream-5-lite": {
@@ -7393,7 +6953,7 @@
     "tripo-t3d": {
       "model_id": "tripo3d/h3.1/text-to-3d",
       "price": 0.2,
-      "capacity": 2,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "fixed"
@@ -7665,11 +7225,29 @@
           "resolution": "720p"
         },
         "max": 8.0,
+        "phase1_rule": {
+          "kind": "duration",
+          "param": "duration",
+          "default": "8s",
+          "tier": {
+            "param": "resolution",
+            "allowed": [
+              "1080p",
+              "720p"
+            ],
+            "default": "1080p"
+          }
+        },
         "base_max": 4.0,
         "variants": [
           {
             "label": "720p6s",
             "price": 2.4
+          },
+          {
+            "label": "8s",
+            "price": 3.2,
+            "phase1_max": 8.0
           },
           {
             "label": "4k6s",
@@ -7763,11 +7341,29 @@
           "resolution": "720p"
         },
         "max": 8.0,
+        "phase1_rule": {
+          "kind": "duration",
+          "param": "duration",
+          "default": "8s",
+          "tier": {
+            "param": "resolution",
+            "allowed": [
+              "1080p",
+              "720p"
+            ],
+            "default": "1080p"
+          }
+        },
         "base_max": 4.0,
         "variants": [
           {
             "label": "720p6s",
             "price": 2.4
+          },
+          {
+            "label": "8s",
+            "price": 3.2,
+            "phase1_max": 8.0
           },
           {
             "label": "4k6s",
@@ -7980,7 +7576,8 @@
         "rule": {
           "kind": "duration",
           "param": "duration",
-          "default": 10
+          "default": 10,
+          "fal_min": 3
         },
         "cost": {
           "tier": {
@@ -7998,10 +7595,6 @@
         "max": 15,
         "base_max": 10.0,
         "variants": [
-          {
-            "label": "480p2s",
-            "price": 0.098
-          },
           {
             "label": "480p3s",
             "price": 0.147
@@ -8054,7 +7647,8 @@
         "rule": {
           "kind": "duration",
           "param": "duration",
-          "default": 10
+          "default": 10,
+          "fal_min": 3
         },
         "cost": {
           "tier": {
@@ -8072,10 +7666,6 @@
         "max": 15,
         "base_max": 10.0,
         "variants": [
-          {
-            "label": "480p2s",
-            "price": 0.098
-          },
           {
             "label": "480p3s",
             "price": 0.147
@@ -8127,7 +7717,8 @@
         "rule": {
           "kind": "duration",
           "param": "duration",
-          "default": 5
+          "default": 5,
+          "fal_min": 2
         },
         "cost": {
           "tier": {
@@ -8153,7 +7744,7 @@
         "base_max": 5.0,
         "variants": [
           {
-            "label": "720p1s",
+            "label": "480p2s",
             "price": 0.1
           },
           {
@@ -8208,7 +7799,8 @@
         "rule": {
           "kind": "duration",
           "param": "duration",
-          "default": 5
+          "default": 5,
+          "fal_min": 2
         },
         "cost": {
           "tier": {
@@ -8234,7 +7826,7 @@
         "base_max": 5.0,
         "variants": [
           {
-            "label": "720p1s",
+            "label": "480p2s",
             "price": 0.1
           },
           {
@@ -8402,6 +7994,7 @@
           ],
           "input_unit": "seconds",
           "param": "duration",
+          "fal_min": 2,
           "default": 5
         },
         "cost": {
@@ -8428,7 +8021,7 @@
         "base_max": 1.0,
         "variants": [
           {
-            "label": "720p1s",
+            "label": "480p2s",
             "price": 0.1
           },
           {
@@ -8503,7 +8096,8 @@
         "rule": {
           "kind": "duration",
           "param": "duration",
-          "default": 5
+          "default": 5,
+          "fal_min": 2
         },
         "cost": {
           "tier": {
@@ -8529,7 +8123,7 @@
         "base_max": 5.0,
         "variants": [
           {
-            "label": "720p1s",
+            "label": "480p2s",
             "price": 0.1
           },
           {
@@ -8750,6 +8344,1290 @@
         "base_max": 0.0,
         "variants": []
       }
+    },
+    "muse-video-2-v2v": {
+      "model_id": "meta/muse-video-2/video-to-video",
+      "capacity": 4,
+      "source_key": "video_urls",
+      "source_is_list": true,
+      "guard": {
+        "max_items": {
+          "params": [
+            "video_urls"
+          ],
+          "max": 1
+        }
+      },
+      "price": 0.64,
+      "size": {
+        "rule": {
+          "kind": "sum",
+          "inputs": [
+            "video_urls"
+          ],
+          "input_unit": "seconds",
+          "param": "duration",
+          "fal_min": 4,
+          "default": 5
+        },
+        "cost": {
+          "unit_usd": 0.08
+        },
+        "defaults": {
+          "duration": 5
+        },
+        "max": 30,
+        "base_max": 8.0,
+        "variants": [
+          {
+            "label": "5s",
+            "price": 0.4
+          },
+          {
+            "label": "7s",
+            "price": 0.56
+          },
+          {
+            "label": "11s",
+            "price": 0.88
+          },
+          {
+            "label": "15s",
+            "price": 1.2
+          },
+          {
+            "label": "20s",
+            "price": 1.6
+          },
+          {
+            "label": "26s",
+            "price": 2.08
+          },
+          {
+            "label": "30s",
+            "price": 2.4
+          }
+        ]
+      }
+    },
+    "muse-video-2-extend": {
+      "model_id": "meta/muse-video-2/continue-video",
+      "capacity": 4,
+      "source_key": "video_url",
+      "price": 0.64,
+      "size": {
+        "rule": {
+          "kind": "sum",
+          "inputs": [
+            "video_url"
+          ],
+          "input_unit": "seconds",
+          "param": "duration",
+          "fal_min": 4,
+          "default": 5
+        },
+        "cost": {
+          "unit_usd": 0.08
+        },
+        "defaults": {
+          "duration": 5
+        },
+        "max": 30,
+        "base_max": 8.0,
+        "variants": [
+          {
+            "label": "5s",
+            "price": 0.4
+          },
+          {
+            "label": "7s",
+            "price": 0.56
+          },
+          {
+            "label": "11s",
+            "price": 0.88
+          },
+          {
+            "label": "15s",
+            "price": 1.2
+          },
+          {
+            "label": "20s",
+            "price": 1.6
+          },
+          {
+            "label": "26s",
+            "price": 2.08
+          },
+          {
+            "label": "30s",
+            "price": 2.4
+          }
+        ]
+      }
+    },
+    "muse-image-2": {
+      "model_id": "meta/muse-image-2",
+      "capacity": 12,
+      "price": 0.01,
+      "size": {
+        "rule": {
+          "kind": "count",
+          "default_num_images": 1
+        },
+        "cost": {
+          "unit_usd": 0.01
+        },
+        "defaults": {
+          "num_images": 1
+        },
+        "max": 1,
+        "max_count": 1,
+        "base_max": 1.0,
+        "variants": []
+      }
+    },
+    "muse-image-2-edit": {
+      "model_id": "meta/muse-image-2/edit",
+      "capacity": 12,
+      "guard": {
+        "max_items": {
+          "params": [
+            "image_urls"
+          ],
+          "max": 10
+        }
+      },
+      "source_key": "image_urls",
+      "source_is_list": true,
+      "price": 0.01,
+      "size": {
+        "rule": {
+          "kind": "count",
+          "default_num_images": 1
+        },
+        "cost": {
+          "unit_usd": 0.01
+        },
+        "defaults": {
+          "num_images": 1
+        },
+        "max": 1,
+        "max_count": 1,
+        "base_max": 1.0,
+        "variants": []
+      }
+    },
+    "seed3d-3-i3d": {
+      "model_id": "bytedance/seed3d/v3",
+      "capacity": 2,
+      "source_key": "image_url",
+      "default_args": {
+        "output_format": "glb"
+      },
+      "guard": {
+        "require": {
+          "output_format": "glb"
+        },
+        "reject": [
+          "face_count",
+          "geometry_detail",
+          "top_image_url",
+          "back_image_url",
+          "left_image_url",
+          "right_image_url",
+          "bottom_image_url"
+        ]
+      },
+      "price": 0.504,
+      "size": {
+        "rule": {
+          "kind": "fixed"
+        },
+        "cost": {
+          "tier": {
+            "param": "geometry_quality",
+            "rates": {
+              "low": 0.456,
+              "medium": 0.504,
+              "high": 0.696,
+              "xhigh": 0.792,
+              "ultra": 2.472
+            }
+          },
+          "options": [
+            {
+              "param": "texture_resolution",
+              "when": "8k",
+              "usd": 0.144
+            },
+            {
+              "param": "texture",
+              "when": false,
+              "usd": -0.288
+            }
+          ]
+        },
+        "defaults": {
+          "geometry_quality": "medium",
+          "texture": true,
+          "texture_resolution": "4k"
+        },
+        "max": 1,
+        "base_max": 1.0,
+        "variants": [
+          {
+            "label": "c17",
+            "price": 0.168
+          },
+          {
+            "label": "c22",
+            "price": 0.216
+          },
+          {
+            "label": "c36",
+            "price": 0.36
+          },
+          {
+            "label": "c65",
+            "price": 0.648
+          },
+          {
+            "label": "c84",
+            "price": 0.84
+          },
+          {
+            "label": "c94",
+            "price": 0.936
+          },
+          {
+            "label": "c262",
+            "price": 2.616
+          }
+        ]
+      }
+    },
+    "seed3d-3-texture": {
+      "model_id": "bytedance/seed3d/v3/texture",
+      "capacity": 2,
+      "source_key": "mesh_url",
+      "default_args": {
+        "output_format": "glb"
+      },
+      "guard": {
+        "require": {
+          "output_format": "glb"
+        }
+      },
+      "price": 0.288,
+      "size": {
+        "rule": {
+          "kind": "fixed"
+        },
+        "cost": {
+          "options": [
+            {
+              "param": "texture_resolution",
+              "when": "8k",
+              "usd": 0.144
+            }
+          ],
+          "unit_usd": 0.288
+        },
+        "defaults": {
+          "texture_resolution": "4k"
+        },
+        "max": 1,
+        "base_max": 1.0,
+        "variants": [
+          {
+            "label": "c44",
+            "price": 0.432
+          }
+        ]
+      }
+    },
+    "happywan-prime-t2v": {
+      "model_id": "alibaba/happy-wan/prime/text-to-video",
+      "capacity": 4,
+      "guard": {
+        "require": {
+          "hdr": false
+        }
+      },
+      "price": 1.4,
+      "size": {
+        "rule": {
+          "kind": "duration",
+          "param": "duration",
+          "default": 5,
+          "fal_min": 2
+        },
+        "cost": {
+          "tier": {
+            "param": "resolution",
+            "rates": {
+              "480p": 0.068,
+              "720p": 0.14,
+              "1080p": 0.28,
+              "4k": 0.51
+            }
+          },
+          "offer": {
+            "factor": 0.5,
+            "until": "2027-01-14T00:00:00Z",
+            "until_unix": 1799884800,
+            "source": "fal.ai/models/alibaba/happy-wan: 50% off until January 14, 2027 at 00:00 UTC"
+          }
+        },
+        "defaults": {
+          "duration": 5,
+          "resolution": "1080p"
+        },
+        "max": 15,
+        "base_max": 5.0,
+        "variants": [
+          {
+            "label": "480p2s",
+            "price": 0.136
+          },
+          {
+            "label": "480p3s",
+            "price": 0.204
+          },
+          {
+            "label": "480p5s",
+            "price": 0.34
+          },
+          {
+            "label": "480p7s",
+            "price": 0.476
+          },
+          {
+            "label": "480p10s",
+            "price": 0.68
+          },
+          {
+            "label": "1080p3s",
+            "price": 0.84
+          },
+          {
+            "label": "4k2s",
+            "price": 1.02
+          },
+          {
+            "label": "720p13s",
+            "price": 1.82
+          },
+          {
+            "label": "1080p8s",
+            "price": 2.24
+          },
+          {
+            "label": "1080p11s",
+            "price": 3.08
+          },
+          {
+            "label": "1080p15s",
+            "price": 4.2
+          },
+          {
+            "label": "4k11s",
+            "price": 5.61
+          },
+          {
+            "label": "4k15s",
+            "price": 7.65
+          }
+        ]
+      }
+    },
+    "happywan-prime-i2v": {
+      "model_id": "alibaba/happy-wan/prime/image-to-video",
+      "capacity": 4,
+      "guard": {
+        "require": {
+          "hdr": false
+        }
+      },
+      "source_key": "start_image_url",
+      "price": 1.4,
+      "size": {
+        "rule": {
+          "kind": "duration",
+          "param": "duration",
+          "default": 5,
+          "fal_min": 2
+        },
+        "cost": {
+          "tier": {
+            "param": "resolution",
+            "rates": {
+              "480p": 0.068,
+              "720p": 0.14,
+              "1080p": 0.28,
+              "4k": 0.51
+            }
+          },
+          "offer": {
+            "factor": 0.5,
+            "until": "2027-01-14T00:00:00Z",
+            "until_unix": 1799884800,
+            "source": "fal.ai/models/alibaba/happy-wan: 50% off until January 14, 2027 at 00:00 UTC"
+          }
+        },
+        "defaults": {
+          "duration": 5,
+          "resolution": "1080p"
+        },
+        "max": 15,
+        "base_max": 5.0,
+        "variants": [
+          {
+            "label": "480p2s",
+            "price": 0.136
+          },
+          {
+            "label": "480p3s",
+            "price": 0.204
+          },
+          {
+            "label": "480p5s",
+            "price": 0.34
+          },
+          {
+            "label": "480p7s",
+            "price": 0.476
+          },
+          {
+            "label": "480p10s",
+            "price": 0.68
+          },
+          {
+            "label": "1080p3s",
+            "price": 0.84
+          },
+          {
+            "label": "4k2s",
+            "price": 1.02
+          },
+          {
+            "label": "720p13s",
+            "price": 1.82
+          },
+          {
+            "label": "1080p8s",
+            "price": 2.24
+          },
+          {
+            "label": "1080p11s",
+            "price": 3.08
+          },
+          {
+            "label": "1080p15s",
+            "price": 4.2
+          },
+          {
+            "label": "4k11s",
+            "price": 5.61
+          },
+          {
+            "label": "4k15s",
+            "price": 7.65
+          }
+        ]
+      }
+    },
+    "happywan-prime-ref2v": {
+      "model_id": "alibaba/happy-wan/prime/reference-to-video",
+      "capacity": 4,
+      "guard": {
+        "require": {
+          "hdr": false
+        },
+        "reject": [
+          "reference_video_urls"
+        ]
+      },
+      "price": 1.4,
+      "size": {
+        "rule": {
+          "kind": "duration",
+          "param": "duration",
+          "default": 5,
+          "fal_min": 2
+        },
+        "cost": {
+          "tier": {
+            "param": "resolution",
+            "rates": {
+              "480p": 0.068,
+              "720p": 0.14,
+              "1080p": 0.28,
+              "4k": 0.51
+            }
+          },
+          "offer": {
+            "factor": 0.5,
+            "until": "2027-01-14T00:00:00Z",
+            "until_unix": 1799884800,
+            "source": "fal.ai/models/alibaba/happy-wan: 50% off until January 14, 2027 at 00:00 UTC"
+          }
+        },
+        "defaults": {
+          "duration": 5,
+          "resolution": "1080p"
+        },
+        "max": 15,
+        "base_max": 5.0,
+        "variants": [
+          {
+            "label": "480p2s",
+            "price": 0.136
+          },
+          {
+            "label": "480p3s",
+            "price": 0.204
+          },
+          {
+            "label": "480p5s",
+            "price": 0.34
+          },
+          {
+            "label": "480p7s",
+            "price": 0.476
+          },
+          {
+            "label": "480p10s",
+            "price": 0.68
+          },
+          {
+            "label": "1080p3s",
+            "price": 0.84
+          },
+          {
+            "label": "4k2s",
+            "price": 1.02
+          },
+          {
+            "label": "720p13s",
+            "price": 1.82
+          },
+          {
+            "label": "1080p8s",
+            "price": 2.24
+          },
+          {
+            "label": "1080p11s",
+            "price": 3.08
+          },
+          {
+            "label": "1080p15s",
+            "price": 4.2
+          },
+          {
+            "label": "4k11s",
+            "price": 5.61
+          },
+          {
+            "label": "4k15s",
+            "price": 7.65
+          }
+        ]
+      }
+    },
+    "muse-video-2-t2v": {
+      "model_id": "meta/muse-video-2/text-to-video",
+      "capacity": 4,
+      "price": 0.4,
+      "size": {
+        "rule": {
+          "kind": "duration",
+          "param": "duration",
+          "default": 5,
+          "fal_min": 4
+        },
+        "cost": {
+          "unit_usd": 0.08
+        },
+        "defaults": {
+          "duration": 5
+        },
+        "max": 15,
+        "base_max": 5.0,
+        "variants": [
+          {
+            "label": "7s",
+            "price": 0.56
+          },
+          {
+            "label": "10s",
+            "price": 0.8
+          },
+          {
+            "label": "13s",
+            "price": 1.04
+          },
+          {
+            "label": "15s",
+            "price": 1.2
+          }
+        ]
+      }
+    },
+    "muse-video-2-i2v": {
+      "model_id": "meta/muse-video-2/image-to-video",
+      "capacity": 4,
+      "source_key": "image_url",
+      "price": 0.4,
+      "size": {
+        "rule": {
+          "kind": "duration",
+          "param": "duration",
+          "default": 5,
+          "fal_min": 4
+        },
+        "cost": {
+          "unit_usd": 0.08
+        },
+        "defaults": {
+          "duration": 5
+        },
+        "max": 15,
+        "base_max": 5.0,
+        "variants": [
+          {
+            "label": "7s",
+            "price": 0.56
+          },
+          {
+            "label": "10s",
+            "price": 0.8
+          },
+          {
+            "label": "13s",
+            "price": 1.04
+          },
+          {
+            "label": "15s",
+            "price": 1.2
+          }
+        ]
+      }
+    },
+    "muse-video-2-ref2v": {
+      "model_id": "meta/muse-video-2/reference-to-video",
+      "capacity": 4,
+      "price": 0.4,
+      "size": {
+        "rule": {
+          "kind": "duration",
+          "param": "duration",
+          "default": 5,
+          "fal_min": 4
+        },
+        "cost": {
+          "unit_usd": 0.08
+        },
+        "defaults": {
+          "duration": 5
+        },
+        "max": 15,
+        "base_max": 5.0,
+        "variants": [
+          {
+            "label": "7s",
+            "price": 0.56
+          },
+          {
+            "label": "10s",
+            "price": 0.8
+          },
+          {
+            "label": "13s",
+            "price": 1.04
+          },
+          {
+            "label": "15s",
+            "price": 1.2
+          }
+        ]
+      }
+    },
+    "pixverse-v7-t2v": {
+      "model_id": "pixverse/v7/text-to-video",
+      "capacity": 4,
+      "price": 0.3552,
+      "size": {
+        "rule": {
+          "kind": "duration",
+          "param": "duration",
+          "default": 5,
+          "fal_min": 3
+        },
+        "cost": {
+          "tier": {
+            "param": "resolution",
+            "rates": {
+              "480p": 0.03552,
+              "720p": 0.07104,
+              "1080p": 0.14208,
+              "2k": 0.2664
+            }
+          }
+        },
+        "defaults": {
+          "duration": 5,
+          "resolution": "720p"
+        },
+        "max": 15,
+        "base_max": 5.0,
+        "variants": [
+          {
+            "label": "480p3s",
+            "price": 0.10656
+          },
+          {
+            "label": "480p5s",
+            "price": 0.1776
+          },
+          {
+            "label": "480p7s",
+            "price": 0.24864
+          },
+          {
+            "label": "480p13s",
+            "price": 0.46176
+          },
+          {
+            "label": "720p8s",
+            "price": 0.56832
+          },
+          {
+            "label": "2k3s",
+            "price": 0.7992
+          },
+          {
+            "label": "720p15s",
+            "price": 1.0656
+          },
+          {
+            "label": "1080p10s",
+            "price": 1.4208
+          },
+          {
+            "label": "2k7s",
+            "price": 1.8648
+          },
+          {
+            "label": "2k9s",
+            "price": 2.3976
+          },
+          {
+            "label": "2k12s",
+            "price": 3.1968
+          },
+          {
+            "label": "2k15s",
+            "price": 3.996
+          }
+        ]
+      }
+    },
+    "pixverse-v7-i2v": {
+      "model_id": "pixverse/v7/image-to-video",
+      "capacity": 4,
+      "source_key": "image_url",
+      "price": 0.3552,
+      "size": {
+        "rule": {
+          "kind": "duration",
+          "param": "duration",
+          "default": 5,
+          "fal_min": 3
+        },
+        "cost": {
+          "tier": {
+            "param": "resolution",
+            "rates": {
+              "480p": 0.03552,
+              "720p": 0.07104,
+              "1080p": 0.14208,
+              "2k": 0.2664
+            }
+          }
+        },
+        "defaults": {
+          "duration": 5,
+          "resolution": "720p"
+        },
+        "max": 15,
+        "base_max": 5.0,
+        "variants": [
+          {
+            "label": "480p3s",
+            "price": 0.10656
+          },
+          {
+            "label": "480p5s",
+            "price": 0.1776
+          },
+          {
+            "label": "480p7s",
+            "price": 0.24864
+          },
+          {
+            "label": "480p13s",
+            "price": 0.46176
+          },
+          {
+            "label": "720p8s",
+            "price": 0.56832
+          },
+          {
+            "label": "2k3s",
+            "price": 0.7992
+          },
+          {
+            "label": "720p15s",
+            "price": 1.0656
+          },
+          {
+            "label": "1080p10s",
+            "price": 1.4208
+          },
+          {
+            "label": "2k7s",
+            "price": 1.8648
+          },
+          {
+            "label": "2k9s",
+            "price": 2.3976
+          },
+          {
+            "label": "2k12s",
+            "price": 3.1968
+          },
+          {
+            "label": "2k15s",
+            "price": 3.996
+          }
+        ]
+      }
+    },
+    "pixverse-v7-ref2v": {
+      "model_id": "pixverse/v7/reference-to-video",
+      "capacity": 4,
+      "guard": {
+        "reject": [
+          "video_references"
+        ]
+      },
+      "price": 0.3552,
+      "size": {
+        "rule": {
+          "kind": "duration",
+          "param": "duration",
+          "default": 5,
+          "fal_min": 3
+        },
+        "cost": {
+          "tier": {
+            "param": "resolution",
+            "rates": {
+              "480p": 0.03552,
+              "720p": 0.07104,
+              "1080p": 0.14208,
+              "2k": 0.2664
+            }
+          }
+        },
+        "defaults": {
+          "duration": 5,
+          "resolution": "720p"
+        },
+        "max": 15,
+        "base_max": 5.0,
+        "variants": [
+          {
+            "label": "480p3s",
+            "price": 0.10656
+          },
+          {
+            "label": "480p5s",
+            "price": 0.1776
+          },
+          {
+            "label": "480p7s",
+            "price": 0.24864
+          },
+          {
+            "label": "480p13s",
+            "price": 0.46176
+          },
+          {
+            "label": "720p8s",
+            "price": 0.56832
+          },
+          {
+            "label": "2k3s",
+            "price": 0.7992
+          },
+          {
+            "label": "720p15s",
+            "price": 1.0656
+          },
+          {
+            "label": "1080p10s",
+            "price": 1.4208
+          },
+          {
+            "label": "2k7s",
+            "price": 1.8648
+          },
+          {
+            "label": "2k9s",
+            "price": 2.3976
+          },
+          {
+            "label": "2k12s",
+            "price": 3.1968
+          },
+          {
+            "label": "2k15s",
+            "price": 3.996
+          }
+        ]
+      }
+    },
+    "seedance-26-t2v": {
+      "model_id": "bytedance/seedance-2.6/text-to-video",
+      "capacity": 4,
+      "price": 2.456183,
+      "size": {
+        "rule": {
+          "kind": "duration",
+          "param": "duration",
+          "default": "5",
+          "fal_default": "auto",
+          "fal_values": [
+            4.0,
+            5.0,
+            6.0,
+            7.0,
+            8.0,
+            9.0,
+            10.0,
+            11.0,
+            12.0,
+            13.0,
+            14.0,
+            15.0,
+            16.0,
+            17.0,
+            18.0,
+            19.0,
+            20.0,
+            21.0,
+            22.0,
+            23.0,
+            24.0,
+            25.0,
+            26.0,
+            27.0,
+            28.0,
+            29.0,
+            30.0
+          ]
+        },
+        "cost": {
+          "tier": {
+            "param": "resolution",
+            "rates": {
+              "720p": 0.491236425
+            }
+          },
+          "grid": {
+            "params": [
+              "resolution",
+              "aspect_ratio"
+            ],
+            "rates": {
+              "720p": {
+                "21:9": 0.4905435937,
+                "16:9": 0.48816,
+                "4:3": 0.491236425,
+                "1:1": 0.48816,
+                "3:4": 0.491236425,
+                "9:16": 0.48816,
+                "auto": 0.491236425
+              }
+            }
+          }
+        },
+        "defaults": {
+          "aspect_ratio": "auto",
+          "duration": "5",
+          "resolution": "720p"
+        },
+        "max": 30.0,
+        "base_max": 5.0,
+        "variants": [
+          {
+            "label": "720p4s",
+            "price": 1.964946
+          },
+          {
+            "label": "720p7s",
+            "price": 3.438655
+          },
+          {
+            "label": "720p9s",
+            "price": 4.421128
+          },
+          {
+            "label": "720p12s",
+            "price": 5.894838
+          },
+          {
+            "label": "720p16s",
+            "price": 7.859783
+          },
+          {
+            "label": "720p21s",
+            "price": 10.315965
+          },
+          {
+            "label": "720p27s",
+            "price": 13.263384
+          },
+          {
+            "label": "720p30s",
+            "price": 14.737093
+          }
+        ]
+      }
+    },
+    "seedance-26-i2v": {
+      "model_id": "bytedance/seedance-2.6/image-to-video",
+      "capacity": 4,
+      "price": 2.456183,
+      "size": {
+        "rule": {
+          "kind": "duration",
+          "param": "duration",
+          "default": "5",
+          "fal_default": "auto",
+          "fal_values": [
+            4.0,
+            5.0,
+            6.0,
+            7.0,
+            8.0,
+            9.0,
+            10.0,
+            11.0,
+            12.0,
+            13.0,
+            14.0,
+            15.0,
+            16.0,
+            17.0,
+            18.0,
+            19.0,
+            20.0,
+            21.0,
+            22.0,
+            23.0,
+            24.0,
+            25.0,
+            26.0,
+            27.0,
+            28.0,
+            29.0,
+            30.0
+          ]
+        },
+        "cost": {
+          "tier": {
+            "param": "resolution",
+            "rates": {
+              "720p": 0.491236425
+            }
+          },
+          "grid": {
+            "params": [
+              "resolution",
+              "aspect_ratio"
+            ],
+            "rates": {
+              "720p": {
+                "21:9": 0.4905435937,
+                "16:9": 0.48816,
+                "4:3": 0.491236425,
+                "1:1": 0.48816,
+                "3:4": 0.491236425,
+                "9:16": 0.48816,
+                "auto": 0.491236425
+              }
+            }
+          }
+        },
+        "defaults": {
+          "aspect_ratio": "auto",
+          "duration": "5",
+          "resolution": "720p"
+        },
+        "max": 30.0,
+        "base_max": 5.0,
+        "variants": [
+          {
+            "label": "720p4s",
+            "price": 1.964946
+          },
+          {
+            "label": "720p7s",
+            "price": 3.438655
+          },
+          {
+            "label": "720p9s",
+            "price": 4.421128
+          },
+          {
+            "label": "720p12s",
+            "price": 5.894838
+          },
+          {
+            "label": "720p16s",
+            "price": 7.859783
+          },
+          {
+            "label": "720p21s",
+            "price": 10.315965
+          },
+          {
+            "label": "720p27s",
+            "price": 13.263384
+          },
+          {
+            "label": "720p30s",
+            "price": 14.737093
+          }
+        ]
+      }
+    },
+    "seedance-26-ref2v": {
+      "model_id": "bytedance/seedance-2.6/reference-to-video",
+      "capacity": 4,
+      "guard": {
+        "reject": [
+          "video_urls"
+        ]
+      },
+      "price": 2.456183,
+      "size": {
+        "rule": {
+          "kind": "duration",
+          "param": "duration",
+          "default": "5",
+          "fal_default": "auto",
+          "fal_values": [
+            4.0,
+            5.0,
+            6.0,
+            7.0,
+            8.0,
+            9.0,
+            10.0,
+            11.0,
+            12.0,
+            13.0,
+            14.0,
+            15.0,
+            16.0,
+            17.0,
+            18.0,
+            19.0,
+            20.0,
+            21.0,
+            22.0,
+            23.0,
+            24.0,
+            25.0,
+            26.0,
+            27.0,
+            28.0,
+            29.0,
+            30.0
+          ]
+        },
+        "cost": {
+          "tier": {
+            "param": "resolution",
+            "rates": {
+              "720p": 0.491236425
+            }
+          },
+          "grid": {
+            "params": [
+              "resolution",
+              "aspect_ratio"
+            ],
+            "rates": {
+              "720p": {
+                "21:9": 0.4905435937,
+                "16:9": 0.48816,
+                "4:3": 0.491236425,
+                "1:1": 0.48816,
+                "3:4": 0.491236425,
+                "9:16": 0.48816,
+                "auto": 0.491236425
+              }
+            }
+          }
+        },
+        "defaults": {
+          "aspect_ratio": "auto",
+          "duration": "5",
+          "resolution": "720p"
+        },
+        "max": 30.0,
+        "base_max": 5.0,
+        "variants": [
+          {
+            "label": "720p4s",
+            "price": 1.964946
+          },
+          {
+            "label": "720p7s",
+            "price": 3.438655
+          },
+          {
+            "label": "720p9s",
+            "price": 4.421128
+          },
+          {
+            "label": "720p12s",
+            "price": 5.894838
+          },
+          {
+            "label": "720p16s",
+            "price": 7.859783
+          },
+          {
+            "label": "720p21s",
+            "price": 10.315965
+          },
+          {
+            "label": "720p27s",
+            "price": 13.263384
+          },
+          {
+            "label": "720p30s",
+            "price": 14.737093
+          }
+        ]
+      }
     }
   },
   "shared": {
@@ -8882,27 +9760,18 @@
       "bg-remove",
       "bria-video-bg-remove",
       "chatterbox-tts",
-      "cosmos-3-i2v",
       "eleven-v4-tts",
       "eleven-v4-turbo-tts",
       "fashn-tryon",
       "flux-2-lora",
-      "flux-3-draft-extend",
-      "flux-3-draft-i2v",
       "flux-3-draft-keyframes",
-      "flux-3-draft-t2v",
       "flux-3-draft-transition",
-      "flux-3-extend",
-      "flux-3-i2v",
       "flux-3-image-edit",
       "flux-3-image-t2i",
       "flux-3-keyframes",
-      "flux-3-t2v",
-      "flux-3-transition",
       "flux-dev",
       "flux-erase",
       "flux-fill",
-      "flux-pro",
       "flux-schnell",
       "gemini-38-flash-tts",
       "gemini-tts",
@@ -8912,9 +9781,6 @@
       "grok-image-2-edit",
       "grok-imagine-lite-i2v",
       "grok-imagine-lite-t2v",
-      "grok-imagine-video",
-      "grok-imagine-video-ref2v",
-      "grok-imagine-video-t2v",
       "grok-tts",
       "h3-max-3d2v",
       "h3-max-extend",
@@ -8923,6 +9789,9 @@
       "happywan-edit",
       "happywan-extend",
       "happywan-i2v",
+      "happywan-prime-i2v",
+      "happywan-prime-ref2v",
+      "happywan-prime-t2v",
       "happywan-ref2v",
       "happywan-t2v",
       "heygen-filler-removal",
@@ -8931,7 +9800,6 @@
       "ideogram-v45",
       "ideogram-v45-edit",
       "illusion-diffusion",
-      "inworld-tts",
       "kling-45-i2v",
       "kling-45-t2v",
       "kling-o3-i2v",
@@ -8949,10 +9817,8 @@
       "krea-2-os",
       "lipsync",
       "ltx-q-a2v",
-      "ltx-q-extend",
       "ltx-q-hdr",
       "ltx-q-i2v",
-      "ltx-q-ingredient",
       "ltx-q-ref2v",
       "ltx-q-t2v",
       "meshy-v7-i3d",
@@ -8961,37 +9827,39 @@
       "minimax-h3-ref2v",
       "minimax-h3-t2v",
       "minimax-music-3",
-      "mirelo-sfx",
-      "mirelo-sfx-extend",
-      "mirelo-sfx-inpaint",
-      "mirelo-sfx-v2v",
+      "muse-image-2",
+      "muse-image-2-edit",
+      "muse-video-2-extend",
+      "muse-video-2-i2v",
+      "muse-video-2-ref2v",
+      "muse-video-2-t2v",
+      "muse-video-2-v2v",
       "music",
-      "nano-banana",
       "nano-banana-3",
       "nano-banana-3-edit",
       "pixelcut-loop",
       "pixelcut-product-photo",
       "pixverse-i2v",
-      "pixverse-ref2v",
-      "pixverse-t2v",
       "pixverse-transition",
+      "pixverse-v7-i2v",
+      "pixverse-v7-ref2v",
+      "pixverse-v7-t2v",
       "qwen-2512-lora",
       "qwen-image-3-edit",
       "qwen-image-3-t2i",
       "ray-32-i2v",
       "ray-32-reframe",
-      "ray-32-t2v",
-      "recraft-v4",
       "recraft-v41-flash",
       "rodin-i3d",
-      "rodin-t3d",
       "sam3",
+      "seed3d-3-i3d",
+      "seed3d-3-texture",
       "seedance-25-i2v",
       "seedance-25-ref2v",
       "seedance-25-t2v",
-      "seedance-mini-i2v",
-      "seedance-mini-ref2v",
-      "seedance-mini-t2v",
+      "seedance-26-i2v",
+      "seedance-26-ref2v",
+      "seedance-26-t2v",
       "seedream-5-lite",
       "sonilo-t2m",
       "sonilo-v2m",
@@ -9001,7 +9869,6 @@
       "tripo-i3d",
       "tripo-p1-i3d",
       "tripo-p1-t3d",
-      "tripo-t3d",
       "uni-1-edit",
       "uni-1-max",
       "uni-1-max-edit",

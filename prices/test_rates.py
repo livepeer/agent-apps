@@ -241,16 +241,17 @@ KEPT_PHASE1 = {
     "flux-schnell--16mp", "gemini-38-flash-tts--5000c",
     "kling-o3-i2v--5s", "kling-o3-i2v--8s", "kling-o3-i2v--15s", "kling-o3-ref2v--8s",
     "kling-o3-ref2v--15s", "kling-o3-t2v--5s", "kling-o3-t2v--15s",
-    "kling-v3-turbo-i2v--8s", "kling-v3-turbo-i2v--15s", "mirelo-sfx--60s",
-    "pixverse-transition--8s", "pixverse-transition--15s", "seedance-mini-ref2v--8s",
-    "seedance-mini-ref2v--15s", "sonilo-t2m--600s",
+    "kling-v3-turbo-i2v--8s", "kling-v3-turbo-i2v--15s",
+    "sonilo-t2m--600s",  # seedance-mini-ref2v--8s and --15s: Seedance 2.0 Mini retired 2026-12-18
+    # back once the 2026-12-17 catalog change (24 retired, 15 added) freed slots: the same job, so the same name
+    "kling-o3-ref2v--5s", "kling-o3-t2v--8s", "seedance-25-i2v--10s", "veo-i2v--8s", "veo-transition--8s",
+    # PixVerse C1 priced by resolution (2026-12-17): its phase-1 5 s job is a rung again; 8 s and 15 s are not.
+    # Mirelo SFX 1.6 is retired (fal withdrew it), so its names go with it
+    "pixverse-transition--5s",
 }
 # Phase-1 names that were 30-day overpay rungs and gave way to the rungs the host-pay rule needs at every character,
 # frame, second and option (review, 2026-12-16). Dropped, never reused for another job.
-DROPPED_FOR_RULE = {
-    "eleven-v4-tts--1000c", "kling-o3-ref2v--5s", "kling-o3-t2v--8s", "mirelo-sfx--5s", "seedance-25-i2v--10s",
-    "seedance-25-i2v--20s", "veo-i2v--8s", "veo-t2v--8s", "veo-transition--8s",
-}
+DROPPED_FOR_RULE = {"seedance-25-i2v--20s"}
 
 
 def test_the_phase1_app_names_kept_are_rungs_at_their_phase1_job():
@@ -362,9 +363,10 @@ def test_the_placement_fills_the_host_and_covers_every_offered_model():
     30-day overpay fell from main's $217.35 (3.5% of fal's bill) to $13.01 (0.21%) on a coarse rule grid; holding the
     rule for every character, frame (from fal's minimum), second and option (review, 2026-12-16) takes all but one of
     those overpay slots: $86.90 (1.4%), still well under main's."""
-    assert RUNGS["_placement"]["apps_per_host"] == br.MAX_APPS_PER_HOST == 960
-    # less cosmos-3-i2v's five fractional-second rungs, retired (fal bills whole seconds; LPA-819 fal-billing eval)
-    assert RATES["_policy"]["apps_per_host"] == 960 - len(br.RETIRED_UNREACHABLE) == 955
+    # placed: the host's 960 less the 29 shared apps plus the RETIRED rungs the build drops (place_rungs.placement_budget)
+    # placed: the host's 960 less the 29 shared apps plus the RETIRED rungs the build drops (place_rungs.placement_budget)
+    assert RUNGS["_placement"]["apps_per_host"] == br.MAX_APPS_PER_HOST - len(br.shared_apps()) + len(br.RETIRED) == 950
+    assert RATES["_policy"]["apps_per_host"] == br.MAX_APPS_PER_HOST == 960
     assert br.MAX_APPS_PER_HOST == br.NODE_MAX_APPS - br.NON_FAL_APPS_ON_ORCHESTRATOR - br.APP_HEADROOM
     assert set(RUNGS["models"]) == set(OFFERED)
     assert RUNGS["_placement"]["overpay_usd_30d"] < RUNGS["_placement"]["fal_usd_30d"] * 0.015
