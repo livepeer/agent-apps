@@ -1,0 +1,444 @@
+#!/usr/bin/env python3
+"""Rollout scorecard: does a live stack serve exactly this release, and did a catalog change land cleanly?
+
+    python3 prices/rollout_scorecard.py --sdk https://sdk.staging.livepeer.live --before <previous release commit>
+        [--audit-db ~/.local/share/alt-prod-audit/alt.db] [--json out.json] [--probes probes.json]
+
+Read-only and free: GETs and a POST /quote, no job runs. Sections, each PASS, WARN or FAIL:
+
+  listing   GET /capabilities equals prices/schemas.json (check_caps.compare): the new caps active, the retired caps
+            retired with this release's replacement, schemas and offered tiers as released.
+  routing   GET /lr/offerings routes every active fal model to its app (missing: sdk-service's offerings were not
+            refreshed after the app-list change, fleet-v2-infra refresh-config on the sdk VM).
+  quotes    POST /quote for the whole scorecard sample, plus every cap the change retires, equals this release
+            (check_quotes.compare: cost, tier, app, host pay, plan estimates, refusals). charge_usd in /quote is the
+            app's price, what the host is paid: never below the cost; above the host-pay rule only warns (a job sent
+            to the top app). The user pays cost x AGENT_PRICE_MARKUP; the per-model table shows that figure.
+  hosts     GET /fleet/catalog: every fleet orchestrator registers exactly this release's fal apps at their prices
+            (the app's price is what the host is paid), so no retired app is left on a host. External (LCC) hosts run
+            their operator's image: a retired app they still advertise is not routed and only warns.
+  audit     (with --audit-db) the prod-audit catalog: a retired cap still eligible for probing warns; it is retired
+            there once no host advertises it.
+  jobs      (with --jobs-hours N) the real jobs of the last N hours, from Loki (token: ~/.config/grafana-mcp/token):
+            sdk-service `lr_rank` (the model, the app it chose, the host and its price), `lr_failure` and
+            `LR dispatch failed`, and fal-app `fal_job_cost` / `fal_cost_alert` (fal's cost beside the app's
+            price; written for guarded models only). A retired model dispatched, an app this release lacks, or a
+            fal cost above the app's price fails; a changed model's failed dispatch, a cost alert (cost above 0.8 of
+            the price) or a changed model with no job warns. Start the window after the deploy: older jobs ran on
+            the previous release.
+
+--before names the release the stack ran before (a git ref of this repo; the old lock's commit): the change is the
+caps added, retired and re-priced since. Exit 1 on any FAIL. Stdlib only.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import pathlib
+import sqlite3
+import re
+import time
+import urllib.parse
+import subprocess
+import sys
+import urllib.request
+
+HERE = pathlib.Path(__file__).resolve().parent
+REPO = HERE.parent
+sys.path.insert(0, str(HERE))
+
+import check_caps as cc  # noqa: E402
+import check_quotes as cq  # noqa: E402
+import size_variants as sv  # noqa: E402
+
+MARKUP = 1.0476  # the Agent's AGENT_PRICE_MARKUP: the user pays the cost x this
+FAL = "storyboard/fal-"
+SHARED = "storyboard/falpay-"
+
+
+def get_json(url: str, bearer: str | None = None, timeout: float = 60.0):
+    headers = {"Authorization": f"Bearer {bearer}"} if bearer else {}
+    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=timeout) as res:  # noqa: S310
+        return json.loads(res.read())
+
+
+def caps_at(ref: str | None) -> dict:
+    if ref is None:
+        return json.loads((REPO / "caps.json").read_text())["caps"]
+    out = subprocess.run(["git", "-C", str(REPO), "show", f"{ref}:caps.json"], capture_output=True, text=True,
+                         check=True).stdout
+    return json.loads(out)["caps"]
+
+
+def changes(before: dict, now: dict) -> dict:
+    """{"added", "retired", "repriced"}: caps active now and not before; retired now and active before; active in
+    both with a different cost or price guard."""
+    def active(rows, c):
+        return c in rows and rows[c].get("status", "active") == "active"
+    added = sorted(c for c in now if active(now, c) and not active(before, c))
+    retired = sorted(c for c in now if now[c].get("status") == "retired" and active(before, c))
+    repriced = sorted(c for c in now if active(now, c) and active(before, c)
+                      and ((now[c].get("cost"), (now[c].get("fal") or {}).get("guard"))
+                           != (before[c].get("cost"), (before[c].get("fal") or {}).get("guard"))))
+    return {"added": added, "retired": retired, "repriced": repriced}
+
+
+def expected_apps(models: dict | None = None) -> dict[str, float | None]:
+    """{app: price} every fleet orchestrator registers for this release: each active model's base app and size
+    variants, and the shared price-step apps. None: models.json sets no price (fal-app's default applies), so only
+    the app's presence is checked."""
+    doc = models or json.loads(cq.MODELS.read_text())
+    out = {}
+    for cap, e in doc["models"].items():
+        if e.get("capacity") == 0:
+            continue
+        out[FAL + cap] = float(e["price"]) if "price" in e else None
+        for v in (e.get("size") or {}).get("variants") or []:
+            out[f"{FAL}{cap}--{v['label']}"] = float(v["price"])
+    shared = doc.get("shared") or {}
+    for app in shared.get("apps") or []:  # named falpay-c<cents>, served as <app_prefix><name>
+        out[shared.get("app_prefix", "storyboard/") + app["name"]] = float(app["price"])
+    return out
+
+
+def cap_of(app: str) -> str | None:
+    return app[len(FAL):].split("--", 1)[0] if app.startswith(FAL) else None
+
+
+class Card:
+    def __init__(self):
+        self.rows: list[dict] = []
+
+    def add(self, section: str, level: str, message: str, **data):
+        self.rows.append({"section": section, "level": level, "message": message, **data})
+
+    def level(self, section: str) -> str:
+        levels = {r["level"] for r in self.rows if r["section"] == section}
+        return "FAIL" if "FAIL" in levels else "WARN" if "WARN" in levels else "PASS"
+
+
+def check_listing(card: Card, rows: dict, change: dict):
+    want = json.loads(cq.SCHEMAS.read_text())["caps"]
+    for problem in cc.compare(want, rows):
+        cap = problem.split(":", 1)[0]
+        source = str((rows.get(cap) or {}).get("source") or "")
+        if problem.endswith("not in schemas.json") and source and ".livepeer.live" not in source:
+            # a tool an outside host serves (livebit.ca's hyperframes-render): not this release's to list
+            card.add("listing", "INFO", f"{cap}: served by an outside host ({source}), not part of this release")
+            continue
+        card.add("listing", "FAIL", problem)
+    listed_new = [c for c in change["added"] if (rows.get(c) or {}).get("status", "active") == "active" and c in rows]
+    gone = [c for c in change["retired"] if (rows.get(c) or {}).get("status") == "retired"]
+    card.add("listing", "INFO", f"{len(rows)} capabilities served; {len(listed_new)}/{len(change['added'])} new ones "
+                                f"active; {len(gone)}/{len(change['retired'])} retired ones answer retired")
+
+
+def check_routing(card: Card, offerings: dict):
+    models = json.loads(cq.MODELS.read_text())["models"]
+    got = offerings.get("offerings") or {}
+    active = [c for c, e in models.items() if e.get("capacity") != 0]
+    for cap in active:
+        app = (got.get(cap) or {}).get("app")
+        if app != FAL + cap:
+            card.add("routing", "FAIL", f"{cap}: /lr/offerings routes it to {app!r}, not {FAL + cap!r}"
+                                        " (refresh sdk-service's offerings: fleet-v2-infra refresh-config, vm sdk)")
+    card.add("routing", "INFO", f"{len(active)} active fal models; {sum(1 for c in active if c in got)} routed")
+
+
+def check_quotes(card: Card, sdk: str, change: dict, bearer: str | None, markup: float) -> dict:
+    sample = json.loads(cq.SAMPLE.read_text())
+    items = list(sample["items"]) + [{"capability": c, "params": {}, "note": "retired by this change"}
+                                     for c in change["retired"]]
+    tables = cq.load_tables()
+    remote = cq.post_quotes(sdk, items, bearer)
+    per_cap: dict[str, dict] = {}
+    for index, item in enumerate(items):
+        cap = item["capability"]
+        local = cq.local_quote(item, tables)
+        answer = remote[index] if index < len(remote) else None
+        if not isinstance(answer, dict):
+            failures, warnings = [f"{cap}: the SDK gave no answer ({answer!r})"], []
+        else:
+            failures, warnings = cq.compare(item, local, answer, strict_listed=False, fal=tables.get("fal", ()))
+        if isinstance(answer, dict) and answer.get("offered") and isinstance(answer.get("charge_usd"), (int, float)):
+            cost, pay = answer.get("cost_usd"), answer["charge_usd"]
+            if isinstance(cost, (int, float)) and cost > 0:
+                if pay < cost - cq.TOLERANCE_USD:
+                    failures.append(f"{cap}: the host is paid ${pay:.6f} for a job that costs ${cost:.6f}")
+                elif local.get("how") in ("read", "measured") and pay > sv.rule_bound(cost) + cq.TOLERANCE_USD:
+                    warnings.append(f"{cap}: the host is paid ${pay:.6f} for a ${cost:.6f} job, above the rule")
+        stats = per_cap.setdefault(cap, {"items": 0, "failed": 0, "costs": [], "ratios": []})
+        stats["items"] += 1
+        stats["failed"] += bool(failures)
+        if local.get("offered") and local.get("how") in ("read", "measured") and local["cost_usd"] > 0:
+            stats["costs"].append(local["cost_usd"])
+            stats["ratios"].append(local["charge_usd"] / local["cost_usd"])
+        for m in failures:
+            card.add("quotes", "FAIL", m, item=item)
+        for m in warnings:
+            card.add("quotes", "WARN", m, item=item)
+    failed = sum(s["failed"] for s in per_cap.values())
+    card.add("quotes", "INFO", f"{len(items)} items quoted ({len(change['retired'])} retired names); "
+                               f"{failed} items failed")
+    table = {}
+    for cap in change["added"] + change["repriced"]:
+        s = per_cap.get(cap)
+        if not s:
+            card.add("quotes", "FAIL", f"{cap}: changed by this release but the sample has no item for it")
+            continue
+        table[cap] = {"items": s["items"], "failed": s["failed"],
+                      "cost_min": min(s["costs"], default=None), "cost_max": max(s["costs"], default=None),
+                      "user_charge_min": round(min(s["costs"]) * markup, 4) if s["costs"] else None,
+                      "user_charge_max": round(max(s["costs"]) * markup, 4) if s["costs"] else None,
+                      "host_pay_over_cost_max": round(max(s["ratios"]), 3) if s["ratios"] else None}
+    return table
+
+
+def check_hosts(card: Card, fleet: dict, change: dict, retired_all: set[str]):
+    want = expected_apps()
+    fleet_hosts = 0
+    stale: dict[str, set[str]] = {}
+    for orch in fleet.get("orchestrators") or []:
+        apps = {r["app"]: r.get("price_usd") for r in orch.get("runners") or []
+                if isinstance(r.get("app"), str) and r["app"].startswith(("storyboard/fal", SHARED))}
+        if not apps:
+            continue
+        host = orch.get("host")
+        if orch.get("source") == "fleet":
+            fleet_hosts += 1
+            missing = sorted(set(want) - set(apps))
+            extra = sorted(set(apps) - set(want))
+            if missing:
+                card.add("hosts", "FAIL", f"{host}: {len(missing)} apps of this release not registered, e.g. "
+                                          f"{missing[:5]}", host=host, apps=missing)
+            retired_extra = [a for a in extra if cap_of(a) in retired_all]
+            if retired_extra:
+                card.add("hosts", "FAIL", f"{host}: still registers {len(retired_extra)} apps of retired caps, e.g. "
+                                          f"{retired_extra[:5]}", host=host, apps=retired_extra)
+            other = sorted(set(extra) - set(retired_extra))
+            if other:
+                card.add("hosts", "FAIL", f"{host}: registers {len(other)} apps this release drops, e.g. "
+                                          f"{other[:5]}", host=host, apps=other)
+            wrong = sorted(a for a in set(apps) & set(want) if want[a] is not None and (
+                not isinstance(apps[a], (int, float)) or abs(apps[a] - want[a]) > cq.TOLERANCE_USD))
+            if wrong:
+                card.add("hosts", "FAIL", f"{host}: {len(wrong)} apps paid other than this release, e.g. "
+                         + ", ".join(f"{a} ${apps[a]} (release ${want[a]})" for a in wrong[:5]), host=host, apps=wrong)
+            if not (missing or extra or wrong):
+                card.add("hosts", "INFO", f"{host}: {len(apps)} fal apps, all at this release's price")
+        else:
+            for app in apps:
+                if cap_of(app) in retired_all:
+                    stale.setdefault(app, set()).add(host)
+    if fleet_hosts == 0:
+        card.add("hosts", "FAIL", "no fleet orchestrator registers a fal app")
+    changed = set(change["retired"])
+    mine = {a: h for a, h in stale.items() if cap_of(a) in changed}
+    if mine:
+        hosts = set().union(*mine.values())
+        card.add("hosts", "WARN", f"{len(hosts)} external hosts still advertise {len(mine)} apps this change retires "
+                                  f"(not routed: their operators' images list them): {sorted(mine)[:8]}",
+                 apps=sorted(mine), hosts=sorted(hosts))
+    card.add("hosts", "INFO", f"{fleet_hosts} fleet orchestrators checked against {len(want)} apps")
+
+
+def check_audit(card: Card, db: pathlib.Path, change: dict):
+    con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    try:
+        rows = con.execute("SELECT cap, COUNT(*), SUM(eligible) FROM dim_cap WHERE retired_at IS NULL "
+                           f"AND cap IN ({','.join('?' * len(change['retired']))}) GROUP BY cap",
+                           change["retired"]).fetchall() if change["retired"] else []
+    finally:
+        con.close()
+    for cap, n, eligible in rows:
+        if eligible:
+            card.add("audit", "WARN", f"{cap}: the audit still probes it on {eligible} of {n} hosts (it stops once "
+                                      "they no longer advertise it)")
+    card.add("audit", "INFO", f"{len(change['retired'])} retired caps; {len(rows)} still in the audit catalog")
+
+
+LOKI = "https://ardentshore1170.grafana.net/api/datasources/proxy/uid/grafanacloud-logs/loki/api/v1/query_range"
+LOKI_TOKEN = pathlib.Path("~/.config/grafana-mcp/token").expanduser()
+
+
+def loki(query: str, hours: float, token: str, limit: int = 5000) -> list[str]:
+    """The lines matching `query` in the last `hours`, oldest first (paged past Loki's per-query limit)."""
+    end = int(time.time() * 1e9)
+    cur = end - int(hours * 3600 * 1e9)
+    out: list[str] = []
+    while cur < end:
+        qs = urllib.parse.urlencode({"query": query, "start": cur, "end": end, "limit": limit,
+                                     "direction": "forward"})
+        req = urllib.request.Request(f"{LOKI}?{qs}", headers={"Authorization": f"Bearer {token}"})
+        with urllib.request.urlopen(req, timeout=60) as res:  # noqa: S310 - the fleet's own Grafana
+            vals = sorted((int(ts), line) for st in json.load(res)["data"]["result"] for ts, line in st["values"])
+        if not vals:
+            break
+        out += [line for _, line in vals]
+        if len(vals) < limit:
+            break
+        cur = vals[-1][0] + 1
+    return out
+
+
+def _payload(line: str) -> dict | None:
+    start = line.find("{")
+    try:
+        return json.loads(line[start:]) if start >= 0 else None
+    except ValueError:
+        return None
+
+
+def check_jobs(card: Card, env: str, hours: float, change: dict, retired_all: set[str], token: str):
+    want = expected_apps()
+    models = json.loads(cq.MODELS.read_text())["models"]
+    by_model_id: dict[str, list[str]] = {}
+    for cap, e in models.items():
+        by_model_id.setdefault(e.get("model_id"), []).append(cap)
+    watched = set(change["added"]) | set(change["repriced"])
+    sdk = f'{{service_name="sdk-service", environment="{env}"}}'
+    fal = f'{{service_name="fal-app", environment="{env}"}}'
+    ran: dict[str, int] = {}
+    used: dict[str, dict[str, float | None]] = {}
+    for line in loki(sdk + ' |= "lr_rank"', hours, token):
+        row = _payload(line) or {}
+        cap, app = row.get("capability"), row.get("app")
+        if not cap or not app:
+            continue
+        if cap in retired_all:
+            card.add("jobs", "FAIL", f"{cap}: retired, but dispatched to {app}", line=line[:300])
+            continue
+        if not str(app).startswith(("storyboard/fal", SHARED)):
+            continue
+        ran[cap] = ran.get(cap, 0) + 1
+        if app not in want:
+            card.add("jobs", "FAIL", f"{cap}: dispatched to {app}, an app this release does not have", line=line[:300])
+            continue
+        # The host is paid its app's registered price (the hosts section checks it against this release); the
+        # line's price_wei is the job's own estimate, not the app's price, so it is not compared.
+        if cap in watched:
+            used.setdefault(cap, {}).setdefault(app, want[app])
+    for line in loki(sdk + ' |~ "lr_failure|LR dispatch failed"', hours, token):
+        row = _payload(line) or {}
+        cap = row.get("capability")
+        if cap is None:
+            m = re.search(r"LR dispatch failed for (\S+)", line)
+            cap = m.group(1) if m else None
+        if cap in watched:
+            card.add("jobs", "WARN", f"{cap}: a dispatch failed or was refused: {line[24:260]}")
+    for line in loki(fal + ' |~ "fal_job_cost|fal_cost_alert"', hours, token):
+        row = _payload(line) or {}
+        caps = by_model_id.get(row.get("model_id"), [])
+        cost, price = row.get("cost"), row.get("price")
+        if not isinstance(cost, (int, float)) or not isinstance(price, (int, float)):
+            continue
+        name = "/".join(caps) or row.get("model_id")
+        if cost > price + cq.TOLERANCE_USD:
+            card.add("jobs", "FAIL", f"{name}: fal billed ${cost:.4f}, the host was paid ${price} (underpaid)")
+        elif row.get("event") == "fal_cost_alert":
+            card.add("jobs", "WARN", f"{name}: fal billed ${cost:.4f} of the ${price} app price "
+                                     f"({cost / price:.0%}, above the 80% alert)")
+    for cap in sorted(watched):
+        apps = ", ".join(f"{a} (${p})" for a, p in sorted((used.get(cap) or {}).items()))
+        card.add("jobs", "INFO" if ran.get(cap) else "WARN",
+                 f"{cap}: {ran.get(cap, 0)} jobs dispatched in the last {hours:g} h" + (f" on {apps}" if apps else ""))
+
+
+def probes(change: dict, markup: float, per: int = 3) -> list[dict]:
+    """For the MCP checks: per changed cap, the cheapest, a middle and the dearest offered sample job, with the
+    estimate_cost the Agent must show (cost x markup) and the app and host pay /quote must name."""
+    tables = cq.load_tables()
+    out = []
+    items = json.loads(cq.SAMPLE.read_text())["items"]
+    for cap in change["added"] + change["repriced"]:
+        offered = []
+        for item in items:
+            if item["capability"] != cap:
+                continue
+            q = cq.local_quote(item, tables)
+            if q.get("offered") and q.get("how") == "read":
+                offered.append((q["cost_usd"], item, q))
+        offered.sort(key=lambda t: t[0])
+        if not offered:
+            continue
+        picks = [offered[0], offered[len(offered) // 2], offered[-1]][:per]
+        seen = set()
+        for cost, item, q in picks:
+            key = json.dumps(item["params"], sort_keys=True)
+            if key in seen:
+                continue
+            seen.add(key)
+            out.append({"capability": cap, "params": item["params"], "cost_usd": round(cost, 6),
+                        "estimate_usd": round(cost * markup, 4), "app": q["app"], "host_pay_usd": q["charge_usd"]})
+    return out
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--sdk", required=True, help="sdk-service base URL, e.g. https://sdk.staging.livepeer.live")
+    parser.add_argument("--before", help="git ref of the release the stack ran before (the old lock's commit)")
+    parser.add_argument("--audit-db", type=pathlib.Path, help="the prod-audit SQLite DB, read-only")
+    parser.add_argument("--jobs-hours", type=float, help="check the real jobs of the last N hours (Loki)")
+    parser.add_argument("--env", choices=["staging", "prod"], help="Loki environment (default: from --sdk)")
+    parser.add_argument("--markup", type=float, default=MARKUP, help="the Agent's AGENT_PRICE_MARKUP")
+    parser.add_argument("--json", type=pathlib.Path, help="write every row here")
+    parser.add_argument("--probes", type=pathlib.Path, help="write the MCP estimate_cost probes here")
+    parser.add_argument("--skip", action="append", default=[], choices=["listing", "routing", "quotes", "hosts"])
+    parser.add_argument("--bearer-env", help="name of an env var holding a bearer token for the SDK")
+    args = parser.parse_args(argv)
+    bearer = os.environ.get(args.bearer_env, "") if args.bearer_env else None
+    sdk = args.sdk.rstrip("/")
+    now = caps_at(None)
+    change = changes(caps_at(args.before), now) if args.before else {"added": [], "retired": [], "repriced": []}
+    retired_all = {c for c, r in now.items() if r.get("status") == "retired"}
+    card = Card()
+    table = {}
+    if "listing" not in args.skip:
+        check_listing(card, cc.rows_of(get_json(sdk + "/capabilities", bearer)), change)
+    if "routing" not in args.skip:
+        check_routing(card, get_json(sdk + "/lr/offerings", bearer))
+    if "quotes" not in args.skip:
+        table = check_quotes(card, sdk, change, bearer, args.markup)
+    if "hosts" not in args.skip:
+        check_hosts(card, get_json(sdk + "/fleet/catalog", bearer), change, retired_all)
+    if args.audit_db:
+        check_audit(card, args.audit_db.expanduser(), change)
+    if args.jobs_hours:
+        env = args.env or ("staging" if "staging" in sdk else "prod")
+        check_jobs(card, env, args.jobs_hours, change, retired_all, LOKI_TOKEN.read_text().strip())
+
+    print(f"Rollout scorecard: {sdk}  (change since {args.before or '-'}: +{len(change['added'])} added, "
+          f"{len(change['retired'])} retired, {len(change['repriced'])} re-priced)")
+    sections = [s for s in ("listing", "routing", "quotes", "hosts", "audit", "jobs") if any(r["section"] == s for r in card.rows)]
+    for s in sections:
+        rows = [r for r in card.rows if r["section"] == s]
+        print(f"\n[{card.level(s)}] {s}")
+        for level in ("FAIL", "WARN", "INFO"):
+            shown = [r for r in rows if r["level"] == level]
+            for r in shown[:25]:
+                print(f"  {level} {r['message']}")
+            if len(shown) > 25:
+                print(f"  {level} ... and {len(shown) - 25} more (see --json)")
+    if table:
+        print(f"\nChanged models (user pays cost x {args.markup}; host pay / cost is the worst sample job):")
+        print(f"  {'model':26} {'items':>5} {'failed':>6} {'user pays':>19} {'host/cost':>9}")
+        for cap, t in table.items():
+            span = (f"${t['user_charge_min']:.4f}-${t['user_charge_max']:.4f}" if t["user_charge_min"] is not None
+                    else "-")
+            ratio = f"{t['host_pay_over_cost_max']:.3f}" if t["host_pay_over_cost_max"] else "-"
+            print(f"  {cap:26} {t['items']:>5} {t['failed']:>6} {span:>19} {ratio:>9}")
+    if args.probes:
+        args.probes.write_text(json.dumps(probes(change, args.markup), indent=1) + "\n")
+    if args.json:
+        args.json.write_text(json.dumps({"sdk": sdk, "before": args.before, "change": change, "models": table,
+                                         "rows": card.rows}, indent=1, default=str) + "\n")
+    verdict = "FAIL" if any(card.level(s) == "FAIL" for s in sections) else (
+        "WARN" if any(card.level(s) == "WARN" for s in sections) else "PASS")
+    print(f"\nVERDICT {verdict}")
+    return 1 if verdict == "FAIL" else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
