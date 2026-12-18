@@ -110,3 +110,24 @@ def test_the_new_and_retired_tables_pass_on_a_stack_serving_the_release_and_name
     rs.check_hosts(card, _fleet({**want, rs.FAL + "seedance-mini-t2v": 0.93}), change, {"seedance-mini-t2v"})
     [old] = rs.retired_models(card, change)
     assert not old["clean"] and old["fleet_hosts"] == 2 and card.level("retired") == "FAIL"
+
+
+def test_a_retired_name_the_sdk_refuses_passes_the_quote_check(tmp_path, monkeypatch):
+    sample = tmp_path / "sample.json"
+    sample.write_text('{"items": []}')
+    monkeypatch.setattr(rs.cq, "SAMPLE", sample)
+    monkeypatch.setattr(rs.cq, "post_quotes", lambda sdk, items, bearer: [
+        {"capability": i["capability"], "offered": False, "reason": "retired", "replacement": "kling-o3-t2v"}
+        for i in items])
+    card = rs.Card()
+    rs.check_quotes(card, "https://sdk.example", {"added": [], "retired": ["seedance-mini-t2v"], "repriced": []},
+                    None, rs.MARKUP)
+    assert card.level("quotes") == "PASS", [r for r in card.rows if r["level"] != "INFO"]
+    # and one the SDK still quotes fails
+    monkeypatch.setattr(rs.cq, "post_quotes", lambda sdk, items, bearer: [
+        {"capability": i["capability"], "offered": True, "cost_usd": 1.0, "charge_usd": 1.05, "app": "x"}
+        for i in items])
+    card = rs.Card()
+    rs.check_quotes(card, "https://sdk.example", {"added": [], "retired": ["seedance-mini-t2v"], "repriced": []},
+                    None, rs.MARKUP)
+    assert card.level("quotes") == "FAIL"
