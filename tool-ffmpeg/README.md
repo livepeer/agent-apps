@@ -12,7 +12,7 @@ docker build -t tool-ffmpeg tool-ffmpeg
 ```
 
 For a local install, put `ffmpeg` and `ffprobe` on your PATH and run this from
-the repository root. The worker requires `livepeer-tool-sdk>=0.1.2`, which
+the repository root. The worker requires `livepeer-tool-sdk>=0.1.3`, which
 is bundled in this checkout.
 
 ```bash
