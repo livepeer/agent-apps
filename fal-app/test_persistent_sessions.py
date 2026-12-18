@@ -135,7 +135,8 @@ async def test_ack_duplicate_conflict_and_result_retention(setup, batch):
     assert response.status == 202
     assert (await client.get("/result")).status == 202
     assert (await client.post("/generate", json=payload)).status == 202
-    assert (await client.post("/generate", json={**payload, "prompt": "other"})).status == 409
+    conflict = await client.post("/generate", json={**payload, "prompt": "other"})
+    assert conflict.status == 409 and await conflict.text() == "session already has different generation parameters"
     provider.accept.set()
     provider.finish.set()
     await sessions.jobs["s"].execution

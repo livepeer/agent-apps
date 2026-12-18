@@ -11,7 +11,7 @@ SESSIONS_KEY = web.AppKey("sessions", Sessions)
 
 
 async def submit_request(
-    request, sessions, *, name=None, route=None, prepare=None, validate=None,
+    request, sessions, *, name=None, route=None, prepare=None, validate=None, before_submit=None,
     invalid_json=None, conflict="session already has different parameters",
 ):
     job = await sessions.lookup(request, route)
@@ -25,6 +25,8 @@ async def submit_request(
         if isinstance(exc, (ValueError, TypeError)):
             raise web.HTTPBadRequest(text="parameters must be a JSON object") from None
         raise
+    if before_submit is not None:
+        await before_submit(job, payload)
     sessions.submit(job, payload, prepare=prepare, validate=validate, conflict=conflict)
     return web.json_response(job.status(), status=202)
 

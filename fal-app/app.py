@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import contextvars
 import json
 import logging
 import math
@@ -27,7 +26,7 @@ import fal_client
 from aiohttp import web
 
 from livepeer_live_runner.routes import SESSIONS_KEY, add_routes, submit_request
-from livepeer_live_runner.sessions import SESSION_HEADER, Result, Sessions
+from livepeer_live_runner.sessions import Result, Sessions
 
 import media_probe
 import net_guard
@@ -1550,7 +1549,6 @@ GUARD_PROBE_GRACE_S = 0.25  # the wait for a probe outlasts its deadline by this
 _GUARD_PROBE_POOL = None
 _GUARD_PROBE_SLOTS = threading.BoundedSemaphore(GUARD_PROBE_THREADS)
 _GUARD_DNS_SLOTS = threading.BoundedSemaphore(GUARD_PROBE_DNS_THREADS)
-_GUARD_MEASURED: contextvars.ContextVar = contextvars.ContextVar("fal_guard_measured", default=None)
 
 
 def guard_probe_budget(raw: str | None = None) -> float:
@@ -1669,9 +1667,8 @@ def _shut(sock) -> None:
         pass
 
 
-def _probe_connection(base, deadline: ProbeDeadline):
-    """`base` (http.client.HTTPConnection or HTTPSConnection) whose socket resolves through the deadline's bounded
-    DNS and is shut by the deadline."""
+def _probe_connection(base, url: str, deadline: ProbeDeadline):
+    """Connect using the public addresses checked for this URL, within the probe deadline."""
 
     class Connection(base):
         def __init__(self, *args, **kwargs):
@@ -1680,8 +1677,19 @@ def _probe_connection(base, deadline: ProbeDeadline):
 
         def _deadline_connection(self, address, timeout=None, source_address=None, **_):
             host, port = address
+            infos = []
+
+            def resolve(_host, _port):  # Use the connection's host spelling and port.
+                infos.extend(deadline.resolve(host, port, 0, socket.SOCK_STREAM))
+                return infos
+
+            net_guard.check_public_http_url(url, resolve=resolve)
+            if not infos:  # net_guard checks numeric literals without calling the resolver
+                infos = deadline.resolve(host, port, 0, socket.SOCK_STREAM, 0, socket.AI_NUMERICHOST)
+                if any(not net_guard._is_public(info[4][0]) for info in infos):
+                    raise net_guard.BlockedAddress(f"host {host!r} resolves to a non-public address")
             error: OSError = OSError(f"no address for {host!r}")
-            for family, kind, proto, _canon, sockaddr in deadline.resolve(host, port, 0, socket.SOCK_STREAM):
+            for family, kind, proto, _canon, sockaddr in infos:
                 sock = socket.socket(family, kind, proto)
                 try:
                     deadline.track(sock)
@@ -1708,24 +1716,20 @@ def _probe_opener(deadline: ProbeDeadline):
     import http.client
     import urllib.request
 
-    class Redirect(urllib.request.HTTPRedirectHandler):
-        """net_guard's redirect check (every hop public), with the bounded DNS; no hop starts after the deadline."""
-
-        def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: ANN001
-            deadline.left()
-            net_guard.check_public_http_url(newurl, resolve=deadline.resolve)
-            return super().redirect_request(req, fp, code, msg, headers, newurl)
-
     class HTTP(urllib.request.HTTPHandler):
         def http_open(self, req):
-            return self.do_open(_probe_connection(http.client.HTTPConnection, deadline), req)
+            return self.do_open(_probe_connection(http.client.HTTPConnection, req.full_url, deadline), req)
 
     class HTTPS(urllib.request.HTTPSHandler):
         def https_open(self, req):
-            return self.do_open(_probe_connection(http.client.HTTPSConnection, deadline), req,
+            return self.do_open(_probe_connection(http.client.HTTPSConnection, req.full_url, deadline), req,
                                 context=_PROBE_SSL_CONTEXT or self._context)
 
-    return urllib.request.build_opener(Redirect, HTTP, HTTPS)
+    opener = urllib.request.OpenerDirector()  # Install only HTTP(S) handlers and no proxies.
+    for handler in (HTTP(), HTTPS(), urllib.request.HTTPRedirectHandler(), urllib.request.HTTPDefaultErrorHandler(),
+                    urllib.request.HTTPErrorProcessor(), urllib.request.UnknownHandler()):
+        opener.add_handler(handler)
+    return opener
 
 
 def probe_fetch_range(url: str, start: int, length: int, deadline: ProbeDeadline) -> tuple[bytes, int | None]:
@@ -1733,7 +1737,6 @@ def probe_fetch_range(url: str, start: int, length: int, deadline: ProbeDeadline
     it), through net_guard's checks, held to `deadline` on this thread (ProbeDeadline)."""
     import urllib.request
 
-    net_guard.check_public_http_url(url, resolve=deadline.resolve)
     request = urllib.request.Request(url, headers={"Range": f"bytes={start}-{start + length - 1}"})
     r = _probe_opener(deadline).open(request, timeout=min(media_probe.TIMEOUT_S, deadline.left()))  # noqa: S310
     with r:
@@ -1964,7 +1967,7 @@ def add_fal_routes(app, sessions, route=None):
             raise GuardRefused(text=json.dumps(refusal), content_type="application/json")
         return meta, meta["capability"]
 
-    def validate(backend, payload):
+    def validate(backend, payload, measured):
         if not isinstance(payload, dict) or not isinstance(payload.get("model_id"), str) or not payload["model_id"].strip():
             raise web.HTTPBadRequest(text="model_id is required")
         meta, key = job_meta(backend, payload)
@@ -1972,7 +1975,7 @@ def add_fal_routes(app, sessions, route=None):
             raise web.HTTPBadRequest(text="model_id does not match the reserved offering")
         if (refusal := guard_refusal(meta, payload)) is not None:
             raise GuardRefused(text=json.dumps(refusal), content_type="application/json")
-        if (refusal := size_check(meta, payload, _GUARD_MEASURED.get())) is not None:
+        if (refusal := size_check(meta, payload, measured)) is not None:
             raise SizeAboveVariant(text=json.dumps(refusal), content_type="application/json")
         if hasattr(backend, "admit") and not backend.admit(meta, key):
             log.warning("model at capacity model=%s app=%s", key, app_id_for(key, getattr(backend, "registration", {})))
@@ -1980,44 +1983,21 @@ def add_fal_routes(app, sessions, route=None):
                 "error": "this host runs as many jobs of this model as it can; try again or another host",
                 "code": "model_at_capacity", "capability": key}), content_type="application/json")
 
-    async def measure(request):
-        """(job, payload key, the guard's input lengths for this request): guard_measure, read off the event loop
-        before validate, which is synchronous. A retry of the payload the job already admitted reuses the lengths it
-        was admitted with (no second probe, which could miss its budget and refuse what is already running).
-        Anything that fails here fails again, with its own answer, in submit_request. Only a shared app (always) or
-        any app with FAL_PRICE_GUARD=refuse measures; otherwise nothing is read here, and the session is not looked up
-        (a lookup of an unknown session waits for its reservation: submit_request does that once, as before)."""
-        if price_guard_mode() != "refuse" and not _maybe_shared(request):
-            return None, None, None
-        try:
-            job = await sessions.lookup(request, route)
-        except Exception:  # noqa: BLE001
-            return None, None, None
+    async def measure(job, payload):
+        """Read input lengths after reservation. Retries reuse the admitted payload's lengths."""
         registration = _shared_registration(job.backend)
         if registration is None and price_guard_mode() != "refuse":
-            return None, None, None
-        try:
-            payload = await request.json()
-            key = json.dumps(payload, sort_keys=True)
-        except Exception:  # noqa: BLE001
-            return None, None, None
+            return None, None
+        key = json.dumps(payload, sort_keys=True)
         admitted = getattr(job, "guard_measured", None)
         if admitted is not None and job.payload_key == key and admitted[0] == key:
-            return job, key, admitted[1]
+            return key, admitted[1]
         meta = job.backend.meta
         if registration is not None:  # a shared app measures as the payload's model (shared_refusal)
             meta, refusal = shared_job_meta(registration, payload)
             if refusal is not None:
-                return job, key, None
-        return job, key, await guard_measure(meta, payload)
-
-    def _maybe_shared(request) -> bool:
-        """Whether this request may be for a shared app, without waiting: the route names one, or (no route: the
-        fleet) the session is already reserved on one."""
-        if route is not None:
-            return size_variants.is_shared_app(route.name)
-        job = sessions.jobs.get(request.headers.get(SESSION_HEADER, ""))
-        return job is not None and _shared_registration(job.backend) is not None
+                return key, None
+        return key, await guard_measure(meta, payload)
 
     def prepare(backend, payload):
         """The payload the job runs: on a shared app, without SHARED_FIELD, which names the model for this runner and
@@ -2027,16 +2007,19 @@ def add_fal_routes(app, sessions, route=None):
         return payload
 
     async def generate(request):
-        job, key, measured = await measure(request)
-        token = _GUARD_MEASURED.set(measured)
-        try:
-            response = await submit_request(
-                request, sessions, route=route, validate=validate, prepare=prepare,
-                conflict="session already has different generation parameters",
-            )
-        finally:
-            _GUARD_MEASURED.reset(token)
-        if job is not None and job.payload_key == key and getattr(job, "guard_measured", None) is None:
+        job = key = measured = None
+
+        async def before_submit(reserved, payload):
+            nonlocal job, key, measured
+            job = reserved
+            key, measured = await measure(job, payload)
+
+        response = await submit_request(
+            request, sessions, route=route, before_submit=before_submit, prepare=prepare,
+            validate=lambda backend, payload: validate(backend, payload, measured),
+            conflict="session already has different generation parameters",
+        )
+        if key is not None and job.payload_key == key and getattr(job, "guard_measured", None) is None:
             job.guard_measured = (key, measured)  # the lengths this payload was admitted with
         return response
 
