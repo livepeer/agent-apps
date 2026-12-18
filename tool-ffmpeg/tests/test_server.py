@@ -180,6 +180,62 @@ def test_concat_input_budget(tmp_path, client, inline_worker, monkeypatch, trans
         assert ("total input limit" if status == 400 else "insufficient disk space") in resp.json()["error"]
 
 
+@pytest.mark.parametrize(
+    "total,free,status,gets",
+    [
+        # Managed 512 MiB /tmp tmpfs -> scaled 64 MiB reserve allows small clips.
+        (512 * 1024**2, 512 * 1024**2, 200, 2),
+        # Managed 512 MiB /tmp tmpfs still enforces the 64 MiB reserve before staging.
+        (512 * 1024**2, 64 * 1024**2 - 1, 507, 0),
+        # Managed 512 MiB /tmp tmpfs still enforces 64 MiB + 2 * staged_bytes before rendering
+        # (2 x 4-byte clips -> 8 bytes staged, 16 bytes output estimate -> 24 bytes above reserve).
+        (512 * 1024**2, 64 * 1024**2 + 23, 507, 2),
+        (512 * 1024**2, 64 * 1024**2 + 24, 200, 2),
+        # Large host disk (>= 8 GiB) preserves the full 1 GiB _CONCAT_MIN_FREE_BYTES reserve.
+        (16 * 1024**3, 1024**3 - 1, 507, 0),
+    ],
+)
+def test_concat_scales_free_space_floor_on_bounded_scratch(
+    tmp_path, client, inline_worker, monkeypatch, total, free, status, gets
+):
+    monkeypatch.setenv("TOOL_FETCH_CACHE_DIR", "off")
+    monkeypatch.setattr(sdk, "assert_safe_container", lambda path: None)
+    work_dir = tmp_path / "job"
+
+    def disk_usage(_):
+        files = [p.stat() for p in (work_dir / "inputs").glob("input-*")] if (work_dir / "inputs").exists() else []
+        staged = {file.st_ino: file.st_size for file in files}
+        return SimpleNamespace(total=total, free=max(0, free - sum(staged.values())))
+
+    monkeypatch.setattr(sdk.shutil, "disk_usage", disk_usage)
+    requests = []
+
+    def open_clip(req, **kwargs):
+        requests.append(req.full_url)
+        return io.BytesIO(b"clip")
+
+    monkeypatch.setattr(sdk._SAFE_OPENER, "open", open_clip)
+
+    def render(inputs, out, *_):
+        assert [p.read_bytes() for p in inputs] == [b"clip", b"clip"]
+        out.write_bytes(b"x" * 1024)
+
+    with patch.object(tools, "_concat_cut", side_effect=render) as concat:
+        resp = client.post(
+            "/run/ffmpeg-concat",
+            json={"params": {"clips": ["https://93.184.216.34/clip"] * 2, "transition": "cut"},
+                  "work_dir": str(work_dir), "auth": {}},
+        )
+    assert resp.status_code == status, resp.text
+    assert len(requests) == gets
+    if status == 200:
+        concat.assert_called_once()
+    else:
+        concat.assert_not_called()
+        assert not (work_dir / "inputs").exists()
+        assert "insufficient disk space" in resp.json()["error"]
+
+
 @pytest.fixture
 def media_calls(tmp_path, monkeypatch):
     # Install the stubs in the child running the normal worker entry point.
