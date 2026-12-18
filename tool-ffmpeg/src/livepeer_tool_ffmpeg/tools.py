@@ -22,6 +22,7 @@ from __future__ import annotations
 import json
 import logging
 import math
+import os
 import shutil
 import struct
 import subprocess
@@ -1924,7 +1925,6 @@ def ffmpeg_export(params: dict, work_dir: Path, auth: dict) -> dict:
 
 
 def _set_webp_frame_replacement(out: Path) -> None:
-    _require_output(out, "ffmpeg-webp", min_bytes=21)
     with out.open("r+b") as webp:
         header = webp.read(21)
         if header[12:16] != b"VP8X" or not header[20] & 0x02:
@@ -1962,6 +1962,8 @@ def ffmpeg_webp(params: dict, work_dir: Path, auth: dict) -> dict:
     video = _probe_real_video(inp)["video"]
     loop = params.get("loop", 0)
     out = work_dir / "out.webp"
+    max_bytes = int(os.environ.get("LIVEPEER_TOOL_MAX_ARTIFACT_BYTES", "0"))
+    size_limit = ["-fs", str(max_bytes + 1)] if max_bytes else []
     # The native VP8/VP9 decoders discard WebM's separate alpha plane.
     decoder = {"vp8": "libvpx", "vp9": "libvpx-vp9"}.get(video.get("codec_name"))
     decode = [f"-c:{video['index']}", decoder] if decoder and video.get("tags", {}).get("alpha_mode") == "1" else []
@@ -1974,10 +1976,14 @@ def ffmpeg_webp(params: dict, work_dir: Path, auth: dict) -> dict:
     sdk.run_ffmpeg([
         *decode, "-i", str(inp), "-map", f"0:{video['index']}", "-an", "-vf", video_filter, "-c:v", "libwebp",
         "-fps_mode", "passthrough", "-enc_time_base", "1/1000",
-        "-loop", str(loop), "-y", str(out),
+        "-loop", str(loop), *size_limit, "-y", str(out),
     ])
+    _require_output(out, "ffmpeg-webp", min_bytes=21)
+    metadata = _output_metadata(out, format="webp", loop=loop)
+    if max_bytes and metadata["size_bytes"] > max_bytes:
+        raise ToolError("animated WebP exceeds the maximum artifact size", status=413)
     _set_webp_frame_replacement(out)
-    return {"output": out.name, "metadata": _output_metadata(out, format="webp", loop=loop)}
+    return {"output": out.name, "metadata": metadata}
 
 
 _MIX_MAX_DELAY_MS = 30 * 60 * 1000

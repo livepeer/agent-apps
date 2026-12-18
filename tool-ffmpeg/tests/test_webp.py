@@ -120,6 +120,16 @@ def test_webp_rejects_non_animated_source(client, local_worker, webp_sources, tm
     assert error in response.json()["error"]
 
 
+def test_webp_rejects_output_cut_short_by_managed_size_limit(
+    client, local_worker, webp_sources, tmp_path, monkeypatch,
+):
+    monkeypatch.setenv("LIVEPEER_TOOL_MAX_ARTIFACT_BYTES", "512")
+    local_worker({URL: webp_sources["moving"]})
+    response = client.post("/run/ffmpeg-webp", json={"params": {"source_url": URL}, "work_dir": str(tmp_path)})
+    assert response.status_code == 413, response.text
+    assert "maximum artifact size" in response.json()["error"]
+
+
 @pytest.mark.parametrize("loop", [-1, 65536, 1.5, True, "3", None])
 def test_webp_rejects_invalid_loop(client, local_worker, tmp_path, loop):
     local_worker({})

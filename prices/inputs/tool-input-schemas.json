@@ -705,21 +705,8 @@
    "endpoint": "/run/ffmpeg-webp",
    "container": "tool-ffmpeg",
    "required": [],
-   "media_inputs": [
-    [
-     "source_url",
-     "video_url",
-     "url"
-    ]
-   ],
    "fields": {
     "source_url": {
-     "type": "string"
-    },
-    "video_url": {
-     "type": "string"
-    },
-    "url": {
      "type": "string"
     },
     "loop": {
