@@ -11,6 +11,8 @@ CAPS = ROOT / "caps.json"
 
 OUTPUT_KINDS = ("image", "video", "audio", "3d", "text", "file")
 STATUSES = ("active", "retired")
+DISPLAY_REQUIRED = ("name", "provider")
+DISPLAY_FIELDS = DISPLAY_REQUIRED + ("version",)
 
 TABLES = (
     "tiers",
@@ -42,7 +44,7 @@ def problems(caps: dict) -> list[str]:
         status, replacement = row.get("status"), row.get("replacement")
         if status not in STATUSES:
             out.append(f"{where}: status must be one of {', '.join(STATUSES)}")
-        elif status == "retired":
+        elif status == "retired" and "replacement" in row:
             target = caps.get(replacement) if isinstance(replacement, str) else None
             if target is None or target.get("status") != "active":
                 out.append(f"{where} is retired: replacement must name an active cap")
@@ -53,6 +55,20 @@ def problems(caps: dict) -> list[str]:
             out.append(f"{where} is active: only a retired cap has a replacement")
         if "lora" in row and row["lora"] is not True:
             out.append(f"{where}: lora, when present, must be true")
+        display = row.get("display")
+        if display is not None or status == "active":
+            if not isinstance(display, dict):
+                out.append(f"{where} is active: give it a display block, e.g. "
+                           '{"name": "Seedance 2.6 · Text to video", "provider": "ByteDance", "version": "2.6"}')
+            else:
+                missing = [k for k in DISPLAY_REQUIRED if not isinstance(display.get(k), str) or not display[k].strip()]
+                extra = sorted(set(display) - set(DISPLAY_FIELDS))
+                if missing:
+                    out.append(f"{where}: display needs a nonempty {' and '.join(missing)}")
+                if extra:
+                    out.append(f"{where}: display has unknown fields {', '.join(extra)}")
+                if "version" in display and (not isinstance(display["version"], str) or not display["version"].strip()):
+                    out.append(f"{where}: display.version, when present, must be a nonempty string")
     return out
 
 

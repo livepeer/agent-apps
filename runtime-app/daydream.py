@@ -2,14 +2,19 @@
 
 import asyncio
 from fractions import Fraction
+import hmac
+import json
 import math
 import os
 import re
+import time
 from urllib.parse import urlsplit
 
 import aiohttp
 from aiohttp import web
+from jsonschema import Draft202012Validator
 
+from daydream_schema import PARTS, PLAN_FIELDS, UPLOAD_INPUT, edit_schema
 from livepeer_live_runner.routes import add_routes
 from livepeer_live_runner.sessions import SAFE_ID, Result, Sessions
 
@@ -24,10 +29,14 @@ SONG_INPUTS = {
 SONG_STATES = ("queued", "rendering", "done", "failed")
 RETRY_POLL = {200, 408, 429, 500, 502, 503, 504}
 SUBMISSION_REFUSALS = {400, 401, 402, 403, 429}
+EDIT_TOKEN_TTL = 24 * 60 * 60
+EDIT_INPUT = Draft202012Validator(edit_schema())
+UPLOAD_VALIDATOR = Draft202012Validator(UPLOAD_INPUT)
+PREPARATION_LIMITS = {"/plan": 4, "/uploads": 10}
 SONG_FIELDS = (
     "id", "kind", "status", "prompt", "duration", "bpm", "key", "loop", "seed",
     "variations", "created_at", "finished_at", "artist_names_removed", "inputs",
-    "cue", "sounds_missing",
+    "cue", "sounds_missing", "edited", "edit_token",
 )
 TAKE_FIELDS = (
     "n", "seed", "duration", "mp3_url", "wav_url", "stems_ready", "stems", "sounds_url", "video_url",
@@ -204,7 +213,7 @@ def cue_input(sheet, duration):
     return cue
 
 
-def song_input(payload, *, livepeer=False):
+def song_input(payload, *, livepeer=False, plan=False, resolve_handle):
     if not isinstance(payload, dict):
         raise ValueError("parameters must be a JSON object")
     if livepeer:
@@ -218,10 +227,27 @@ def song_input(payload, *, livepeer=False):
         lyrics = payload.pop("lyrics_prompt", None)
         if lyrics not in (None, "") and (not isinstance(lyrics, str) or not re.fullmatch(r"\s*\[?instrumental\]?\s*", lyrics, re.I)):
             raise ValueError("Daydream generates instrumental music")
-    if unsupported := payload.keys() - SONG_INPUTS:
+    allowed = PLAN_FIELDS if plan else SONG_INPUTS
+    from_plan = not plan and "plan_id" in payload
+    if from_plan:
+        allowed = {"plan_id", "seed", "variations"}
+    if unsupported := payload.keys() - allowed:
         raise ValueError(f"unsupported Daydream inputs: {', '.join(sorted(unsupported))}")
 
     inputs = {}
+    for name, low, high, cast in (("duration", 2, 120, float), ("bpm", 40, 200, int), ("seed", 0, 2147483647, int)):
+        if name in payload:
+            check = bounded_integer if cast is int else bounded_number
+            if not check(payload[name], low, high):
+                raise ValueError(f"{name} must be {'an integer' if cast is int else 'a number'} from {low} to {high}")
+            inputs[name] = cast(payload[name])
+    if not plan:
+        if not bounded_integer(payload.get("variations", 1), 1, 1):
+            raise ValueError("variations must be 1")
+        inputs["variations"] = 1
+    if from_plan:
+        return {**inputs, "plan_id": resolve_handle(payload["plan_id"], "plan")}
+
     has_cue = "cue" in payload
     has_picture = "picture" in payload
     if has_cue and has_picture:
@@ -229,6 +255,9 @@ def song_input(payload, *, livepeer=False):
     for name in ("picture", "reference"):
         if name in payload:
             media = payload[name]
+            if name == "reference" and isinstance(media, dict) and media.keys() == {"key"}:
+                inputs[name] = {"key": resolve_handle(media["key"], "audio")}
+                continue
             if isinstance(media, dict) and media.keys() == {"download_url"}:
                 media = media["download_url"]
             inputs[name] = {"download_url": https_url(media, name)}
@@ -236,30 +265,18 @@ def song_input(payload, *, livepeer=False):
         if not has_cue:
             raise ValueError("video is supported with a cue sheet")
         video = payload["video"]
-        if not isinstance(video, dict) or video.keys() != {"url"}:
-            raise ValueError("video must contain an HTTPS url")
-        inputs["video"] = {"url": https_url(video["url"], "video.url")}
+        if isinstance(video, dict) and video.keys() == {"key"}:
+            inputs["video"] = {"key": resolve_handle(video["key"], "video")}
+        elif isinstance(video, dict) and video.keys() == {"url"}:
+            inputs["video"] = {"url": https_url(video["url"], "video.url")}
+        else:
+            raise ValueError("video must contain an HTTPS url or a video upload key")
     if "prompt" in payload or not (has_picture or has_cue):
         prompt = payload.get("prompt")
         if not isinstance(prompt, str) or not 1 <= len(prompt.strip()) <= 400:
             raise ValueError("prompt must contain 1 to 400 characters")
         inputs["prompt"] = prompt.strip()
 
-    for name, low, high, integer in (
-        ("duration", 2, 120, False),
-        ("bpm", 40, 200, True),
-        ("seed", 0, 2147483647, True),
-    ):
-        if name not in payload:
-            continue
-        value = payload[name]
-        check = bounded_integer if integer else bounded_number
-        if not check(value, low, high):
-            raise ValueError(f"{name} must be {'an integer' if integer else 'a number'} from {low} to {high}")
-        inputs[name] = int(value) if integer else float(value)
-    if not bounded_integer(payload.get("variations", 1), 1, 1):
-        raise ValueError("variations must be 1")
-    inputs["variations"] = 1
     if "chords" in payload:
         chords = payload["chords"]
         if not isinstance(chords, str) or len(chords) > 600:
@@ -276,6 +293,35 @@ def song_input(payload, *, livepeer=False):
             raise ValueError("a cue sheet requires duration or video")
         inputs["cue"] = cue_input(payload["cue"], 120 if "video" in inputs else inputs["duration"])
     return inputs
+
+
+def upload_input(payload):
+    if not UPLOAD_VALIDATOR.is_valid(payload):
+        raise ValueError("send a supported audio or video MIME type and a byte count within its limit")
+    return {**payload, "bytes": int(payload["bytes"])}
+
+
+def edit_input(payload, resolve_handle):
+    if not EDIT_INPUT.is_valid(payload):
+        raise ValueError("invalid edit parameters")
+    # Reject non-finite numbers before any provider request.
+    json.dumps(payload, allow_nan=False)
+    token = payload.pop("edit_token")
+
+    def audio(source):
+        if isinstance(source, dict) and "key" in source:
+            return {"key": resolve_handle(source["key"], "audio")}
+        if isinstance(source, dict):
+            return {"url": https_url(source["url"], "edit audio")}
+        return https_url(source, "edit audio")
+
+    for part in payload.get("parts", {}).values():
+        if "audio" in part:
+            part["audio"] = audio(part["audio"])
+        for follow in part.get("follow", {}).values():
+            if follow["from"] not in PARTS:
+                follow["from"] = audio(follow["from"])
+    return token, payload
 
 
 def primary_mix(song):
@@ -306,12 +352,12 @@ class UpstreamFailure(Result):
     """A gateway-generated failure whose body records the observed HTTP status."""
 
 
-def upstream_failure(method, *, timed_out=False, status=None, headers=None):
+def upstream_failure(method, *, timed_out=False, status=None, headers=None, song=True):
     body = {
         "error": "daydream_upstream_timeout" if timed_out else "daydream_upstream_failure",
         "message": "Daydream did not respond in time." if timed_out else "Daydream returned no usable response.",
     }
-    if method == "POST" and status not in SUBMISSION_REFUSALS:
+    if song and method == "POST" and status not in SUBMISSION_REFUSALS:
         body["message"] += " The submission may have been accepted. Do not automatically resubmit."
     if status is not None:
         body["upstream_status"] = status
@@ -321,7 +367,7 @@ def upstream_failure(method, *, timed_out=False, status=None, headers=None):
 def public_body(value, key):
     if isinstance(value, dict):
         return {name: public_body(item, key) for name, item in value.items()
-                if name not in ("access_token", "api_key") and key not in name}
+                if name not in ("access_token", "api_key", "edit_token") and key not in name}
     if isinstance(value, list):
         return [public_body(item, key) for item in value]
     if isinstance(value, str):
@@ -337,12 +383,46 @@ class Songs:
         self.base_url = base_url.rstrip("/")
         self.timeout_s = timeout_s
         self.livepeer = livepeer
+        self.handles = {kind: set() for kind in ("plan", "audio", "video")}
+        self.preparation_calls = dict.fromkeys(PREPARATION_LIMITS, 0)
+        self.preparing = False
+        self.edit_token = None
 
-    async def request(self, method, *, song_id=None, payload=None):
-        path = "/songs" if song_id is None else f"/songs/{song_id}"
-        expected = 202 if method == "POST" else 200
-        key = self.http.headers["Authorization"].removeprefix("Bearer ")
+    def resolve_handle(self, handle, kind):
+        if not isinstance(handle, str) or handle not in self.handles[kind]:
+            raise ValueError(f"unknown {kind} handle for this reservation")
+        return handle
+
+    def api_key(self):
+        return self.http.headers["Authorization"].removeprefix("Bearer ")
+
+    def edit_signature(self, source_id, expiry):
+        message = f"livepeer-daydream-edit-v1\n{self.base_url}\n{source_id}\n{expiry}"
+        return hmac.digest(self.api_key().encode(), message.encode(), "sha256").hex()
+
+    def authorize_edit(self, source_id, token):
+        match = re.fullmatch(r"([0-9]{1,12})\.([0-9a-f]{64})", token)
+        return bool(match and int(match[1]) > time.time() and hmac.compare_digest(
+            match[2], self.edit_signature(source_id, match[1]),
+        ))
+
+    def with_edit_token(self, song):
+        if song["status"] != "done":
+            return song
+        if self.edit_token is None:
+            expiry = int(time.time()) + EDIT_TOKEN_TTL
+            self.edit_token = f"{expiry}.{self.edit_signature(song['id'], expiry)}"
+        return {**song, "edit_token": self.edit_token}
+
+    async def request(self, method, path, *, song_id=None, payload=None):
+        song = path not in PREPARATION_LIMITS
+        expected = 202 if song and method == "POST" else 200
+        key = self.api_key()
         status = headers = None
+
+        def failure(*, timed_out=False):
+            return upstream_failure(method, timed_out=timed_out, status=status, headers=headers, song=song)
+
         try:
             async with self.http.request(method, self.base_url + path, json=payload, allow_redirects=False) as response:
                 status = response.status
@@ -350,39 +430,64 @@ class Songs:
                 if retry_after and key not in retry_after and (method == "GET" or status == expected):
                     headers = {"Retry-After": retry_after}
                 if status in (502, 504) or (status != expected and not 400 <= status < 600):
-                    return upstream_failure(method, timed_out=status == 504, status=status, headers=headers)
+                    return failure(timed_out=status == 504)
                 data = public_body(await response.json(), key)
                 if not isinstance(data, dict) or (status != expected and not isinstance(data.get("error"), str)):
-                    return upstream_failure(method, status=status, headers=headers)
-                if status == expected:
+                    return failure()
+                if song and status == expected:
                     returned_id = data.get("id")
                     if (data.get("status") not in SONG_STATES or not isinstance(returned_id, str)
                             or not SAFE_ID.fullmatch(returned_id) or (song_id is not None and returned_id != song_id)
                             or (data["status"] == "done" and primary_mix(data) is None)):
-                        return upstream_failure(method, status=status, headers=headers)
+                        return failure()
                 return Result(status, data, headers=headers)
         except TimeoutError:
-            return upstream_failure(method, timed_out=True, status=status, headers=headers)
+            return failure(timed_out=True)
         except (aiohttp.ClientError, RecursionError, ValueError):
-            return upstream_failure(method, status=status, headers=headers)
+            return failure()
+
+    async def prepare(self, path, payload):
+        reply = await self.request("POST", path, payload=payload)
+        if reply.status != 200:
+            return reply
+        plan = path == "/plan"
+        kind = "plan" if plan else payload["type"].split("/", 1)[0]
+        handle = reply.body.get("plan_id" if plan else "key")
+        if not isinstance(handle, str) or not handle.strip():
+            return upstream_failure("POST", status=200, song=False)
+        if not plan:
+            expires = reply.body.get("expires_in")
+            try:
+                url = https_url(reply.body.get("upload_url"), "upload_url")
+                if type(expires) is not int or expires <= 0:
+                    raise ValueError("invalid upload expiry")
+            except ValueError:
+                return upstream_failure("POST", status=200, song=False)
+            reply.body = {"upload_url": url, "expires_in": expires, "key": handle, kind: {"key": handle}}
+        self.handles[kind].add(handle)
+        return reply
+
+    async def get_song(self, song_id):
+        return await self.request("GET", f"/songs/{song_id}", song_id=song_id)
 
     async def poll(self, song_id):
         while True:
             await asyncio.sleep(POLL_S)
-            reply = await self.request("GET", song_id=song_id)
+            reply = await self.get_song(song_id)
             status = reply.body.get("upstream_status") if isinstance(reply, UpstreamFailure) else reply.status
             if reply.status == 200 or (status is not None and status not in RETRY_POLL):
                 return reply
 
-    async def run(self, payload, progress):
+    async def run(self, submission, progress):
+        path, payload = submission
         if not self.livepeer:
-            return await self.request("POST", payload=payload)
+            return await self.request("POST", path, payload=payload)
         ready = None
         failure = None
         method = "POST"
         try:
             async with asyncio.timeout(self.timeout_s):
-                reply = await self.request("POST", payload=payload)
+                reply = await self.request("POST", path, payload=payload)
                 while 200 <= reply.status < 300:
                     song = reply.body
                     song_id = song["id"]
@@ -392,7 +497,7 @@ class Songs:
                     if status == "failed":
                         break
                     if status == "done":
-                        ready = song_result(song)
+                        ready = song_result(self.with_edit_token(song))
                         takes = ready["metadata"]["daydream"]["takes"]
                         if all(take.get("stems_ready") is not False for take in takes):
                             return Result(200, ready)
@@ -452,15 +557,36 @@ def add_daydream_app(app, route, options, api_key):
         **options,
     )
 
-    async def submit(request):
+    async def post(request):
         job = await sessions.lookup(request, route)
         if not api_key:
             return web.json_response({"error": "daydream_unconfigured", "message": "Daydream is unconfigured."}, status=503)
+        backend = job.backend
+        path = "/songs"
         try:
-            payload = song_input(await request.json(), livepeer=livepeer)
+            raw = await request.json()
+            operation = request.match_info.route.name
+            if operation == "plan":
+                path = "/plan"
+                payload = song_input(raw, plan=True, resolve_handle=backend.resolve_handle)
+            elif operation == "uploads":
+                path = "/uploads"
+                payload = upload_input(raw)
+            elif "id" in request.match_info:
+                source_id, version = request.match_info["id"], request.match_info["n"]
+                token, payload = edit_input(raw, backend.resolve_handle)
+                if not SAFE_ID.fullmatch(source_id) or version not in ("1", "2") or not backend.authorize_edit(source_id, token):
+                    raise web.HTTPNotFound(text="song not found")
+                path = f"/songs/{source_id}/{version}/edit"
+            else:
+                payload = song_input(raw, livepeer=livepeer, resolve_handle=backend.resolve_handle)
         except (ValueError, TypeError) as exc:
             return web.json_response({"error": "invalid", "message": str(exc)}, status=400)
-        sessions.submit(job, payload)
+        if path in PREPARATION_LIMITS:
+            return await prepare(job, path, payload)
+        if backend.preparing:
+            raise web.HTTPConflict(text="Wait for the preparation request to finish")
+        sessions.submit(job, (path, payload))
         if livepeer:
             return web.json_response(job.status(), status=202)
         try:
@@ -469,25 +595,58 @@ def add_daydream_app(app, route, options, api_key):
             if not job.execution.cancelled():
                 raise
         require_live(job)
-        return native_response(job.result)
+        return native_response(job.result, backend)
+
+    async def prepare(job, path, payload):
+        backend = job.backend
+        require_live(job)
+        if job.payload_key is not None or backend.preparing:
+            raise web.HTTPConflict(text="Preparation requires an idle reservation before submission")
+        if backend.preparation_calls[path] >= PREPARATION_LIMITS[path]:
+            return web.json_response({"error": "limit", "message": "Reservation preparation limit reached."}, status=429)
+        backend.preparation_calls[path] += 1
+        backend.preparing = True
+        try:
+            reply = await backend.prepare(path, payload)
+            require_live(job)
+            if reply.status == 200:
+                sessions.renew(job)
+            return native_response(reply)
+        finally:
+            backend.preparing = False
 
     async def get_song(request):
         job = await sessions.lookup(request, route, admit=False)
         song_id = request.match_info["id"]
         if job.result is None or job.result.status != 202 or job.result.body["id"] != song_id:
             raise web.HTTPNotFound(text="song not found")
-        reply = await job.backend.request("GET", song_id=song_id)
+        reply = await job.backend.get_song(song_id)
         require_live(job)
         if reply.status == 200:
             sessions.renew(job)
-        return native_response(reply)
+        return native_response(reply, job.backend)
+
+    async def heartbeat(request):
+        job = await sessions.lookup(request, route)
+        sessions.renew(job)
+        return web.Response(status=204)
 
     if livepeer:
         add_routes(app, sessions, route=route, sse_heartbeat=lambda: 10)
-        app.router.add_post(f"{route.path}/generate", submit)
+        app.router.add_post(f"{route.path}/generate", post)
+
+        async def protect_result(request, response):
+            if request.path == f"{route.path}/result":
+                response.headers["Cache-Control"] = "no-store"
+
+        app.on_response_prepare.append(protect_result)
     else:
-        app.router.add_post(f"{route.path}/v1/songs", submit)
+        app.router.add_post(f"{route.path}/v1/songs", post)
         app.router.add_get(f"{route.path}/v1/songs/{{id}}", get_song, allow_head=False)
+        app.router.add_post(f"{route.path}/heartbeat", heartbeat)
+    app.router.add_post(f"{route.path}/v1/songs/{{id}}/{{n}}/edit", post)
+    app.router.add_post(f"{route.path}/v1/plan", post, name="plan")
+    app.router.add_post(f"{route.path}/v1/uploads", post, name="uploads")
     return sessions
 
 
@@ -496,5 +655,6 @@ def require_live(job):
         raise web.HTTPGone(text="application session ended")
 
 
-def native_response(reply):
-    return web.json_response(reply.body, status=reply.status, headers={"Cache-Control": "no-store", **(reply.headers or {})})
+def native_response(reply, songs=None):
+    body = songs.with_edit_token(reply.body) if songs is not None and reply.status in (200, 202) else reply.body
+    return web.json_response(body, status=reply.status, headers={"Cache-Control": "no-store", **(reply.headers or {})})

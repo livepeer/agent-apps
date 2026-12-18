@@ -7,11 +7,13 @@ import os
 from pathlib import Path
 import subprocess
 import tomllib
+from urllib.request import urlopen
 
 
 TOML_ASSETS = ("fal.toml", "tools.toml", "daydream.toml", "daydream-livepeer.toml")
 OPENAPI_ASSETS = tuple(name.removesuffix(".toml") + ".openapi.json" for name in TOML_ASSETS)
-ASSETS = TOML_ASSETS + OPENAPI_ASSETS
+FLEET_DATA_ASSET = "fleet-data-v1.tar.gz"
+ASSETS = TOML_ASSETS + OPENAPI_ASSETS + (FLEET_DATA_ASSET,)
 IMAGES = ("runtime", "fal", "tool-adapter", "ffmpeg")
 
 
@@ -42,6 +44,8 @@ def notes_for(repository, tag, commit, images):
     lines.extend(f"- [{name}]({download}/{name})" for name in TOML_ASSETS)
     lines.extend(["", "## App session OpenAPI specifications", ""])
     lines.extend(f"- [{name}]({download}/{name})" for name in OPENAPI_ASSETS)
+    lines.extend(["", "## Fleet data", "",
+                  f"- [{FLEET_DATA_ASSET}]({download}/{FLEET_DATA_ASSET})"])
     return "\n".join(lines) + "\n"
 
 
@@ -109,7 +113,7 @@ def publish(repository, commit, directory, images):
         gh("release", "upload", tag, *missing, "--repo", repository, json_output=False)
         assets = {asset["name"]: asset for asset in gh("api", f"{release_api}/assets")}
     if {name: asset["digest"] for name, asset in assets.items() if asset["state"] == "uploaded"} != checksums:
-        raise ValueError(f"release {tag} is missing verified definition assets")
+        raise ValueError(f"release {tag} is missing verified assets")
 
     if draft:
         release_info = gh("api", "--method", "PATCH", release_api, "--input", "-", payload={
@@ -119,6 +123,17 @@ def publish(repository, commit, directory, images):
         release_info = gh("api", release_api)
         if release_info["prerelease"] or release_info["body"].strip() != notes.strip():
             raise ValueError(f"published release {tag} differs from the verified release notes")
+
+    # Check the same unauthenticated download fleet readers will use.
+    expected_size = files[FLEET_DATA_ASSET].stat().st_size
+    url = f"{download}/{FLEET_DATA_ASSET}"
+    try:
+        with urlopen(url, timeout=30) as response:
+            data = response.read(expected_size + 1)
+    except OSError as error:
+        raise RuntimeError(f"cannot verify public download {url}: {error}. Rerun the release job to verify it.") from error
+    if "sha256:" + hashlib.sha256(data).hexdigest() != checksums[FLEET_DATA_ASSET]:
+        raise ValueError(f"public download of {FLEET_DATA_ASSET} differs from the verified asset")
     return release_info["html_url"]
 
 
@@ -134,7 +149,7 @@ def main():
         parser.exit(1, f"{error}\n")
     print(url)
     with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a") as summary:
-        summary.write(f"[Download the verified TOMLs and OpenAPI specs and copy the image digests]({url})\n")
+        summary.write(f"[Verified fleet data, app definitions, OpenAPI specs, and image digests]({url})\n")
 
 
 if __name__ == "__main__":

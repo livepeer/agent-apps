@@ -4,8 +4,8 @@
     python runtime-app/route-table/route_table.py          # append a number for every new app
     python runtime-app/route-table/route_table.py --check  # check app coverage and preserve existing numbers
 
-routes.json keeps every assigned route, including retired apps. New apps get the next number for
-their kind. Use --base REV to check against a different Git revision (the default is HEAD).
+routes.json keeps every assigned route, including retired apps; numbers are never reused. New apps
+get the next number for their kind. Use --base REV to check against another revision (default: HEAD).
 """
 
 from __future__ import annotations

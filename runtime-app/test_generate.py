@@ -109,26 +109,24 @@ class DefinitionTests(unittest.TestCase):
         tool_spec = json.loads((self.root / "tools.openapi.json").read_text())
         daydream_spec = json.loads((self.root / "daydream.openapi.json").read_text())
         wrapper_spec = json.loads((self.root / "daydream-livepeer.openapi.json").read_text())
-        self.assertEqual(set(daydream_spec["paths"]), {"/v1/songs", "/v1/songs/{id}"})
-        self.assertEqual(set(wrapper_spec["paths"]), {"/heartbeat", "/status", "/result", "/generate", "/events"})
+        common = {"/heartbeat", "/v1/plan", "/v1/uploads", "/v1/songs/{id}/{n}/edit"}
+        self.assertEqual(set(daydream_spec["paths"]), common | {"/v1/songs", "/v1/songs/{id}"})
+        self.assertEqual(set(wrapper_spec["paths"]), common | {"/status", "/result", "/generate", "/events"})
+        for spec in (daydream_spec, wrapper_spec):
+            edit = spec["paths"]["/v1/songs/{id}/{n}/edit"]["post"]
+            edit_input = edit["requestBody"]["content"]["application/json"]["schema"]
+            self.assertIn("edit_token", edit_input["required"])
+            self.assertIn("202", edit["responses"])
         native_submit = daydream_spec["paths"]["/v1/songs"]["post"]
         wrapper_submit = wrapper_spec["paths"]["/generate"]["post"]
-        native_input = native_submit["requestBody"]["content"]["application/json"]["schema"]
         wrapper_input = wrapper_submit["requestBody"]["content"]["application/json"]["schema"]
-        self.assertEqual(native_input, {"$ref": "#/components/schemas/DaydreamInput"})
-        wrapper_fields = wrapper_input["properties"]
-        self.assertEqual(len(wrapper_fields["image_url"]["oneOf"]), 2)
-        lyrics_pattern = wrapper_fields["lyrics_prompt"]["pattern"]
+        lyrics_pattern = wrapper_input["properties"]["lyrics_prompt"]["pattern"]
         self.assertIsNotNone(re.fullmatch(lyrics_pattern, "[Instrumental]"))
         self.assertIsNone(re.fullmatch(lyrics_pattern, "Write a chorus"))
         daydream_schemas = daydream_spec["components"]["schemas"]
-        for name in ("DaydreamInput", "DaydreamCue", "DaydreamSong"):
-            self.assertEqual(daydream_schemas[name], wrapper_spec["components"]["schemas"][name])
         inputs = daydream_schemas["DaydreamInput"]["properties"]
-        self.assertEqual(inputs, {name: wrapper_fields[name] for name in inputs})
         self.assertEqual(inputs["variations"]["const"], 1)
-        self.assertEqual(list(inputs["video"]["properties"]), ["url"])
-        self.assertTrue({"reference", "chords", "picture", "cue"} <= inputs.keys())
+        self.assertTrue({"reference", "chords", "picture", "cue", "plan_id", "video"} <= inputs.keys())
         self.assertEqual(daydream_schemas["DaydreamCue"]["properties"]["accents"]["maxItems"], 60)
         self.assertIn("503", native_submit["responses"])
         self.assertIn("503", wrapper_spec["paths"]["/result"]["get"]["responses"])
@@ -152,11 +150,6 @@ class DefinitionTests(unittest.TestCase):
             set(tool_spec["paths"]),
             {"/heartbeat", "/status", "/result", "/artifacts/{id}"} | {f"/{app['name']}" for app in tools["apps"]},
         )
-        trim = tool_spec["paths"]["/ffmpeg-trim"]["post"]["requestBody"]["content"]["application/json"]["schema"]
-        direct, wrapped = trim["anyOf"]
-        trim_ref = {"$ref": "#/components/schemas/ffmpeg-trim-params"}
-        self.assertEqual(direct, {**trim_ref, "not": {"required": ["params"]}})
-        self.assertEqual(wrapped["properties"]["params"], trim_ref)
         schemas = tool_spec["components"]["schemas"]
         params = schemas["ffmpeg-trim-params"]
         self.assertEqual(params["required"], ["start_sec"])

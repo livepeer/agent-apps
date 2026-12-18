@@ -98,7 +98,10 @@ def test_a_duration_enum_is_exactly_what_is_priced(cap):
     rule = size["rule"]
     values = rule["fal_values"]
     enum = [sv._number(v) for v in FAL[cap]["fields"][rule["param"]]["enum"] if sv._number(v) is not None]
-    assert values == sorted(set(enum)), cap
+    # every listed length up to the max; a length fal lists but does not serve for this endpoint is cut by CHOSEN_MAX
+    # (Ray 3.2 image-to-video: "10s is not available for image-to-video")
+    assert values == sorted(n for n in set(enum) if n <= size["max"] + sv.EPSILON), cap
+    assert values == sorted(set(enum)) or cap in br.CHOSEN_MAX, cap
     for n in range(1, int(size["max"]) + 1):
         cost, _, reason = sv.request_cost(size, {rule["param"]: n}, limits=False)
         if any(abs(n - v) <= sv.EPSILON for v in values):

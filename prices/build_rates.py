@@ -97,6 +97,8 @@ INPUT_SECONDS = {
 SUM_SECONDS = {
     "happywan-edit": (["video_url"], "video_url"),
     "happywan-extend": (["video_url"], None),
+    "muse-video-2-v2v": (["video_urls"], None),
+    "muse-video-2-extend": (["video_url"], None),
 }
 # Models with their own size parameter whose output may also follow an input: sized by the larger of the two.
 ALSO_INPUT = {
@@ -155,7 +157,8 @@ NOT_OFFERED = {
 # "Limited-time offer: Get 50% off this endpoint until January 14, 2027 at 00:00 UTC" (staging bill: 480p $0.025/s).
 # The offer is a dated rate: the cost function applies it until that instant and the list rate from then on, by
 # itself (size_variants `offer`). The page's 00:00 UTC is taken over 23:59 (the earlier end: never below fal).
-HAPPYWAN = ("happywan-edit", "happywan-extend", "happywan-i2v", "happywan-ref2v", "happywan-t2v")
+HAPPYWAN = ("happywan-edit", "happywan-extend", "happywan-i2v", "happywan-ref2v", "happywan-t2v",
+            "happywan-prime-i2v", "happywan-prime-ref2v", "happywan-prime-t2v")
 HAPPYWAN_OFFER = {"factor": 0.5, "until": "2027-01-14T00:00:00Z", "until_unix": 1799884800,
                   "source": "fal.ai/models/alibaba/happy-wan: 50% off until January 14, 2027 at 00:00 UTC"}
 # The apps are priced, and the build checked, at the list rate (a date after every offer), so the build does not
@@ -193,8 +196,14 @@ LTX_FRAMES = ("ltx-q-a2v", "ltx-q-a2v-lora", "ltx-q-extend", "ltx-q-hdr", "ltx-q
 # 1000 tokens" at 480p and 720p, with the page's output sizes per aspect ratio (below). "auto" (the model picks the
 # ratio) is priced at the largest. 1080p ($0.0234) and 4K ($0.0094) list no output size: still unpriced (refused).
 # The staging 16:9 480p output was 854 x 480, below the page's 864 x 496: the page (higher) is used.
-SEEDANCE = ("seedance-25-i2v", "seedance-25-ref2v", "seedance-25-t2v")
+# bytedance/seedance-2.6/* (2026-12-18): "$0.0226 per 1,000 tokens for 720p" (1080p $0.0248, 4K $0.0100), same
+# formula. fal publishes no 2.6 output sizes, so 720p uses 2.5's page sizes (the largest for "auto"); 1080p and 4K stay
+# unpriced (refused) until a staging job measures them. A video reference bills input + output seconds at another
+# rate on both versions: reference-to-video refuses video_urls (caps.json guard).
+SEEDANCE = ("seedance-25-i2v", "seedance-25-ref2v", "seedance-25-t2v", "seedance-26-i2v", "seedance-26-ref2v",
+            "seedance-26-t2v")
 SEEDANCE_USD_PER_1K_TOKENS = {"480p": 0.0214, "720p": 0.0214}
+SEEDANCE_26_USD_PER_1K_TOKENS = {"720p": 0.0226}
 SEEDANCE_SIZES = {
     "480p": {"21:9": (992, 432), "16:9": (864, 496), "4:3": (752, 560), "1:1": (640, 640), "3:4": (560, 752),
              "9:16": (496, 864)},
@@ -245,8 +254,11 @@ def _fal_billing(cap: str, rec: dict, fields: dict) -> None:
         rec["basis"] = "provider_published (megapixel-frames, LPA-819 fal-billing eval)"
     if cap in SEEDANCE:
         grid, upper = {}, {}
+        usd = SEEDANCE_26_USD_PER_1K_TOKENS if cap.startswith("seedance-26-") else SEEDANCE_USD_PER_1K_TOKENS
         for res, sizes in SEEDANCE_SIZES.items():
-            per = {ar: round(w * h * 24 / 1024 * SEEDANCE_USD_PER_1K_TOKENS[res] / 1000, 10)
+            if res not in usd:
+                continue
+            per = {ar: round(w * h * 24 / 1024 * usd[res] / 1000, 10)
                    for ar, (w, h) in sizes.items()}
             per["auto"] = max(per.values())
             grid[res], upper[res] = per, per["auto"]
@@ -274,6 +286,18 @@ def _fal_billing(cap: str, rec: dict, fields: dict) -> None:
 
 # Largest quantity we allow where fal's schema sets none (in the model's unit). Each with its reason.
 CHOSEN_MAX = {
+    "ray-32-i2v": (5, "fal: \"10s is not available for image-to-video (start-frame requirement)\""),
+    "happywan-prime-t2v": (15, "one shot is 3-15 s (creative rule)"),
+    "happywan-prime-i2v": (15, "one shot is 3-15 s (creative rule)"),
+    "happywan-prime-ref2v": (15, "one shot is 3-15 s (creative rule)"),
+    "muse-video-2-t2v": (15, "one shot is 3-15 s (creative rule)"),
+    "muse-video-2-i2v": (15, "one shot is 3-15 s (creative rule)"),
+    "muse-video-2-ref2v": (15, "one shot is 3-15 s (creative rule)"),
+    "pixverse-v7-t2v": (15, "one shot is 3-15 s (creative rule)"),
+    "pixverse-v7-i2v": (15, "one shot is 3-15 s (creative rule)"),
+    "pixverse-v7-ref2v": (15, "one shot is 3-15 s (creative rule)"),
+    "muse-video-2-v2v": (30, "a 15 s source and a 15 s output"),
+    "muse-video-2-extend": (30, "a 15 s source and 15 s more"),
     # seconds
     "happywan-i2v": (15, "one shot is 3-15 s (creative rule); fal allows 45 s"),
     "happywan-t2v": (15, "one shot is 3-15 s (creative rule); fal allows 45 s"),
@@ -446,10 +470,19 @@ def _duration_rule(cap: str, fields: dict, row: dict):
     if numbers:
         # "auto" lets fal pick the length: its size is unknown (sdk-service routes it to the largest payable app).
         # fal refuses any other length (unbilled), so the cost function refuses it too (LPA-819 v5 R2).
+        if cap in CHOSEN_MAX:  # fal lists a length it does not serve for this endpoint (Ray 3.2 image-to-video: 10 s)
+            limit, why = CHOSEN_MAX[cap]
+            rule["fal_values"] = sorted(n for n in set(numbers) if n <= limit + sv.EPSILON)
+            return rule, max(rule["fal_values"]), why
         rule["fal_values"] = sorted(set(numbers))
         return rule, max(numbers), "fal's largest duration"
     if cap not in CHOSEN_MAX:
         raise Unverified(f"{param} has no maximum in fal's schema and none is chosen here")
+    typ, low = FAL_DURATION.get(cap, ("number", None))
+    if typ == "integer" and low and low > 1:
+        # fal refuses a shorter integer length (its OpenAPI `minimum`): so do the cost function (no price, no host
+        # paid; 2026-12-17: a 1 s HappyWan or Muse job was priced at its own 1 s cost) and the published schema
+        rule["fal_min"] = low
     limit, why = CHOSEN_MAX[cap]
     return rule, limit, why
 
@@ -476,6 +509,8 @@ def _model(cap: str, entry: dict, row: dict, agent: dict, schema: dict) -> dict:
             found = _duration_rule(cap, fields, row)
             if found is not None:
                 rule["param"] = found[0]["param"]
+                if "fal_min" in found[0]:  # fal refuses a shorter output length: so does the cost function
+                    rule["fal_min"] = found[0]["fal_min"]
                 if "default" in found[0]:
                     rule["default"] = found[0]["default"]
                     defaults[rule["param"]] = rule["default"]
@@ -644,7 +679,10 @@ def _quantities(rec: dict) -> list[float]:
     if limit not in values:
         values.append(float(limit))
     low = [float(n) for n in range(1, step)]
-    return sorted(set(low + values))
+    floor = rule.get("fal_min") if kind in ("duration", "sum") else None  # frames: fal_min counts frames, not seconds
+    # fal refuses a length below its minimum (fal_min): no such job is offered, so none gets a rung (2026-12-17:
+    # minimax-h3's 1 s and 3 s rungs, below fal's 5 s, were placed from this grid)
+    return sorted(v for v in set(low + values) if floor is None or v >= float(floor) - sv.EPSILON)
 
 
 def _token_bound_low(rule: dict) -> float:
@@ -726,20 +764,19 @@ def shared_apps() -> list[dict]:
 # every other app keeps its name (no LCC churn) and the total stays at MAX_APPS_PER_HOST.
 RETIRED_WHY = "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)"
 RETIRED = (
-    "gemini-tts--801c", "sonilo-t2m--158s", "happywan-edit--480p1s", "happywan-extend--480p1s", "sonilo-v2m--4s",
-    "h3-max-extend--480p1s", "sync-lipsync-v3--1s", "veed-clean-audio--97s", "ltx-q-a2v--c4", "ltx-q-extend--c4",
-    "ltx-q-i2v--c4", "ltx-q-t2v--c4", "grok-imagine-lite-t2v--480p2s", "ltx-q-hdr--c5", "bria-video-bg-remove--1s",
-    "veed-lipsync-v2--1s", "heygen-translate-speed--2s", "heygen-twin--1s", "lipsync--1s", "talking-head--1s",
-    "grok-imagine-lite-i2v--720p1s", "ltx-q-ingredient--c4", "ltx-q-ref2v--c4", "mirelo-sfx--2s",
-    "kling-45-i2v--480p1s", "kling-45-t2v--480p1s", "happywan-i2v--480p1s", "happywan-ref2v--480p1s",
-    "happywan-t2v--480p1s",
+    "gemini-tts--801c", "sonilo-t2m--158s", "happywan-edit--480p1s", "sonilo-v2m--4s",
+    "h3-max-extend--480p1s", "veed-clean-audio--97s", "ltx-q-a2v--c4", "bria-video-bg-remove--1s",
+    "heygen-translate-speed--2s", "heygen-twin--1s", "lipsync--1s", "talking-head--1s",
+    "grok-imagine-lite-i2v--720p1s",
+    "sync-lipsync-v3--1s", "grok-imagine-lite-t2v--480p2s",
+    "veed-lipsync-v2--1s", "ltx-q-ref2v--c4",
 )
 # Rungs no real job can reach once the cost is fal's real bill (LPA-819 fal-billing eval, 2026-12-17): cosmos bills
 # whole seconds, so its fractional-second rungs (priced between two whole-second costs) are never the cheapest
 # covering app. Retired the same way: names kept reserved, not registered.
-RETIRED_UNREACHABLE_WHY = "fal bills cosmos-3-i2v in whole seconds: no job costs this rung's fractional second"
-RETIRED_UNREACHABLE = ("cosmos-3-i2v--c3", "cosmos-3-i2v--c8", "cosmos-3-i2v--c10", "cosmos-3-i2v--c15",
-                       "cosmos-3-i2v--c40r2")
+RETIRED_UNREACHABLE_WHY = ("placed at a 30-day job's cost recorded under the flat price; under the token bound even a "
+                           "one-character 1K request costs more, so no job is paid by it (2026-12-17)")
+RETIRED_UNREACHABLE = ("nano-banana-3--1k", "nano-banana-3-edit--1k")
 RETIRED_REASONS = {**{n: RETIRED_WHY for n in RETIRED}, **{n: RETIRED_UNREACHABLE_WHY for n in RETIRED_UNREACHABLE}}
 RETIRED = RETIRED + RETIRED_UNREACHABLE
 
@@ -760,7 +797,10 @@ def _rule_quantities(rec: dict) -> list[float]:
     if rule.get("input_unit") == "megapixels":
         return _quantities(rec)
     if kind in ("input", "sum") or (kind == "duration" and not (rule.get("param") and rec.get("quantities"))):
-        values = [float(n) for n in range(1, int(math.floor(limit + sv.EPSILON)) + 1)]
+        # a duration starts at fal's minimum (fal_min): fal refuses a shorter one, so the rule does not hold for it
+        # (a sum bills the inputs too, so its total is above the output's minimum: starting there is safe)
+        first = int(math.ceil(float(rule["fal_min"]))) if kind in ("duration", "sum") and rule.get("fal_min") else 1
+        values = [float(n) for n in range(first, int(math.floor(limit + sv.EPSILON)) + 1)]
         return sorted(set(values) | {limit})
     return _quantities(rec)
 
@@ -843,7 +883,12 @@ FAL_DURATION = {
     **{c: ("integer", 1) for c in ("grok-imagine-lite-i2v", "grok-imagine-lite-t2v", "grok-imagine-video",
                                    "grok-imagine-video-ref2v", "grok-imagine-video-t2v", "pixverse-i2v",
                                    "pixverse-ref2v", "pixverse-t2v", "pixverse-transition", "sonilo-t2m")},
-    **{c: ("integer", 2) for c in ("happywan-extend", "happywan-i2v", "happywan-ref2v", "happywan-t2v")},
+    **{c: ("integer", 2) for c in ("happywan-extend", "happywan-i2v", "happywan-ref2v", "happywan-t2v",
+                                   "happywan-prime-i2v", "happywan-prime-ref2v", "happywan-prime-t2v")},
+    # fal's OpenAPI `minimum` of duration, read 2026-12-17 (the committed schema copy keeps no minimums)
+    **{c: ("integer", 3) for c in ("pixverse-v7-i2v", "pixverse-v7-ref2v", "pixverse-v7-t2v")},
+    **{c: ("integer", 4) for c in ("muse-video-2-extend", "muse-video-2-i2v", "muse-video-2-ref2v",
+                                   "muse-video-2-t2v", "muse-video-2-v2v")},
     **{c: ("integer", 3) for c in ("kling-45-i2v", "kling-45-t2v")},
     **{c: ("integer", 5) for c in ("minimax-h3-i2v", "minimax-h3-ref2v", "minimax-h3-t2v", "pixelcut-loop")},
     "h3-max-extend": ("number", 0.71), "h3-max-insert": ("number", 5), "minimax-music-3": ("number", 1),
@@ -1286,8 +1331,7 @@ def load_schema() -> dict:
 
 
 def load_inputs() -> tuple[dict, dict, dict, dict, dict]:
-    models, catalogue, agent = caps.load()
-    return models, catalogue, agent, load_schema(), json.loads(PHASE1.read_text())
+    return (*caps.load(), load_schema(), json.loads(PHASE1.read_text()))
 
 
 def load_rates() -> dict:

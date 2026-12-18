@@ -50,10 +50,11 @@ the same Daydream account, which allows three songs queued or rendering.
 
 Both offerings support prompts, pictures, reference audio, chord charts, and
 cue sheets. Supply pictures and reference audio by HTTPS URL or as an object
-with `download_url`. The Livepeer flow also accepts `image_url` as shorthand
-for a picture. A cue sheet needs `cue.caption` and a `duration` from 2 to 120
-seconds or an HTTPS guide video in `video.url`. Use `cue.accents` for up to 60
-placements of 12 distinct sounds, such as `{"at": 3.5, "sound": "glass chimes"}`.
+with `download_url`. Reference audio also accepts an upload key. The Livepeer
+flow accepts `image_url` as shorthand for a picture. A cue sheet needs
+`cue.caption` and a `duration` from 2 to 120 seconds or a guide video in
+`video.url` or `video.key`. Use `cue.accents` for up to 60 placements of 12
+distinct sounds, such as `{"at": 3.5, "sound": "glass chimes"}`.
 
 Both offerings provide the same available MP3, WAV, stems, individual sound,
 and scored video links. The Livepeer flow returns the primary MP3 as `url` and
@@ -69,6 +70,25 @@ expired session leaves runtime history can create another billable song. After a
 timeout or unusable upstream response, the app returns JSON with HTTP 503. Do
 not automatically resubmit after a failure. Terminal native POST replays do not
 include `Retry-After`.
+
+### Plan, upload, and edit
+
+Both offerings expose these routes under the reservation's `app_url`.
+
+| Route | Workflow |
+| --- | --- |
+| `POST /v1/plan` | Send song-shaping fields such as `prompt`, `picture`, or `reference`. To render the preview, submit its `plan_id` with an optional `seed` and `variations: 1` in the same reservation. |
+| `POST /v1/uploads` | Send `type` (the MIME type) and `bytes` (the file size). PUT the file to `upload_url` with the same content type before `expires_in` elapses. Send the returned `audio` object as `reference` or edit audio, or use the `video` object as a cue sheet's guide video. |
+| `POST /v1/songs/{id}/{n}/edit` | Reserve a new session and send the finished source song's `edit_token` with your edit fields, for example `keep: ["drums", "bass"]`. Poll the new song by ID on `daydream/music`, or collect it through `/result` on `daydream/livepeer`. |
+
+Keep the lease alive with `POST /heartbeat` during longer uploads. Each
+reservation permits four plan requests and ten upload requests before its
+single render. Plan IDs and upload keys work only in the issuing reservation.
+
+The finished song's `edit_token` is at the top level on `daydream/music` and
+under `metadata.daydream` on `daydream/livepeer`. This bearer token authorizes
+edits for 24 hours and works across offerings that share the same Daydream
+credential and upstream URL.
 
 ## Build the image and generate definitions
 
@@ -131,7 +151,7 @@ that orphaned FFmpeg children are reaped.
   trap 'rm -rf "$checks"' EXIT
   cp runtime-app/test_*.py runtime-app/generate.py runtime-app/openapi_spec.py "$checks" &&
     chmod -R a+rX "$checks" &&
-    docker run --rm --network=none --entrypoint python \
+  docker run --rm --network=none -e PYTHONPATH=/app --entrypoint python \
       -v "$checks:/checks:ro" \
       "$image" -m unittest discover -s /checks -p 'test_*.py'
 )

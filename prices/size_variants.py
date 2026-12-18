@@ -654,11 +654,11 @@ def request_cost(
             return None, count, ABOVE_MAX
     if quantity is None:
         quantity = request_quantity(rule, args, measured)
-    if quantity is None:
-        return None, None, UNKNOWN
     limit = tier_limit(size, args)
     if limit is not None and any(v > limit + EPSILON for v in _input_lengths(rule, args, measured)):
         return None, quantity, ABOVE_MAX  # an input longer than we allow is refused, with or without limits
+    if quantity is None:
+        return None, None, UNKNOWN
     if limits and limit is not None and quantity > limit + EPSILON:
         return None, quantity, ABOVE_MAX
     extra = 0.0

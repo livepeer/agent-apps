@@ -7,7 +7,8 @@ import json
 from pathlib import Path
 import re
 
-from openapi_spec import daydream_livepeer_spec, daydream_spec, fal_spec, tools_spec
+from daydream_schema import daydream_livepeer_spec, daydream_spec
+from openapi_spec import fal_spec, tools_spec
 
 DAYDREAM_PRICE = "0.1050"
 DAYDREAM_PRICES = {

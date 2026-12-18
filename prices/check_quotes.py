@@ -59,6 +59,7 @@ import json
 import math
 import os
 import pathlib
+import re
 import sys
 import urllib.request
 
@@ -345,7 +346,7 @@ NEGATIVES = (
     ("seedance-25-t2v", {"resolution": "1080p", "duration": 5}),
     ("grok-image-2", {"resolution": "1.5k"}),
     ("minimax-h3-t2v", {"resolution": "4K", "duration": 6}),
-    ("flux-3-t2v", {"resolution": "2160p", "duration": 5}),
+    ("nano-banana-3", {"resolution": "4K"}),  # was flux-3-t2v 2160p (retired 2026-12-17)
 )
 UNSIZED_TOOLS = ("ffmpeg-trim",)
 
@@ -398,8 +399,11 @@ def _quantities(entry: dict, schema: dict) -> tuple[str, list]:
         if rule.get("square_param"):
             return rule["square_param"], [math.ceil(1024 * math.sqrt(k)) for k in range(1, int(top) + 1)]
         return "image_size", [{"width": 1024, "height": 1024 * k} for k in range(1, int(top) + 1)]
-    if rule["kind"] == "characters":  # texts of 1, 10 and every 100 characters (the quantity is in thousands)
-        return param, ["x" * n for n in (1, 10, *range(100, int(top * 1000) + 1, 100))]
+    if rule["kind"] == "characters":  # texts of 1, 10 and every 100 characters (the quantity is in thousands), and
+        # each rung's own length (a <n>c label: a rung between two hundreds, e.g. eleven-v4-tts--1047c)
+        own = {int(v["label"][:-1]) for v in size.get("variants") or [] if re.fullmatch(r"\d+c", v.get("label", ""))}
+        counts = sorted({1, 10, *range(100, int(top * 1000) + 1, 100), *(n for n in own if n <= top * 1000)})
+        return param, ["x" * n for n in counts]
     if rule["kind"] == "frames":
         return param, list(range(1, int(top * float(rule.get("fps") or 24)) + 1))
     return param, list(range(1, int(top) + 1))
@@ -443,10 +447,12 @@ def _rung_items(cap: str, entry: dict, schema: dict, base: dict) -> list[dict]:
     tiers = _tiers(entry, schema)
     if tier_param and isinstance((size["cost"]["tier"]).get("custom"), (int, float)):
         tiers = [*tiers, CUSTOM_SIZE]  # a custom size has its own rate, so its own rung (qwen-image-3: 2K)
-    options = [{}]  # every combination of the priced options (meshy: texture, rigging, animation)
+    options = [{}]  # every combination of the priced options (meshy: texture, rigging, animation; seed3d: 8k texture)
     for o in (size.get("cost") or {}).get("options") or []:
-        options = [{**c, o["param"]: v} for c in options for v in (o["when"], not o["when"])] \
-            if isinstance(o.get("when"), bool) else options
+        if isinstance(o.get("when"), bool):
+            options = [{**c, o["param"]: v} for c in options for v in (o["when"], not o["when"])]
+        elif isinstance(o.get("when"), str):  # the priced value, and the default (not sent)
+            options = [*({**c, o["param"]: o["when"]} for c in options), *options]
     item = (size.get("cost") or {}).get("per_item")
     if item:  # billed reference items (minimax-h3-ref2v): none, and the most allowed, which only the top rung covers
         options = [*options, *({**c, item["param"]: [f"https://example.com/ref{k}.png" for k in range(int(item["max"]))]}

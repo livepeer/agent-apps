@@ -50,6 +50,33 @@ def test_prune_keeps_what_the_generators_read_in_their_order():
     }
 
 
+def test_an_array_of_objects_keeps_its_item_fields():
+    """pixverse-v7-ref2v: fal refuses plain URLs in image_references (422); the planner needs {image_url, ref_name}."""
+    doc = {"components": {"schemas": {
+        "ReferenceToVideoInput": {"properties": {
+            "prompt": {"type": "string"},
+            "image_references": {"type": "array", "maxItems": 30,
+                                 "items": {"$ref": "#/components/schemas/ImageReferenceV7"}},
+        }},
+        "ImageReferenceV7": {"required": ["image_url"], "properties": {
+            "image_url": {"type": "string", "description": "URL of the reference image"},
+            "ref_name": {"anyOf": [{"type": "string"}, {"type": "null"}],
+                         "description": "A unique name.  Use @ref_name in the prompt " + "x" * 300},
+            "angles": {"type": "array", "items": {"type": "string"}},
+            "mask": {"$ref": "#/components/schemas/Mask"},
+        }},
+    }}}
+    items = add_cap.prune(doc, "pixverse/v7/reference-to-video")["fields"]["image_references"]["items"]
+    assert items["type"] == "object" and items["required"] == ["image_url"]
+    props = items["properties"]
+    assert props["image_url"] == {"type": "string", "description": "URL of the reference image"}
+    assert props["ref_name"]["type"] == "string"  # the null alternative is dropped
+    assert props["ref_name"]["description"].startswith("A unique name. Use @ref_name")  # whitespace folded
+    assert len(props["ref_name"]["description"]) == add_cap.ITEM_DESCRIPTION_MAX
+    assert props["angles"] == {"type": "array", "items": {"type": "string"}}  # strict consumers need items
+    assert props["mask"] == {"type": "object"}
+
+
 def test_prune_refuses_a_document_without_an_input_schema():
     with pytest.raises(SystemExit):
         add_cap.prune({"components": {"schemas": {"Output": {"properties": {"url": {}}}}}}, "fal-ai/x")
@@ -57,7 +84,8 @@ def test_prune_refuses_a_document_without_an_input_schema():
 
 def _args(**kw):
     base = dict(cap="x-i2v", endpoint="fal-ai/x", output_kind="video", modality="i2v", capacity=2, unit="second",
-                unit_usd=0.1, min_quantity=1, default_quantity=5, unpriced=None, min_request=None)
+                unit_usd=0.1, min_quantity=1, default_quantity=5, unpriced=None, min_request=None,
+                name="X · Image to video", provider="X Labs", version=None)
     return argparse.Namespace(**{**base, **kw})
 
 
@@ -102,7 +130,8 @@ def _run(sandbox, *argv):
     return code, (caps_copy.read_text(), input_copy.read_text()) != before
 
 
-PRICED = ["x-i2v", "fal-ai/new/x", "--output-kind", "video", "--modality", "i2v", "--unit", "second", "--unit-usd", "0.1"]
+PRICED = ["x-i2v", "fal-ai/new/x", "--output-kind", "video", "--modality", "i2v", "--name", "X · Image to video",
+          "--provider", "X Labs", "--unit", "second", "--unit-usd", "0.1"]
 
 
 def test_a_duration_enum_sets_the_smallest_job_and_a_min_request(sandbox):
@@ -157,8 +186,21 @@ def test_a_bad_price_or_quantity_is_refused_and_nothing_is_written(sandbox, caps
 
 
 def test_a_missing_price_is_refused(sandbox, capsys):
-    code, changed = _run(sandbox, "x-i2v", "fal-ai/new/x", "--output-kind", "video", "--modality", "i2v")
+    code, changed = _run(sandbox, "x-i2v", "fal-ai/new/x", "--output-kind", "video", "--modality", "i2v", "--name", "X · Image to video", "--provider", "X Labs")
     assert code == 2 and not changed and "--unit and --unit-usd" in capsys.readouterr().err
+
+
+def test_a_cap_without_a_name_or_provider_is_refused(sandbox, capsys):
+    code, changed = _run(sandbox, "x-i2v", "fal-ai/new/x", "--output-kind", "video", "--modality", "i2v",
+                         "--unit", "second", "--unit-usd", "0.1")
+    assert code == 2 and not changed and "--name and --provider are required" in capsys.readouterr().err
+
+
+def test_a_new_row_carries_its_display_block(sandbox):
+    code, _ = _run(sandbox, *PRICED, "--version", "1")
+    row = json.loads(sandbox[0].read_text())["caps"]["x-i2v"]
+    assert code == 0 and row["display"] == {"name": "X · Image to video", "provider": "X Labs", "version": "1"}
+    assert "X · Image" in sandbox[0].read_text()  # written as UTF-8, not escaped
 
 
 def test_a_duplicate_name_is_refused(sandbox, capsys):
@@ -175,7 +217,7 @@ def test_an_endpoint_another_cap_uses_is_refused(sandbox, capsys):
 
 def test_an_unpriced_cap_needs_no_quantities(sandbox):
     code, changed = _run(sandbox, "x-i2v", "fal-ai/new/x", "--output-kind", "video", "--modality", "i2v",
-                         "--unpriced", "no list price yet")
+                         "--name", "X · Image to video", "--provider", "X Labs", "--unpriced", "no list price yet")
     assert code == 0 and changed
     assert "cost" not in json.loads(sandbox[0].read_text())["caps"]["x-i2v"]
 

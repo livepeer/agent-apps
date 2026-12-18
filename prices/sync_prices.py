@@ -196,9 +196,7 @@ def main(argv: list[str] | None = None) -> int:
     for cap, row in models["models"].items():
         old = previous.get(cap, {})
         # Preserve existing prices for uncatalogued models and retain the catalog's key order.
-        merged = {k: row.get(k, old[k]) for k in old if k in row or k in ("price", "size")}
-        merged.update(row)
-        models["models"][cap] = merged
+        models["models"][cap] = {k: v for k, v in old.items() if k in row or k == "price"} | row
     models = synced(models, catalogue, rates)
     want = render(models)
     want_sdk = render_sdk(sdk_sizes(models, rates["_policy"]["not_offered"]))

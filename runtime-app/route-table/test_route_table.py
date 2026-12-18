@@ -30,8 +30,9 @@ def test_prepared_routes_match_the_catalog_and_ledger(tmp_path):
         assert paths == {name: f"/apps/o{TABLE[kind][name]}" for name in NAMES[kind]}
         assert len(set(paths.values())) == len(paths)
     fal = {r["name"] for r in config["fal"]["routes"]}
-    assert len(fal) == 762
-    assert {n for n in fal if n.startswith("storyboard/falpay-")} == {n for n, v in TABLE["fal"].items() if v >= 1049}
+    assert len(fal) == 756
+    assert {n for n in fal if n.startswith("storyboard/falpay-")} == {
+        n for n, v in TABLE["fal"].items() if 1049 <= v < 1078}
     reserved = set(TABLE["fal"]) - fal
     models = json.loads((repo / "fal-app/models.json").read_text())["models"]
     listed_by_catalog = {f"storyboard/fal-{c}--{v['label']}" for c, e in models.items() if e.get("capacity") != 0
@@ -46,8 +47,8 @@ def test_an_app_without_a_number_fails_instead_of_shifting_others():
     with pytest.raises(ValueError, match="without a route number"):
         route_table.routes_for(TABLE, "fal", [*NAMES["fal"], "storyboard/fal-not-assigned"])
     grown = route_table.assign(TABLE, {"fal": ["storyboard/fal-not-assigned"]})
-    assert grown["fal"]["storyboard/fal-not-assigned"] == TABLE["next"]["fal"] == 1078
-    assert grown["next"]["fal"] == 1079
+    assert grown["fal"]["storyboard/fal-not-assigned"] == TABLE["next"]["fal"] == 1326
+    assert grown["next"]["fal"] == 1327
     assert all(grown["fal"][n] == v for n, v in TABLE["fal"].items())
 
 
@@ -55,7 +56,7 @@ def test_next_is_a_high_water_mark_even_with_a_gap():
     base = {k: dict(v) for k, v in TABLE.items()}
     base["next"]["fal"] += 1  # the previous ledger reserved a number without assigning it
     grown = route_table.assign(base, {"fal": ["storyboard/fal-brand-new"]})
-    assert grown["fal"]["storyboard/fal-brand-new"] == 1079
+    assert grown["fal"]["storyboard/fal-brand-new"] == base["next"]["fal"]
     assert route_table.append_problems(grown, base) == []
     grown["fal"]["storyboard/fal-brand-new"] -= 1
     assert route_table.append_problems(grown, base)

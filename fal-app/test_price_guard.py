@@ -476,13 +476,49 @@ async def test_over_http_the_s37_job_runs_on_the_1080p2s_app_once_measured(monke
 # --- a hard deadline on the probe thread, and no queue (LPA-819 S37 review) ------------------------------------
 
 
+@pytest.mark.parametrize("cdn_address", ["1.1.1.1", "192.168.1.1"])
+def test_probe_connects_only_to_checked_public_addresses_on_every_hop(monkeypatch, cdn_address):
+    from io import BytesIO
+    from unittest.mock import Mock
+
+    addresses = {"media.example": "8.8.8.8", "cdn.example": cdn_address}
+    lookups = []
+
+    def resolve(host, port, *_):
+        lookups.append(host)
+        return [(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, "", (addresses[host], port))]
+
+    redirect, final = Mock(), Mock()
+    redirect.makefile.return_value = BytesIO(
+        b"HTTP/1.1 302 Found\r\nLocation: http://cdn.example/v.mp4\r\nContent-Length: 0\r\n\r\n")
+    final.makefile.return_value = BytesIO(b"HTTP/1.1 206 Partial Content\r\nContent-Range: bytes 0-0/12\r\n"
+                                        b"Content-Length: 1\r\n\r\nx")
+    monkeypatch.setattr(socket, "getaddrinfo", resolve)
+    new_socket = Mock(side_effect=[redirect, final])
+    monkeypatch.setattr(socket, "socket", new_socket)
+    monkeypatch.setenv("http_proxy", "http://proxy.example:8080")
+    monkeypatch.setenv("no_proxy", "")
+    with fal_app.ProbeDeadline(time.monotonic() + 2.0) as deadline:
+        url = "http://media.example/v.mp4"
+        if cdn_address == "1.1.1.1":
+            assert fal_app.probe_fetch_range(url, 0, 1, deadline) == (b"x", 12)
+            final.connect.assert_called_once_with((cdn_address, 80))
+        else:
+            with pytest.raises(fal_app.net_guard.BlockedAddress):
+                fal_app.probe_fetch_range(url, 0, 1, deadline)
+            assert new_socket.call_count == 1
+            final.connect.assert_not_called()
+    assert lookups == ["media.example", "cdn.example"]
+    redirect.connect.assert_called_once_with(("8.8.8.8", 80))
+
+
 @pytest.fixture
 def drip_server(monkeypatch):
     """A local server that drips its response headers one byte every 0.2 s (so each recv returns well inside the
     socket timeout), let through net_guard for the test. Yields its URL."""
     import net_guard
 
-    monkeypatch.setattr(net_guard, "check_public_http_url", lambda url, resolve=None: None)
+    monkeypatch.setattr(net_guard, "_is_public", lambda address: address == "127.0.0.1")
     srv = socket.socket()
     srv.bind(("127.0.0.1", 0))
     srv.listen(8)
@@ -532,7 +568,7 @@ def tls_drip_server(monkeypatch, tmp_path):
     server_ctx = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
     server_ctx.load_cert_chain(cert, key)
     monkeypatch.setattr(fal_app, "_PROBE_SSL_CONTEXT", ssl.create_default_context(cafile=str(cert)))
-    monkeypatch.setattr(net_guard, "check_public_http_url", lambda url, resolve=None: None)
+    monkeypatch.setattr(net_guard, "_is_public", lambda address: address == "127.0.0.1")
     srv = socket.socket()
     srv.bind(("127.0.0.1", 0))
     srv.listen(8)

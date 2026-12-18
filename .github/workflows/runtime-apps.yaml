@@ -81,6 +81,7 @@ jobs:
         run: |
           python3 prices/sync_prices.py --check
           python3 prices/build_schemas.py --check
+          python3 prices/build_model_cards.py --check
           python3 prices/build_manifest.py --check
           python3 runtime-app/route-table/route_table.py --check --base HEAD^1
       - name: Price and route tests

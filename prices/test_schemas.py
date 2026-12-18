@@ -5,7 +5,9 @@ Run:  python -m pytest prices/test_schemas.py -q
 import hashlib
 import json
 import pathlib
+import subprocess
 import sys
+import tarfile
 
 import pytest
 
@@ -17,6 +19,8 @@ import build_schemas as bs  # noqa: E402
 import size_variants as sv  # noqa: E402
 
 REPO = HERE.parent
+BUNDLE_REPOSITORY = "livepeer/agent-apps"
+BUNDLE_COMMIT = "a" * 40
 SCHEMAS = json.loads((HERE / "schemas.json").read_text())["caps"]
 MODELS = json.loads((REPO / "fal-app" / "models.json").read_text())["models"]
 TOOLS = json.loads((REPO / "tool-app" / "capabilities.ffmpeg.json").read_text())
@@ -36,6 +40,42 @@ def test_the_manifest_hashes_every_file_a_fleet_consumer_reads():
     assert list(files) == list(build_manifest.FILES)
     for path, digest in files.items():
         assert hashlib.sha256((REPO / path).read_bytes()).hexdigest() == digest, path
+
+
+def test_bundle_is_deterministic_and_carries_the_exact_locked_bytes(tmp_path, monkeypatch):
+    manifest_path = "prices/MANIFEST.json"
+    tracked = json.loads((REPO / manifest_path).read_bytes())
+    first = tmp_path / "fleet-data-v1.tar.gz"
+    second = tmp_path / "another-name.tar.gz"
+
+    monkeypatch.setenv("GITHUB_REPOSITORY", BUNDLE_REPOSITORY)
+    monkeypatch.setenv("GITHUB_SHA", BUNDLE_COMMIT)
+    subprocess.run([sys.executable, str(HERE / "build_manifest.py"), "--bundle", str(first)], check=True)
+    build_manifest.write_bundle(REPO, second, BUNDLE_REPOSITORY, BUNDLE_COMMIT)
+
+    assert first.read_bytes() == second.read_bytes()
+    with tarfile.open(first) as bundle:
+        assert bundle.getnames() == sorted([manifest_path, *tracked["files"]])
+        assert all(member.isfile() and member.mtime == 0 for member in bundle)
+        assert json.load(bundle.extractfile(manifest_path)) == {
+            "version": 1, "repo": BUNDLE_REPOSITORY, "commit": BUNDLE_COMMIT, **tracked,
+        }
+        for path in tracked["files"]:
+            assert bundle.extractfile(path).read() == (REPO / path).read_bytes()
+
+
+def test_bundle_refuses_stale_manifest_before_writing(tmp_path):
+    repo = tmp_path / "source"
+    for path in (*build_manifest.FILES, "prices/MANIFEST.json"):
+        dest = repo / path
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes((REPO / path).read_bytes())
+    (repo / build_manifest.FILES[0]).write_bytes(b"changed")
+    output = tmp_path / "fleet-data-v1.tar.gz"
+
+    with pytest.raises(ValueError, match="MANIFEST.json differs"):
+        build_manifest.write_bundle(repo, output, BUNDLE_REPOSITORY, BUNDLE_COMMIT)
+    assert not output.exists()
 
 
 def test_every_fal_model_and_every_ffmpeg_tool_has_an_entry():
@@ -73,8 +113,11 @@ def test_offered_tiers_are_exactly_the_rated_ones_in_the_schema_too():
         for value in unrated:
             assert sv.request_cost(MODELS[cap]["size"], {tier["param"]: value})[2] == sv.UNPRICED, (cap, value)
     # LPA-855 M4: + kling-45-t2v/-i2v, happywan-t2v/-i2v/-edit/-extend/-ref2v, nano-banana-3(-edit); LPA-819 fal-billing
-    # eval: + the 12 ltx-q models, priced by resolution (their real output size)
-    assert checked == 59
+    # eval: + the 12 ltx-q models, priced by resolution (their real output size); 2026-12-17: + happywan-prime-t2v/-i2v/
+    # -ref2v and pixverse-v7-t2v/-i2v/-ref2v (resolution), seed3d-3-i3d (geometry_quality); + pixverse-i2v,
+    # pixverse-transition and ray-32-i2v, priced by resolution as fal bills them; 2026-12-18: + seedance-26-t2v/-i2v/
+    # -ref2v (720p only)
+    assert checked == 72
 
 
 @pytest.mark.parametrize("cap,unrated", [
@@ -101,7 +144,8 @@ def test_nineteen_models_have_a_fal_tier_with_no_rate():
             if set(fal_enum) - set(size["offered_tiers"]):
                 models.add(cap)
     # 19: the 17 of the design doc, plus nano-banana-3 and -edit, offered at 1K only (owner 2026-12-16; 2K+ unmeasured).
-    assert len(models) == 19, sorted(models)
+    # 22: + seedance-26-t2v/-i2v/-ref2v, offered at 720p only (2026-12-18; fal publishes no 1080p/4K output size).
+    assert len(models) == 22, sorted(models)
 
 
 def test_an_unrated_offer_is_reported():
@@ -404,3 +448,23 @@ def test_a_required_extra_naming_an_unknown_field_stops_the_build(monkeypatch):
     models = {"models": {"kling-45-i2v": MODELS["kling-45-i2v"]}}
     with pytest.raises(SystemExit, match="no_such_field"):
         bs.build(models, FAL_INPUT, {"caps": {}}, [])
+
+
+def test_no_live_array_of_objects_hides_its_item_fields():
+    """A planner can only fill an object it can see (pixverse-v7-ref2v image_references; Kling multi_prompt)."""
+    bare = []
+    for cap, row in SCHEMAS.items():
+        if row.get("status") == "retired" or cap not in FAL_INPUT["caps"]:  # tools describe their own inputs
+            continue
+        for name, prop in (row.get("input_schema") or {}).get("properties", {}).items():
+            items = prop.get("items") or {}
+            if items.get("type") == "object" and prop.get("maxItems") != 0 and not items.get("properties"):
+                bare.append(f"{cap}.{name}")
+    assert not bare, f"arrays of objects without their fields (run add_cap.py --refresh-object-items): {bare}"
+
+
+def test_pixverse_v7_references_are_objects_with_a_url():
+    props = SCHEMAS["pixverse-v7-ref2v"]["input_schema"]["properties"]
+    items = props["image_references"]["items"]
+    assert items["required"] == ["image_url"] and set(items["properties"]) == {"image_url", "ref_name"}
+    assert props["video_references"]["maxItems"] == 0  # the guard still refuses reference videos

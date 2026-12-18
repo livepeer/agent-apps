@@ -129,6 +129,10 @@
       "replacement": "happywan-t2v"
     },
     "bg-remove": {
+      "display": {
+        "name": "BiRefNet · Background removal",
+        "provider": "fal"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -147,6 +151,11 @@
       }
     },
     "bria-video-bg-remove": {
+      "display": {
+        "name": "Bria Video Background Removal v3 · Video background removal",
+        "provider": "Bria",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "bg-remove",
       "status": "active",
@@ -168,6 +177,10 @@
       }
     },
     "bria-video-bg-remove-rt": {
+      "display": {
+        "name": "Bria Video Background Removal Realtime · Video background removal",
+        "provider": "Bria"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -189,6 +202,10 @@
       }
     },
     "chatterbox-tts": {
+      "display": {
+        "name": "Chatterbox · Text to speech",
+        "provider": "Resemble AI"
+      },
       "output_kind": "audio",
       "modality": "tts",
       "status": "active",
@@ -214,7 +231,7 @@
     "cosmos-3-i2v": {
       "output_kind": "video",
       "modality": "i2v",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "nvidia/cosmos-3-super/image-to-video",
         "capacity": 4
@@ -230,7 +247,8 @@
         },
         "default_quantity": 5,
         "default_per_call_usd": 0.25
-      }
+      },
+      "replacement": "pixverse-v7-i2v"
     },
     "cosmos-3-image": {
       "output_kind": "image",
@@ -252,6 +270,11 @@
       "replacement": "flux-3-image-t2i"
     },
     "eleven-v4-tts": {
+      "display": {
+        "name": "Eleven v4 · Text to speech",
+        "provider": "ElevenLabs",
+        "version": "4"
+      },
       "output_kind": "audio",
       "modality": "tts",
       "status": "active",
@@ -273,6 +296,11 @@
       }
     },
     "eleven-v4-turbo-tts": {
+      "display": {
+        "name": "Eleven v4 Turbo · Text to speech",
+        "provider": "ElevenLabs",
+        "version": "4"
+      },
       "output_kind": "audio",
       "modality": "tts",
       "status": "active",
@@ -294,6 +322,11 @@
       }
     },
     "fashn-tryon": {
+      "display": {
+        "name": "FASHN Try-On v1.5 · Virtual try-on",
+        "provider": "FASHN",
+        "version": "1.5"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -312,6 +345,11 @@
       }
     },
     "flux-2-lora": {
+      "display": {
+        "name": "FLUX.2 · Text to image with LoRA",
+        "provider": "Black Forest Labs",
+        "version": "2"
+      },
       "output_kind": "image",
       "modality": "lora",
       "status": "active",
@@ -345,6 +383,11 @@
       "replacement": "krea-2-lora-training"
     },
     "flux-3-draft-enhance": {
+      "display": {
+        "name": "FLUX.3 Draft Enhance · Video enhance",
+        "provider": "Black Forest Labs",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "edit",
       "status": "active",
@@ -368,7 +411,7 @@
     "flux-3-draft-extend": {
       "output_kind": "video",
       "modality": "extend",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "blackforestlabs/flux-3/extend-video/draft",
         "capacity": 4
@@ -381,12 +424,13 @@
         "min_quantity": 5,
         "default_quantity": 5,
         "default_per_call_usd": 0.6
-      }
+      },
+      "replacement": "h3-max-extend"
     },
     "flux-3-draft-i2v": {
       "output_kind": "video",
       "modality": "i2v",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "blackforestlabs/flux-3/image-to-video/draft",
         "capacity": 4
@@ -399,9 +443,15 @@
         "min_quantity": 5,
         "default_quantity": 5,
         "default_per_call_usd": 0.3
-      }
+      },
+      "replacement": "minimax-h3-i2v"
     },
     "flux-3-draft-keyframes": {
+      "display": {
+        "name": "FLUX.3 Draft · Keyframes to video",
+        "provider": "Black Forest Labs",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "transition",
       "status": "active",
@@ -422,7 +472,7 @@
     "flux-3-draft-t2v": {
       "output_kind": "video",
       "modality": "t2v",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "blackforestlabs/flux-3/text-to-video/draft",
         "capacity": 4
@@ -435,9 +485,15 @@
         "min_quantity": 5,
         "default_quantity": 5,
         "default_per_call_usd": 0.3
-      }
+      },
+      "replacement": "minimax-h3-t2v"
     },
     "flux-3-draft-transition": {
+      "display": {
+        "name": "FLUX.3 Draft · First and last frame to video",
+        "provider": "Black Forest Labs",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "transition",
       "status": "active",
@@ -458,7 +514,7 @@
     "flux-3-extend": {
       "output_kind": "video",
       "modality": "extend",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "blackforestlabs/flux-3/extend-video",
         "capacity": 4
@@ -478,12 +534,13 @@
           "1080p": 0.53
         }
       },
-      "resolution_pins": "720p"
+      "resolution_pins": "720p",
+      "replacement": "happywan-extend"
     },
     "flux-3-i2v": {
       "output_kind": "video",
       "modality": "i2v",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "blackforestlabs/flux-3/image-to-video",
         "capacity": 4
@@ -503,9 +560,15 @@
           "1080p": 0.29
         }
       },
-      "resolution_pins": "720p"
+      "resolution_pins": "720p",
+      "replacement": "kling-o3-i2v"
     },
     "flux-3-image-edit": {
+      "display": {
+        "name": "FLUX.3 · Image edit",
+        "provider": "Black Forest Labs",
+        "version": "3"
+      },
       "output_kind": "image",
       "modality": "edit",
       "status": "active",
@@ -537,6 +600,11 @@
       "resolution_pins": "1k"
     },
     "flux-3-image-t2i": {
+      "display": {
+        "name": "FLUX.3 · Text to image",
+        "provider": "Black Forest Labs",
+        "version": "3"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -566,6 +634,11 @@
       "resolution_pins": "1k"
     },
     "flux-3-keyframes": {
+      "display": {
+        "name": "FLUX.3 · Keyframes to video",
+        "provider": "Black Forest Labs",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "transition",
       "status": "active",
@@ -593,7 +666,7 @@
     "flux-3-t2v": {
       "output_kind": "video",
       "modality": "t2v",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "blackforestlabs/flux-3/text-to-video",
         "capacity": 4
@@ -613,12 +686,13 @@
           "1080p": 0.29
         }
       },
-      "resolution_pins": "720p"
+      "resolution_pins": "720p",
+      "replacement": "kling-o3-t2v"
     },
     "flux-3-transition": {
       "output_kind": "video",
       "modality": "transition",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "blackforestlabs/flux-3/first-last-frame-to-video",
         "capacity": 4
@@ -638,9 +712,15 @@
           "1080p": 0.29
         }
       },
-      "resolution_pins": "720p"
+      "resolution_pins": "720p",
+      "replacement": "happywan-prime-i2v"
     },
     "flux-dev": {
+      "display": {
+        "name": "FLUX.1 [dev] · Text to image",
+        "provider": "Black Forest Labs",
+        "version": "1"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -663,6 +743,11 @@
       }
     },
     "flux-erase": {
+      "display": {
+        "name": "FLUX.1 Pro Erase · Erase",
+        "provider": "Black Forest Labs",
+        "version": "1"
+      },
       "output_kind": "image",
       "modality": "erase",
       "status": "active",
@@ -681,6 +766,11 @@
       }
     },
     "flux-fill": {
+      "display": {
+        "name": "FLUX.1 Pro Fill · Inpaint",
+        "provider": "Black Forest Labs",
+        "version": "1"
+      },
       "output_kind": "image",
       "modality": "fill",
       "status": "active",
@@ -758,7 +848,7 @@
     "flux-pro": {
       "output_kind": "image",
       "modality": "t2i",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/flux-pro/v1.1-ultra",
         "capacity": 12
@@ -771,9 +861,15 @@
         "min_quantity": 1,
         "default_quantity": 1,
         "default_per_call_usd": 0.06
-      }
+      },
+      "replacement": "flux-3-image-t2i"
     },
     "flux-schnell": {
+      "display": {
+        "name": "FLUX.1 [schnell] · Text to image",
+        "provider": "Black Forest Labs",
+        "version": "1"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -837,6 +933,11 @@
       "replacement": "gemini-38-flash-tts"
     },
     "gemini-38-flash-tts": {
+      "display": {
+        "name": "Gemini 3.8 Flash TTS · Text to speech",
+        "provider": "Google",
+        "version": "3.8"
+      },
       "output_kind": "audio",
       "modality": "tts",
       "status": "active",
@@ -874,9 +975,13 @@
         "default_quantity": 1,
         "default_per_call_usd": 0.0398
       },
-      "replacement": "nano-banana"
+      "replacement": "nano-banana-3"
     },
     "gemini-text": {
+      "display": {
+        "name": "Gemini (any-llm) · Text",
+        "provider": "Google"
+      },
       "output_kind": "text",
       "modality": "text",
       "status": "active",
@@ -902,6 +1007,11 @@
       }
     },
     "gemini-tts": {
+      "display": {
+        "name": "Gemini 3.1 Flash TTS · Text to speech",
+        "provider": "Google",
+        "version": "3.1"
+      },
       "output_kind": "audio",
       "modality": "tts",
       "status": "active",
@@ -923,6 +1033,11 @@
       }
     },
     "gpt-image": {
+      "display": {
+        "name": "GPT Image 2 · Text to image",
+        "provider": "OpenAI",
+        "version": "2"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -941,6 +1056,11 @@
       }
     },
     "gpt-image-edit": {
+      "display": {
+        "name": "GPT Image 2 · Image edit",
+        "provider": "OpenAI",
+        "version": "2"
+      },
       "output_kind": "image",
       "modality": "edit",
       "status": "active",
@@ -961,6 +1081,11 @@
       }
     },
     "grok-image-2": {
+      "display": {
+        "name": "Grok Imagine Image 2.0 · Text to image",
+        "provider": "xAI",
+        "version": "2.0"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -989,6 +1114,11 @@
       "resolution_pins": "1k"
     },
     "grok-image-2-edit": {
+      "display": {
+        "name": "Grok Imagine Image 2.0 · Image edit",
+        "provider": "xAI",
+        "version": "2.0"
+      },
       "output_kind": "image",
       "modality": "edit",
       "status": "active",
@@ -1036,6 +1166,11 @@
       "replacement": "grok-image-2-edit"
     },
     "grok-imagine-lite-i2v": {
+      "display": {
+        "name": "Grok Imagine Video 1.5 Lite · Image to video",
+        "provider": "xAI",
+        "version": "1.5"
+      },
       "output_kind": "video",
       "modality": "i2v",
       "status": "active",
@@ -1068,6 +1203,11 @@
       "resolution_pins": "480p"
     },
     "grok-imagine-lite-t2v": {
+      "display": {
+        "name": "Grok Imagine Video 1.5 Lite · Text to video",
+        "provider": "xAI",
+        "version": "1.5"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -1121,7 +1261,7 @@
     "grok-imagine-video": {
       "output_kind": "video",
       "modality": "i2v",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "xai/grok-imagine-video/v1.5/image-to-video",
         "capacity": 4
@@ -1144,12 +1284,13 @@
           "1080p": 0.25
         }
       },
-      "resolution_pins": "720p"
+      "resolution_pins": "720p",
+      "replacement": "kling-o3-i2v"
     },
     "grok-imagine-video-ref2v": {
       "output_kind": "video",
       "modality": "ref2v",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "xai/grok-imagine-video/v1.5/reference-to-video",
         "capacity": 4
@@ -1166,12 +1307,13 @@
         "default_quantity": 8,
         "default_per_call_usd": 1.12
       },
-      "resolution_pins": "720p"
+      "resolution_pins": "720p",
+      "replacement": "kling-o3-ref2v"
     },
     "grok-imagine-video-t2v": {
       "output_kind": "video",
       "modality": "t2v",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "xai/grok-imagine-video/v1.5/text-to-video",
         "capacity": 4
@@ -1194,9 +1336,15 @@
           "1080p": 0.25
         }
       },
-      "resolution_pins": "720p"
+      "resolution_pins": "720p",
+      "replacement": "kling-o3-t2v"
     },
     "grok-tts": {
+      "display": {
+        "name": "Grok TTS v1 · Text to speech",
+        "provider": "xAI",
+        "version": "1"
+      },
       "output_kind": "audio",
       "modality": "tts",
       "status": "active",
@@ -1218,6 +1366,11 @@
       }
     },
     "h3-max-3d2v": {
+      "display": {
+        "name": "MiniMax H3 Max · 3D to video",
+        "provider": "MiniMax",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "edit",
       "status": "active",
@@ -1253,6 +1406,11 @@
       "resolution_pins": "480P"
     },
     "h3-max-extend": {
+      "display": {
+        "name": "MiniMax H3 Max · Video extend",
+        "provider": "MiniMax",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "extend",
       "status": "active",
@@ -1287,6 +1445,11 @@
       "resolution_pins": "480P"
     },
     "h3-max-insert": {
+      "display": {
+        "name": "MiniMax H3 Max · Video insert",
+        "provider": "MiniMax",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "edit",
       "status": "active",
@@ -1319,6 +1482,11 @@
       "resolution_pins": "480p"
     },
     "h3-max-recast": {
+      "display": {
+        "name": "MiniMax H3 Max · Video recast",
+        "provider": "MiniMax",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "edit",
       "status": "active",
@@ -1351,6 +1519,11 @@
       "resolution_pins": "768P"
     },
     "heygen-filler-removal": {
+      "display": {
+        "name": "HeyGen v3 Filler Word Removal · Video edit",
+        "provider": "HeyGen",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "edit",
       "status": "active",
@@ -1393,6 +1566,11 @@
       "replacement": "heygen-translate-speed"
     },
     "heygen-translate-speed": {
+      "display": {
+        "name": "HeyGen v2 Translate (speed) · Video translation",
+        "provider": "HeyGen",
+        "version": "2"
+      },
       "output_kind": "video",
       "modality": "translate",
       "status": "active",
@@ -1414,6 +1592,11 @@
       }
     },
     "heygen-twin": {
+      "display": {
+        "name": "HeyGen Avatar 5 Digital Twin · Talking avatar",
+        "provider": "HeyGen",
+        "version": "5"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -1477,6 +1660,11 @@
       "replacement": "ideogram-v45"
     },
     "ideogram-v45": {
+      "display": {
+        "name": "Ideogram 4.5 · Text to image",
+        "provider": "Ideogram",
+        "version": "4.5"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -1509,6 +1697,11 @@
       }
     },
     "ideogram-v45-edit": {
+      "display": {
+        "name": "Ideogram 4.5 · Image edit",
+        "provider": "Ideogram",
+        "version": "4.5"
+      },
       "output_kind": "image",
       "modality": "edit",
       "status": "active",
@@ -1542,6 +1735,10 @@
       }
     },
     "illusion-diffusion": {
+      "display": {
+        "name": "Illusion Diffusion · Text to image",
+        "provider": "fal"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -1585,7 +1782,7 @@
     "inworld-tts": {
       "output_kind": "audio",
       "modality": "tts",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/inworld-tts",
         "capacity": 4
@@ -1601,7 +1798,8 @@
         },
         "default_quantity": 0.2,
         "default_per_call_usd": 0.002
-      }
+      },
+      "replacement": "grok-tts"
     },
     "ip-adapter-face": {
       "output_kind": "image",
@@ -1623,6 +1821,11 @@
       "replacement": "flux-3-image-edit"
     },
     "kling-o3-i2v": {
+      "display": {
+        "name": "Kling O3 Standard · Image to video",
+        "provider": "Kling",
+        "version": "O3"
+      },
       "output_kind": "video",
       "modality": "i2v",
       "status": "active",
@@ -1644,6 +1847,11 @@
       }
     },
     "kling-o3-ref2v": {
+      "display": {
+        "name": "Kling O3 Standard · Reference to video",
+        "provider": "Kling",
+        "version": "O3"
+      },
       "output_kind": "video",
       "modality": "ref2v",
       "status": "active",
@@ -1665,6 +1873,11 @@
       }
     },
     "kling-o3-t2v": {
+      "display": {
+        "name": "Kling O3 Standard · Text to video",
+        "provider": "Kling",
+        "version": "O3"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -1686,6 +1899,11 @@
       }
     },
     "kling-v3-turbo-i2v": {
+      "display": {
+        "name": "Kling 3 Turbo Standard · Image to video",
+        "provider": "Kling",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "i2v",
       "status": "active",
@@ -1707,6 +1925,11 @@
       }
     },
     "kling-v3-turbo-pro-i2v": {
+      "display": {
+        "name": "Kling 3 Turbo Pro · Image to video",
+        "provider": "Kling",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "i2v",
       "status": "active",
@@ -1728,6 +1951,11 @@
       }
     },
     "kling-v3-turbo-pro-t2v": {
+      "display": {
+        "name": "Kling 3 Turbo Pro · Text to video",
+        "provider": "Kling",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -1749,6 +1977,11 @@
       }
     },
     "kling-v3-turbo-t2v": {
+      "display": {
+        "name": "Kling 3 Turbo Standard · Text to video",
+        "provider": "Kling",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -1770,6 +2003,11 @@
       }
     },
     "kontext-edit": {
+      "display": {
+        "name": "FLUX.1 Kontext Pro · Image edit",
+        "provider": "Black Forest Labs",
+        "version": "1"
+      },
       "output_kind": "image",
       "modality": "edit",
       "status": "active",
@@ -1788,6 +2026,11 @@
       }
     },
     "krea-2": {
+      "display": {
+        "name": "Krea 2 Medium · Text to image",
+        "provider": "Krea",
+        "version": "2"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -1806,6 +2049,11 @@
       }
     },
     "krea-2-large": {
+      "display": {
+        "name": "Krea 2 Large · Text to image",
+        "provider": "Krea",
+        "version": "2"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -1824,6 +2072,11 @@
       }
     },
     "krea-2-lora": {
+      "display": {
+        "name": "Krea 2 Turbo · Text to image with LoRA",
+        "provider": "Krea",
+        "version": "2"
+      },
       "output_kind": "image",
       "modality": "lora",
       "status": "active",
@@ -1846,6 +2099,11 @@
       }
     },
     "krea-2-lora-training": {
+      "display": {
+        "name": "Krea 2 Trainer · LoRA training",
+        "provider": "Krea",
+        "version": "2"
+      },
       "output_kind": "file",
       "modality": "train",
       "status": "active",
@@ -1864,6 +2122,11 @@
       }
     },
     "krea-2-os": {
+      "display": {
+        "name": "Krea 2 Turbo · Text to image",
+        "provider": "Krea",
+        "version": "2"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -1905,6 +2168,11 @@
       "replacement": "krea-2-os"
     },
     "lipsync": {
+      "display": {
+        "name": "Sync Lipsync v3 · Lip sync",
+        "provider": "Sync Labs",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -2110,7 +2378,7 @@
         "default_quantity": 5,
         "default_per_call_usd": 0.5
       },
-      "replacement": "ltx-q-extend"
+      "replacement": "h3-max-extend"
     },
     "ltx-i2v": {
       "output_kind": "video",
@@ -2142,6 +2410,11 @@
       "replacement": "ltx-q-i2v"
     },
     "ltx-q-a2v": {
+      "display": {
+        "name": "LTX 2.3 Quality · Audio to video",
+        "provider": "Lightricks",
+        "version": "2.3"
+      },
       "output_kind": "video",
       "modality": "a2v",
       "status": "active",
@@ -2190,7 +2463,7 @@
     "ltx-q-extend": {
       "output_kind": "video",
       "modality": "extend",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/ltx-2.3-quality/extend-video",
         "capacity": 4,
@@ -2208,9 +2481,15 @@
         "default_quantity": 5.041666666666667,
         "default_per_call_usd": 0.268745
       },
-      "resolution_pins": "720p"
+      "resolution_pins": "720p",
+      "replacement": "h3-max-extend"
     },
     "ltx-q-hdr": {
+      "display": {
+        "name": "LTX 2.3 Quality · HDR",
+        "provider": "Lightricks",
+        "version": "2.3"
+      },
       "output_kind": "video",
       "modality": "hdr",
       "status": "active",
@@ -2257,6 +2536,11 @@
       "replacement": "ltx-q-hdr"
     },
     "ltx-q-i2v": {
+      "display": {
+        "name": "LTX 2.3 Quality · Image to video",
+        "provider": "Lightricks",
+        "version": "2.3"
+      },
       "output_kind": "video",
       "modality": "i2v",
       "status": "active",
@@ -2305,7 +2589,7 @@
     "ltx-q-ingredient": {
       "output_kind": "video",
       "modality": "ingredient",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/ltx-2.3-quality/ingredient",
         "capacity": 4
@@ -2322,9 +2606,15 @@
         "default_quantity": 5,
         "default_per_call_usd": 0.266524
       },
-      "resolution_pins": "720p"
+      "resolution_pins": "720p",
+      "replacement": "pixverse-v7-ref2v"
     },
     "ltx-q-ref2v": {
+      "display": {
+        "name": "LTX 2.3 Quality · Reference video to video",
+        "provider": "Lightricks",
+        "version": "2.3"
+      },
       "output_kind": "video",
       "modality": "ref2v",
       "status": "active",
@@ -2371,6 +2661,11 @@
       "replacement": "ltx-q-ref2v"
     },
     "ltx-q-t2v": {
+      "display": {
+        "name": "LTX 2.3 Quality · Text to video",
+        "provider": "Lightricks",
+        "version": "2.3"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -2465,6 +2760,10 @@
       "replacement": "flux-3-image-t2i"
     },
     "marlin-video": {
+      "display": {
+        "name": "Marlin · Video to text",
+        "provider": "fal"
+      },
       "output_kind": "text",
       "modality": "text",
       "status": "active",
@@ -2487,6 +2786,11 @@
       }
     },
     "meshy-v7-i3d": {
+      "display": {
+        "name": "Meshy 7 · Image to 3D",
+        "provider": "Meshy",
+        "version": "7"
+      },
       "output_kind": "3d",
       "modality": "i3d",
       "status": "active",
@@ -2530,6 +2834,11 @@
       ]
     },
     "meshy-v7-mv3d": {
+      "display": {
+        "name": "Meshy 7 · Multi-image to 3D",
+        "provider": "Meshy",
+        "version": "7"
+      },
       "output_kind": "3d",
       "modality": "i3d",
       "status": "active",
@@ -2568,6 +2877,11 @@
       ]
     },
     "minimax-h3-i2v": {
+      "display": {
+        "name": "MiniMax H3 · Image to video",
+        "provider": "MiniMax",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "i2v",
       "status": "active",
@@ -2599,6 +2913,11 @@
       "resolution_pins": "768P"
     },
     "minimax-h3-ref2v": {
+      "display": {
+        "name": "MiniMax H3 · Reference to video",
+        "provider": "MiniMax",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "ref2v",
       "status": "active",
@@ -2635,6 +2954,11 @@
       "resolution_pins": "768P"
     },
     "minimax-h3-t2v": {
+      "display": {
+        "name": "MiniMax H3 · Text to video",
+        "provider": "MiniMax",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -2666,6 +2990,11 @@
       "resolution_pins": "768P"
     },
     "minimax-music-3": {
+      "display": {
+        "name": "MiniMax Music 3 · Music",
+        "provider": "MiniMax",
+        "version": "3"
+      },
       "output_kind": "audio",
       "modality": "audio",
       "status": "active",
@@ -2686,7 +3015,7 @@
     "mirelo-sfx": {
       "output_kind": "audio",
       "modality": "audio",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "Mirelo-AI/sfx1.6/text-to-audio",
         "capacity": 4
@@ -2707,7 +3036,7 @@
     "mirelo-sfx-extend": {
       "output_kind": "audio",
       "modality": "extend",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "Mirelo-AI/sfx1.6/extend-audio",
         "capacity": 4
@@ -2728,7 +3057,7 @@
     "mirelo-sfx-inpaint": {
       "output_kind": "audio",
       "modality": "inpaint",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "Mirelo-AI/sfx1.6/inpaint-audio",
         "capacity": 2
@@ -2749,7 +3078,7 @@
     "mirelo-sfx-v2v": {
       "output_kind": "video",
       "modality": "t2v",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "Mirelo-AI/sfx1.6/video-to-video",
         "capacity": 4
@@ -2768,6 +3097,11 @@
       }
     },
     "music": {
+      "display": {
+        "name": "MiniMax Music 2 · Music",
+        "provider": "MiniMax",
+        "version": "2"
+      },
       "output_kind": "audio",
       "modality": "audio",
       "status": "active",
@@ -2791,7 +3125,7 @@
     "nano-banana": {
       "output_kind": "image",
       "modality": "t2i",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/nano-banana-2",
         "capacity": 12
@@ -2804,7 +3138,8 @@
         "min_quantity": 1,
         "default_quantity": 1,
         "default_per_call_usd": 0.08
-      }
+      },
+      "replacement": "nano-banana-3"
     },
     "nemotron-asr": {
       "output_kind": "text",
@@ -2829,6 +3164,11 @@
       "replacement": "nemotron-omni-audio"
     },
     "nemotron-omni": {
+      "display": {
+        "name": "Nemotron 3 Nano Omni · Text",
+        "provider": "NVIDIA",
+        "version": "3"
+      },
       "output_kind": "text",
       "modality": "text",
       "status": "active",
@@ -2851,6 +3191,11 @@
       }
     },
     "nemotron-omni-audio": {
+      "display": {
+        "name": "Nemotron 3 Nano Omni · Audio to text",
+        "provider": "NVIDIA",
+        "version": "3"
+      },
       "output_kind": "text",
       "modality": "a2t",
       "status": "active",
@@ -2873,6 +3218,11 @@
       }
     },
     "nemotron-omni-video": {
+      "display": {
+        "name": "Nemotron 3 Nano Omni · Video to text",
+        "provider": "NVIDIA",
+        "version": "3"
+      },
       "output_kind": "text",
       "modality": "v2t",
       "status": "active",
@@ -2895,6 +3245,11 @@
       }
     },
     "nemotron-omni-vision": {
+      "display": {
+        "name": "Nemotron 3 Nano Omni · Image to text",
+        "provider": "NVIDIA",
+        "version": "3"
+      },
       "output_kind": "text",
       "modality": "vision",
       "status": "active",
@@ -2917,6 +3272,10 @@
       }
     },
     "pixelcut-loop": {
+      "display": {
+        "name": "Pixelcut Looping Video · Image to looping video",
+        "provider": "Pixelcut"
+      },
       "output_kind": "video",
       "modality": "i2v",
       "status": "active",
@@ -2949,6 +3308,10 @@
       "resolution_pins": "480p"
     },
     "pixelcut-product-photo": {
+      "display": {
+        "name": "Pixelcut Product Photo · Image edit",
+        "provider": "Pixelcut"
+      },
       "output_kind": "image",
       "modality": "edit",
       "status": "active",
@@ -2989,30 +3352,53 @@
       "replacement": "bria-video-bg-remove"
     },
     "pixverse-i2v": {
+      "display": {
+        "name": "PixVerse C1 · Image to video",
+        "provider": "PixVerse",
+        "version": "C1"
+      },
       "output_kind": "video",
       "modality": "i2v",
       "status": "active",
       "fal": {
         "model_id": "fal-ai/pixverse/c1/image-to-video",
-        "capacity": 4
+        "capacity": 4,
+        "guard": {
+          "require": {
+            "generate_audio_switch": false
+          }
+        }
       },
       "cost": {
-        "per_call_usd": 0.065,
+        "per_call_usd": 0.05,
         "cost_basis": "provider_published",
-        "unit_usd": 0.065,
+        "unit_usd": 0.05,
         "unit": "second",
         "min_quantity": 1,
         "min_request": {
           "duration": 1
         },
         "default_quantity": 5,
-        "default_per_call_usd": 0.325
-      }
+        "default_per_call_usd": 0.25,
+        "tier": "720p",
+        "cost_source": "fal.ai/models/fal-ai/pixverse/c1/image-to-video (2026-12-17): \"Rates without audio / with audio are 360p: $0.030 / $0.040; 540p: $0.040 / $0.050; 720p: $0.050 / $0.065; 1080p: $0.095 / $0.120\"; priced without audio, generate_audio_switch: true refused (pixverse-v7 includes audio)"
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "360p": 0.03,
+          "540p": 0.04,
+          "720p": 0.05,
+          "1080p": 0.095
+        },
+        "default_tier": "720p"
+      },
+      "resolution_pins": "720p"
     },
     "pixverse-ref2v": {
       "output_kind": "video",
       "modality": "ref2v",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/pixverse/c1/reference-to-video",
         "capacity": 4
@@ -3028,12 +3414,13 @@
         },
         "default_quantity": 5,
         "default_per_call_usd": 0.325
-      }
+      },
+      "replacement": "pixverse-v7-ref2v"
     },
     "pixverse-t2v": {
       "output_kind": "video",
       "modality": "t2v",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/pixverse/c1/text-to-video",
         "capacity": 4
@@ -3049,30 +3436,59 @@
         },
         "default_quantity": 5,
         "default_per_call_usd": 0.325
-      }
+      },
+      "replacement": "pixverse-v7-t2v"
     },
     "pixverse-transition": {
+      "display": {
+        "name": "PixVerse C1 · First and last frame to video",
+        "provider": "PixVerse",
+        "version": "C1"
+      },
       "output_kind": "video",
       "modality": "transition",
       "status": "active",
       "fal": {
         "model_id": "fal-ai/pixverse/c1/transition",
-        "capacity": 4
+        "capacity": 4,
+        "guard": {
+          "require": {
+            "generate_audio_switch": false
+          }
+        }
       },
       "cost": {
-        "per_call_usd": 0.065,
+        "per_call_usd": 0.05,
         "cost_basis": "provider_published",
-        "unit_usd": 0.065,
+        "unit_usd": 0.05,
         "unit": "second",
         "min_quantity": 1,
         "min_request": {
           "duration": 1
         },
         "default_quantity": 5,
-        "default_per_call_usd": 0.325
-      }
+        "default_per_call_usd": 0.25,
+        "tier": "720p",
+        "cost_source": "fal.ai/models/fal-ai/pixverse/c1/transition (2026-12-17): \"Rates without audio / with audio are 360p: $0.030 / $0.040; 540p: $0.040 / $0.050; 720p: $0.050 / $0.065; 1080p: $0.095 / $0.120\"; priced without audio, generate_audio_switch: true refused (pixverse-v7 includes audio)"
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "360p": 0.03,
+          "540p": 0.04,
+          "720p": 0.05,
+          "1080p": 0.095
+        },
+        "default_tier": "720p"
+      },
+      "resolution_pins": "720p"
     },
     "qwen-2512-lora": {
+      "display": {
+        "name": "Qwen Image 2512 · Text to image with LoRA",
+        "provider": "Alibaba",
+        "version": "2512"
+      },
       "output_kind": "image",
       "modality": "lora",
       "status": "active",
@@ -3106,6 +3522,11 @@
       "replacement": "krea-2-lora-training"
     },
     "qwen-image-3-edit": {
+      "display": {
+        "name": "Qwen Image 3 · Image edit",
+        "provider": "Alibaba",
+        "version": "3"
+      },
       "output_kind": "image",
       "modality": "edit",
       "status": "active",
@@ -3131,6 +3552,11 @@
       }
     },
     "qwen-image-3-t2i": {
+      "display": {
+        "name": "Qwen Image 3 · Text to image",
+        "provider": "Alibaba",
+        "version": "3"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -3156,24 +3582,52 @@
       }
     },
     "ray-32-i2v": {
+      "display": {
+        "name": "Ray 3.2 · Image to video",
+        "provider": "Luma",
+        "version": "3.2"
+      },
       "output_kind": "video",
       "modality": "i2v",
       "status": "active",
       "fal": {
         "model_id": "luma/agent/ray/v3.2/image-to-video",
-        "capacity": 4
+        "capacity": 4,
+        "guard": {
+          "require": {
+            "hdr": false,
+            "exr_export": false
+          }
+        }
       },
       "cost": {
-        "per_call_usd": 0.3,
+        "per_call_usd": 0.15,
         "cost_basis": "provider_published",
-        "unit_usd": 0.06,
+        "unit_usd": 0.03,
         "unit": "second",
         "min_quantity": 5,
         "default_quantity": 5,
-        "default_per_call_usd": 0.3
-      }
+        "default_per_call_usd": 0.15,
+        "tier": "540p",
+        "cost_source": "fal.ai/models/luma/agent/ray/v3.2/image-to-video (2026-12-17): \"For 5s video your request will cost $0.15 for 540p, $0.30 for 720p and $1.20 for 1080p. 10s is not available for image-to-video\"; HDR and EXR (billed extra) refused"
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "540p": 0.03,
+          "720p": 0.06,
+          "1080p": 0.24
+        },
+        "default_tier": "540p"
+      },
+      "resolution_pins": "540p"
     },
     "ray-32-reframe": {
+      "display": {
+        "name": "Ray 3.2 · Reframe",
+        "provider": "Luma",
+        "version": "3.2"
+      },
       "output_kind": "video",
       "modality": "reframe",
       "status": "active",
@@ -3209,7 +3663,7 @@
     "ray-32-t2v": {
       "output_kind": "video",
       "modality": "t2v",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "luma/agent/ray/v3.2/text-to-video",
         "capacity": 4
@@ -3222,12 +3676,13 @@
         "min_quantity": 5,
         "default_quantity": 5,
         "default_per_call_usd": 0.3
-      }
+      },
+      "replacement": "kling-o3-t2v"
     },
     "recraft-v4": {
       "output_kind": "image",
       "modality": "t2i",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/recraft/v4/pro/text-to-image",
         "capacity": 12
@@ -3240,9 +3695,15 @@
         "min_quantity": 1,
         "default_quantity": 1,
         "default_per_call_usd": 0.25
-      }
+      },
+      "replacement": "recraft-v41-flash"
     },
     "recraft-v41-flash": {
+      "display": {
+        "name": "Recraft 4.1 Flash · Text to image",
+        "provider": "Recraft",
+        "version": "4.1"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -3261,6 +3722,11 @@
       }
     },
     "rodin-i3d": {
+      "display": {
+        "name": "Rodin 2.5 · Image to 3D",
+        "provider": "Hyper3D",
+        "version": "2.5"
+      },
       "output_kind": "3d",
       "modality": "i3d",
       "status": "active",
@@ -3281,7 +3747,7 @@
     "rodin-t3d": {
       "output_kind": "3d",
       "modality": "t3d",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "fal-ai/hyper3d/rodin/v2.5/text-to-3d",
         "capacity": 2
@@ -3294,9 +3760,15 @@
         "min_quantity": 1,
         "default_quantity": 1,
         "default_per_call_usd": 0.4
-      }
+      },
+      "replacement": "tripo-p1-t3d"
     },
     "sam3": {
+      "display": {
+        "name": "SAM 3 · Image segmentation",
+        "provider": "Meta",
+        "version": "3"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -3315,6 +3787,11 @@
       }
     },
     "seed-audio": {
+      "display": {
+        "name": "Seed Audio 1.0 · Audio",
+        "provider": "ByteDance",
+        "version": "1.0"
+      },
       "output_kind": "audio",
       "modality": "audio",
       "status": "active",
@@ -3336,6 +3813,11 @@
       }
     },
     "seedance-25-i2v": {
+      "display": {
+        "name": "Seedance 2.5 · Image to video",
+        "provider": "ByteDance",
+        "version": "2.5"
+      },
       "output_kind": "video",
       "modality": "i2v",
       "status": "active",
@@ -3367,12 +3849,22 @@
       "resolution_pins": "480p"
     },
     "seedance-25-ref2v": {
+      "display": {
+        "name": "Seedance 2.5 · Reference to video",
+        "provider": "ByteDance",
+        "version": "2.5"
+      },
       "output_kind": "video",
       "modality": "ref2v",
       "status": "active",
       "fal": {
         "model_id": "bytedance/seedance-2.5/reference-to-video",
-        "capacity": 4
+        "capacity": 4,
+        "guard": {
+          "reject": [
+            "video_urls"
+          ]
+        }
       },
       "cost": {
         "per_call_usd": 0.882019,
@@ -3385,7 +3877,8 @@
         },
         "tier": "480p",
         "default_quantity": 5,
-        "default_per_call_usd": 1.102524
+        "default_per_call_usd": 1.102524,
+        "cost_source": "fal.ai/models/bytedance/seedance-2.5/us/reference-to-video (2026-12-18): with a video reference the request is billed at the video-reference token rate on input + output seconds (\"charged for both input and output video duration\"); priced on output seconds only, so video_urls is refused (2026-12-18)"
       },
       "tiers": {
         "param": "resolution",
@@ -3398,6 +3891,11 @@
       "resolution_pins": "480p"
     },
     "seedance-25-t2v": {
+      "display": {
+        "name": "Seedance 2.5 · Text to video",
+        "provider": "ByteDance",
+        "version": "2.5"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -3475,7 +3973,7 @@
     "seedance-mini-i2v": {
       "output_kind": "video",
       "modality": "i2v",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "bytedance/seedance-2.0/mini/image-to-video",
         "capacity": 4
@@ -3491,12 +3989,13 @@
         },
         "default_quantity": 5,
         "default_per_call_usd": 0.773524
-      }
+      },
+      "replacement": "kling-o3-i2v"
     },
     "seedance-mini-ref2v": {
       "output_kind": "video",
       "modality": "ref2v",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "bytedance/seedance-2.0/mini/reference-to-video",
         "capacity": 4
@@ -3512,12 +4011,13 @@
         },
         "default_quantity": 5,
         "default_per_call_usd": 0.756
-      }
+      },
+      "replacement": "kling-o3-ref2v"
     },
     "seedance-mini-t2v": {
       "output_kind": "video",
       "modality": "t2v",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "bytedance/seedance-2.0/mini/text-to-video",
         "capacity": 4
@@ -3533,9 +4033,15 @@
         },
         "default_quantity": 5,
         "default_per_call_usd": 0.773524
-      }
+      },
+      "replacement": "kling-o3-t2v"
     },
     "seedream-5-lite": {
+      "display": {
+        "name": "Seedream 5 Lite · Text to image",
+        "provider": "ByteDance",
+        "version": "5"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -3591,10 +4097,14 @@
         },
         "default_quantity": 8,
         "default_per_call_usd": 0.008
-      },
-      "replacement": "mirelo-sfx"
+      }
     },
     "sonilo-t2m": {
+      "display": {
+        "name": "Sonilo 1.1 · Text to music",
+        "provider": "Sonilo",
+        "version": "1.1"
+      },
       "output_kind": "audio",
       "modality": "t2m",
       "status": "active",
@@ -3616,6 +4126,11 @@
       }
     },
     "sonilo-v2m": {
+      "display": {
+        "name": "Sonilo 1.1 · Video to music",
+        "provider": "Sonilo",
+        "version": "1.1"
+      },
       "output_kind": "audio",
       "modality": "v2m",
       "status": "active",
@@ -3637,6 +4152,11 @@
       }
     },
     "sync-lipsync-v3": {
+      "display": {
+        "name": "Sync Lipsync v3 · Image to lip-synced video",
+        "provider": "Sync Labs",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -3658,6 +4178,11 @@
       }
     },
     "talking-head": {
+      "display": {
+        "name": "OmniHuman 1.5 · Talking avatar",
+        "provider": "ByteDance",
+        "version": "1.5"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -3679,6 +4204,10 @@
       }
     },
     "topaz-upscale": {
+      "display": {
+        "name": "AuraSR · Image upscale",
+        "provider": "fal"
+      },
       "output_kind": "image",
       "modality": "upscale",
       "status": "active",
@@ -3697,6 +4226,11 @@
       }
     },
     "tripo-i3d": {
+      "display": {
+        "name": "Tripo H3.1 · Image to 3D",
+        "provider": "Tripo",
+        "version": "H3.1"
+      },
       "output_kind": "3d",
       "modality": "i3d",
       "status": "active",
@@ -3734,6 +4268,11 @@
       "replacement": "meshy-v7-mv3d"
     },
     "tripo-p1-i3d": {
+      "display": {
+        "name": "Tripo P1 · Image to 3D",
+        "provider": "Tripo",
+        "version": "P1"
+      },
       "output_kind": "3d",
       "modality": "i3d",
       "status": "active",
@@ -3752,6 +4291,11 @@
       }
     },
     "tripo-p1-t3d": {
+      "display": {
+        "name": "Tripo P1 · Text to 3D",
+        "provider": "Tripo",
+        "version": "P1"
+      },
       "output_kind": "3d",
       "modality": "t3d",
       "status": "active",
@@ -3772,7 +4316,7 @@
     "tripo-t3d": {
       "output_kind": "3d",
       "modality": "t3d",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "tripo3d/h3.1/text-to-3d",
         "capacity": 2
@@ -3785,7 +4329,8 @@
         "min_quantity": 1,
         "default_quantity": 1,
         "default_per_call_usd": 0.2
-      }
+      },
+      "replacement": "tripo-p1-t3d"
     },
     "triposplat": {
       "output_kind": "3d",
@@ -3807,6 +4352,11 @@
       "replacement": "tripo-i3d"
     },
     "uni-1-edit": {
+      "display": {
+        "name": "Uni-1 · Image edit",
+        "provider": "Luma",
+        "version": "1"
+      },
       "output_kind": "image",
       "modality": "edit",
       "status": "active",
@@ -3825,6 +4375,11 @@
       }
     },
     "uni-1-max": {
+      "display": {
+        "name": "Uni-1 Max · Text to image",
+        "provider": "Luma",
+        "version": "1"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -3843,6 +4398,11 @@
       }
     },
     "uni-1-max-edit": {
+      "display": {
+        "name": "Uni-1 Max · Image edit",
+        "provider": "Luma",
+        "version": "1"
+      },
       "output_kind": "image",
       "modality": "edit",
       "status": "active",
@@ -3861,6 +4421,11 @@
       }
     },
     "uni-1-t2i": {
+      "display": {
+        "name": "Uni-1 · Text to image",
+        "provider": "Luma",
+        "version": "1"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -3879,6 +4444,10 @@
       }
     },
     "veed-clean-audio": {
+      "display": {
+        "name": "VEED Clean Audio · Audio cleanup",
+        "provider": "VEED"
+      },
       "output_kind": "audio",
       "modality": "edit",
       "status": "active",
@@ -3900,6 +4469,11 @@
       "min_billed_units": 60
     },
     "veed-lipsync-v2": {
+      "display": {
+        "name": "VEED Lipsync v2 · Lip sync",
+        "provider": "VEED",
+        "version": "2"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -3921,6 +4495,11 @@
       }
     },
     "veo-i2v": {
+      "display": {
+        "name": "Veo 3.1 · Image to video",
+        "provider": "Google",
+        "version": "3.1"
+      },
       "output_kind": "video",
       "modality": "i2v",
       "status": "active",
@@ -3952,6 +4531,11 @@
       }
     },
     "veo-t2v": {
+      "display": {
+        "name": "Veo 3.1 Fast · Text to video",
+        "provider": "Google",
+        "version": "3.1"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -3983,6 +4567,11 @@
       }
     },
     "veo-transition": {
+      "display": {
+        "name": "Veo 3.1 · First and last frame to video",
+        "provider": "Google",
+        "version": "3.1"
+      },
       "output_kind": "video",
       "modality": "transition",
       "status": "active",
@@ -4014,6 +4603,10 @@
       }
     },
     "void-inpaint": {
+      "display": {
+        "name": "VOID Video Inpainting · Video inpaint",
+        "provider": "fal"
+      },
       "output_kind": "video",
       "modality": "inpaint",
       "status": "active",
@@ -4051,6 +4644,11 @@
       "replacement": "happywan-t2v"
     },
     "wan-22-i2v-lora": {
+      "display": {
+        "name": "Wan 2.2 A14B · Image to video with LoRA",
+        "provider": "Alibaba",
+        "version": "2.2"
+      },
       "output_kind": "video",
       "modality": "i2v",
       "lora": true,
@@ -4084,6 +4682,11 @@
       "replacement": "krea-2-lora-training"
     },
     "wan-22-t2v-lora": {
+      "display": {
+        "name": "Wan 2.2 A14B · Text to video with LoRA",
+        "provider": "Alibaba",
+        "version": "2.2"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "lora": true,
@@ -4117,6 +4720,10 @@
       "replacement": "krea-2-lora-training"
     },
     "wan-vace-outpaint": {
+      "display": {
+        "name": "Wan VACE 14B · Video outpaint",
+        "provider": "Alibaba"
+      },
       "output_kind": "video",
       "modality": "outpaint",
       "status": "active",
@@ -4148,6 +4755,10 @@
       "resolution_pins": "480p"
     },
     "whisper-word": {
+      "display": {
+        "name": "Whisper · Speech to text",
+        "provider": "OpenAI"
+      },
       "output_kind": "text",
       "modality": "asr",
       "status": "active",
@@ -4169,6 +4780,11 @@
       "replacement": "nemotron-omni-audio"
     },
     "kling-45-t2v": {
+      "display": {
+        "name": "Kling 4.5 Preview · Text to video",
+        "provider": "Kling",
+        "version": "4.5"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -4201,6 +4817,11 @@
       "resolution_pins": "480p"
     },
     "kling-45-i2v": {
+      "display": {
+        "name": "Kling 4.5 Preview · Image to video",
+        "provider": "Kling",
+        "version": "4.5"
+      },
       "output_kind": "video",
       "modality": "i2v",
       "status": "active",
@@ -4234,6 +4855,10 @@
       "resolution_pins": "480p"
     },
     "happywan-t2v": {
+      "display": {
+        "name": "Happy Wan · Text to video",
+        "provider": "Alibaba"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -4267,6 +4892,10 @@
       "resolution_pins": "480p"
     },
     "happywan-i2v": {
+      "display": {
+        "name": "Happy Wan · Image to video",
+        "provider": "Alibaba"
+      },
       "output_kind": "video",
       "modality": "i2v",
       "status": "active",
@@ -4301,6 +4930,10 @@
       "resolution_pins": "480p"
     },
     "happywan-edit": {
+      "display": {
+        "name": "Happy Wan · Video edit",
+        "provider": "Alibaba"
+      },
       "output_kind": "video",
       "modality": "edit",
       "status": "active",
@@ -4336,6 +4969,10 @@
       "resolution_pins": "480p"
     },
     "happywan-extend": {
+      "display": {
+        "name": "Happy Wan · Video extend",
+        "provider": "Alibaba"
+      },
       "output_kind": "video",
       "modality": "extend",
       "status": "active",
@@ -4371,6 +5008,10 @@
       "resolution_pins": "480p"
     },
     "happywan-ref2v": {
+      "display": {
+        "name": "Happy Wan · Reference to video",
+        "provider": "Alibaba"
+      },
       "output_kind": "video",
       "modality": "ref2v",
       "status": "active",
@@ -4405,6 +5046,11 @@
       "resolution_pins": "480p"
     },
     "nano-banana-3": {
+      "display": {
+        "name": "Nano Banana 3 · Text to image",
+        "provider": "Google",
+        "version": "3"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -4468,6 +5114,11 @@
       "resolution_pins": "1K"
     },
     "nano-banana-3-edit": {
+      "display": {
+        "name": "Nano Banana 3 · Image edit",
+        "provider": "Google",
+        "version": "3"
+      },
       "output_kind": "image",
       "modality": "edit",
       "status": "active",
@@ -4538,6 +5189,657 @@
         "default_tier": "1K"
       },
       "resolution_pins": "1K"
+    },
+    "muse-video-2-v2v": {
+      "display": {
+        "name": "Muse Video 2 · Video to video",
+        "provider": "Meta",
+        "version": "2"
+      },
+      "output_kind": "video",
+      "modality": "edit",
+      "status": "active",
+      "fal": {
+        "model_id": "meta/muse-video-2/video-to-video",
+        "capacity": 4,
+        "source_key": "video_urls",
+        "source_is_list": true,
+        "guard": {
+          "max_items": {
+            "params": [
+              "video_urls"
+            ],
+            "max": 1
+          }
+        }
+      },
+      "cost": {
+        "per_call_usd": 0.64,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.08,
+        "unit": "second",
+        "min_quantity": 8.0,
+        "default_quantity": 10.0,
+        "default_per_call_usd": 0.8,
+        "cost_source": "fal.ai/models/meta/muse-video-2/video-to-video (2026-12-17): \"$0.08 per second of video generated\" (v2v/continue: plus $0.08 per second of input video processed)"
+      }
+    },
+    "muse-video-2-extend": {
+      "display": {
+        "name": "Muse Video 2 · Video extend",
+        "provider": "Meta",
+        "version": "2"
+      },
+      "output_kind": "video",
+      "modality": "extend",
+      "status": "active",
+      "fal": {
+        "model_id": "meta/muse-video-2/continue-video",
+        "capacity": 4,
+        "source_key": "video_url"
+      },
+      "cost": {
+        "per_call_usd": 0.64,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.08,
+        "unit": "second",
+        "min_quantity": 8.0,
+        "default_quantity": 10.0,
+        "default_per_call_usd": 0.8,
+        "cost_source": "fal.ai/models/meta/muse-video-2/continue-video (2026-12-17): \"$0.08 per second of video generated\" (v2v/continue: plus $0.08 per second of input video processed)"
+      }
+    },
+    "muse-image-2": {
+      "display": {
+        "name": "Muse Image 2 · Text to image",
+        "provider": "Meta",
+        "version": "2"
+      },
+      "output_kind": "image",
+      "modality": "t2i",
+      "status": "active",
+      "fal": {
+        "model_id": "meta/muse-image-2",
+        "capacity": 12
+      },
+      "cost": {
+        "per_call_usd": 0.01,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.01,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.01,
+        "cost_source": "fal.ai/models/meta/muse-image-2 (2026-12-17): \"$0.01 per generated image\""
+      }
+    },
+    "muse-image-2-edit": {
+      "display": {
+        "name": "Muse Image 2 · Image edit",
+        "provider": "Meta",
+        "version": "2"
+      },
+      "output_kind": "image",
+      "modality": "edit",
+      "status": "active",
+      "fal": {
+        "model_id": "meta/muse-image-2/edit",
+        "capacity": 12,
+        "guard": {
+          "max_items": {
+            "params": [
+              "image_urls"
+            ],
+            "max": 10
+          }
+        },
+        "source_key": "image_urls",
+        "source_is_list": true
+      },
+      "cost": {
+        "per_call_usd": 0.01,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.01,
+        "unit": "image",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.01,
+        "cost_source": "fal.ai/models/meta/muse-image-2/edit (2026-12-17): \"$0.01 per generated image\""
+      }
+    },
+    "seed3d-3-i3d": {
+      "display": {
+        "name": "Seed3D 3 · Image to 3D",
+        "provider": "ByteDance",
+        "version": "3"
+      },
+      "output_kind": "3d",
+      "modality": "i3d",
+      "status": "active",
+      "fal": {
+        "model_id": "bytedance/seed3d/v3",
+        "capacity": 2,
+        "source_key": "image_url",
+        "default_args": {
+          "output_format": "glb"
+        },
+        "guard": {
+          "require": {
+            "output_format": "glb"
+          },
+          "reject": [
+            "face_count",
+            "geometry_detail",
+            "top_image_url",
+            "back_image_url",
+            "left_image_url",
+            "right_image_url",
+            "bottom_image_url"
+          ]
+        }
+      },
+      "cost": {
+        "per_call_usd": 0.504,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.504,
+        "unit": "mesh",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.504,
+        "tier": "medium",
+        "cost_source": "fal.ai/models/bytedance/seed3d/v3 (2026-12-17): \"Geometry costs $0.168 (low), $0.216 (medium), $0.408 (high), $0.504 (xhigh) or $2.184 (ultra); textures add $0.288 at 4K or $0.432 at 8K\" ($0.012 per 1,000 tokens)"
+      },
+      "tiers": {
+        "param": "geometry_quality",
+        "tiers": {
+          "low": 0.456,
+          "medium": 0.504,
+          "high": 0.696,
+          "xhigh": 0.792,
+          "ultra": 2.472
+        },
+        "default_tier": "medium"
+      },
+      "tier_pins": {
+        "param": "geometry_quality",
+        "value": "medium"
+      },
+      "option_surcharges": [
+        {
+          "param": "texture_resolution",
+          "when": "8k",
+          "usd": 0.144
+        },
+        {
+          "param": "texture",
+          "when": false,
+          "usd": -0.288
+        }
+      ]
+    },
+    "seed3d-3-texture": {
+      "display": {
+        "name": "Seed3D 3 · 3D texture",
+        "provider": "ByteDance",
+        "version": "3"
+      },
+      "output_kind": "3d",
+      "modality": "texture",
+      "status": "active",
+      "fal": {
+        "model_id": "bytedance/seed3d/v3/texture",
+        "capacity": 2,
+        "source_key": "mesh_url",
+        "default_args": {
+          "output_format": "glb"
+        },
+        "guard": {
+          "require": {
+            "output_format": "glb"
+          }
+        }
+      },
+      "cost": {
+        "per_call_usd": 0.288,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.288,
+        "unit": "mesh",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 0.288,
+        "cost_source": "fal.ai/models/bytedance/seed3d/v3/texture (2026-12-17): \"about 24,000 tokens at 4K ($0.288) or 36,000 tokens at 8K ($0.432)\""
+      },
+      "option_surcharges": [
+        {
+          "param": "texture_resolution",
+          "when": "8k",
+          "usd": 0.144
+        }
+      ]
+    },
+    "happywan-prime-t2v": {
+      "display": {
+        "name": "Happy Wan Prime · Text to video",
+        "provider": "Alibaba"
+      },
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "alibaba/happy-wan/prime/text-to-video",
+        "capacity": 4,
+        "guard": {
+          "require": {
+            "hdr": false
+          }
+        }
+      },
+      "cost": {
+        "per_call_usd": 0.136,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.068,
+        "unit": "second",
+        "min_quantity": 2.0,
+        "default_quantity": 5.0,
+        "default_per_call_usd": 0.34,
+        "tier": "480p",
+        "cost_source": "fal.ai/models/alibaba/happy-wan/prime/text-to-video (2026-12-17): \"$0.068 at 480p, $0.14 at 720p, $0.28 at 1080p, $0.51 at 4K, or $0.59 at 4K HDR\" per output second; source/reference video $0.0408/$0.084/$0.168/$0.31. List rate; 50% offer to 2027-01-14 applied by HAPPYWAN offer. HDR refused (4K-only per-second surcharge)"
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "480p": 0.068,
+          "720p": 0.14,
+          "1080p": 0.28,
+          "4k": 0.51
+        },
+        "default_tier": "480p"
+      },
+      "resolution_pins": "480p"
+    },
+    "happywan-prime-i2v": {
+      "display": {
+        "name": "Happy Wan Prime · Image to video",
+        "provider": "Alibaba"
+      },
+      "output_kind": "video",
+      "modality": "i2v",
+      "status": "active",
+      "fal": {
+        "model_id": "alibaba/happy-wan/prime/image-to-video",
+        "capacity": 4,
+        "guard": {
+          "require": {
+            "hdr": false
+          }
+        },
+        "source_key": "start_image_url"
+      },
+      "cost": {
+        "per_call_usd": 0.136,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.068,
+        "unit": "second",
+        "min_quantity": 2.0,
+        "default_quantity": 5.0,
+        "default_per_call_usd": 0.34,
+        "tier": "480p",
+        "cost_source": "fal.ai/models/alibaba/happy-wan/prime/image-to-video (2026-12-17): \"$0.068 at 480p, $0.14 at 720p, $0.28 at 1080p, $0.51 at 4K, or $0.59 at 4K HDR\" per output second; source/reference video $0.0408/$0.084/$0.168/$0.31. List rate; 50% offer to 2027-01-14 applied by HAPPYWAN offer. HDR refused (4K-only per-second surcharge)"
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "480p": 0.068,
+          "720p": 0.14,
+          "1080p": 0.28,
+          "4k": 0.51
+        },
+        "default_tier": "480p"
+      },
+      "resolution_pins": "480p"
+    },
+    "happywan-prime-ref2v": {
+      "display": {
+        "name": "Happy Wan Prime · Reference to video",
+        "provider": "Alibaba"
+      },
+      "output_kind": "video",
+      "modality": "ref2v",
+      "status": "active",
+      "fal": {
+        "model_id": "alibaba/happy-wan/prime/reference-to-video",
+        "capacity": 4,
+        "guard": {
+          "require": {
+            "hdr": false
+          },
+          "reject": [
+            "reference_video_urls"
+          ]
+        }
+      },
+      "cost": {
+        "per_call_usd": 0.136,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.068,
+        "unit": "second",
+        "min_quantity": 2.0,
+        "default_quantity": 5.0,
+        "default_per_call_usd": 0.34,
+        "tier": "480p",
+        "cost_source": "fal.ai/models/alibaba/happy-wan/prime/reference-to-video (2026-12-17): \"$0.068 at 480p, $0.14 at 720p, $0.28 at 1080p, $0.51 at 4K, or $0.59 at 4K HDR\" per output second; source/reference video $0.0408/$0.084/$0.168/$0.31. List rate; 50% offer to 2027-01-14 applied by HAPPYWAN offer. HDR refused (4K-only per-second surcharge)"
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "480p": 0.068,
+          "720p": 0.14,
+          "1080p": 0.28,
+          "4k": 0.51
+        },
+        "default_tier": "480p"
+      },
+      "resolution_pins": "480p"
+    },
+    "muse-video-2-t2v": {
+      "display": {
+        "name": "Muse Video 2 · Text to video",
+        "provider": "Meta",
+        "version": "2"
+      },
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "meta/muse-video-2/text-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.32,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.08,
+        "unit": "second",
+        "min_quantity": 4.0,
+        "default_quantity": 5.0,
+        "default_per_call_usd": 0.4,
+        "cost_source": "fal.ai/models/meta/muse-video-2/text-to-video (2026-12-17): \"$0.08 per second of video generated\" (v2v/continue: plus $0.08 per second of input video processed)"
+      }
+    },
+    "muse-video-2-i2v": {
+      "display": {
+        "name": "Muse Video 2 · Image to video",
+        "provider": "Meta",
+        "version": "2"
+      },
+      "output_kind": "video",
+      "modality": "i2v",
+      "status": "active",
+      "fal": {
+        "model_id": "meta/muse-video-2/image-to-video",
+        "capacity": 4,
+        "source_key": "image_url"
+      },
+      "cost": {
+        "per_call_usd": 0.32,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.08,
+        "unit": "second",
+        "min_quantity": 4.0,
+        "default_quantity": 5.0,
+        "default_per_call_usd": 0.4,
+        "cost_source": "fal.ai/models/meta/muse-video-2/image-to-video (2026-12-17): \"$0.08 per second of video generated\" (v2v/continue: plus $0.08 per second of input video processed)"
+      }
+    },
+    "muse-video-2-ref2v": {
+      "display": {
+        "name": "Muse Video 2 · Reference to video",
+        "provider": "Meta",
+        "version": "2"
+      },
+      "output_kind": "video",
+      "modality": "ref2v",
+      "status": "active",
+      "fal": {
+        "model_id": "meta/muse-video-2/reference-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.32,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.08,
+        "unit": "second",
+        "min_quantity": 4.0,
+        "default_quantity": 5.0,
+        "default_per_call_usd": 0.4,
+        "cost_source": "fal.ai/models/meta/muse-video-2/reference-to-video (2026-12-17): \"$0.08 per second of video generated\" (v2v/continue: plus $0.08 per second of input video processed)"
+      }
+    },
+    "pixverse-v7-t2v": {
+      "display": {
+        "name": "PixVerse V7 · Text to video",
+        "provider": "PixVerse",
+        "version": "7"
+      },
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "pixverse/v7/text-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 0.21312,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.07104,
+        "unit": "second",
+        "min_quantity": 3.0,
+        "default_quantity": 5.0,
+        "default_per_call_usd": 0.3552,
+        "tier": "720p",
+        "cost_source": "fal.ai/models/pixverse/v7/text-to-video (2026-12-17): \"$0.03552 per second at 480p, $0.07104 at 720p, $0.14208 at 1080p, or $0.26640 at 2K. Audio generation is included\"; ref2v also bills reference-video seconds (refused here)"
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "480p": 0.03552,
+          "720p": 0.07104,
+          "1080p": 0.14208,
+          "2k": 0.2664
+        },
+        "default_tier": "720p"
+      },
+      "resolution_pins": "720p"
+    },
+    "pixverse-v7-i2v": {
+      "display": {
+        "name": "PixVerse V7 · Image to video",
+        "provider": "PixVerse",
+        "version": "7"
+      },
+      "output_kind": "video",
+      "modality": "i2v",
+      "status": "active",
+      "fal": {
+        "model_id": "pixverse/v7/image-to-video",
+        "capacity": 4,
+        "source_key": "image_url"
+      },
+      "cost": {
+        "per_call_usd": 0.21312,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.07104,
+        "unit": "second",
+        "min_quantity": 3.0,
+        "default_quantity": 5.0,
+        "default_per_call_usd": 0.3552,
+        "tier": "720p",
+        "cost_source": "fal.ai/models/pixverse/v7/image-to-video (2026-12-17): \"$0.03552 per second at 480p, $0.07104 at 720p, $0.14208 at 1080p, or $0.26640 at 2K. Audio generation is included\"; ref2v also bills reference-video seconds (refused here)"
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "480p": 0.03552,
+          "720p": 0.07104,
+          "1080p": 0.14208,
+          "2k": 0.2664
+        },
+        "default_tier": "720p"
+      },
+      "resolution_pins": "720p"
+    },
+    "pixverse-v7-ref2v": {
+      "display": {
+        "name": "PixVerse V7 · Reference to video",
+        "provider": "PixVerse",
+        "version": "7"
+      },
+      "output_kind": "video",
+      "modality": "ref2v",
+      "status": "active",
+      "fal": {
+        "model_id": "pixverse/v7/reference-to-video",
+        "capacity": 4,
+        "guard": {
+          "reject": [
+            "video_references"
+          ]
+        }
+      },
+      "cost": {
+        "per_call_usd": 0.21312,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.07104,
+        "unit": "second",
+        "min_quantity": 3.0,
+        "default_quantity": 5.0,
+        "default_per_call_usd": 0.3552,
+        "tier": "720p",
+        "cost_source": "fal.ai/models/pixverse/v7/reference-to-video (2026-12-17): \"$0.03552 per second at 480p, $0.07104 at 720p, $0.14208 at 1080p, or $0.26640 at 2K. Audio generation is included\"; ref2v also bills reference-video seconds (refused here)"
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "480p": 0.03552,
+          "720p": 0.07104,
+          "1080p": 0.14208,
+          "2k": 0.2664
+        },
+        "default_tier": "720p"
+      },
+      "resolution_pins": "720p"
+    },
+    "seedance-26-t2v": {
+      "display": {
+        "name": "Seedance 2.6 · Text to video",
+        "provider": "ByteDance",
+        "version": "2.6"
+      },
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "bytedance/seedance-2.6/text-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 1.964944,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.491236,
+        "unit": "second",
+        "min_quantity": 4.0,
+        "default_quantity": 5.0,
+        "default_per_call_usd": 2.45618,
+        "tier": "720p",
+        "min_request": {
+          "duration": 4
+        },
+        "cost_source": "fal.ai/models/bytedance/seedance-2.6/text-to-video (2026-12-18): \"$0.0226 per 1,000 tokens for 720p, $0.0248 per 1,000 tokens for 1080p\", \"$0.0100 per 1,000 tokens for 4K\"; tokens = height x width x seconds x 24 / 1024; audio costs the same. fal publishes no 2.6 output sizes: 720p is priced at Seedance 2.5's page sizes per aspect ratio (largest for auto); 1080p and 4K unpriced (refused) until staging measures their output size"
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "720p": 0.491236
+        },
+        "default_tier": "720p"
+      },
+      "resolution_pins": "720p"
+    },
+    "seedance-26-i2v": {
+      "display": {
+        "name": "Seedance 2.6 · Image to video",
+        "provider": "ByteDance",
+        "version": "2.6"
+      },
+      "output_kind": "video",
+      "modality": "i2v",
+      "status": "active",
+      "fal": {
+        "model_id": "bytedance/seedance-2.6/image-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 1.964944,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.491236,
+        "unit": "second",
+        "min_quantity": 4.0,
+        "default_quantity": 5.0,
+        "default_per_call_usd": 2.45618,
+        "tier": "720p",
+        "min_request": {
+          "duration": 4
+        },
+        "cost_source": "fal.ai/models/bytedance/seedance-2.6/image-to-video (2026-12-18): \"$0.0226 per 1,000 tokens for 720p, $0.0248 per 1,000 tokens for 1080p\", \"$0.0100 per 1,000 tokens for 4K\"; tokens = height x width x seconds x 24 / 1024; audio costs the same. fal publishes no 2.6 output sizes: 720p is priced at Seedance 2.5's page sizes per aspect ratio (largest for auto); 1080p and 4K unpriced (refused) until staging measures their output size"
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "720p": 0.491236
+        },
+        "default_tier": "720p"
+      },
+      "resolution_pins": "720p"
+    },
+    "seedance-26-ref2v": {
+      "display": {
+        "name": "Seedance 2.6 · Reference to video",
+        "provider": "ByteDance",
+        "version": "2.6"
+      },
+      "output_kind": "video",
+      "modality": "ref2v",
+      "status": "active",
+      "fal": {
+        "model_id": "bytedance/seedance-2.6/reference-to-video",
+        "capacity": 4,
+        "guard": {
+          "reject": [
+            "video_urls"
+          ]
+        }
+      },
+      "cost": {
+        "per_call_usd": 1.964944,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.491236,
+        "unit": "second",
+        "min_quantity": 4.0,
+        "default_quantity": 5.0,
+        "default_per_call_usd": 2.45618,
+        "tier": "720p",
+        "min_request": {
+          "duration": 4
+        },
+        "cost_source": "fal.ai/models/bytedance/seedance-2.6/reference-to-video (2026-12-18): \"$0.0226 per 1,000 tokens for 720p, $0.0248 per 1,000 tokens for 1080p\", \"$0.0100 per 1,000 tokens for 4K\"; tokens = height x width x seconds x 24 / 1024; audio costs the same. fal publishes no 2.6 output sizes: 720p is priced at Seedance 2.5's page sizes per aspect ratio (largest for auto); 1080p and 4K unpriced (refused) until staging measures their output size; a video reference is billed on input + output seconds at another rate, so video_urls is refused"
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "720p": 0.491236
+        },
+        "default_tier": "720p"
+      },
+      "resolution_pins": "720p"
     }
   }
 }
