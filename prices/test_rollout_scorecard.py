@@ -131,3 +131,23 @@ def test_a_retired_name_the_sdk_refuses_passes_the_quote_check(tmp_path, monkeyp
     rs.check_quotes(card, "https://sdk.example", {"added": [], "retired": ["seedance-mini-t2v"], "repriced": []},
                     None, rs.MARKUP)
     assert card.level("quotes") == "FAIL"
+
+
+def test_the_inputs_check_fails_on_object_items_recorded_as_urls(tmp_path, monkeypatch):
+    doc = {"components": {"schemas": {
+        "V7Input": {"required": ["prompt"], "properties": {
+            "prompt": {"type": "string"},
+            "image_references": {"type": "array", "maxItems": 30, "items": {"$ref": "#/components/schemas/Ref"}}}},
+        "Ref": {"required": ["image_url"], "properties": {"image_url": {"type": "string"}, "ref_name": {"type": "string"}}},
+    }}}
+    live = rs.add_cap.prune(doc, "pixverse/v7/reference-to-video")
+    stale = {**live, "fields": {**live["fields"], "image_references": {**live["fields"]["image_references"],
+                                                                       "items": "object"}}}
+    change = {"added": ["pixverse-v7-ref2v"], "retired": [], "repriced": []}
+    for recorded, level in ((live, "PASS"), (stale, "FAIL")):
+        path = tmp_path / "fal-input-schemas.json"
+        path.write_text(json.dumps({"caps": {"pixverse-v7-ref2v": recorded}}))
+        monkeypatch.setattr(rs.add_cap, "FAL_INPUT", path)
+        card = rs.Card()
+        rs.check_inputs(card, change, fetch=lambda endpoint: doc)
+        assert card.level("inputs") == level, card.rows

@@ -9296,6 +9296,7 @@
        "properties": {
         "path": {
          "description": "Direct HTTP(S) download URL of the LoRA file (.safetensors). The file is downloaded through an SSRF-safe downloader before it is loaded. Max size: 3 GB.",
+         "maxLength": 2048,
          "type": "string"
         },
         "scale": {
@@ -9674,6 +9675,7 @@
        "properties": {
         "path": {
          "description": "Direct HTTP(S) download URL of the LoRA file (.safetensors). The file is downloaded through an SSRF-safe downloader before it is loaded. Max size: 3 GB.",
+         "maxLength": 2048,
          "type": "string"
         },
         "scale": {
@@ -9927,6 +9929,7 @@
        "properties": {
         "path": {
          "description": "Direct HTTP(S) download URL of the LoRA file (.safetensors). The file is downloaded through an SSRF-safe downloader before it is loaded. Max size: 3 GB.",
+         "maxLength": 2048,
          "type": "string"
         },
         "scale": {
@@ -10309,6 +10312,7 @@
        "properties": {
         "path": {
          "description": "Direct HTTP(S) download URL of the LoRA file (.safetensors). The file is downloaded through an SSRF-safe downloader before it is loaded. Max size: 3 GB.",
+         "maxLength": 2048,
          "type": "string"
         },
         "scale": {
@@ -10566,6 +10570,7 @@
        "properties": {
         "path": {
          "description": "Direct HTTP(S) download URL of the LoRA file (.safetensors). The file is downloaded through an SSRF-safe downloader before it is loaded. Max size: 3 GB.",
+         "maxLength": 2048,
          "type": "string"
         },
         "scale": {
@@ -12064,8 +12069,9 @@
         "parts": {
          "description": "Ordered text, image, document, video, audio, and signature parts.",
          "items": {
-          "type": "string"
+          "type": "object"
          },
+         "minItems": 1,
          "type": "array"
         },
         "role": {

@@ -5,7 +5,6 @@
         --unit second --unit-usd 0.10 --default-quantity 5
     python prices/add_cap.py some-cap fal-ai/some/endpoint --output-kind image --modality t2i --unpriced "no list price yet"
     python prices/add_cap.py happywan-i2v alibaba/happy-wan/image-to-video --refresh-schema   # schema only
-    python prices/add_cap.py --refresh-object-items   # every array of objects: refetch its item fields from fal
 
 Then run the generators (prices/caps.py, place_rungs.py with the 30-day job history, build_rates.py, sync_prices.py,
 build_schemas.py, build_manifest.py, check_quotes.py --generate-sample) and open the PR; CI fails if any generated file
@@ -79,62 +78,57 @@ def _request_body(doc: dict, schemas: dict) -> tuple[str, dict] | None:
 ITEM_DESCRIPTION_MAX = 200  # an item field's description, cut: enough for a planner to fill it (e.g. "@ref_name")
 
 
-def item_schema(items: dict, schemas: dict):
-    """An array's item type: a scalar's type name, or, for an object fal names by $ref, its fields (type, enum,
-    a short description) and the ones it requires. Without the fields a planner can only guess the object's shape
-    (pixverse-v7-ref2v image_references takes {image_url, ref_name}; plain URLs are refused by fal with a 422)."""
-    ref = items.get("$ref")
-    if not isinstance(ref, str):
-        return items.get("type", "object")
-    body = schemas.get(ref.rsplit("/", 1)[-1]) or {}
-    props = {}
-    for name, prop in sorted((body.get("properties") or {}).items()):
-        field: dict = {}
-        kind = _first(prop, "type")
-        if kind == "null":
-            kind = next((alt.get("type") for alt in prop.get("anyOf") or [] if alt.get("type") not in (None, "null")),
-                        None)
-        if "$ref" in prop or any("$ref" in alt for alt in prop.get("anyOf") or []):
-            kind = "object"
-        if kind:
-            field["type"] = kind
-        if kind == "array":  # strict JSON Schema consumers need every array's items
-            inner = (_array(prop) or {}).get("items") or {}
-            field["items"] = {"type": "object" if "$ref" in inner else inner.get("type", "string")}
-        enum = _enum(prop)
-        if enum:
-            field["enum"] = enum
-        if "default" in prop:
-            field["default"] = prop["default"]
-        text = " ".join(str(prop.get("description") or "").split())
-        if text:
-            field["description"] = text if len(text) <= ITEM_DESCRIPTION_MAX else text[:ITEM_DESCRIPTION_MAX - 1] + "…"
-        props[name] = field
-    if not props:
+def _type(prop: dict) -> str | None:
+    """A field's JSON type: its own, its non-null anyOf alternative's, or "object" for a $ref."""
+    if "$ref" in prop or any("$ref" in alt for alt in prop.get("anyOf") or []):
         return "object"
-    out: dict = {"type": "object", "properties": props}
+    kind = prop.get("type")
+    if kind in (None, "null"):
+        kind = next((alt["type"] for alt in prop.get("anyOf") or [] if alt.get("type") not in (None, "null")), None)
+    return kind
+
+
+def _items(items: dict, schemas: dict, depth: int):
+    """An array's items: a scalar's type name, or the object fal names by $ref with its fields and required list.
+    Without the fields a planner can only guess the shape (pixverse-v7-ref2v image_references takes
+    {image_url, ref_name}: plain URLs are refused by fal with a 422). One level deep; a deeper object stays "object"."""
+    ref = items.get("$ref")
+    body = (schemas.get(ref.rsplit("/", 1)[-1]) or {}) if isinstance(ref, str) and depth == 0 else {}
+    if not body.get("properties"):
+        return "object" if isinstance(ref, str) else items.get("type", "object")
+    out: dict = {"type": "object", "properties": {n: field_schema(p, schemas, depth + 1)
+                                                  for n, p in sorted(body["properties"].items())}}
     if body.get("required"):
         out["required"] = sorted(body["required"])
     return out
 
 
-def refresh_object_items() -> list[str]:
-    """Refetch, from fal, the item schema of every array field whose items are recorded as a bare "object", and
-    write only those items (no other field changes). Returns the "cap.field" names written."""
-    doc = json.loads(FAL_INPUT.read_text())
-    written = []
-    for cap, schema in doc["caps"].items():
-        bare = [f for f, v in schema["fields"].items() if isinstance(v, dict) and v.get("items") == "object"]
-        if not bare:
-            continue
-        fresh = prune(fetch_openapi(schema["endpoint"]), schema["endpoint"])["fields"]
-        for field in bare:
-            items = (fresh.get(field) or {}).get("items")
-            if isinstance(items, dict):
-                schema["fields"][field]["items"] = items
-                written.append(f"{cap}.{field}")
-    FAL_INPUT.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
-    return written
+def field_schema(prop: dict, schemas: dict, depth: int = 0) -> dict:
+    """One fal field in inputs/fal-input-schemas.json's shape: enum, default, maxLength and, for an array, its items
+    and item counts. A field inside an array's object (depth 1) also keeps its type and a short description, since
+    build_schemas.py infers types only for top-level fields."""
+    entry: dict = {}
+    if depth and (kind := _type(prop)) and kind != "array":
+        entry["type"] = kind
+    enum = _enum(prop)
+    if enum:
+        entry["enum"] = enum
+    if "default" in prop:
+        entry["default"] = prop["default"]
+    if _first(prop, "maxLength") is not None:
+        entry["maxLength"] = _first(prop, "maxLength")
+    array = _array(prop)
+    if array is not None:
+        entry["type"] = "array"
+        items = _items(array.get("items") or {}, schemas, depth)
+        entry["items"] = {"type": items} if depth and isinstance(items, str) else items  # strict consumers need items
+        for key in ("minItems", "maxItems"):
+            if key in array:
+                entry[key] = array[key]
+    text = " ".join(str(prop.get("description") or "").split()) if depth else ""
+    if text:
+        entry["description"] = text if len(text) <= ITEM_DESCRIPTION_MAX else text[:ITEM_DESCRIPTION_MAX - 1] + "…"
+    return entry
 
 
 def prune(doc: dict, endpoint: str) -> dict:
@@ -147,24 +141,7 @@ def prune(doc: dict, endpoint: str) -> dict:
     if pick is None:
         raise SystemExit(f"{endpoint}: fal's OpenAPI has no input schema")
     body = pick[1]
-    fields = {}
-    for name, prop in sorted((body.get("properties") or {}).items()):
-        entry: dict = {}
-        enum = _enum(prop)
-        if enum:
-            entry["enum"] = enum
-        if "default" in prop:
-            entry["default"] = prop["default"]
-        if _first(prop, "maxLength") is not None:
-            entry["maxLength"] = _first(prop, "maxLength")
-        array = _array(prop)
-        if array is not None:
-            entry["type"] = "array"
-            entry["items"] = item_schema(array.get("items") or {}, schemas)
-            for key in ("minItems", "maxItems"):
-                if key in array:
-                    entry[key] = array[key]
-        fields[name] = entry
+    fields = {name: field_schema(prop, schemas) for name, prop in sorted((body.get("properties") or {}).items())}
     return {"endpoint": endpoint, "required": sorted(body.get("required") or []), "fields": fields}
 
 
@@ -269,10 +246,6 @@ def check_args(parser: argparse.ArgumentParser, args: argparse.Namespace, doc: d
 
 
 def main(argv: list[str] | None = None) -> int:
-    if (sys.argv[1:] if argv is None else argv) == ["--refresh-object-items"]:
-        written = refresh_object_items()
-        print(f"wrote the item schema of {len(written)} fields: {', '.join(written)}")
-        return 0
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("cap", help="capability name, e.g. happywan-i2v (naming rule: <family>-<version>-<modality>)")
     parser.add_argument("endpoint", help="fal endpoint id, e.g. alibaba/happy-wan/image-to-video")

@@ -17,6 +17,9 @@ Read-only and free: GETs and a POST /quote, no job runs. Sections, each PASS, WA
   hosts     GET /fleet/catalog: every fleet orchestrator registers exactly this release's fal apps at their prices
             (the app's price is what the host is paid), so no retired app is left on a host. External (LCC) hosts run
             their operator's image: a retired app they still advertise is not routed and only warns.
+  inputs    each fal model the change adds or re-prices: its recorded inputs against fal's live OpenAPI (the same
+            add_cap.prune). A required field not recorded, a field fal dropped, array items of another shape (objects
+            recorded as URLs: the planner builds a request fal refuses), or an enum value fal dropped fails.
   audit     (with --audit-db) the prod-audit catalog: a retired cap still eligible for probing warns; it is retired
             there once no host advertises it.
   jobs      (with --jobs-hours N) the real jobs of the last N hours, from Loki (token: ~/.config/grafana-mcp/token):
@@ -61,6 +64,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent
 sys.path.insert(0, str(HERE))
 
+import add_cap  # noqa: E402
 import check_caps as cc  # noqa: E402
 import check_quotes as cq  # noqa: E402
 import size_variants as sv  # noqa: E402
@@ -222,6 +226,46 @@ def check_quotes(card: Card, sdk: str, change: dict, bearer: str | None, markup:
                       "host_pay_within_rule": all(r <= sv.rule_bound(c) / c + 1e-9
                                                   for c, r in zip(s["costs"], s["ratios"]))}
     return table
+
+
+def check_inputs(card: Card, change: dict, fetch=add_cap.fetch_openapi):
+    """Each fal model this change adds or re-prices, its recorded inputs (inputs/fal-input-schemas.json) against fal's
+    live OpenAPI, cut by the same add_cap.prune. What a planner would build wrong fails: a required field we do not
+    record, a field fal no longer has, an array whose items differ (pixverse-v7-ref2v: objects recorded as plain
+    URLs, a 422 at fal), an enum value fal no longer takes. Other drift (a new optional field, a default) warns."""
+    recorded = json.loads(add_cap.FAL_INPUT.read_text())["caps"]
+    caps = [c for c in change["added"] + change["repriced"] if c in recorded]
+    for cap in caps:
+        mine = recorded[cap]
+        try:
+            live = add_cap.prune(fetch(mine["endpoint"]), mine["endpoint"])
+        except (OSError, ValueError, SystemExit) as exc:
+            card.add("inputs", "WARN", f"{cap}: fal's schema for {mine['endpoint']} could not be read ({exc})")
+            continue
+        fails, warns = [], []
+        if set(live["required"]) - set(mine["required"]):
+            fails.append(f"fal requires {sorted(set(live['required']) - set(mine['required']))}, not recorded")
+        for name, field in mine["fields"].items():
+            got = live["fields"].get(name)
+            if got is None:
+                fails.append(f"{name}: recorded, but fal has no such field")
+                continue
+            if field.get("items") != got.get("items"):
+                fails.append(f"{name}: items recorded as {json.dumps(field.get('items'))[:120]}, fal takes "
+                             f"{json.dumps(got.get('items'))[:120]}")
+            gone = [v for v in field.get("enum") or [] if v not in (got.get("enum") or [])]
+            if gone and got.get("enum"):
+                fails.append(f"{name}: fal no longer takes {gone}")
+            for key in ("default", "maxLength", "minItems", "maxItems"):
+                if field.get(key) != got.get(key):
+                    warns.append(f"{name}.{key}: recorded {field.get(key)!r}, fal {got.get(key)!r}")
+        for name in sorted(set(live["fields"]) - set(mine["fields"])):
+            warns.append(f"{name}: a new fal field, not recorded")
+        for m in fails:
+            card.add("inputs", "FAIL", f"{cap}: {m} (refresh: add_cap.py {cap} {mine['endpoint']} --refresh-schema)")
+        for m in warns:
+            card.add("inputs", "WARN", f"{cap}: {m}")
+    card.add("inputs", "INFO", f"{len(caps)} changed fal models checked against fal's live input schema")
 
 
 def check_hosts(card: Card, fleet: dict, change: dict, retired_all: set[str]):
@@ -507,7 +551,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--markup", type=float, default=MARKUP, help="the Agent's AGENT_PRICE_MARKUP")
     parser.add_argument("--json", type=pathlib.Path, help="write every row here")
     parser.add_argument("--probes", type=pathlib.Path, help="write the MCP estimate_cost probes here")
-    parser.add_argument("--skip", action="append", default=[], choices=["listing", "routing", "quotes", "hosts"])
+    parser.add_argument("--skip", action="append", default=[], choices=["listing", "routing", "quotes", "hosts", "inputs"])
     parser.add_argument("--bearer-env", help="name of an env var holding a bearer token for the SDK")
     args = parser.parse_args(argv)
     bearer = os.environ.get(args.bearer_env, "") if args.bearer_env else None
@@ -525,6 +569,8 @@ def main(argv: list[str] | None = None) -> int:
         table = check_quotes(card, sdk, change, bearer, args.markup)
     if "hosts" not in args.skip:
         check_hosts(card, get_json(sdk + "/fleet/catalog", bearer), change, retired_all)
+    if "inputs" not in args.skip:
+        check_inputs(card, change)
     if args.audit_db:
         check_audit(card, args.audit_db.expanduser(), change)
     if args.jobs_hours:
@@ -535,7 +581,7 @@ def main(argv: list[str] | None = None) -> int:
     olds = retired_models(card, change)
     print(f"Rollout scorecard: {sdk}  (change since {args.before or '-'}: +{len(change['added'])} added, "
           f"{len(change['retired'])} retired, {len(change['repriced'])} re-priced)")
-    sections = [s for s in ("listing", "routing", "quotes", "hosts", "audit", "jobs", "retired") if any(r["section"] == s for r in card.rows)]
+    sections = [s for s in ("listing", "routing", "quotes", "hosts", "inputs", "audit", "jobs", "retired") if any(r["section"] == s for r in card.rows)]
     for s in sections:
         rows = [r for r in card.rows if r["section"] == s]
         print(f"\n[{card.level(s)}] {s}")
