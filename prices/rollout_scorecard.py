@@ -170,7 +170,8 @@ def check_routing(card: Card, offerings: dict):
 
 def check_quotes(card: Card, sdk: str, change: dict, bearer: str | None, markup: float) -> dict:
     sample = json.loads(cq.SAMPLE.read_text())
-    items = list(sample["items"]) + [{"capability": c, "params": {}, "note": "retired by this change"}
+    items = list(sample["items"]) + [{"capability": c, "params": {}, "expect": "refused",
+                                      "note": "retired by this change"}
                                      for c in change["retired"]]
     tables = cq.load_tables()
     remote = cq.post_quotes(sdk, items, bearer)
