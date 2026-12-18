@@ -31,6 +31,22 @@ def webp_sources(tmp_path_factory):
             "-frames:v", str(frames), "-c:v", "libx264", "-c:a", "aac", "-f", "mp4", str(path),
         ], check=True, timeout=30)
         sources[name] = path
+    for name, args in {
+        "transparent": [
+            "-f", "lavfi", "-i", "color=black@0:s=96x64:r=5:d=0.4,format=rgba,"
+            "drawbox=x=0:y=0:w=96:h=64:color=red:t=fill:replace=1:enable='eq(n,0)',setsar=2",
+            "-c:v", "png", "-f", "mov",
+        ],
+        "bt709": [
+            "-f", "lavfi", "-i", "color=green:s=96x64:r=5:d=0.4",
+            "-vf", "scale=in_color_matrix=bt601:out_color_matrix=bt709",
+            "-colorspace", "bt709", "-c:v", "libx264", "-f", "mp4",
+        ],
+        "audio": ["-f", "lavfi", "-i", "sine=duration=0.4", "-c:a", "aac", "-f", "mp4"],
+    }.items():
+        path = root / name
+        subprocess.run([ffmpeg, "-v", "error", *args, str(path)], check=True, timeout=30)
+        sources[name] = path
     return sources
 
 
@@ -62,11 +78,32 @@ def test_webp_animation(client, local_worker, webp_sources, tmp_path, source, pa
     assert (frames[0][0] != frames[-1][0]) == (source == "moving")
 
 
-def test_webp_rejects_single_frame(client, local_worker, webp_sources, tmp_path):
-    local_worker({URL: webp_sources["single"]})
+@pytest.mark.parametrize(("source", "size"), [("transparent", (192, 64)), ("bt709", (96, 64))])
+def test_webp_preserves_video_appearance(client, local_worker, webp_sources, tmp_path, source, size):
+    from PIL import Image
+
+    local_worker({URL: webp_sources[source]})
+    response = client.post("/run/ffmpeg-webp", json={"params": {"source_url": URL}, "work_dir": str(tmp_path)})
+    assert response.status_code == 200, response.text
+    with Image.open(response.json()["_output_abs_path"]) as image:
+        assert image.size == size
+        if source == "transparent":
+            assert image.getpixel((15, 15))[3] == 255
+            image.seek(1)
+            assert image.getpixel((15, 15))[3] == 0
+        else:
+            assert image.getpixel((15, 15))[:3] == pytest.approx((0, 125, 0), abs=6)
+
+
+@pytest.mark.parametrize(("source", "error"), [
+    ("single", "at least two video frames"),
+    ("audio", "no video stream"),
+])
+def test_webp_rejects_non_animated_source(client, local_worker, webp_sources, tmp_path, source, error):
+    local_worker({URL: webp_sources[source]})
     response = client.post("/run/ffmpeg-webp", json={"params": {"source_url": URL}, "work_dir": str(tmp_path)})
     assert response.status_code == 400, response.text
-    assert "at least two video frames" in response.json()["error"]
+    assert error in response.json()["error"]
 
 
 @pytest.mark.parametrize("loop", [-1, 65536, 1.5, True, "3", None])

@@ -1615,6 +1615,23 @@
   },
   "ffmpeg-webp": {
    "input_schema": {
+    "anyOf": [
+     {
+      "required": [
+       "source_url"
+      ]
+     },
+     {
+      "required": [
+       "video_url"
+      ]
+     },
+     {
+      "required": [
+       "url"
+      ]
+     }
+    ],
     "properties": {
      "loop": {
       "default": 0,
@@ -1623,6 +1640,12 @@
       "type": "integer"
      },
      "source_url": {
+      "type": "string"
+     },
+     "url": {
+      "type": "string"
+     },
+     "video_url": {
       "type": "string"
      }
     },

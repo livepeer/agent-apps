@@ -233,6 +233,8 @@ def to_json_schema(schema: dict) -> dict:
     out: dict = {"type": "object", "properties": props}
     if schema.get("required"):
         out["required"] = schema["required"]
+    if schema.get("anyOf"):
+        out["anyOf"] = schema["anyOf"]
     if schema.get("endpoint"):
         out["x_endpoint"] = schema["endpoint"]
     return out

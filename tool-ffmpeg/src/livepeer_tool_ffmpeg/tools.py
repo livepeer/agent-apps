@@ -23,6 +23,7 @@ import json
 import logging
 import math
 import shutil
+import struct
 import subprocess
 from pathlib import Path
 
@@ -1318,7 +1319,7 @@ def ffmpeg_reframe(params: dict, work_dir: Path, auth: dict) -> dict:
 _LAST_FRAME_WINDOW_S = 3.0
 
 
-def _last_frame_probe(path: Path) -> dict:
+def _probe_real_video(path: Path) -> dict:
     """The first real video stream and the container duration (cover art is not video)."""
     try:
         proc = subprocess.run(
@@ -1369,7 +1370,7 @@ def _ratio(raw: object) -> tuple[int, int] | None:
 def ffmpeg_last_frame(params: dict, work_dir: Path, auth: dict) -> dict:
     src = sdk.resolve_media_input(params, keys=_VIDEO_KEYS, label="a video URL")
     [inp] = sdk.fetch_inputs([src], work_dir)
-    probe = _last_frame_probe(inp)
+    probe = _probe_real_video(inp)
     video, duration = probe["video"], probe["duration"]
     width, height = _int_or_none(video.get("width")), _int_or_none(video.get("height"))
     if not width or not height:
@@ -1385,7 +1386,7 @@ def ffmpeg_last_frame(params: dict, work_dir: Path, auth: dict) -> dict:
         timeout_s=120.0,
     )
     _require_output(out, "ffmpeg-last-frame", min_bytes=64)
-    got = _last_frame_probe(out)["video"]
+    got = _probe_real_video(out)["video"]
     fps = _ratio(video.get("avg_frame_rate"))
     return {
         "output": out.name,
@@ -1922,6 +1923,27 @@ def ffmpeg_export(params: dict, work_dir: Path, auth: dict) -> dict:
     }
 
 
+def _set_webp_frame_replacement(out: Path) -> None:
+    _require_output(out, "ffmpeg-webp", min_bytes=21)
+    with out.open("r+b") as webp:
+        header = webp.read(21)
+        if header[12:16] != b"VP8X" or not header[20] & 0x02:
+            raise ToolError("animated WebP requires at least two video frames", status=400)
+
+        # FFmpeg muxes full frames with blending enabled. Set the ANMF overwrite flag
+        # so transparent pixels replace the previous frame's pixels too.
+        webp.seek(12)
+        while chunk := webp.read(8):
+            tag, size = struct.unpack("<4sI", chunk)
+            next_chunk = webp.tell() + size + (size % 2)
+            if tag == b"ANMF":
+                webp.seek(15, 1)
+                flags = webp.read(1)[0]
+                webp.seek(-1, 1)
+                webp.write(bytes([flags | 0x02]))
+            webp.seek(next_chunk)
+
+
 @tool(
     "ffmpeg-webp",
     media_inputs=(_VIDEO_KEYS,),
@@ -1937,20 +1959,22 @@ def ffmpeg_export(params: dict, work_dir: Path, auth: dict) -> dict:
 def ffmpeg_webp(params: dict, work_dir: Path, auth: dict) -> dict:
     src = sdk.resolve_media_input(params, keys=_VIDEO_KEYS, label="a video URL")
     [inp] = sdk.fetch_inputs([src], work_dir)
+    video = _probe_real_video(inp)["video"]
     loop = params.get("loop", 0)
     out = work_dir / "out.webp"
+    # WebP uses square pixels and its lossy decoder uses the BT.601 matrix.
+    sar = _ratio(video.get("sample_aspect_ratio")) or (1, 1)
+    width = "iw" if sar[0] == sar[1] else f"'max(1,round(iw*{sar[0]}/{sar[1]}))'"
+    video_filter = (
+        f"scale={width}:ih:out_color_matrix=bt601:out_range=tv,setsar=1,format=yuv420p|yuva420p"
+    )
     # The muxer assembles the frames without libwebp_anim's merging of identical frames.
     sdk.run_ffmpeg([
-        "-i", str(inp), "-map", "0:V:0", "-an", "-c:v", "libwebp",
+        "-i", str(inp), "-map", f"0:{video['index']}", "-an", "-vf", video_filter, "-c:v", "libwebp",
         "-fps_mode", "passthrough", "-enc_time_base", "1/1000",
         "-loop", str(loop), "-y", str(out),
     ])
-    _require_output(out, "ffmpeg-webp", min_bytes=21)
-    # For one frame the muxer writes a still image without WebP's VP8X animation flag.
-    with out.open("rb") as f:
-        header = f.read(21)
-    if header[12:16] != b"VP8X" or not header[20] & 0x02:
-        raise ToolError("animated WebP requires at least two video frames", status=400)
+    _set_webp_frame_replacement(out)
     return {"output": out.name, "metadata": _output_metadata(out, format="webp", loop=loop)}
 
 

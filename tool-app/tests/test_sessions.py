@@ -50,9 +50,10 @@ class FakeRegistration:
 class Tool:
     """A fake tool container: optional delay, optional error, counts calls."""
 
-    def __init__(self, delay: float = 0.0, error: tuple[int, str] | None = None, extra=None):
+    def __init__(self, delay: float = 0.0, error: tuple[int, str] | None = None, extra=None, *, ext="mp4"):
         self.extra = extra or {}
         self.delay, self.error = delay, error
+        self.ext = ext
         self.calls = 0
         self.cancelled = 0
 
@@ -68,9 +69,10 @@ class Tool:
             return web.json_response({"error": self.error[1]}, status=self.error[0])
         work = Path(body["work_dir"])
         work.mkdir(parents=True, exist_ok=True)
-        (work / "out.mp4").write_bytes(b"x" * 2048)
-        return web.json_response({"output": "out.mp4", "_output_abs_path": str(work / "out.mp4"),
-                                  "metadata": {"format": "mp4"}, **self.extra})
+        output = work / f"out.{self.ext}"
+        output.write_bytes(b"x" * 2048)
+        return web.json_response({"output": output.name, "_output_abs_path": str(output),
+                                  "metadata": {"format": self.ext}, **self.extra})
 
 
 class Harness:
@@ -140,8 +142,9 @@ class Harness:
 BODY = {"params": {"source_url": "https://x/v.mp4", "start_sec": 0, "end_sec": 180}}
 
 
-async def test_submit_answers_202_before_a_slow_tool_finishes_and_retains_artifacts(tmp_path):
-    async with Harness(tmp_path, Tool(delay=0.4)) as h:
+@pytest.mark.parametrize(("ext", "content_type"), [("mp4", "video/mp4"), ("webp", "image/webp")])
+async def test_submit_answers_202_before_a_slow_tool_finishes_and_retains_artifacts(tmp_path, ext, content_type):
+    async with Harness(tmp_path, Tool(delay=0.4, ext=ext)) as h:
         h.reserve()
         loop = asyncio.get_running_loop()
         t0 = loop.time()
@@ -152,11 +155,12 @@ async def test_submit_answers_202_before_a_slow_tool_finishes_and_retains_artifa
         status, result = await h.wait_result()
         assert status == 200
         [artifact] = result["data"]["artifacts"]
-        assert artifact["size_bytes"] == 2048 and artifact["content_type"] == "video/mp4"
+        assert artifact["size_bytes"] == 2048 and artifact["content_type"] == content_type
         assert "url" not in result["data"]
         for _ in range(2):
             async with h.http.get(h.server.make_url(artifact["url"]), headers=h.headers()) as response:
                 assert response.status == 200 and await response.read() == b"x" * 2048
+                assert response.content_type == content_type
         assert (await h.call("GET", "/result"))[1] == result
         work_dir = h.sessions.jobs["s1"].backend.artifacts.work_dir
         assert work_dir.exists()
