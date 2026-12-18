@@ -24,6 +24,7 @@ import math
 import shutil
 import subprocess
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from livepeer_tool_sdk import ToolError, sdk, tool
 
@@ -1041,7 +1042,7 @@ def ffmpeg_colorgrade(params: dict, work_dir: Path, auth: dict) -> dict:
     }
 
 
-_KENBURNS_MAX_PIXEL_FRAMES = 3840 * 2160 * 30 * 30
+_MAX_RENDER_PIXEL_FRAMES = 3840 * 2160 * 30 * 30
 
 
 @tool(
@@ -1077,7 +1078,7 @@ def ffmpeg_kenburns(params: dict, work_dir: Path, auth: dict) -> dict:
     total = max(2, int(round(dur * fps)))
     if w % 2 or h % 2:
         raise ToolError("Ken Burns width and height must be even", status=400)
-    if w * h * total > _KENBURNS_MAX_PIXEL_FRAMES:
+    if w * h * total > _MAX_RENDER_PIXEL_FRAMES:
         raise ToolError(
             "Ken Burns render is too large. Reduce width, height, duration or fps.",
             status=400,
@@ -1829,6 +1830,8 @@ _EXPORT_PRESETS: dict[str, dict] = {
 }
 _GIF_DEFAULT_FPS = 15
 _GIF_DEFAULT_MAX_SIDE = 480
+# Match the managed runtime's artifact size limit.
+_GIF_MAX_ARTIFACT_BYTES = 128 * 1024**2
 
 
 def _export_gif(inp: Path, work_dir: Path, *, fps: int, max_side: int) -> dict:
@@ -1841,39 +1844,55 @@ def _export_gif(inp: Path, work_dir: Path, *, fps: int, max_side: int) -> dict:
         raise ToolError("the source video has no dimensions", status=400)
     sar_num, sar_den = _ratio(source["sar"]) or (1, 1)
     width, height = source["width"] * sar_num / sar_den, source["height"]
-    if round(source["rotation"]) % 180 == 90:
+    rotated = round(source["rotation"]) % 180 == 90
+    if rotated:
         width, height = height, width
     scale = min(1, max_side / max(width, height))
     scaled_w, scaled_h = width * scale, height * scale
     w, h = max(1, round(scaled_w)), max(1, round(scaled_h))
+    frame_limit = _MAX_RENDER_PIXEL_FRAMES // (2 * w * h)
 
     stream = f"0:{source['video_index']}"
     # Keep the output canvas stable if the source changes resolution.
     input_args = ["-reinit_filter", "0", "-i", str(inp)]
+    # Autorotation swaps the axes and inverts the sample aspect ratio.
+    display_h = "iw/dar" if rotated else "ih"
     filters = (
-        f"setpts=PTS-STARTPTS,fps={fps}:eof_action=pass,"
-        f"scale=w='max(1,min({w},round({scaled_h}*dar)))':h='max(1,min({h},round({scaled_w}/dar)))'"
+        # Keep one extra frame to detect when either pass reaches the render limit.
+        f"setpts=PTS-STARTPTS,fps={fps}:eof_action=pass,trim=end_frame={frame_limit + 1},"
+        f"scale=w='max(1,min({w},round(min({scaled_h},{display_h})*dar)))'"
+        f":h='max(1,min({h},round(min({display_h},{scaled_w}/dar))))'"
         f":flags=lanczos:eval=frame,setsar=1,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:eval=frame"
     )
-    palette = work_dir / "palette.png"
     out = work_dir / "out.gif"
     # Use two passes to keep memory bounded during palette generation.
-    sdk.run_ffmpeg([
-        *input_args, "-map", stream, "-filter_threads", "1",
-        "-vf", f"{filters},palettegen", "-frames:v", "1", "-update", "1",
-        "-y", str(palette),
-    ])
-    sdk.run_ffmpeg([
-        *input_args, "-i", str(palette), "-filter_complex_threads", "1",
-        "-filter_complex", f"[{stream}]{filters}[gif];[gif][1:v]paletteuse[out]",
-        "-map", "[out]", "-loop", "0", "-y", str(out),
-    ])
-    _require_output(out, "ffmpeg-export", min_bytes=1)
-    probe = _probe_stream(out)
-    if probe["vcodec"] != "gif":
-        raise ToolError("ffmpeg-export could not read the GIF output", status=502)
-    if (probe["video_frames"] or 0) < 2:
-        raise ToolError(f"GIF export needs enough video for at least two frames at {fps} fps", status=400)
+    with TemporaryDirectory(dir=work_dir) as scratch:
+        palette = Path(scratch) / "palette.png"
+        encoded = Path(scratch) / out.name
+        sdk.run_ffmpeg([
+            *input_args, "-map", stream, "-filter_threads", "1",
+            "-vf", f"{filters},palettegen", "-frames:v", "1", "-update", "1",
+            "-y", str(palette),
+        ])
+        try:
+            sdk.run_ffmpeg([
+                *input_args, "-i", str(palette), "-filter_complex_threads", "1",
+                "-filter_complex", f"[{stream}]{filters}[gif];[gif][1:v]paletteuse[out]",
+                "-map", "[out]", "-loop", "0", "-y", str(encoded),
+            ], max_file_bytes=_GIF_MAX_ARTIFACT_BYTES)
+        finally:
+            if encoded.exists() and encoded.stat().st_size >= _GIF_MAX_ARTIFACT_BYTES:
+                raise ToolError("GIF export reached the artifact size limit", status=413)
+        _require_output(encoded, "ffmpeg-export", min_bytes=1)
+        probe = _probe_stream(encoded)
+        if probe["vcodec"] != "gif":
+            raise ToolError("ffmpeg-export could not read the GIF output", status=502)
+        frames = probe["video_frames"] or 0
+        if frames > frame_limit:
+            raise ToolError("GIF render is too large. Reduce video length, gif_fps or gif_max_side.", status=413)
+        if frames < 2:
+            raise ToolError(f"GIF export needs enough video for at least two frames at {fps} fps", status=400)
+        encoded.replace(out)
     return {
         "output": out.name,
         "metadata": _output_metadata(

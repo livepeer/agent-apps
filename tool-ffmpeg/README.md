@@ -47,6 +47,9 @@ returns HTTP 400. Omit optional numeric fields when unused.
 
 - Ken Burns requires even dimensions. Width × height × frame count must be at
   most 3840 × 2160 × 900. The frame count is duration × fps, rounded to an integer.
+- GIF export stops at 128 MiB. The two passes share a budget of 3840 × 2160 ×
+  900 pixels across all frames. For longer clips, lower `gif_fps` or
+  `gif_max_side` to fit the render budget.
 - A grid canvas, including gaps and blank tiles, may contain at most
   4096 × 2160 pixels. Backgrounds accept FFmpeg color names or RGB/RGBA hex
   values, with optional `@alpha` as a decimal from 0 to 1 or a hex byte from

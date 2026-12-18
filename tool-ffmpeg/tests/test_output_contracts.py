@@ -244,3 +244,76 @@ def test_gif_export_validates_options(client, tmp_path, field, value):
     })
     assert response.status_code == 400
     assert f"param '{field}'" in response.json()["error"]
+
+
+@pytest.mark.parametrize(("setting", "limit", "error"), [
+    ("_GIF_MAX_ARTIFACT_BYTES", 4096, "GIF export reached the artifact size limit"),
+    ("_MAX_RENDER_PIXEL_FRAMES", 160 * 90 * 2 * 2, "GIF render is too large"),
+])
+def test_gif_export_enforces_render_limits(tmp_path, media, monkeypatch, setting, limit, error):
+    from livepeer_tool_ffmpeg import tool_app, tools
+    from livepeer_tool_sdk import ToolError, sdk
+
+    url = "https://example.com/short.mp4"
+    monkeypatch.setattr(sdk, "fetch_inputs", lambda urls, work_dir: [media[url]])
+    monkeypatch.setattr(tools, setting, limit)
+    run_ffmpeg = sdk.run_ffmpeg
+    written = []
+
+    def measure(args, **kwargs):
+        try:
+            run_ffmpeg(args, **kwargs)
+        finally:
+            if "max_file_bytes" in kwargs:
+                written.append(Path(args[-1]).stat().st_size)
+
+    monkeypatch.setattr(sdk, "run_ffmpeg", measure)
+    with pytest.raises(ToolError, match=error) as exc:
+        tool_app.handle("ffmpeg-export", {
+            "params": {"source_url": url, "preset": "gif"}, "work_dir": str(tmp_path),
+        })
+    assert exc.value.status == 413
+    if setting == "_GIF_MAX_ARTIFACT_BYTES":
+        assert written == [limit]
+    assert not list(tmp_path.iterdir())
+
+
+def test_gif_export_pads_smaller_frames_without_upscaling(render, media, monkeypatch, tmp_path):
+    from PIL import Image
+
+    source = tmp_path / "changing.ts"
+    with source.open("wb") as stream:
+        for offset, size in enumerate(("640x360", "160x90")):
+            segment = subprocess.check_output([
+                "ffmpeg", "-v", "error", "-f", "lavfi", "-i", f"color=white:s={size}:r=15:d=1",
+                "-c:v", "libx264", "-output_ts_offset", str(offset), "-f", "mpegts", "-",
+            ], timeout=30)
+            stream.write(segment)
+    url = "https://example.com/changing.ts"
+    monkeypatch.setitem(media, url, source)
+    render("ffmpeg-export", source_url=url, preset="gif", filename="out.gif")
+    with Image.open(tmp_path / "out.gif") as gif:
+        assert gif.size == (480, 270)
+        assert gif.convert("L").getbbox() == (0, 0, 480, 270)
+        gif.seek(gif.n_frames - 1)
+        assert gif.convert("L").getbbox() == (160, 90, 320, 180)
+
+
+def test_gif_export_fills_rotated_anamorphic_canvas(render, media, monkeypatch, tmp_path):
+    from PIL import Image
+
+    source = tmp_path / "wide.mp4"
+    rotated = tmp_path / "rotated.mp4"
+    subprocess.run([
+        "ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=white:s=320x240:r=15:d=1",
+        "-vf", "setsar=2", "-c:v", "libx264", str(source),
+    ], check=True, timeout=30)
+    subprocess.run([
+        "ffmpeg", "-v", "error", "-display_rotation", "90", "-i", str(source), "-c", "copy", str(rotated),
+    ], check=True, timeout=30)
+    url = "https://example.com/rotated.mp4"
+    monkeypatch.setitem(media, url, rotated)
+    render("ffmpeg-export", source_url=url, preset="gif", filename="out.gif")
+    with Image.open(tmp_path / "out.gif") as gif:
+        assert gif.size == (180, 480)
+        assert gif.convert("L").getbbox() == (0, 0, 180, 480)

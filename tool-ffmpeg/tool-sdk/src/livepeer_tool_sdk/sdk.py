@@ -31,6 +31,7 @@ import socket
 import ssl
 import stat
 import subprocess
+import sys
 import threading
 import time
 import urllib.error
@@ -971,7 +972,9 @@ def assert_safe_container(path: Path) -> None:
         )
 
 
-def run_ffmpeg(args: list[str], *, timeout_s: float = 300.0) -> None:
+def run_ffmpeg(
+    args: list[str], *, timeout_s: float = 300.0, max_file_bytes: int | None = None,
+) -> None:
     """Run ffmpeg with the given args. Raises ``ToolError`` on non-zero exit.
 
     The first elements of ``args`` are typically input flags (``-i path``);
@@ -984,8 +987,27 @@ def run_ffmpeg(args: list[str], *, timeout_s: float = 300.0) -> None:
     dereference (e.g. an embedded ``http://169.254.169.254`` in a crafted
     playlist). It does NOT block local-file-read via ``file:`` — that needs the
     separate demuxer/format allow-list (H2).
+
+    max_file_bytes sets a per-file write limit in the FFmpeg process.
     """
     cmd = ["ffmpeg"] + with_protocol_whitelist(args)
+    if max_file_bytes is not None:
+        ffmpeg = shutil.which("ffmpeg")
+        if ffmpeg is None:
+            raise ToolError("ffmpeg not installed in container", status=500)
+        # Set the limit in a fresh interpreter before replacing it with FFmpeg.
+        cmd = [sys.executable, "-c", """
+import os
+import resource
+import sys
+
+limit = int(sys.argv[1])
+soft, hard = resource.getrlimit(resource.RLIMIT_FSIZE)
+if soft != resource.RLIM_INFINITY:
+    limit = min(limit, soft)
+resource.setrlimit(resource.RLIMIT_FSIZE, (limit, hard))
+os.execv(sys.argv[2], sys.argv[2:])
+""", str(max_file_bytes), ffmpeg, *cmd[1:]]
     try:
         proc = subprocess.run(
             cmd,
