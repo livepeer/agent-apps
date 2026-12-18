@@ -426,6 +426,10 @@
       "replacement": "happywan-t2v"
     },
     "bg-remove": {
+      "display": {
+        "name": "BiRefNet · Background removal",
+        "provider": "fal"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -444,6 +448,11 @@
       }
     },
     "bria-video-bg-remove": {
+      "display": {
+        "name": "Bria Video Background Removal v3 · Video background removal",
+        "provider": "Bria",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "bg-remove",
       "status": "active",
@@ -465,6 +474,10 @@
       }
     },
     "bria-video-bg-remove-rt": {
+      "display": {
+        "name": "Bria Video Background Removal Realtime · Video background removal",
+        "provider": "Bria"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -486,6 +499,10 @@
       }
     },
     "chatterbox-tts": {
+      "display": {
+        "name": "Chatterbox · Text to speech",
+        "provider": "Resemble AI"
+      },
       "output_kind": "audio",
       "modality": "tts",
       "status": "active",
@@ -550,6 +567,11 @@
       "replacement": "flux-3-image-t2i"
     },
     "eleven-v4-tts": {
+      "display": {
+        "name": "Eleven v4 · Text to speech",
+        "provider": "ElevenLabs",
+        "version": "4"
+      },
       "output_kind": "audio",
       "modality": "tts",
       "status": "active",
@@ -571,6 +593,11 @@
       }
     },
     "eleven-v4-turbo-tts": {
+      "display": {
+        "name": "Eleven v4 Turbo · Text to speech",
+        "provider": "ElevenLabs",
+        "version": "4"
+      },
       "output_kind": "audio",
       "modality": "tts",
       "status": "active",
@@ -592,6 +619,11 @@
       }
     },
     "fashn-tryon": {
+      "display": {
+        "name": "FASHN Try-On v1.5 · Virtual try-on",
+        "provider": "FASHN",
+        "version": "1.5"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -610,6 +642,11 @@
       }
     },
     "flux-2-lora": {
+      "display": {
+        "name": "FLUX.2 · Text to image with LoRA",
+        "provider": "Black Forest Labs",
+        "version": "2"
+      },
       "output_kind": "image",
       "modality": "lora",
       "status": "active",
@@ -643,6 +680,11 @@
       "replacement": "krea-2-lora-training"
     },
     "flux-3-draft-enhance": {
+      "display": {
+        "name": "FLUX.3 Draft Enhance · Video enhance",
+        "provider": "Black Forest Labs",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "edit",
       "status": "active",
@@ -702,6 +744,11 @@
       "replacement": "minimax-h3-i2v"
     },
     "flux-3-draft-keyframes": {
+      "display": {
+        "name": "FLUX.3 Draft · Keyframes to video",
+        "provider": "Black Forest Labs",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "transition",
       "status": "active",
@@ -739,6 +786,11 @@
       "replacement": "minimax-h3-t2v"
     },
     "flux-3-draft-transition": {
+      "display": {
+        "name": "FLUX.3 Draft · First and last frame to video",
+        "provider": "Black Forest Labs",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "transition",
       "status": "active",
@@ -809,6 +861,11 @@
       "replacement": "kling-o3-i2v"
     },
     "flux-3-image-edit": {
+      "display": {
+        "name": "FLUX.3 · Image edit",
+        "provider": "Black Forest Labs",
+        "version": "3"
+      },
       "output_kind": "image",
       "modality": "edit",
       "status": "active",
@@ -840,6 +897,11 @@
       "resolution_pins": "1k"
     },
     "flux-3-image-t2i": {
+      "display": {
+        "name": "FLUX.3 · Text to image",
+        "provider": "Black Forest Labs",
+        "version": "3"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -869,6 +931,11 @@
       "resolution_pins": "1k"
     },
     "flux-3-keyframes": {
+      "display": {
+        "name": "FLUX.3 · Keyframes to video",
+        "provider": "Black Forest Labs",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "transition",
       "status": "active",
@@ -946,6 +1013,11 @@
       "replacement": "happywan-prime-i2v"
     },
     "flux-dev": {
+      "display": {
+        "name": "FLUX.1 [dev] · Text to image",
+        "provider": "Black Forest Labs",
+        "version": "1"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -968,6 +1040,11 @@
       }
     },
     "flux-erase": {
+      "display": {
+        "name": "FLUX.1 Pro Erase · Erase",
+        "provider": "Black Forest Labs",
+        "version": "1"
+      },
       "output_kind": "image",
       "modality": "erase",
       "status": "active",
@@ -986,6 +1063,11 @@
       }
     },
     "flux-fill": {
+      "display": {
+        "name": "FLUX.1 Pro Fill · Inpaint",
+        "provider": "Black Forest Labs",
+        "version": "1"
+      },
       "output_kind": "image",
       "modality": "fill",
       "status": "active",
@@ -1080,6 +1162,11 @@
       "replacement": "flux-3-image-t2i"
     },
     "flux-schnell": {
+      "display": {
+        "name": "FLUX.1 [schnell] · Text to image",
+        "provider": "Black Forest Labs",
+        "version": "1"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -1143,6 +1230,11 @@
       "replacement": "gemini-38-flash-tts"
     },
     "gemini-38-flash-tts": {
+      "display": {
+        "name": "Gemini 3.8 Flash TTS · Text to speech",
+        "provider": "Google",
+        "version": "3.8"
+      },
       "output_kind": "audio",
       "modality": "tts",
       "status": "active",
@@ -1183,6 +1275,10 @@
       "replacement": "nano-banana-3"
     },
     "gemini-text": {
+      "display": {
+        "name": "Gemini (any-llm) · Text",
+        "provider": "Google"
+      },
       "output_kind": "text",
       "modality": "text",
       "status": "active",
@@ -1208,6 +1304,11 @@
       }
     },
     "gemini-tts": {
+      "display": {
+        "name": "Gemini 3.1 Flash TTS · Text to speech",
+        "provider": "Google",
+        "version": "3.1"
+      },
       "output_kind": "audio",
       "modality": "tts",
       "status": "active",
@@ -1229,6 +1330,11 @@
       }
     },
     "gpt-image": {
+      "display": {
+        "name": "GPT Image 2 · Text to image",
+        "provider": "OpenAI",
+        "version": "2"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -1247,6 +1353,11 @@
       }
     },
     "gpt-image-edit": {
+      "display": {
+        "name": "GPT Image 2 · Image edit",
+        "provider": "OpenAI",
+        "version": "2"
+      },
       "output_kind": "image",
       "modality": "edit",
       "status": "active",
@@ -1267,6 +1378,11 @@
       }
     },
     "grok-image-2": {
+      "display": {
+        "name": "Grok Imagine Image 2.0 · Text to image",
+        "provider": "xAI",
+        "version": "2.0"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -1295,6 +1411,11 @@
       "resolution_pins": "1k"
     },
     "grok-image-2-edit": {
+      "display": {
+        "name": "Grok Imagine Image 2.0 · Image edit",
+        "provider": "xAI",
+        "version": "2.0"
+      },
       "output_kind": "image",
       "modality": "edit",
       "status": "active",
@@ -1342,6 +1463,11 @@
       "replacement": "grok-image-2-edit"
     },
     "grok-imagine-lite-i2v": {
+      "display": {
+        "name": "Grok Imagine Video 1.5 Lite · Image to video",
+        "provider": "xAI",
+        "version": "1.5"
+      },
       "output_kind": "video",
       "modality": "i2v",
       "status": "active",
@@ -1374,6 +1500,11 @@
       "resolution_pins": "480p"
     },
     "grok-imagine-lite-t2v": {
+      "display": {
+        "name": "Grok Imagine Video 1.5 Lite · Text to video",
+        "provider": "xAI",
+        "version": "1.5"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -1506,6 +1637,11 @@
       "replacement": "kling-o3-t2v"
     },
     "grok-tts": {
+      "display": {
+        "name": "Grok TTS v1 · Text to speech",
+        "provider": "xAI",
+        "version": "1"
+      },
       "output_kind": "audio",
       "modality": "tts",
       "status": "active",
@@ -1527,6 +1663,11 @@
       }
     },
     "h3-max-3d2v": {
+      "display": {
+        "name": "MiniMax H3 Max · 3D to video",
+        "provider": "MiniMax",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "edit",
       "status": "active",
@@ -1562,6 +1703,11 @@
       "resolution_pins": "480P"
     },
     "h3-max-extend": {
+      "display": {
+        "name": "MiniMax H3 Max · Video extend",
+        "provider": "MiniMax",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "extend",
       "status": "active",
@@ -1596,6 +1742,11 @@
       "resolution_pins": "480P"
     },
     "h3-max-insert": {
+      "display": {
+        "name": "MiniMax H3 Max · Video insert",
+        "provider": "MiniMax",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "edit",
       "status": "active",
@@ -1628,6 +1779,11 @@
       "resolution_pins": "480p"
     },
     "h3-max-recast": {
+      "display": {
+        "name": "MiniMax H3 Max · Video recast",
+        "provider": "MiniMax",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "edit",
       "status": "active",
@@ -1660,6 +1816,11 @@
       "resolution_pins": "768P"
     },
     "heygen-filler-removal": {
+      "display": {
+        "name": "HeyGen v3 Filler Word Removal · Video edit",
+        "provider": "HeyGen",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "edit",
       "status": "active",
@@ -1702,6 +1863,11 @@
       "replacement": "heygen-translate-speed"
     },
     "heygen-translate-speed": {
+      "display": {
+        "name": "HeyGen v2 Translate (speed) · Video translation",
+        "provider": "HeyGen",
+        "version": "2"
+      },
       "output_kind": "video",
       "modality": "translate",
       "status": "active",
@@ -1723,6 +1889,11 @@
       }
     },
     "heygen-twin": {
+      "display": {
+        "name": "HeyGen Avatar 5 Digital Twin · Talking avatar",
+        "provider": "HeyGen",
+        "version": "5"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -1786,6 +1957,11 @@
       "replacement": "ideogram-v45"
     },
     "ideogram-v45": {
+      "display": {
+        "name": "Ideogram 4.5 · Text to image",
+        "provider": "Ideogram",
+        "version": "4.5"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -1818,6 +1994,11 @@
       }
     },
     "ideogram-v45-edit": {
+      "display": {
+        "name": "Ideogram 4.5 · Image edit",
+        "provider": "Ideogram",
+        "version": "4.5"
+      },
       "output_kind": "image",
       "modality": "edit",
       "status": "active",
@@ -1851,6 +2032,10 @@
       }
     },
     "illusion-diffusion": {
+      "display": {
+        "name": "Illusion Diffusion · Text to image",
+        "provider": "fal"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -1933,6 +2118,11 @@
       "replacement": "flux-3-image-edit"
     },
     "kling-o3-i2v": {
+      "display": {
+        "name": "Kling O3 Standard · Image to video",
+        "provider": "Kling",
+        "version": "O3"
+      },
       "output_kind": "video",
       "modality": "i2v",
       "status": "active",
@@ -1954,6 +2144,11 @@
       }
     },
     "kling-o3-ref2v": {
+      "display": {
+        "name": "Kling O3 Standard · Reference to video",
+        "provider": "Kling",
+        "version": "O3"
+      },
       "output_kind": "video",
       "modality": "ref2v",
       "status": "active",
@@ -1975,6 +2170,11 @@
       }
     },
     "kling-o3-t2v": {
+      "display": {
+        "name": "Kling O3 Standard · Text to video",
+        "provider": "Kling",
+        "version": "O3"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -1996,6 +2196,11 @@
       }
     },
     "kling-v3-turbo-i2v": {
+      "display": {
+        "name": "Kling 3 Turbo Standard · Image to video",
+        "provider": "Kling",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "i2v",
       "status": "active",
@@ -2017,6 +2222,11 @@
       }
     },
     "kling-v3-turbo-pro-i2v": {
+      "display": {
+        "name": "Kling 3 Turbo Pro · Image to video",
+        "provider": "Kling",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "i2v",
       "status": "active",
@@ -2038,6 +2248,11 @@
       }
     },
     "kling-v3-turbo-pro-t2v": {
+      "display": {
+        "name": "Kling 3 Turbo Pro · Text to video",
+        "provider": "Kling",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -2059,6 +2274,11 @@
       }
     },
     "kling-v3-turbo-t2v": {
+      "display": {
+        "name": "Kling 3 Turbo Standard · Text to video",
+        "provider": "Kling",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -2080,6 +2300,11 @@
       }
     },
     "kontext-edit": {
+      "display": {
+        "name": "FLUX.1 Kontext Pro · Image edit",
+        "provider": "Black Forest Labs",
+        "version": "1"
+      },
       "output_kind": "image",
       "modality": "edit",
       "status": "active",
@@ -2098,6 +2323,11 @@
       }
     },
     "krea-2": {
+      "display": {
+        "name": "Krea 2 Medium · Text to image",
+        "provider": "Krea",
+        "version": "2"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -2116,6 +2346,11 @@
       }
     },
     "krea-2-large": {
+      "display": {
+        "name": "Krea 2 Large · Text to image",
+        "provider": "Krea",
+        "version": "2"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -2134,6 +2369,11 @@
       }
     },
     "krea-2-lora": {
+      "display": {
+        "name": "Krea 2 Turbo · Text to image with LoRA",
+        "provider": "Krea",
+        "version": "2"
+      },
       "output_kind": "image",
       "modality": "lora",
       "status": "active",
@@ -2156,6 +2396,11 @@
       }
     },
     "krea-2-lora-training": {
+      "display": {
+        "name": "Krea 2 Trainer · LoRA training",
+        "provider": "Krea",
+        "version": "2"
+      },
       "output_kind": "file",
       "modality": "train",
       "status": "active",
@@ -2174,6 +2419,11 @@
       }
     },
     "krea-2-os": {
+      "display": {
+        "name": "Krea 2 Turbo · Text to image",
+        "provider": "Krea",
+        "version": "2"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -2215,6 +2465,11 @@
       "replacement": "krea-2-os"
     },
     "lipsync": {
+      "display": {
+        "name": "Sync Lipsync v3 · Lip sync",
+        "provider": "Sync Labs",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -2452,6 +2707,11 @@
       "replacement": "ltx-q-i2v"
     },
     "ltx-q-a2v": {
+      "display": {
+        "name": "LTX 2.3 Quality · Audio to video",
+        "provider": "Lightricks",
+        "version": "2.3"
+      },
       "output_kind": "video",
       "modality": "a2v",
       "status": "active",
@@ -2522,6 +2782,11 @@
       "replacement": "h3-max-extend"
     },
     "ltx-q-hdr": {
+      "display": {
+        "name": "LTX 2.3 Quality · HDR",
+        "provider": "Lightricks",
+        "version": "2.3"
+      },
       "output_kind": "video",
       "modality": "hdr",
       "status": "active",
@@ -2568,6 +2833,11 @@
       "replacement": "ltx-q-hdr"
     },
     "ltx-q-i2v": {
+      "display": {
+        "name": "LTX 2.3 Quality · Image to video",
+        "provider": "Lightricks",
+        "version": "2.3"
+      },
       "output_kind": "video",
       "modality": "i2v",
       "status": "active",
@@ -2637,6 +2907,11 @@
       "replacement": "pixverse-v7-ref2v"
     },
     "ltx-q-ref2v": {
+      "display": {
+        "name": "LTX 2.3 Quality · Reference video to video",
+        "provider": "Lightricks",
+        "version": "2.3"
+      },
       "output_kind": "video",
       "modality": "ref2v",
       "status": "active",
@@ -2683,6 +2958,11 @@
       "replacement": "ltx-q-ref2v"
     },
     "ltx-q-t2v": {
+      "display": {
+        "name": "LTX 2.3 Quality · Text to video",
+        "provider": "Lightricks",
+        "version": "2.3"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -2777,6 +3057,10 @@
       "replacement": "flux-3-image-t2i"
     },
     "marlin-video": {
+      "display": {
+        "name": "Marlin · Video to text",
+        "provider": "fal"
+      },
       "output_kind": "text",
       "modality": "text",
       "status": "active",
@@ -2799,6 +3083,11 @@
       }
     },
     "meshy-v7-i3d": {
+      "display": {
+        "name": "Meshy 7 · Image to 3D",
+        "provider": "Meshy",
+        "version": "7"
+      },
       "output_kind": "3d",
       "modality": "i3d",
       "status": "active",
@@ -2842,6 +3131,11 @@
       ]
     },
     "meshy-v7-mv3d": {
+      "display": {
+        "name": "Meshy 7 · Multi-image to 3D",
+        "provider": "Meshy",
+        "version": "7"
+      },
       "output_kind": "3d",
       "modality": "i3d",
       "status": "active",
@@ -2880,6 +3174,11 @@
       ]
     },
     "minimax-h3-i2v": {
+      "display": {
+        "name": "MiniMax H3 · Image to video",
+        "provider": "MiniMax",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "i2v",
       "status": "active",
@@ -2911,6 +3210,11 @@
       "resolution_pins": "768P"
     },
     "minimax-h3-ref2v": {
+      "display": {
+        "name": "MiniMax H3 · Reference to video",
+        "provider": "MiniMax",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "ref2v",
       "status": "active",
@@ -2947,6 +3251,11 @@
       "resolution_pins": "768P"
     },
     "minimax-h3-t2v": {
+      "display": {
+        "name": "MiniMax H3 · Text to video",
+        "provider": "MiniMax",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -2978,6 +3287,11 @@
       "resolution_pins": "768P"
     },
     "minimax-music-3": {
+      "display": {
+        "name": "MiniMax Music 3 · Music",
+        "provider": "MiniMax",
+        "version": "3"
+      },
       "output_kind": "audio",
       "modality": "audio",
       "status": "active",
@@ -3080,6 +3394,11 @@
       }
     },
     "music": {
+      "display": {
+        "name": "MiniMax Music 2 · Music",
+        "provider": "MiniMax",
+        "version": "2"
+      },
       "output_kind": "audio",
       "modality": "audio",
       "status": "active",
@@ -3142,6 +3461,11 @@
       "replacement": "nemotron-omni-audio"
     },
     "nemotron-omni": {
+      "display": {
+        "name": "Nemotron 3 Nano Omni · Text",
+        "provider": "NVIDIA",
+        "version": "3"
+      },
       "output_kind": "text",
       "modality": "text",
       "status": "active",
@@ -3164,6 +3488,11 @@
       }
     },
     "nemotron-omni-audio": {
+      "display": {
+        "name": "Nemotron 3 Nano Omni · Audio to text",
+        "provider": "NVIDIA",
+        "version": "3"
+      },
       "output_kind": "text",
       "modality": "a2t",
       "status": "active",
@@ -3186,6 +3515,11 @@
       }
     },
     "nemotron-omni-video": {
+      "display": {
+        "name": "Nemotron 3 Nano Omni · Video to text",
+        "provider": "NVIDIA",
+        "version": "3"
+      },
       "output_kind": "text",
       "modality": "v2t",
       "status": "active",
@@ -3208,6 +3542,11 @@
       }
     },
     "nemotron-omni-vision": {
+      "display": {
+        "name": "Nemotron 3 Nano Omni · Image to text",
+        "provider": "NVIDIA",
+        "version": "3"
+      },
       "output_kind": "text",
       "modality": "vision",
       "status": "active",
@@ -3230,6 +3569,10 @@
       }
     },
     "pixelcut-loop": {
+      "display": {
+        "name": "Pixelcut Looping Video · Image to looping video",
+        "provider": "Pixelcut"
+      },
       "output_kind": "video",
       "modality": "i2v",
       "status": "active",
@@ -3262,6 +3605,10 @@
       "resolution_pins": "480p"
     },
     "pixelcut-product-photo": {
+      "display": {
+        "name": "Pixelcut Product Photo · Image edit",
+        "provider": "Pixelcut"
+      },
       "output_kind": "image",
       "modality": "edit",
       "status": "active",
@@ -3302,6 +3649,11 @@
       "replacement": "bria-video-bg-remove"
     },
     "pixverse-i2v": {
+      "display": {
+        "name": "PixVerse C1 · Image to video",
+        "provider": "PixVerse",
+        "version": "C1"
+      },
       "output_kind": "video",
       "modality": "i2v",
       "status": "active",
@@ -3385,6 +3737,11 @@
       "replacement": "pixverse-v7-t2v"
     },
     "pixverse-transition": {
+      "display": {
+        "name": "PixVerse C1 · First and last frame to video",
+        "provider": "PixVerse",
+        "version": "C1"
+      },
       "output_kind": "video",
       "modality": "transition",
       "status": "active",
@@ -3424,6 +3781,11 @@
       "resolution_pins": "720p"
     },
     "qwen-2512-lora": {
+      "display": {
+        "name": "Qwen Image 2512 · Text to image with LoRA",
+        "provider": "Alibaba",
+        "version": "2512"
+      },
       "output_kind": "image",
       "modality": "lora",
       "status": "active",
@@ -3457,6 +3819,11 @@
       "replacement": "krea-2-lora-training"
     },
     "qwen-image-3-edit": {
+      "display": {
+        "name": "Qwen Image 3 · Image edit",
+        "provider": "Alibaba",
+        "version": "3"
+      },
       "output_kind": "image",
       "modality": "edit",
       "status": "active",
@@ -3482,6 +3849,11 @@
       }
     },
     "qwen-image-3-t2i": {
+      "display": {
+        "name": "Qwen Image 3 · Text to image",
+        "provider": "Alibaba",
+        "version": "3"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -3507,6 +3879,11 @@
       }
     },
     "ray-32-i2v": {
+      "display": {
+        "name": "Ray 3.2 · Image to video",
+        "provider": "Luma",
+        "version": "3.2"
+      },
       "output_kind": "video",
       "modality": "i2v",
       "status": "active",
@@ -3543,6 +3920,11 @@
       "resolution_pins": "540p"
     },
     "ray-32-reframe": {
+      "display": {
+        "name": "Ray 3.2 · Reframe",
+        "provider": "Luma",
+        "version": "3.2"
+      },
       "output_kind": "video",
       "modality": "reframe",
       "status": "active",
@@ -3614,6 +3996,11 @@
       "replacement": "recraft-v41-flash"
     },
     "recraft-v41-flash": {
+      "display": {
+        "name": "Recraft 4.1 Flash · Text to image",
+        "provider": "Recraft",
+        "version": "4.1"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -3632,6 +4019,11 @@
       }
     },
     "rodin-i3d": {
+      "display": {
+        "name": "Rodin 2.5 · Image to 3D",
+        "provider": "Hyper3D",
+        "version": "2.5"
+      },
       "output_kind": "3d",
       "modality": "i3d",
       "status": "active",
@@ -3669,6 +4061,11 @@
       "replacement": "tripo-p1-t3d"
     },
     "sam3": {
+      "display": {
+        "name": "SAM 3 · Image segmentation",
+        "provider": "Meta",
+        "version": "3"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -3687,6 +4084,11 @@
       }
     },
     "seed-audio": {
+      "display": {
+        "name": "Seed Audio 1.0 · Audio",
+        "provider": "ByteDance",
+        "version": "1.0"
+      },
       "output_kind": "audio",
       "modality": "audio",
       "status": "active",
@@ -3708,6 +4110,11 @@
       }
     },
     "seedance-25-i2v": {
+      "display": {
+        "name": "Seedance 2.5 · Image to video",
+        "provider": "ByteDance",
+        "version": "2.5"
+      },
       "output_kind": "video",
       "modality": "i2v",
       "status": "active",
@@ -3739,6 +4146,11 @@
       "resolution_pins": "480p"
     },
     "seedance-25-ref2v": {
+      "display": {
+        "name": "Seedance 2.5 · Reference to video",
+        "provider": "ByteDance",
+        "version": "2.5"
+      },
       "output_kind": "video",
       "modality": "ref2v",
       "status": "active",
@@ -3776,6 +4188,11 @@
       "resolution_pins": "480p"
     },
     "seedance-25-t2v": {
+      "display": {
+        "name": "Seedance 2.5 · Text to video",
+        "provider": "ByteDance",
+        "version": "2.5"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -3917,6 +4334,11 @@
       "replacement": "kling-o3-t2v"
     },
     "seedream-5-lite": {
+      "display": {
+        "name": "Seedream 5 Lite · Text to image",
+        "provider": "ByteDance",
+        "version": "5"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -3975,6 +4397,11 @@
       }
     },
     "sonilo-t2m": {
+      "display": {
+        "name": "Sonilo 1.1 · Text to music",
+        "provider": "Sonilo",
+        "version": "1.1"
+      },
       "output_kind": "audio",
       "modality": "t2m",
       "status": "active",
@@ -3996,6 +4423,11 @@
       }
     },
     "sonilo-v2m": {
+      "display": {
+        "name": "Sonilo 1.1 · Video to music",
+        "provider": "Sonilo",
+        "version": "1.1"
+      },
       "output_kind": "audio",
       "modality": "v2m",
       "status": "active",
@@ -4017,6 +4449,11 @@
       }
     },
     "sync-lipsync-v3": {
+      "display": {
+        "name": "Sync Lipsync v3 · Image to lip-synced video",
+        "provider": "Sync Labs",
+        "version": "3"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -4038,6 +4475,11 @@
       }
     },
     "talking-head": {
+      "display": {
+        "name": "OmniHuman 1.5 · Talking avatar",
+        "provider": "ByteDance",
+        "version": "1.5"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -4059,6 +4501,10 @@
       }
     },
     "topaz-upscale": {
+      "display": {
+        "name": "AuraSR · Image upscale",
+        "provider": "fal"
+      },
       "output_kind": "image",
       "modality": "upscale",
       "status": "active",
@@ -4077,6 +4523,11 @@
       }
     },
     "tripo-i3d": {
+      "display": {
+        "name": "Tripo H3.1 · Image to 3D",
+        "provider": "Tripo",
+        "version": "H3.1"
+      },
       "output_kind": "3d",
       "modality": "i3d",
       "status": "active",
@@ -4114,6 +4565,11 @@
       "replacement": "meshy-v7-mv3d"
     },
     "tripo-p1-i3d": {
+      "display": {
+        "name": "Tripo P1 · Image to 3D",
+        "provider": "Tripo",
+        "version": "P1"
+      },
       "output_kind": "3d",
       "modality": "i3d",
       "status": "active",
@@ -4132,6 +4588,11 @@
       }
     },
     "tripo-p1-t3d": {
+      "display": {
+        "name": "Tripo P1 · Text to 3D",
+        "provider": "Tripo",
+        "version": "P1"
+      },
       "output_kind": "3d",
       "modality": "t3d",
       "status": "active",
@@ -4188,6 +4649,11 @@
       "replacement": "tripo-i3d"
     },
     "uni-1-edit": {
+      "display": {
+        "name": "Uni-1 · Image edit",
+        "provider": "Luma",
+        "version": "1"
+      },
       "output_kind": "image",
       "modality": "edit",
       "status": "active",
@@ -4206,6 +4672,11 @@
       }
     },
     "uni-1-max": {
+      "display": {
+        "name": "Uni-1 Max · Text to image",
+        "provider": "Luma",
+        "version": "1"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -4224,6 +4695,11 @@
       }
     },
     "uni-1-max-edit": {
+      "display": {
+        "name": "Uni-1 Max · Image edit",
+        "provider": "Luma",
+        "version": "1"
+      },
       "output_kind": "image",
       "modality": "edit",
       "status": "active",
@@ -4242,6 +4718,11 @@
       }
     },
     "uni-1-t2i": {
+      "display": {
+        "name": "Uni-1 · Text to image",
+        "provider": "Luma",
+        "version": "1"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -4260,6 +4741,10 @@
       }
     },
     "veed-clean-audio": {
+      "display": {
+        "name": "VEED Clean Audio · Audio cleanup",
+        "provider": "VEED"
+      },
       "output_kind": "audio",
       "modality": "edit",
       "status": "active",
@@ -4281,6 +4766,11 @@
       "min_billed_units": 60
     },
     "veed-lipsync-v2": {
+      "display": {
+        "name": "VEED Lipsync v2 · Lip sync",
+        "provider": "VEED",
+        "version": "2"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -4302,6 +4792,11 @@
       }
     },
     "veo-i2v": {
+      "display": {
+        "name": "Veo 3.1 · Image to video",
+        "provider": "Google",
+        "version": "3.1"
+      },
       "output_kind": "video",
       "modality": "i2v",
       "status": "active",
@@ -4333,6 +4828,11 @@
       }
     },
     "veo-t2v": {
+      "display": {
+        "name": "Veo 3.1 Fast · Text to video",
+        "provider": "Google",
+        "version": "3.1"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -4364,6 +4864,11 @@
       }
     },
     "veo-transition": {
+      "display": {
+        "name": "Veo 3.1 · First and last frame to video",
+        "provider": "Google",
+        "version": "3.1"
+      },
       "output_kind": "video",
       "modality": "transition",
       "status": "active",
@@ -4395,6 +4900,10 @@
       }
     },
     "void-inpaint": {
+      "display": {
+        "name": "VOID Video Inpainting · Video inpaint",
+        "provider": "fal"
+      },
       "output_kind": "video",
       "modality": "inpaint",
       "status": "active",
@@ -4432,6 +4941,11 @@
       "replacement": "happywan-t2v"
     },
     "wan-22-i2v-lora": {
+      "display": {
+        "name": "Wan 2.2 A14B · Image to video with LoRA",
+        "provider": "Alibaba",
+        "version": "2.2"
+      },
       "output_kind": "video",
       "modality": "i2v",
       "lora": true,
@@ -4465,6 +4979,11 @@
       "replacement": "krea-2-lora-training"
     },
     "wan-22-t2v-lora": {
+      "display": {
+        "name": "Wan 2.2 A14B · Text to video with LoRA",
+        "provider": "Alibaba",
+        "version": "2.2"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "lora": true,
@@ -4498,6 +5017,10 @@
       "replacement": "krea-2-lora-training"
     },
     "wan-vace-outpaint": {
+      "display": {
+        "name": "Wan VACE 14B · Video outpaint",
+        "provider": "Alibaba"
+      },
       "output_kind": "video",
       "modality": "outpaint",
       "status": "active",
@@ -4529,6 +5052,10 @@
       "resolution_pins": "480p"
     },
     "whisper-word": {
+      "display": {
+        "name": "Whisper · Speech to text",
+        "provider": "OpenAI"
+      },
       "output_kind": "text",
       "modality": "asr",
       "status": "active",
@@ -4550,6 +5077,11 @@
       "replacement": "nemotron-omni-audio"
     },
     "kling-45-t2v": {
+      "display": {
+        "name": "Kling 4.5 Preview · Text to video",
+        "provider": "Kling",
+        "version": "4.5"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -4582,6 +5114,11 @@
       "resolution_pins": "480p"
     },
     "kling-45-i2v": {
+      "display": {
+        "name": "Kling 4.5 Preview · Image to video",
+        "provider": "Kling",
+        "version": "4.5"
+      },
       "output_kind": "video",
       "modality": "i2v",
       "status": "active",
@@ -4615,6 +5152,10 @@
       "resolution_pins": "480p"
     },
     "happywan-t2v": {
+      "display": {
+        "name": "Happy Wan · Text to video",
+        "provider": "Alibaba"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -4648,6 +5189,10 @@
       "resolution_pins": "480p"
     },
     "happywan-i2v": {
+      "display": {
+        "name": "Happy Wan · Image to video",
+        "provider": "Alibaba"
+      },
       "output_kind": "video",
       "modality": "i2v",
       "status": "active",
@@ -4682,6 +5227,10 @@
       "resolution_pins": "480p"
     },
     "happywan-edit": {
+      "display": {
+        "name": "Happy Wan · Video edit",
+        "provider": "Alibaba"
+      },
       "output_kind": "video",
       "modality": "edit",
       "status": "active",
@@ -4717,6 +5266,10 @@
       "resolution_pins": "480p"
     },
     "happywan-extend": {
+      "display": {
+        "name": "Happy Wan · Video extend",
+        "provider": "Alibaba"
+      },
       "output_kind": "video",
       "modality": "extend",
       "status": "active",
@@ -4752,6 +5305,10 @@
       "resolution_pins": "480p"
     },
     "happywan-ref2v": {
+      "display": {
+        "name": "Happy Wan · Reference to video",
+        "provider": "Alibaba"
+      },
       "output_kind": "video",
       "modality": "ref2v",
       "status": "active",
@@ -4786,6 +5343,11 @@
       "resolution_pins": "480p"
     },
     "nano-banana-3": {
+      "display": {
+        "name": "Nano Banana 3 · Text to image",
+        "provider": "Google",
+        "version": "3"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -4849,6 +5411,11 @@
       "resolution_pins": "1K"
     },
     "nano-banana-3-edit": {
+      "display": {
+        "name": "Nano Banana 3 · Image edit",
+        "provider": "Google",
+        "version": "3"
+      },
       "output_kind": "image",
       "modality": "edit",
       "status": "active",
@@ -4921,6 +5488,11 @@
       "resolution_pins": "1K"
     },
     "muse-video-2-v2v": {
+      "display": {
+        "name": "Muse Video 2 · Video to video",
+        "provider": "Meta",
+        "version": "2"
+      },
       "output_kind": "video",
       "modality": "edit",
       "status": "active",
@@ -4950,6 +5522,11 @@
       }
     },
     "muse-video-2-extend": {
+      "display": {
+        "name": "Muse Video 2 · Video extend",
+        "provider": "Meta",
+        "version": "2"
+      },
       "output_kind": "video",
       "modality": "extend",
       "status": "active",
@@ -4970,6 +5547,11 @@
       }
     },
     "muse-image-2": {
+      "display": {
+        "name": "Muse Image 2 · Text to image",
+        "provider": "Meta",
+        "version": "2"
+      },
       "output_kind": "image",
       "modality": "t2i",
       "status": "active",
@@ -4989,6 +5571,11 @@
       }
     },
     "muse-image-2-edit": {
+      "display": {
+        "name": "Muse Image 2 · Image edit",
+        "provider": "Meta",
+        "version": "2"
+      },
       "output_kind": "image",
       "modality": "edit",
       "status": "active",
@@ -5018,6 +5605,11 @@
       }
     },
     "seed3d-3-i3d": {
+      "display": {
+        "name": "Seed3D 3 · Image to 3D",
+        "provider": "ByteDance",
+        "version": "3"
+      },
       "output_kind": "3d",
       "modality": "i3d",
       "status": "active",
@@ -5083,6 +5675,11 @@
       ]
     },
     "seed3d-3-texture": {
+      "display": {
+        "name": "Seed3D 3 · 3D texture",
+        "provider": "ByteDance",
+        "version": "3"
+      },
       "output_kind": "3d",
       "modality": "texture",
       "status": "active",
@@ -5118,6 +5715,10 @@
       ]
     },
     "happywan-prime-t2v": {
+      "display": {
+        "name": "Happy Wan Prime · Text to video",
+        "provider": "Alibaba"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -5154,6 +5755,10 @@
       "resolution_pins": "480p"
     },
     "happywan-prime-i2v": {
+      "display": {
+        "name": "Happy Wan Prime · Image to video",
+        "provider": "Alibaba"
+      },
       "output_kind": "video",
       "modality": "i2v",
       "status": "active",
@@ -5191,6 +5796,10 @@
       "resolution_pins": "480p"
     },
     "happywan-prime-ref2v": {
+      "display": {
+        "name": "Happy Wan Prime · Reference to video",
+        "provider": "Alibaba"
+      },
       "output_kind": "video",
       "modality": "ref2v",
       "status": "active",
@@ -5230,6 +5839,11 @@
       "resolution_pins": "480p"
     },
     "muse-video-2-t2v": {
+      "display": {
+        "name": "Muse Video 2 · Text to video",
+        "provider": "Meta",
+        "version": "2"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -5249,6 +5863,11 @@
       }
     },
     "muse-video-2-i2v": {
+      "display": {
+        "name": "Muse Video 2 · Image to video",
+        "provider": "Meta",
+        "version": "2"
+      },
       "output_kind": "video",
       "modality": "i2v",
       "status": "active",
@@ -5269,6 +5888,11 @@
       }
     },
     "muse-video-2-ref2v": {
+      "display": {
+        "name": "Muse Video 2 · Reference to video",
+        "provider": "Meta",
+        "version": "2"
+      },
       "output_kind": "video",
       "modality": "ref2v",
       "status": "active",
@@ -5288,6 +5912,11 @@
       }
     },
     "pixverse-v7-t2v": {
+      "display": {
+        "name": "PixVerse V7 · Text to video",
+        "provider": "PixVerse",
+        "version": "7"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -5319,6 +5948,11 @@
       "resolution_pins": "720p"
     },
     "pixverse-v7-i2v": {
+      "display": {
+        "name": "PixVerse V7 · Image to video",
+        "provider": "PixVerse",
+        "version": "7"
+      },
       "output_kind": "video",
       "modality": "i2v",
       "status": "active",
@@ -5351,6 +5985,11 @@
       "resolution_pins": "720p"
     },
     "pixverse-v7-ref2v": {
+      "display": {
+        "name": "PixVerse V7 · Reference to video",
+        "provider": "PixVerse",
+        "version": "7"
+      },
       "output_kind": "video",
       "modality": "ref2v",
       "status": "active",
@@ -5387,6 +6026,11 @@
       "resolution_pins": "720p"
     },
     "seedance-26-t2v": {
+      "display": {
+        "name": "Seedance 2.6 · Text to video",
+        "provider": "ByteDance",
+        "version": "2.6"
+      },
       "output_kind": "video",
       "modality": "t2v",
       "status": "active",
@@ -5418,6 +6062,11 @@
       "resolution_pins": "720p"
     },
     "seedance-26-i2v": {
+      "display": {
+        "name": "Seedance 2.6 · Image to video",
+        "provider": "ByteDance",
+        "version": "2.6"
+      },
       "output_kind": "video",
       "modality": "i2v",
       "status": "active",
@@ -5449,6 +6098,11 @@
       "resolution_pins": "720p"
     },
     "seedance-26-ref2v": {
+      "display": {
+        "name": "Seedance 2.6 · Reference to video",
+        "provider": "ByteDance",
+        "version": "2.6"
+      },
       "output_kind": "video",
       "modality": "ref2v",
       "status": "active",

@@ -31,7 +31,7 @@ def test_a_cap_cannot_be_both_priced_and_unpriced():
 
 def test_a_new_cap_reaches_the_app_list():
     doc = json.loads(caps.CAPS.read_text())
-    doc["caps"]["new-cap"] = {"output_kind": "image", "modality": "t2i", "status": "active",
+    doc["caps"]["new-cap"] = {"display": {"name": "New · Text to image", "provider": "P"}, "output_kind": "image", "modality": "t2i", "status": "active",
                               "fal": {"model_id": "fal-ai/new", "capacity": 1}}
     models = json.loads(caps.split(doc)[caps.MODELS])["models"]
     assert models["new-cap"] == {"model_id": "fal-ai/new", "capacity": 1}
@@ -99,3 +99,17 @@ def test_lora_is_a_flag_not_a_modality():
     doc["caps"]["flux-dev"]["lora"] = False
     with pytest.raises(ValueError, match="lora, when present, must be true"):
         caps.split(doc)
+
+
+def test_an_active_cap_needs_a_display_name_and_provider():
+    caps_ = _doc()["caps"]
+    row = next(r for r in caps_.values() if r["status"] == "active")
+    for display, message in ((None, "give it a display block"),
+                             ({"name": "X"}, "nonempty provider"),
+                             ({"name": " ", "provider": "P"}, "nonempty name"),
+                             ({"name": "X", "provider": "P", "logo": "x"}, "unknown fields logo"),
+                             ({"name": "X", "provider": "P", "version": ""}, "display.version")):
+        bad = {k: v for k, v in row.items() if k != "display"}
+        if display is not None:
+            bad["display"] = display
+        assert any(message in p for p in caps.problems({**caps_, "bad": bad})), message
