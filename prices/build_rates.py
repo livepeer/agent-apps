@@ -202,8 +202,14 @@ LTX_FRAMES = ("ltx-q-a2v", "ltx-q-a2v-lora", "ltx-q-extend", "ltx-q-hdr", "ltx-q
 # 1000 tokens" at 480p and 720p, with the page's output sizes per aspect ratio (below). "auto" (the model picks the
 # ratio) is priced at the largest. 1080p ($0.0234) and 4K ($0.0094) list no output size: still unpriced (refused).
 # The staging 16:9 480p output was 854 x 480, below the page's 864 x 496: the page (higher) is used.
-SEEDANCE = ("seedance-25-i2v", "seedance-25-ref2v", "seedance-25-t2v")
+# bytedance/seedance-2.6/* (2026-12-18): "$0.0226 per 1,000 tokens for 720p" (1080p $0.0248, 4K $0.0100), same
+# formula. fal publishes no 2.6 output sizes, so 720p uses 2.5's page sizes (the largest for "auto"); 1080p and 4K stay
+# unpriced (refused) until a staging job measures them. A video reference bills input + output seconds at another
+# rate on both versions: reference-to-video refuses video_urls (caps.json guard).
+SEEDANCE = ("seedance-25-i2v", "seedance-25-ref2v", "seedance-25-t2v", "seedance-26-i2v", "seedance-26-ref2v",
+            "seedance-26-t2v")
 SEEDANCE_USD_PER_1K_TOKENS = {"480p": 0.0214, "720p": 0.0214}
+SEEDANCE_26_USD_PER_1K_TOKENS = {"720p": 0.0226}
 SEEDANCE_SIZES = {
     "480p": {"21:9": (992, 432), "16:9": (864, 496), "4:3": (752, 560), "1:1": (640, 640), "3:4": (560, 752),
              "9:16": (496, 864)},
@@ -254,8 +260,11 @@ def _fal_billing(cap: str, rec: dict, fields: dict) -> None:
         rec["basis"] = "provider_published (megapixel-frames, LPA-819 fal-billing eval)"
     if cap in SEEDANCE:
         grid, upper = {}, {}
+        usd = SEEDANCE_26_USD_PER_1K_TOKENS if cap.startswith("seedance-26-") else SEEDANCE_USD_PER_1K_TOKENS
         for res, sizes in SEEDANCE_SIZES.items():
-            per = {ar: round(w * h * 24 / 1024 * SEEDANCE_USD_PER_1K_TOKENS[res] / 1000, 10)
+            if res not in usd:
+                continue
+            per = {ar: round(w * h * 24 / 1024 * usd[res] / 1000, 10)
                    for ar, (w, h) in sizes.items()}
             per["auto"] = max(per.values())
             grid[res], upper[res] = per, per["auto"]

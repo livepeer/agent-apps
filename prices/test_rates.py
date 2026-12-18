@@ -242,8 +242,7 @@ KEPT_PHASE1 = {
     "kling-o3-i2v--5s", "kling-o3-i2v--8s", "kling-o3-i2v--15s", "kling-o3-ref2v--8s",
     "kling-o3-ref2v--15s", "kling-o3-t2v--5s", "kling-o3-t2v--15s",
     "kling-v3-turbo-i2v--8s", "kling-v3-turbo-i2v--15s",
-    "seedance-mini-ref2v--8s",
-    "seedance-mini-ref2v--15s", "sonilo-t2m--600s",
+    "sonilo-t2m--600s",  # seedance-mini-ref2v--8s and --15s: Seedance 2.0 Mini retired 2026-12-18
     # back once the 2026-12-17 catalog change (24 retired, 15 added) freed slots: the same job, so the same name
     "kling-o3-ref2v--5s", "kling-o3-t2v--8s", "seedance-25-i2v--10s", "veo-i2v--8s", "veo-transition--8s",
     # PixVerse C1 priced by resolution (2026-12-17): its phase-1 5 s job is a rung again; 8 s and 15 s are not.

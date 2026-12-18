@@ -493,6 +493,27 @@
         "ultra": 2.472
       },
       "default_tier": "medium"
+    },
+    "seedance-26-i2v": {
+      "param": "resolution",
+      "tiers": {
+        "720p": 0.491236
+      },
+      "default_tier": "720p"
+    },
+    "seedance-26-ref2v": {
+      "param": "resolution",
+      "tiers": {
+        "720p": 0.491236
+      },
+      "default_tier": "720p"
+    },
+    "seedance-26-t2v": {
+      "param": "resolution",
+      "tiers": {
+        "720p": 0.491236
+      },
+      "default_tier": "720p"
     }
   },
   "option_surcharges": {
@@ -631,7 +652,10 @@
     "pixverse-v7-i2v": "720p",
     "pixverse-v7-ref2v": "720p",
     "pixverse-v7-t2v": "720p",
-    "ray-32-i2v": "540p"
+    "ray-32-i2v": "540p",
+    "seedance-26-i2v": "720p",
+    "seedance-26-ref2v": "720p",
+    "seedance-26-t2v": "720p"
   },
   "tier_pins": {
     "ideogram-v45": {

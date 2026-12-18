@@ -1626,7 +1626,8 @@
       },
       "tier": "480p",
       "default_quantity": 5,
-      "default_per_call_usd": 1.102524
+      "default_per_call_usd": 1.102524,
+      "cost_source": "fal.ai/models/bytedance/seedance-2.5/us/reference-to-video (2026-12-18): with a video reference the request is billed at the video-reference token rate on input + output seconds (\"charged for both input and output video duration\"); priced on output seconds only, so video_urls is refused (2026-12-18)"
     },
     "seedance-25-t2v": {
       "per_call_usd": 0.882019,
@@ -2253,6 +2254,48 @@
       "default_quantity": 1,
       "default_per_call_usd": 0.288,
       "cost_source": "fal.ai/models/bytedance/seed3d/v3/texture (2026-12-17): \"about 24,000 tokens at 4K ($0.288) or 36,000 tokens at 8K ($0.432)\""
+    },
+    "seedance-26-i2v": {
+      "per_call_usd": 1.964944,
+      "cost_basis": "provider_published",
+      "unit_usd": 0.491236,
+      "unit": "second",
+      "min_quantity": 4.0,
+      "default_quantity": 5.0,
+      "default_per_call_usd": 2.45618,
+      "tier": "720p",
+      "min_request": {
+        "duration": 4
+      },
+      "cost_source": "fal.ai/models/bytedance/seedance-2.6/image-to-video (2026-12-18): \"$0.0226 per 1,000 tokens for 720p, $0.0248 per 1,000 tokens for 1080p\", \"$0.0100 per 1,000 tokens for 4K\"; tokens = height x width x seconds x 24 / 1024; audio costs the same. fal publishes no 2.6 output sizes: 720p is priced at Seedance 2.5's page sizes per aspect ratio (largest for auto); 1080p and 4K unpriced (refused) until staging measures their output size"
+    },
+    "seedance-26-ref2v": {
+      "per_call_usd": 1.964944,
+      "cost_basis": "provider_published",
+      "unit_usd": 0.491236,
+      "unit": "second",
+      "min_quantity": 4.0,
+      "default_quantity": 5.0,
+      "default_per_call_usd": 2.45618,
+      "tier": "720p",
+      "min_request": {
+        "duration": 4
+      },
+      "cost_source": "fal.ai/models/bytedance/seedance-2.6/reference-to-video (2026-12-18): \"$0.0226 per 1,000 tokens for 720p, $0.0248 per 1,000 tokens for 1080p\", \"$0.0100 per 1,000 tokens for 4K\"; tokens = height x width x seconds x 24 / 1024; audio costs the same. fal publishes no 2.6 output sizes: 720p is priced at Seedance 2.5's page sizes per aspect ratio (largest for auto); 1080p and 4K unpriced (refused) until staging measures their output size; a video reference is billed on input + output seconds at another rate, so video_urls is refused"
+    },
+    "seedance-26-t2v": {
+      "per_call_usd": 1.964944,
+      "cost_basis": "provider_published",
+      "unit_usd": 0.491236,
+      "unit": "second",
+      "min_quantity": 4.0,
+      "default_quantity": 5.0,
+      "default_per_call_usd": 2.45618,
+      "tier": "720p",
+      "min_request": {
+        "duration": 4
+      },
+      "cost_source": "fal.ai/models/bytedance/seedance-2.6/text-to-video (2026-12-18): \"$0.0226 per 1,000 tokens for 720p, $0.0248 per 1,000 tokens for 1080p\", \"$0.0100 per 1,000 tokens for 4K\"; tokens = height x width x seconds x 24 / 1024; audio costs the same. fal publishes no 2.6 output sizes: 720p is priced at Seedance 2.5's page sizes per aspect ratio (largest for auto); 1080p and 4K unpriced (refused) until staging measures their output size"
     }
   },
   "unpriced": {

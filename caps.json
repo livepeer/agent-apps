@@ -3744,7 +3744,12 @@
       "status": "active",
       "fal": {
         "model_id": "bytedance/seedance-2.5/reference-to-video",
-        "capacity": 4
+        "capacity": 4,
+        "guard": {
+          "reject": [
+            "video_urls"
+          ]
+        }
       },
       "cost": {
         "per_call_usd": 0.882019,
@@ -3757,7 +3762,8 @@
         },
         "tier": "480p",
         "default_quantity": 5,
-        "default_per_call_usd": 1.102524
+        "default_per_call_usd": 1.102524,
+        "cost_source": "fal.ai/models/bytedance/seedance-2.5/us/reference-to-video (2026-12-18): with a video reference the request is billed at the video-reference token rate on input + output seconds (\"charged for both input and output video duration\"); priced on output seconds only, so video_urls is refused (2026-12-18)"
       },
       "tiers": {
         "param": "resolution",
@@ -3847,7 +3853,7 @@
     "seedance-mini-i2v": {
       "output_kind": "video",
       "modality": "i2v",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "bytedance/seedance-2.0/mini/image-to-video",
         "capacity": 4
@@ -3863,12 +3869,13 @@
         },
         "default_quantity": 5,
         "default_per_call_usd": 0.773524
-      }
+      },
+      "replacement": "kling-o3-i2v"
     },
     "seedance-mini-ref2v": {
       "output_kind": "video",
       "modality": "ref2v",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "bytedance/seedance-2.0/mini/reference-to-video",
         "capacity": 4
@@ -3884,12 +3891,13 @@
         },
         "default_quantity": 5,
         "default_per_call_usd": 0.756
-      }
+      },
+      "replacement": "kling-o3-ref2v"
     },
     "seedance-mini-t2v": {
       "output_kind": "video",
       "modality": "t2v",
-      "status": "active",
+      "status": "retired",
       "fal": {
         "model_id": "bytedance/seedance-2.0/mini/text-to-video",
         "capacity": 4
@@ -3905,7 +3913,8 @@
         },
         "default_quantity": 5,
         "default_per_call_usd": 0.773524
-      }
+      },
+      "replacement": "kling-o3-t2v"
     },
     "seedream-5-lite": {
       "output_kind": "image",
@@ -5372,6 +5381,104 @@
           "720p": 0.07104,
           "1080p": 0.14208,
           "2k": 0.2664
+        },
+        "default_tier": "720p"
+      },
+      "resolution_pins": "720p"
+    },
+    "seedance-26-t2v": {
+      "output_kind": "video",
+      "modality": "t2v",
+      "status": "active",
+      "fal": {
+        "model_id": "bytedance/seedance-2.6/text-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 1.964944,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.491236,
+        "unit": "second",
+        "min_quantity": 4.0,
+        "default_quantity": 5.0,
+        "default_per_call_usd": 2.45618,
+        "tier": "720p",
+        "min_request": {
+          "duration": 4
+        },
+        "cost_source": "fal.ai/models/bytedance/seedance-2.6/text-to-video (2026-12-18): \"$0.0226 per 1,000 tokens for 720p, $0.0248 per 1,000 tokens for 1080p\", \"$0.0100 per 1,000 tokens for 4K\"; tokens = height x width x seconds x 24 / 1024; audio costs the same. fal publishes no 2.6 output sizes: 720p is priced at Seedance 2.5's page sizes per aspect ratio (largest for auto); 1080p and 4K unpriced (refused) until staging measures their output size"
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "720p": 0.491236
+        },
+        "default_tier": "720p"
+      },
+      "resolution_pins": "720p"
+    },
+    "seedance-26-i2v": {
+      "output_kind": "video",
+      "modality": "i2v",
+      "status": "active",
+      "fal": {
+        "model_id": "bytedance/seedance-2.6/image-to-video",
+        "capacity": 4
+      },
+      "cost": {
+        "per_call_usd": 1.964944,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.491236,
+        "unit": "second",
+        "min_quantity": 4.0,
+        "default_quantity": 5.0,
+        "default_per_call_usd": 2.45618,
+        "tier": "720p",
+        "min_request": {
+          "duration": 4
+        },
+        "cost_source": "fal.ai/models/bytedance/seedance-2.6/image-to-video (2026-12-18): \"$0.0226 per 1,000 tokens for 720p, $0.0248 per 1,000 tokens for 1080p\", \"$0.0100 per 1,000 tokens for 4K\"; tokens = height x width x seconds x 24 / 1024; audio costs the same. fal publishes no 2.6 output sizes: 720p is priced at Seedance 2.5's page sizes per aspect ratio (largest for auto); 1080p and 4K unpriced (refused) until staging measures their output size"
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "720p": 0.491236
+        },
+        "default_tier": "720p"
+      },
+      "resolution_pins": "720p"
+    },
+    "seedance-26-ref2v": {
+      "output_kind": "video",
+      "modality": "ref2v",
+      "status": "active",
+      "fal": {
+        "model_id": "bytedance/seedance-2.6/reference-to-video",
+        "capacity": 4,
+        "guard": {
+          "reject": [
+            "video_urls"
+          ]
+        }
+      },
+      "cost": {
+        "per_call_usd": 1.964944,
+        "cost_basis": "provider_published",
+        "unit_usd": 0.491236,
+        "unit": "second",
+        "min_quantity": 4.0,
+        "default_quantity": 5.0,
+        "default_per_call_usd": 2.45618,
+        "tier": "720p",
+        "min_request": {
+          "duration": 4
+        },
+        "cost_source": "fal.ai/models/bytedance/seedance-2.6/reference-to-video (2026-12-18): \"$0.0226 per 1,000 tokens for 720p, $0.0248 per 1,000 tokens for 1080p\", \"$0.0100 per 1,000 tokens for 4K\"; tokens = height x width x seconds x 24 / 1024; audio costs the same. fal publishes no 2.6 output sizes: 720p is priced at Seedance 2.5's page sizes per aspect ratio (largest for auto); 1080p and 4K unpriced (refused) until staging measures their output size; a video reference is billed on input + output seconds at another rate, so video_urls is refused"
+      },
+      "tiers": {
+        "param": "resolution",
+        "tiers": {
+          "720p": 0.491236
         },
         "default_tier": "720p"
       },

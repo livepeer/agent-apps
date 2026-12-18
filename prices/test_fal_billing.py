@@ -189,12 +189,16 @@ def test_cosmos_bills_whole_seconds(frames, fps, billed):
 
 @pytest.mark.parametrize("cap", br.SEEDANCE)
 def test_seedance_bills_tokens_of_the_output_size_per_aspect_ratio(cap):
+    usd = {"480p": 0.0214, "720p": 0.0214} if cap.startswith("seedance-25-") else {"720p": 0.0226}  # 2.6: no 480p
     for res, sizes in br.SEEDANCE_SIZES.items():
+        if res not in usd:
+            assert sv.request_cost(MODELS[cap]["size"], {"resolution": res})[2] == sv.UNPRICED, (cap, res)
+            continue
         for ar, (w, h) in sizes.items():
             cost, _ = _cost(cap, {"resolution": res, "aspect_ratio": ar, "duration": "8"})
-            assert cost == pytest.approx(w * h * 8 * 24 / 1024 * 0.0214 / 1000, rel=1e-9), (cap, res, ar)
+            assert cost == pytest.approx(w * h * 8 * 24 / 1024 * usd[res] / 1000, rel=1e-9), (cap, res, ar)
         auto, _ = _cost(cap, {"resolution": res, "duration": "8"})  # aspect_ratio auto: the largest output
-        assert auto == pytest.approx(max(w * h for w, h in sizes.values()) * 8 * 24 / 1024 * 0.0214 / 1000)
+        assert auto == pytest.approx(max(w * h for w, h in sizes.values()) * 8 * 24 / 1024 * usd[res] / 1000)
     for res in ("1080p", "4k"):  # no output size published: refused
         assert sv.request_cost(MODELS[cap]["size"], {"resolution": res})[2] == sv.UNPRICED
 

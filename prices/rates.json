@@ -35,13 +35,13 @@
    "apps_per_host": 950,
    "fal_usd_30d": 6192.21,
    "jobs_30d": 43721,
-   "overpay_usd_30d": 72.79,
+   "overpay_usd_30d": 75.01,
    "rule": {
     "met": 95,
     "ratio": 1.25,
     "slack_usd": 0.02
    },
-   "rungs_added": 40
+   "rungs_added": 30
   },
   "retired": {
    "gemini-tts--801c": "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)",
@@ -292,9 +292,9 @@
    "seedance-25-i2v",
    "seedance-25-ref2v",
    "seedance-25-t2v",
-   "seedance-mini-i2v",
-   "seedance-mini-ref2v",
-   "seedance-mini-t2v",
+   "seedance-26-i2v",
+   "seedance-26-ref2v",
+   "seedance-26-t2v",
    "seedream-5-lite",
    "sonilo-t2m",
    "sonilo-v2m",
@@ -2369,13 +2369,6 @@
      "quantity": 10.0,
      "args": {
       "resolution": "480p"
-     }
-    },
-    {
-     "label": "720p7s",
-     "quantity": 7.0,
-     "args": {
-      "resolution": "720p"
      }
     },
     {
@@ -4895,11 +4888,6 @@
      "args": {}
     },
     {
-     "label": "7s",
-     "quantity": 7.0,
-     "args": {}
-    },
-    {
      "label": "8s",
      "quantity": 8.0,
      "args": {},
@@ -4908,11 +4896,6 @@
     {
      "label": "11s",
      "quantity": 11.0,
-     "args": {}
-    },
-    {
-     "label": "12s",
-     "quantity": 12.0,
      "args": {}
     },
     {
@@ -5023,11 +5006,6 @@
      "args": {}
     },
     {
-     "label": "14s",
-     "quantity": 14.0,
-     "args": {}
-    },
-    {
      "label": "15s",
      "quantity": 15.0,
      "args": {},
@@ -5120,11 +5098,6 @@
      "phase1_max": 8.0
     },
     {
-     "label": "9s",
-     "quantity": 9.0,
-     "args": {}
-    },
-    {
      "label": "10s",
      "quantity": 10.0,
      "args": {}
@@ -5132,11 +5105,6 @@
     {
      "label": "11s",
      "quantity": 11.0,
-     "args": {}
-    },
-    {
-     "label": "12s",
-     "quantity": 12.0,
      "args": {}
     },
     {
@@ -7051,13 +7019,6 @@
      "label": "c24",
      "quantity": 6.791666666666667,
      "args": {}
-    },
-    {
-     "label": "c28",
-     "quantity": 8.041666666666666,
-     "args": {
-      "resolution": "portrait_16_9"
-     }
     },
     {
      "label": "c30",
@@ -10203,13 +10164,6 @@
      }
     },
     {
-     "label": "480p15s",
-     "quantity": 15.0,
-     "args": {
-      "resolution": "480p"
-     }
-    },
-    {
      "label": "480p16s",
      "quantity": 16.0,
      "args": {
@@ -10229,6 +10183,465 @@
      "args": {
       "resolution": "480p"
      }
+    },
+    {
+     "label": "720p16s",
+     "quantity": 16.0,
+     "args": {}
+    },
+    {
+     "label": "720p21s",
+     "quantity": 21.0,
+     "args": {}
+    },
+    {
+     "label": "720p27s",
+     "quantity": 27.0,
+     "args": {}
+    },
+    {
+     "label": "720p30s",
+     "quantity": 30.0,
+     "args": {}
+    }
+   ]
+  },
+  "seedance-26-i2v": {
+   "unit": "second",
+   "basis": "provider_published (output tokens, LPA-819 fal-billing eval)",
+   "catalogue_per_call_usd": 1.964944,
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": "5",
+    "default_why": "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)",
+    "fal_default": "auto",
+    "fal_values": [
+     4.0,
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     11.0,
+     12.0,
+     13.0,
+     14.0,
+     15.0,
+     16.0,
+     17.0,
+     18.0,
+     19.0,
+     20.0,
+     21.0,
+     22.0,
+     23.0,
+     24.0,
+     25.0,
+     26.0,
+     27.0,
+     28.0,
+     29.0,
+     30.0
+    ]
+   },
+   "cost": {
+    "tier": {
+     "param": "resolution",
+     "rates": {
+      "720p": 0.491236425
+     }
+    },
+    "grid": {
+     "params": [
+      "resolution",
+      "aspect_ratio"
+     ],
+     "rates": {
+      "720p": {
+       "21:9": 0.4905435937,
+       "16:9": 0.48816,
+       "4:3": 0.491236425,
+       "1:1": 0.48816,
+       "3:4": 0.491236425,
+       "9:16": 0.48816,
+       "auto": 0.491236425
+      }
+     }
+    }
+   },
+   "defaults": {
+    "aspect_ratio": "auto",
+    "duration": "5",
+    "resolution": "720p"
+   },
+   "max": 30.0,
+   "max_why": "fal's largest duration",
+   "unpriced_tiers": [
+    "1080p",
+    "4k"
+   ],
+   "quantities": [
+    4.0,
+    5.0,
+    6.0,
+    7.0,
+    8.0,
+    9.0,
+    10.0,
+    11.0,
+    12.0,
+    13.0,
+    14.0,
+    15.0,
+    16.0,
+    17.0,
+    18.0,
+    19.0,
+    20.0,
+    21.0,
+    22.0,
+    23.0,
+    24.0,
+    25.0,
+    26.0,
+    27.0,
+    28.0,
+    29.0,
+    30.0
+   ],
+   "base": {
+    "rule": "the default request (main's price does not cover it)",
+    "price": 2.456183,
+    "catalogue_price": 1.964944
+   },
+   "apps": [
+    {
+     "label": "720p4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
+     "label": "720p7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "720p9s",
+     "quantity": 9.0,
+     "args": {}
+    },
+    {
+     "label": "720p12s",
+     "quantity": 12.0,
+     "args": {}
+    },
+    {
+     "label": "720p16s",
+     "quantity": 16.0,
+     "args": {}
+    },
+    {
+     "label": "720p21s",
+     "quantity": 21.0,
+     "args": {}
+    },
+    {
+     "label": "720p27s",
+     "quantity": 27.0,
+     "args": {}
+    },
+    {
+     "label": "720p30s",
+     "quantity": 30.0,
+     "args": {}
+    }
+   ]
+  },
+  "seedance-26-ref2v": {
+   "unit": "second",
+   "basis": "provider_published (output tokens, LPA-819 fal-billing eval)",
+   "catalogue_per_call_usd": 1.964944,
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": "5",
+    "default_why": "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)",
+    "fal_default": "auto",
+    "fal_values": [
+     4.0,
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     11.0,
+     12.0,
+     13.0,
+     14.0,
+     15.0,
+     16.0,
+     17.0,
+     18.0,
+     19.0,
+     20.0,
+     21.0,
+     22.0,
+     23.0,
+     24.0,
+     25.0,
+     26.0,
+     27.0,
+     28.0,
+     29.0,
+     30.0
+    ]
+   },
+   "cost": {
+    "tier": {
+     "param": "resolution",
+     "rates": {
+      "720p": 0.491236425
+     }
+    },
+    "grid": {
+     "params": [
+      "resolution",
+      "aspect_ratio"
+     ],
+     "rates": {
+      "720p": {
+       "21:9": 0.4905435937,
+       "16:9": 0.48816,
+       "4:3": 0.491236425,
+       "1:1": 0.48816,
+       "3:4": 0.491236425,
+       "9:16": 0.48816,
+       "auto": 0.491236425
+      }
+     }
+    }
+   },
+   "defaults": {
+    "aspect_ratio": "auto",
+    "duration": "5",
+    "resolution": "720p"
+   },
+   "max": 30.0,
+   "max_why": "fal's largest duration",
+   "unpriced_tiers": [
+    "1080p",
+    "4k"
+   ],
+   "quantities": [
+    4.0,
+    5.0,
+    6.0,
+    7.0,
+    8.0,
+    9.0,
+    10.0,
+    11.0,
+    12.0,
+    13.0,
+    14.0,
+    15.0,
+    16.0,
+    17.0,
+    18.0,
+    19.0,
+    20.0,
+    21.0,
+    22.0,
+    23.0,
+    24.0,
+    25.0,
+    26.0,
+    27.0,
+    28.0,
+    29.0,
+    30.0
+   ],
+   "base": {
+    "rule": "the default request (main's price does not cover it)",
+    "price": 2.456183,
+    "catalogue_price": 1.964944
+   },
+   "apps": [
+    {
+     "label": "720p4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
+     "label": "720p7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "720p9s",
+     "quantity": 9.0,
+     "args": {}
+    },
+    {
+     "label": "720p12s",
+     "quantity": 12.0,
+     "args": {}
+    },
+    {
+     "label": "720p16s",
+     "quantity": 16.0,
+     "args": {}
+    },
+    {
+     "label": "720p21s",
+     "quantity": 21.0,
+     "args": {}
+    },
+    {
+     "label": "720p27s",
+     "quantity": 27.0,
+     "args": {}
+    },
+    {
+     "label": "720p30s",
+     "quantity": 30.0,
+     "args": {}
+    }
+   ]
+  },
+  "seedance-26-t2v": {
+   "unit": "second",
+   "basis": "provider_published (output tokens, LPA-819 fal-billing eval)",
+   "catalogue_per_call_usd": 1.964944,
+   "rule": {
+    "kind": "duration",
+    "param": "duration",
+    "default": "5",
+    "default_why": "fal's default is auto (no cost); 5 s, the shortest common length (LPA-819 v5)",
+    "fal_default": "auto",
+    "fal_values": [
+     4.0,
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     11.0,
+     12.0,
+     13.0,
+     14.0,
+     15.0,
+     16.0,
+     17.0,
+     18.0,
+     19.0,
+     20.0,
+     21.0,
+     22.0,
+     23.0,
+     24.0,
+     25.0,
+     26.0,
+     27.0,
+     28.0,
+     29.0,
+     30.0
+    ]
+   },
+   "cost": {
+    "tier": {
+     "param": "resolution",
+     "rates": {
+      "720p": 0.491236425
+     }
+    },
+    "grid": {
+     "params": [
+      "resolution",
+      "aspect_ratio"
+     ],
+     "rates": {
+      "720p": {
+       "21:9": 0.4905435937,
+       "16:9": 0.48816,
+       "4:3": 0.491236425,
+       "1:1": 0.48816,
+       "3:4": 0.491236425,
+       "9:16": 0.48816,
+       "auto": 0.491236425
+      }
+     }
+    }
+   },
+   "defaults": {
+    "aspect_ratio": "auto",
+    "duration": "5",
+    "resolution": "720p"
+   },
+   "max": 30.0,
+   "max_why": "fal's largest duration",
+   "unpriced_tiers": [
+    "1080p",
+    "4k"
+   ],
+   "quantities": [
+    4.0,
+    5.0,
+    6.0,
+    7.0,
+    8.0,
+    9.0,
+    10.0,
+    11.0,
+    12.0,
+    13.0,
+    14.0,
+    15.0,
+    16.0,
+    17.0,
+    18.0,
+    19.0,
+    20.0,
+    21.0,
+    22.0,
+    23.0,
+    24.0,
+    25.0,
+    26.0,
+    27.0,
+    28.0,
+    29.0,
+    30.0
+   ],
+   "base": {
+    "rule": "the default request (main's price does not cover it)",
+    "price": 2.456183,
+    "catalogue_price": 1.964944
+   },
+   "apps": [
+    {
+     "label": "720p4s",
+     "quantity": 4.0,
+     "args": {}
+    },
+    {
+     "label": "720p7s",
+     "quantity": 7.0,
+     "args": {}
+    },
+    {
+     "label": "720p9s",
+     "quantity": 9.0,
+     "args": {}
+    },
+    {
+     "label": "720p12s",
+     "quantity": 12.0,
+     "args": {}
     },
     {
      "label": "720p16s",
@@ -10407,37 +10820,11 @@
     15.0
    ],
    "base": {
-    "rule": "30-day placement: one app at the biggest allowed job (no rung cut more overpay)",
-    "price": 2.320572,
+    "rule": "catalogue smallest call, rounded up to the micro-dollar",
+    "price": 0.61882,
     "catalogue_price": 0.618819
    },
-   "apps": [
-    {
-     "label": "4s",
-     "quantity": 4.0,
-     "args": {}
-    },
-    {
-     "label": "6s",
-     "quantity": 6.0,
-     "args": {}
-    },
-    {
-     "label": "8s",
-     "quantity": 8.0,
-     "args": {}
-    },
-    {
-     "label": "11s",
-     "quantity": 11.0,
-     "args": {}
-    },
-    {
-     "label": "14s",
-     "quantity": 14.0,
-     "args": {}
-    }
-   ]
+   "apps": []
   },
   "seedance-mini-ref2v": {
    "unit": "second",
@@ -10487,50 +10874,10 @@
     15.0
    ],
    "base": {
-    "rule": "30-day placement: the cheapest rung",
-    "price": 0.9072,
-    "catalogue_price": 0.6048
+    "rule": "catalogue smallest call",
+    "price": 0.6048
    },
-   "apps": [
-    {
-     "label": "4s",
-     "quantity": 4.0,
-     "args": {}
-    },
-    {
-     "label": "c76",
-     "quantity": 5.0,
-     "args": {}
-    },
-    {
-     "label": "8s",
-     "quantity": 8.0,
-     "args": {},
-     "phase1_max": 8.0
-    },
-    {
-     "label": "11s",
-     "quantity": 11.0,
-     "args": {}
-    },
-    {
-     "label": "12s",
-     "quantity": 12.0,
-     "args": {}
-    },
-    {
-     "label": "15s",
-     "quantity": 15.0,
-     "args": {},
-     "phase1_max": 15.0
-    }
-   ],
-   "phase1_rule": {
-    "kind": "duration",
-    "param": "duration",
-    "default": "auto",
-    "auto": 15.0
-   }
+   "apps": []
   },
   "seedance-mini-t2v": {
    "unit": "second",
@@ -10580,37 +10927,11 @@
     15.0
    ],
    "base": {
-    "rule": "30-day placement: the cheapest rung",
-    "price": 0.928229,
+    "rule": "catalogue smallest call, rounded up to the micro-dollar",
+    "price": 0.61882,
     "catalogue_price": 0.618819
    },
-   "apps": [
-    {
-     "label": "4s",
-     "quantity": 4.0,
-     "args": {}
-    },
-    {
-     "label": "8s",
-     "quantity": 8.0,
-     "args": {}
-    },
-    {
-     "label": "11s",
-     "quantity": 11.0,
-     "args": {}
-    },
-    {
-     "label": "14s",
-     "quantity": 14.0,
-     "args": {}
-    },
-    {
-     "label": "15s",
-     "quantity": 15.0,
-     "args": {}
-    }
-   ]
+   "apps": []
   },
   "seedream-5-lite": {
    "unit": "image",
@@ -11917,7 +12238,13 @@
   "seedance-25-ref2v resolution=1080p": "no established rate for this tier value: requests for it are refused",
   "seedance-25-ref2v resolution=4k": "no established rate for this tier value: requests for it are refused",
   "seedance-25-t2v resolution=1080p": "no established rate for this tier value: requests for it are refused",
-  "seedance-25-t2v resolution=4k": "no established rate for this tier value: requests for it are refused"
+  "seedance-25-t2v resolution=4k": "no established rate for this tier value: requests for it are refused",
+  "seedance-26-i2v resolution=1080p": "no established rate for this tier value: requests for it are refused",
+  "seedance-26-i2v resolution=4k": "no established rate for this tier value: requests for it are refused",
+  "seedance-26-ref2v resolution=1080p": "no established rate for this tier value: requests for it are refused",
+  "seedance-26-ref2v resolution=4k": "no established rate for this tier value: requests for it are refused",
+  "seedance-26-t2v resolution=1080p": "no established rate for this tier value: requests for it are refused",
+  "seedance-26-t2v resolution=4k": "no established rate for this tier value: requests for it are refused"
  },
  "exceptions": {
   "bria-video-bg-remove-rt": "input video_url is not a parameter in fal's schema",

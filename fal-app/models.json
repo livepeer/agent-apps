@@ -1655,10 +1655,6 @@
             "price": 0.2
           },
           {
-            "label": "720p7s",
-            "price": 0.21
-          },
-          {
             "label": "480p13s",
             "price": 0.26
           },
@@ -2741,10 +2737,6 @@
             "price": 0.672
           },
           {
-            "label": "7s",
-            "price": 0.784
-          },
-          {
             "label": "8s",
             "price": 0.896,
             "phase1_max": 8.0
@@ -2752,10 +2744,6 @@
           {
             "label": "11s",
             "price": 1.232
-          },
-          {
-            "label": "12s",
-            "price": 1.344
           },
           {
             "label": "15s",
@@ -2839,10 +2827,6 @@
             "price": 1.456
           },
           {
-            "label": "14s",
-            "price": 1.568
-          },
-          {
             "label": "15s",
             "price": 1.68,
             "phase1_max": 15.0
@@ -2911,20 +2895,12 @@
             "phase1_max": 8.0
           },
           {
-            "label": "9s",
-            "price": 1.008
-          },
-          {
             "label": "10s",
             "price": 1.12
           },
           {
             "label": "11s",
             "price": 1.232
-          },
-          {
-            "label": "12s",
-            "price": 1.344
           },
           {
             "label": "15s",
@@ -4507,10 +4483,6 @@
             "price": 0.233528
           },
           {
-            "label": "c28",
-            "price": 0.274455
-          },
-          {
             "label": "c30",
             "price": 0.293715
           },
@@ -6058,6 +6030,11 @@
       "model_id": "bytedance/seedance-2.5/reference-to-video",
       "price": 1.28965,
       "capacity": 4,
+      "guard": {
+        "reject": [
+          "video_urls"
+        ]
+      },
       "size": {
         "rule": {
           "kind": "duration",
@@ -6284,10 +6261,6 @@
             "price": 2.5793
           },
           {
-            "label": "480p15s",
-            "price": 3.224124
-          },
-          {
             "label": "480p16s",
             "price": 3.439066
           },
@@ -6392,8 +6365,8 @@
     },
     "seedance-mini-i2v": {
       "model_id": "bytedance/seedance-2.0/mini/image-to-video",
-      "price": 2.320572,
-      "capacity": 4,
+      "price": 0.61882,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "duration",
@@ -6422,35 +6395,14 @@
           "duration": "5"
         },
         "max": 15.0,
-        "base_max": 15.0,
-        "variants": [
-          {
-            "label": "4s",
-            "price": 0.61882
-          },
-          {
-            "label": "6s",
-            "price": 0.928229
-          },
-          {
-            "label": "8s",
-            "price": 1.237639
-          },
-          {
-            "label": "11s",
-            "price": 1.701753
-          },
-          {
-            "label": "14s",
-            "price": 2.165867
-          }
-        ]
+        "base_max": 4.0,
+        "variants": []
       }
     },
     "seedance-mini-ref2v": {
       "model_id": "bytedance/seedance-2.0/mini/reference-to-video",
-      "price": 0.9072,
-      "capacity": 4,
+      "price": 0.6048,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "duration",
@@ -6479,47 +6431,14 @@
           "duration": "5"
         },
         "max": 15.0,
-        "phase1_rule": {
-          "kind": "duration",
-          "param": "duration",
-          "default": "auto",
-          "auto": 15.0
-        },
-        "base_max": 6.0,
-        "variants": [
-          {
-            "label": "4s",
-            "price": 0.6048
-          },
-          {
-            "label": "c76",
-            "price": 0.756
-          },
-          {
-            "label": "8s",
-            "price": 1.2096,
-            "phase1_max": 8.0
-          },
-          {
-            "label": "11s",
-            "price": 1.6632
-          },
-          {
-            "label": "12s",
-            "price": 1.8144
-          },
-          {
-            "label": "15s",
-            "price": 2.268,
-            "phase1_max": 15.0
-          }
-        ]
+        "base_max": 4.0,
+        "variants": []
       }
     },
     "seedance-mini-t2v": {
       "model_id": "bytedance/seedance-2.0/mini/text-to-video",
-      "price": 0.928229,
-      "capacity": 4,
+      "price": 0.61882,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "duration",
@@ -6548,29 +6467,8 @@
           "duration": "5"
         },
         "max": 15.0,
-        "base_max": 6.0,
-        "variants": [
-          {
-            "label": "4s",
-            "price": 0.61882
-          },
-          {
-            "label": "8s",
-            "price": 1.237639
-          },
-          {
-            "label": "11s",
-            "price": 1.701753
-          },
-          {
-            "label": "14s",
-            "price": 2.165867
-          },
-          {
-            "label": "15s",
-            "price": 2.320572
-          }
-        ]
+        "base_max": 4.0,
+        "variants": []
       }
     },
     "seedream-5-lite": {
@@ -9401,6 +9299,335 @@
           }
         ]
       }
+    },
+    "seedance-26-t2v": {
+      "model_id": "bytedance/seedance-2.6/text-to-video",
+      "capacity": 4,
+      "price": 2.456183,
+      "size": {
+        "rule": {
+          "kind": "duration",
+          "param": "duration",
+          "default": "5",
+          "fal_default": "auto",
+          "fal_values": [
+            4.0,
+            5.0,
+            6.0,
+            7.0,
+            8.0,
+            9.0,
+            10.0,
+            11.0,
+            12.0,
+            13.0,
+            14.0,
+            15.0,
+            16.0,
+            17.0,
+            18.0,
+            19.0,
+            20.0,
+            21.0,
+            22.0,
+            23.0,
+            24.0,
+            25.0,
+            26.0,
+            27.0,
+            28.0,
+            29.0,
+            30.0
+          ]
+        },
+        "cost": {
+          "tier": {
+            "param": "resolution",
+            "rates": {
+              "720p": 0.491236425
+            }
+          },
+          "grid": {
+            "params": [
+              "resolution",
+              "aspect_ratio"
+            ],
+            "rates": {
+              "720p": {
+                "21:9": 0.4905435937,
+                "16:9": 0.48816,
+                "4:3": 0.491236425,
+                "1:1": 0.48816,
+                "3:4": 0.491236425,
+                "9:16": 0.48816,
+                "auto": 0.491236425
+              }
+            }
+          }
+        },
+        "defaults": {
+          "aspect_ratio": "auto",
+          "duration": "5",
+          "resolution": "720p"
+        },
+        "max": 30.0,
+        "base_max": 5.0,
+        "variants": [
+          {
+            "label": "720p4s",
+            "price": 1.964946
+          },
+          {
+            "label": "720p7s",
+            "price": 3.438655
+          },
+          {
+            "label": "720p9s",
+            "price": 4.421128
+          },
+          {
+            "label": "720p12s",
+            "price": 5.894838
+          },
+          {
+            "label": "720p16s",
+            "price": 7.859783
+          },
+          {
+            "label": "720p21s",
+            "price": 10.315965
+          },
+          {
+            "label": "720p27s",
+            "price": 13.263384
+          },
+          {
+            "label": "720p30s",
+            "price": 14.737093
+          }
+        ]
+      }
+    },
+    "seedance-26-i2v": {
+      "model_id": "bytedance/seedance-2.6/image-to-video",
+      "capacity": 4,
+      "price": 2.456183,
+      "size": {
+        "rule": {
+          "kind": "duration",
+          "param": "duration",
+          "default": "5",
+          "fal_default": "auto",
+          "fal_values": [
+            4.0,
+            5.0,
+            6.0,
+            7.0,
+            8.0,
+            9.0,
+            10.0,
+            11.0,
+            12.0,
+            13.0,
+            14.0,
+            15.0,
+            16.0,
+            17.0,
+            18.0,
+            19.0,
+            20.0,
+            21.0,
+            22.0,
+            23.0,
+            24.0,
+            25.0,
+            26.0,
+            27.0,
+            28.0,
+            29.0,
+            30.0
+          ]
+        },
+        "cost": {
+          "tier": {
+            "param": "resolution",
+            "rates": {
+              "720p": 0.491236425
+            }
+          },
+          "grid": {
+            "params": [
+              "resolution",
+              "aspect_ratio"
+            ],
+            "rates": {
+              "720p": {
+                "21:9": 0.4905435937,
+                "16:9": 0.48816,
+                "4:3": 0.491236425,
+                "1:1": 0.48816,
+                "3:4": 0.491236425,
+                "9:16": 0.48816,
+                "auto": 0.491236425
+              }
+            }
+          }
+        },
+        "defaults": {
+          "aspect_ratio": "auto",
+          "duration": "5",
+          "resolution": "720p"
+        },
+        "max": 30.0,
+        "base_max": 5.0,
+        "variants": [
+          {
+            "label": "720p4s",
+            "price": 1.964946
+          },
+          {
+            "label": "720p7s",
+            "price": 3.438655
+          },
+          {
+            "label": "720p9s",
+            "price": 4.421128
+          },
+          {
+            "label": "720p12s",
+            "price": 5.894838
+          },
+          {
+            "label": "720p16s",
+            "price": 7.859783
+          },
+          {
+            "label": "720p21s",
+            "price": 10.315965
+          },
+          {
+            "label": "720p27s",
+            "price": 13.263384
+          },
+          {
+            "label": "720p30s",
+            "price": 14.737093
+          }
+        ]
+      }
+    },
+    "seedance-26-ref2v": {
+      "model_id": "bytedance/seedance-2.6/reference-to-video",
+      "capacity": 4,
+      "guard": {
+        "reject": [
+          "video_urls"
+        ]
+      },
+      "price": 2.456183,
+      "size": {
+        "rule": {
+          "kind": "duration",
+          "param": "duration",
+          "default": "5",
+          "fal_default": "auto",
+          "fal_values": [
+            4.0,
+            5.0,
+            6.0,
+            7.0,
+            8.0,
+            9.0,
+            10.0,
+            11.0,
+            12.0,
+            13.0,
+            14.0,
+            15.0,
+            16.0,
+            17.0,
+            18.0,
+            19.0,
+            20.0,
+            21.0,
+            22.0,
+            23.0,
+            24.0,
+            25.0,
+            26.0,
+            27.0,
+            28.0,
+            29.0,
+            30.0
+          ]
+        },
+        "cost": {
+          "tier": {
+            "param": "resolution",
+            "rates": {
+              "720p": 0.491236425
+            }
+          },
+          "grid": {
+            "params": [
+              "resolution",
+              "aspect_ratio"
+            ],
+            "rates": {
+              "720p": {
+                "21:9": 0.4905435937,
+                "16:9": 0.48816,
+                "4:3": 0.491236425,
+                "1:1": 0.48816,
+                "3:4": 0.491236425,
+                "9:16": 0.48816,
+                "auto": 0.491236425
+              }
+            }
+          }
+        },
+        "defaults": {
+          "aspect_ratio": "auto",
+          "duration": "5",
+          "resolution": "720p"
+        },
+        "max": 30.0,
+        "base_max": 5.0,
+        "variants": [
+          {
+            "label": "720p4s",
+            "price": 1.964946
+          },
+          {
+            "label": "720p7s",
+            "price": 3.438655
+          },
+          {
+            "label": "720p9s",
+            "price": 4.421128
+          },
+          {
+            "label": "720p12s",
+            "price": 5.894838
+          },
+          {
+            "label": "720p16s",
+            "price": 7.859783
+          },
+          {
+            "label": "720p21s",
+            "price": 10.315965
+          },
+          {
+            "label": "720p27s",
+            "price": 13.263384
+          },
+          {
+            "label": "720p30s",
+            "price": 14.737093
+          }
+        ]
+      }
     }
   },
   "shared": {
@@ -9630,9 +9857,9 @@
       "seedance-25-i2v",
       "seedance-25-ref2v",
       "seedance-25-t2v",
-      "seedance-mini-i2v",
-      "seedance-mini-ref2v",
-      "seedance-mini-t2v",
+      "seedance-26-i2v",
+      "seedance-26-ref2v",
+      "seedance-26-t2v",
       "seedream-5-lite",
       "sonilo-t2m",
       "sonilo-v2m",

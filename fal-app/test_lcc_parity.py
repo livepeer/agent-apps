@@ -59,9 +59,10 @@ def _flag_unset(monkeypatch):
 # Main's phase-1 app names that LPA-819 v5's 30-day placement no longer keeps (dropped, never renamed or reused for
 # another size): an LCC host no longer registers them, so main's golden cases for them do not apply.
 # 2026-12-17 catalog change: pixverse-transition--15s (C1 now priced by resolution, so its rungs moved) and
-# mirelo-sfx--60s (fal withdrew Mirelo SFX 1.6: retired) are no longer registered either.
+# mirelo-sfx--60s (fal withdrew Mirelo SFX 1.6: retired) and seedance-mini-ref2v--15s (Seedance 2.0 Mini retired
+# 2026-12-18 for Kling O3) are no longer registered either.
 DROPPED_PHASE1 = {"kling-v3-turbo-i2v--5s", "seedance-25-i2v--5s", "sonilo-t2m--60s", "veo-t2v--6s",
-                  "mirelo-sfx--60s", "pixverse-transition--15s"}
+                  "mirelo-sfx--60s", "pixverse-transition--15s", "seedance-mini-ref2v--15s"}
 
 
 def test_the_dropped_phase1_names_are_not_registered_and_every_other_golden_app_is():
@@ -83,7 +84,7 @@ def test_lcc_refusals_fal_arguments_and_log_lines_equal_main(case, logs):
 
 def test_lcc_base_apps_are_never_checked_and_get_no_fal_defaults():
     main_sized = set(json.loads((HERE / "lcc-main-sizes.json").read_text())["models"])
-    assert {n for n, m in MANAGED.items() if m.get("main_size")} == main_sized - {"mirelo-sfx"}  # retired 2026-12-17
+    assert {n for n, m in MANAGED.items() if m.get("main_size")} == main_sized - {"mirelo-sfx", "seedance-mini-ref2v"}  # retired 12-17, 12-18
     for name, meta in MANAGED.items():
         if "variant" not in meta:
             assert not meta.get("sized") and not meta.get("managed_variant"), name
@@ -155,7 +156,7 @@ async def test_an_lcc_route_answers_413_with_mains_body(monkeypatch):
 
 SHARED_VARIANTS = {"kling-o3-i2v--5s", "kling-o3-i2v--8s", "kling-o3-i2v--15s", "kling-o3-ref2v--15s",
                    "kling-o3-t2v--15s", "kling-v3-turbo-i2v--15s",
-                   "seedance-mini-ref2v--15s", "sonilo-t2m--600s",
+                   "sonilo-t2m--600s",
                    # LPA-819 v5: rungs again at their phase-1 job
                    "eleven-v4-tts--5000c", "eleven-v4-turbo-tts--5000c", "flux-dev--16mp", "flux-schnell--16mp",
                    "gemini-38-flash-tts--5000c"}

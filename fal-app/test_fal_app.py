@@ -864,7 +864,7 @@ def test_every_guarded_cap_schema_refuses_what_its_guard_refuses():
     assert guarded == ["happywan-edit", "happywan-extend", "happywan-prime-i2v", "happywan-prime-ref2v",
                        "happywan-prime-t2v", "happywan-ref2v", "muse-image-2-edit", "muse-video-2-v2v", "nano-banana-3",
                        "nano-banana-3-edit", "pixverse-i2v", "pixverse-transition", "pixverse-v7-ref2v", "ray-32-i2v",
-                       "seed3d-3-i3d", "seed3d-3-texture"]
+                       "seed3d-3-i3d", "seed3d-3-texture", "seedance-25-ref2v", "seedance-26-ref2v"]
     for cap in guarded:
         meta, schema = cat[cap], schemas[cap]["input_schema"]
         for probe in _GUARD_PROBES:
