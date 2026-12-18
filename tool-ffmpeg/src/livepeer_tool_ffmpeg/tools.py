@@ -14,6 +14,7 @@ A2 — finishing toolkit for the agent loop:
   - ffmpeg-grid         — arrange N clips/images in a rows×cols grid
   - ffmpeg-mux          — replace / mux audio onto a video track (final compose)
   - ffmpeg-last-frame   — the final frame of a video as a full-resolution PNG
+  - ffmpeg-webp         — encode a video as animated WebP
 """
 
 from __future__ import annotations
@@ -21,7 +22,9 @@ from __future__ import annotations
 import json
 import logging
 import math
+import os
 import shutil
+import struct
 import subprocess
 from pathlib import Path
 
@@ -1317,7 +1320,7 @@ def ffmpeg_reframe(params: dict, work_dir: Path, auth: dict) -> dict:
 _LAST_FRAME_WINDOW_S = 3.0
 
 
-def _last_frame_probe(path: Path) -> dict:
+def _probe_real_video(path: Path) -> dict:
     """The first real video stream and the container duration (cover art is not video)."""
     try:
         proc = subprocess.run(
@@ -1368,7 +1371,7 @@ def _ratio(raw: object) -> tuple[int, int] | None:
 def ffmpeg_last_frame(params: dict, work_dir: Path, auth: dict) -> dict:
     src = sdk.resolve_media_input(params, keys=_VIDEO_KEYS, label="a video URL")
     [inp] = sdk.fetch_inputs([src], work_dir)
-    probe = _last_frame_probe(inp)
+    probe = _probe_real_video(inp)
     video, duration = probe["video"], probe["duration"]
     width, height = _int_or_none(video.get("width")), _int_or_none(video.get("height"))
     if not width or not height:
@@ -1384,7 +1387,7 @@ def ffmpeg_last_frame(params: dict, work_dir: Path, auth: dict) -> dict:
         timeout_s=120.0,
     )
     _require_output(out, "ffmpeg-last-frame", min_bytes=64)
-    got = _last_frame_probe(out)["video"]
+    got = _probe_real_video(out)["video"]
     fps = _ratio(video.get("avg_frame_rate"))
     return {
         "output": out.name,
@@ -1919,6 +1922,79 @@ def ffmpeg_export(params: dict, work_dir: Path, auth: dict) -> dict:
             width=w, height=h, fps=fps, video_bitrate_kbps=vbk,
         ),
     }
+
+
+_WEBP_MAX_SIDE = 4096
+_WEBP_MAX_FRAME_PIXELS = _WEBP_MAX_SIDE * 2160
+_WEBP_MAX_ARTIFACT_BYTES = 128 * 1024 * 1024
+
+
+def _set_webp_frame_replacement(out: Path) -> None:
+    with out.open("r+b") as webp:
+        header = webp.read(21)
+        if header[12:16] != b"VP8X" or not header[20] & 0x02:
+            raise ToolError("animated WebP requires at least two video frames", status=400)
+
+        # FFmpeg muxes full frames with blending enabled. Set the ANMF overwrite flag
+        # so transparent pixels replace the previous frame's pixels too.
+        webp.seek(12)
+        while chunk := webp.read(8):
+            tag, size = struct.unpack("<4sI", chunk)
+            next_chunk = webp.tell() + size + (size % 2)
+            if tag == b"ANMF":
+                webp.seek(15, 1)
+                flags = webp.read(1)[0]
+                webp.seek(-1, 1)
+                webp.write(bytes([flags | 0x02]))
+            webp.seek(next_chunk)
+
+
+@tool(
+    "ffmpeg-webp",
+    media_inputs=(_VIDEO_KEYS,),
+    schema={
+        "source_url": {"type": "string", "format": "url"},
+        "loop": {"type": "integer", "min": 0, "max": 65535, "default": 0},
+    },
+    description=(
+        "Encode a video as animated WebP. Set loop to 0 for infinite playback "
+        "(default) or to the total number of plays, from 1 to 65535."
+    ),
+)
+def ffmpeg_webp(params: dict, work_dir: Path, auth: dict) -> dict:
+    src = sdk.resolve_media_input(params, keys=_VIDEO_KEYS, label="a video URL")
+    [inp] = sdk.fetch_inputs([src], work_dir)
+    video = _probe_real_video(inp)["video"]
+    loop = params.get("loop", 0)
+    out = work_dir / "out.webp"
+    managed_limit = int(os.environ.get("LIVEPEER_TOOL_MAX_ARTIFACT_BYTES", "0"))
+    max_bytes = min(managed_limit or _WEBP_MAX_ARTIFACT_BYTES, _WEBP_MAX_ARTIFACT_BYTES)
+    # The native VP8/VP9 decoders discard WebM's separate alpha plane.
+    decoder = {"vp8": "libvpx", "vp9": "libvpx-vp9"}.get(video.get("codec_name"))
+    decode = [f"-c:{video['index']}", decoder] if decoder and video.get("tags", {}).get("alpha_mode") == "1" else []
+    # Fit the square-pixel frame after rotation, before scale allocates it.
+    width = "(max(iw,round(iw*sar)))"
+    height = "(if(gt(sar,0),max(ih,round(ih/sar)),ih))"
+    fit = (
+        f"min(1,min({_WEBP_MAX_SIDE}/{width},"
+        f"min({_WEBP_MAX_SIDE}/{height},sqrt({_WEBP_MAX_FRAME_PIXELS}/{width}/{height}))))"
+    )
+    video_filter = (
+        f"scale='max(1,floor({width}*{fit}))':'max(1,floor({height}*{fit}))'"
+        ":out_color_matrix=bt601:out_range=tv,setsar=1,format=yuv420p|yuva420p"
+    )
+    # The muxer assembles the frames without libwebp_anim's merging of identical frames.
+    sdk.run_ffmpeg([
+        *decode, "-i", str(inp), "-map", f"0:{video['index']}", "-an", "-vf", video_filter, "-c:v", "libwebp",
+        "-fps_mode", "passthrough", "-enc_time_base", "1/1000",
+        "-loop", str(loop), "-fs", str(max_bytes + 1), "-y", str(out),
+    ])
+    _require_output(out, "ffmpeg-webp", min_bytes=21)
+    metadata = _output_metadata(out, format="webp", loop=loop)
+    if metadata["size_bytes"] > max_bytes:
+        raise ToolError("animated WebP exceeds the maximum artifact size", status=413)
+    _set_webp_frame_replacement(out)
+    return {"output": out.name, "metadata": metadata}
 
 
 _MIX_MAX_DELAY_MS = 30 * 60 * 1000

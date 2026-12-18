@@ -365,6 +365,16 @@ def test_a_tool_without_an_output_kind_stops_the_build():
         bs.build({"models": {}}, {"caps": {}}, tool_input, tools)
 
 
+def test_webp_requires_a_video_url_alias():
+    jsonschema = pytest.importorskip("jsonschema")
+    schema = SCHEMAS["ffmpeg-webp"]["input_schema"]
+    validator = jsonschema.Draft202012Validator(schema)
+    assert not validator.is_valid({"loop": 3})
+    for alias in ("source_url", "video_url", "url"):
+        assert not validator.is_valid({alias: "  "})
+        assert validator.is_valid({alias: "https://example.com/video.mp4", "loop": 3})
+
+
 def test_unit_kind_is_the_unit_quote_bills_in():
     """An exception cap is quoted at its flat price (/quote how: "listed"): unit_kind "call". A size-priced cap
     publishes its cost row's unit."""
