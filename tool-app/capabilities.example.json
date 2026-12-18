@@ -122,7 +122,7 @@
     "name": "ffmpeg-webp",
     "container": "tool-ffmpeg",
     "endpoint": "/run/ffmpeg-webp",
-    "description": "Encode a video as animated WebP with a playback count (loop 0 repeats forever)",
+    "description": "Encode a video as animated WebP. Set loop to 0 for infinite playback (default) or to the total number of plays, from 1 to 65535.",
     "capacity": 1
   },
   {
