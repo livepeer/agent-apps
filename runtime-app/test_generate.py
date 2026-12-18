@@ -155,6 +155,12 @@ class DefinitionTests(unittest.TestCase):
         self.assertEqual(params["required"], ["start_sec"])
         self.assertEqual(params["properties"]["duration_sec"]["minimum"], 0.05)
         self.assertEqual(params["oneOf"], [{"required": ["end_sec"]}, {"required": ["duration_sec"]}])
+        reframe_params = schemas["ffmpeg-reframe-params"]
+        reframe = reframe_params["properties"]
+        self.assertIsNotNone(re.fullmatch(reframe["aspect"]["pattern"], "7:5"))
+        self.assertIsNone(re.fullmatch(reframe["aspect"]["pattern"], "7:0"))
+        self.assertEqual([reframe[key]["multipleOf"] for key in ("width", "height")], [2, 2])
+        self.assertEqual(reframe_params["allOf"][0]["then"]["required"], ["width", "height"])
         for tool, aliases in (
             ("ffmpeg-trim", ("source_url", "video_url", "url")),
             ("ffprobe-info", ("source_url", "video_url", "audio_url", "url")),

@@ -23,6 +23,7 @@ import json
 import logging
 import math
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -1195,22 +1196,115 @@ def ffmpeg_stabilize(params: dict, work_dir: Path, auth: dict) -> dict:
     }
 
 
-_ASPECT_RATIOS = {
-    "9:16": (9, 16), "16:9": (16, 9), "1:1": (1, 1),
-    "4:5": (4, 5), "4:3": (4, 3), "3:4": (3, 4), "2:3": (2, 3),
+_REFRAME_PRESETS = ("9:16", "16:9", "1:1", "4:5", "4:3", "3:4", "2:3")
+_REFRAME_ASPECT_PATTERN = r"^[1-9][0-9]{0,8}:[1-9][0-9]{0,8}$"
+_REFRAME_VIDEO_INPUT = ["-discard:v", "all", "-discard:V", "none"]
+_X264_MAX_DIMENSION = 16384
+_REFRAME_DIMENSION = {
+    "type": "integer", "optional": True, "min": 2, "max": _X264_MAX_DIMENSION,
+    "multipleOf": 2,
+    "description": "Exact crop size in pixels. Send width and height together instead of aspect.",
 }
+
+
+def _reframe_crop_geometry(
+    inp: Path, ratio: tuple[int, int], size: tuple[int, int] | None,
+) -> tuple[int, int]:
+    # Read one decoded frame using the same automatic video selection and
+    # autorotation as the render. Stream headers can miss frame-level rotation.
+    args = ["-v", "error", "-abort_on", "empty_output", *_REFRAME_VIDEO_INPUT,
+            "-i", str(inp), "-an", "-sn", "-dn",
+            "-frames:v", "1", "-c:v", "wrapped_avframe", "-f", "framecrc", "-"]
+    try:
+        probe = subprocess.run(
+            ["ffmpeg", *sdk.with_protocol_whitelist(args)],
+            capture_output=True, text=True, timeout=30, check=False,
+        )
+    except subprocess.TimeoutExpired as e:
+        raise ToolError("timed out reading a source video frame", status=502) from e
+    dims = re.search(r"^#dimensions 0: ([0-9]+)x([0-9]+)$", probe.stdout, re.MULTILINE)
+    if probe.returncode or not dims:
+        raise ToolError("could not read a video frame from the source", status=400)
+    iw, ih = map(int, dims.groups())
+    if size:
+        w, h = size
+        if w > iw or h > ih:
+            raise ToolError(f"crop {w}x{h} exceeds the source frame {iw}x{ih}", status=400)
+    else:
+        aw, ah = ratio
+        sar = re.search(r"^#sar 0: ([0-9]+/[0-9]+)$", probe.stdout, re.MULTILINE)
+        sn, sd = (_ratio(sar[1]) if sar else None) or (1, 1)
+        aw, ah = aw * sd, ah * sn
+        w = min(iw, ih * aw // ah) // 2 * 2
+        h = min(ih, iw * ah // aw) // 2 * 2
+        if not (2 <= w <= _X264_MAX_DIMENSION and 2 <= h <= _X264_MAX_DIMENSION):
+            raise ToolError(
+                f"aspect produces a {w}x{h} crop from the {iw}x{ih} source. "
+                f"H.264 crop dimensions must be even and between 2 and {_X264_MAX_DIMENSION}.",
+                status=400,
+            )
+    return w, h
+
+
+def _validate_reframe_params(params: dict) -> None:
+    aspect = params.get("aspect", "9:16")
+    bias = params.get("bias", "top")
+    fill = params.get("fill", "crop")
+    if fill not in ("crop", "pad", "blur"):
+        raise ToolError(
+            f"param 'fill' must be one of ['crop', 'pad', 'blur']; got {fill!r}",
+            status=400,
+        )
+    if not isinstance(aspect, str) or not re.fullmatch(_REFRAME_ASPECT_PATTERN, aspect):
+        raise ToolError("param 'aspect' must be a positive integer W:H ratio, such as 7:5", status=400)
+    if bias not in ("center", "top", "bottom", "left", "right"):
+        raise ToolError("param 'bias' must be center, top, bottom, left, or right", status=400)
+    if "width" in params or "height" in params:
+        if fill != "crop" or "aspect" in params:
+            raise ToolError("use 'width' and 'height' with crop fill instead of 'aspect'", status=400)
+        width, height = params.get("width"), params.get("height")
+        if width is None or height is None:
+            raise ToolError("send both 'width' and 'height' for an exact crop", status=400)
+        if not all(type(n) is int and 2 <= n <= _X264_MAX_DIMENSION and n % 2 == 0
+                   for n in (width, height)):
+            raise ToolError(
+                f"'width' and 'height' must be even integers between 2 and {_X264_MAX_DIMENSION}",
+                status=400,
+            )
+    if aspect not in _REFRAME_PRESETS and fill != "crop":
+        raise ToolError("custom 'aspect' ratios require crop fill", status=400)
 
 
 @tool(
     "ffmpeg-reframe",
     media_inputs=(_VIDEO_KEYS,),
+    validate_params=_validate_reframe_params,
+    all_of=(
+        {
+            "if": {"anyOf": [{"required": ["width"]}, {"required": ["height"]}]},
+            "then": {
+                "required": ["width", "height"], "not": {"required": ["aspect"]},
+                "properties": {"fill": {"const": "crop"}},
+            },
+        },
+        {
+            "if": {"required": ["fill"], "properties": {"fill": {"enum": ["pad", "blur"]}}},
+            "then": {"properties": {"aspect": {"enum": list(_REFRAME_PRESETS)}}},
+        },
+    ),
     schema={
         "source_url": {"type": "string", "format": "url"},
         "aspect": {
             "type": "string",
-            "enum": ["9:16", "16:9", "1:1", "4:5", "4:3", "3:4", "2:3"],
+            "pattern": _REFRAME_ASPECT_PATTERN,
             "default": "9:16",
+            "description": (
+                "W:H ratio with 1–9 digits per positive integer. Custom crops use the display ratio and round down to even pixels. "
+                "Pad and blur support 9:16, 16:9, 1:1, 4:5, 4:3, 3:4, and 2:3."
+            ),
         },
+        "width": _REFRAME_DIMENSION,
+        "height": _REFRAME_DIMENSION,
         "bias": {
             "type": "string",
             "enum": ["center", "top", "bottom", "left", "right"],
@@ -1223,8 +1317,9 @@ _ASPECT_RATIOS = {
         },
     },
     description=(
-        "Reframe a video to a target aspect ratio. fill chooses how: 'crop' "
-        "(default) cuts the frame to the target ratio, losing the edges; "
+        "Reframe a video to a target aspect ratio. Crop supports a custom W:H ratio "
+        "or an exact width and height within the source frame. fill chooses how: 'crop' "
+        "(default) cuts the frame to the target, losing the edges; "
         "'pad' keeps the whole frame and adds black bars; 'blur' keeps the "
         "whole frame over a blurred, enlarged copy of itself. bias picks "
         "which part to keep and applies to crop only — 'top' keeps faces in "
@@ -1236,29 +1331,36 @@ def ffmpeg_reframe(params: dict, work_dir: Path, auth: dict) -> dict:
     src = sdk.resolve_media_input(
         params, keys=_VIDEO_KEYS, label="a video URL"
     )
+    _validate_reframe_params(params)
     aspect = params.get("aspect", "9:16")
     bias = params.get("bias", "top")
     fill = params.get("fill", "crop")
-    if fill not in ("crop", "pad", "blur"):
-        raise ToolError(
-            f"param 'fill' must be one of ['crop', 'pad', 'blur']; got {fill!r}",
-            status=400,
-        )
-    aw, ah = _ASPECT_RATIOS[aspect]
+    aw, ah = (int(part) for part in aspect.split(":"))
+    size = (params["width"], params["height"]) if "width" in params else None
+    custom = aspect not in _REFRAME_PRESETS
     [inp] = sdk.fetch_inputs([src], work_dir)
     out = work_dir / "out.mp4"
     # Commas inside min()/max() MUST be escaped (\\,) or ffmpeg reads them as
     # filter-chain separators. Force even dims so x264/yuv420p accepts them.
     # `crop` cuts to the largest rectangle of the target ratio that fits, then
     # positions it by `bias`; x/y reference the crop output dims via ow/oh.
-    cw = f"trunc(min(iw\\,ih*{aw}/{ah})/2)*2"
-    ch = f"trunc(min(ih\\,iw*{ah}/{aw})/2)*2"
     if fill == "crop":
         x = {"left": "0", "right": "iw-ow", "center": "(iw-ow)/2",
              "top": "(iw-ow)/2", "bottom": "(iw-ow)/2"}[bias]
         y = {"top": "0", "bottom": "ih-oh", "center": "(ih-oh)/2",
              "left": "(ih-oh)/2", "right": "(ih-oh)/2"}[bias]
-        args = ["-i", str(inp), "-vf", f"crop={cw}:{ch}:{x}:{y}"]
+        input_args = ["-i", str(inp)]
+        if custom or size:
+            cw, ch = _reframe_crop_geometry(inp, (aw, ah), size)
+            crop = f"crop={cw}:{ch}:{x}:{y}:exact=1"
+            input_args = _REFRAME_VIDEO_INPUT + input_args
+            if size:
+                aspect = f"{cw}:{ch}"
+        else:
+            cw = f"trunc(min(iw\\,ih*{aw}/{ah})/2)*2"
+            ch = f"trunc(min(ih\\,iw*{ah}/{aw})/2)*2"
+            crop = f"crop={cw}:{ch}:{x}:{y}"
+        args = [*input_args, "-vf", crop]
     else:
         # pad/blur keep the whole frame on a canvas of the target ratio that
         # is never smaller than the source: one side keeps the source's size,

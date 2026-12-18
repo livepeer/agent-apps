@@ -157,6 +157,7 @@ class ToolApp:
                 "name": t.name,
                 "description": t.description,
                 "schema": t.schema,
+                **({"allOf": t.all_of} if t.all_of else {}),
             }
             for t in self._tools.values()
         ]
