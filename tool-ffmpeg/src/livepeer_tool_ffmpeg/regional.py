@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import json
 import math
+import os
+import select
 import struct
 import subprocess
+import time
 from contextlib import ExitStack, contextmanager, suppress
 from dataclasses import dataclass
 from fractions import Fraction
@@ -22,8 +25,9 @@ MAX_LAYERS = 4
 MAX_FEATHER = 64
 MAX_EDGE = 1920
 MAX_PIXELS = 1920 * 1080
-MAX_DECODE_PIXELS = str((MAX_EDGE + 64) ** 2)
+MAX_DECODE_PIXELS = str((1920 + 64) * (1080 + 64))
 MAX_DOWNLOAD_BYTES = 120 * 1024**2  # Two renders plus capped artifacts fit managed scratch.
+PIPE_TIMEOUT_S = 30
 
 _URL = {"type": "string", "format": "url"}
 _MASK_CHANNEL = {"type": "string", "enum": ["luma", "alpha"], "default": "luma"}
@@ -118,6 +122,10 @@ def _same_rate(left: Fraction | None, right: Fraction | None) -> bool:
     return left is not None and right is not None and abs(left - right) <= Fraction(1, 1000)
 
 
+def _off_timeline(error: Fraction, rounding: Fraction, spacing: Fraction) -> bool:
+    return error > rounding or 2 * error >= spacing
+
+
 def _timeline(media: _Media, limit: int) -> tuple[list[Fraction], Fraction]:
     try:
         result = subprocess.run(["ffprobe", *sdk.ffprobe_with_protocol_whitelist([
@@ -139,7 +147,9 @@ def _base_frame_count(base: _Media, fps: Fraction, requested: int | None) -> int
         raise ToolError("base has fewer frames than the requested output", status=400)
     if count > MAX_FRAMES:
         raise ToolError(f"set total_frames to trim a base longer than {MAX_FRAMES} frames", status=400)
-    if any(abs(time - index / fps) > tick for index, time in enumerate(timeline)):
+    if any(_off_timeline(abs(time - index / fps), tick, 1 / fps) for index, time in enumerate(timeline)) or any(
+        after <= before for before, after in zip(timeline, timeline[1:])
+    ):
         raise ToolError("base must have constant frame presentation times", status=400)
     return count
 
@@ -149,7 +159,7 @@ def _ffmpeg(args: list[str], *, reading: bool):
     cmd = ["ffmpeg", "-v", "error", *sdk.with_protocol_whitelist(args)]
     with subprocess.Popen(
         cmd, stdin=subprocess.DEVNULL if reading else subprocess.PIPE,
-        stdout=subprocess.PIPE if reading else subprocess.DEVNULL,
+        stdout=subprocess.PIPE if reading else subprocess.DEVNULL, bufsize=0,
         stderr=subprocess.DEVNULL,
     ) as process:
         try:
@@ -162,11 +172,32 @@ def _ffmpeg(args: list[str], *, reading: bool):
                     process.stdin.close()
 
 
+def _transfer(stream, frame, *, writing: bool = False) -> bool:
+    fd = stream.fileno()
+    os.set_blocking(fd, False)
+    poller = select.poll()
+    poller.register(fd, select.POLLOUT if writing else select.POLLIN)
+    data = memoryview(frame).cast("B")
+    deadline = time.monotonic() + PIPE_TIMEOUT_S
+    while data:
+        remaining = int((deadline - time.monotonic()) * 1000)
+        if remaining <= 0 or not poller.poll(remaining):
+            raise ToolError("FFmpeg timed out transferring a video frame", status=504)
+        try:
+            transferred = os.write(fd, data) if writing else os.readv(fd, [data])
+        except BlockingIOError:
+            continue
+        if not transferred:
+            return False
+        data = data[transferred:]
+    return True
+
+
 class _Frames:
     """Keep only the current frame and its predecessor for forward sampling."""
 
-    def __init__(self, stream, count: int, shape: tuple[int, ...]):
-        self.stream = stream
+    def __init__(self, process, count: int, shape: tuple[int, ...]):
+        self.process = process
         self.count = count
         self.shape = shape
         self.size = math.prod(shape)
@@ -187,12 +218,18 @@ class _Frames:
         if index < self.index:
             raise RuntimeError("frame sampler must advance monotonically")
         while self.index < index:
-            frame = self.stream.read(self.size)
-            if len(frame) != self.size:
+            frame = bytearray(self.size)
+            if not _transfer(self.process.stdout, frame):
                 raise ToolError(f"input did not decode through frame {index}", status=400)
             self.previous = self.current
             self.current = np.frombuffer(frame, dtype=np.uint8).reshape(self.shape)
             self.index += 1
+            if self.index == self.count - 1:
+                try:
+                    if self.process.wait(timeout=PIPE_TIMEOUT_S):
+                        raise ToolError("FFmpeg could not finish decoding the input", status=400)
+                except subprocess.TimeoutExpired as exc:
+                    raise ToolError("FFmpeg timed out finalizing the input", status=504) from exc
         return self.current
 
 
@@ -211,7 +248,7 @@ def _decode(stack: ExitStack, media: _Media, count: int, channel: str = "rgb") -
         "-vf", f"scale={media.width}:{media.height},{pixel_filter}", "-fps_mode", "passthrough",
         "-frames:v", str(count), "-threads", "1", "-f", "rawvideo", "pipe:1",
     ], reading=True))
-    return _Frames(process.stdout, count, shape)
+    return _Frames(process, count, shape)
 
 
 @dataclass
@@ -307,7 +344,7 @@ def _encode(
     frames, out: Path, size: tuple[int, int], fps: Fraction, count: int, base: _Media | None = None,
 ) -> None:
     max_bytes = _artifact_limit()
-    sdk.require_free_space(out.parent, max_bytes)
+    sdk.require_free_space(out.parent, _scratch_reserve())
     args = [
         "-filter_threads", "1", "-protocol_whitelist", "pipe",
         "-thread_queue_size", "1", "-f", "rawvideo", "-pixel_format", "rgb24", "-video_size", f"{size[0]}x{size[1]}",
@@ -317,8 +354,8 @@ def _encode(
         start = base.profile["video_start"] - base.profile["container_start"]
         args += [
             "-protocol_whitelist", sdk.FFMPEG_PROTOCOL_WHITELIST,
-            "-thread_queue_size", "1", "-itsoffset", str(-start), "-i", str(base.path),
-            "-map", "0:v:0", "-map", "1:a", "-af", "atrim=start=0", "-c:a", "aac", "-b:a", "192k",
+            "-thread_queue_size", "1", "-threads", "1", "-itsoffset", str(-start), "-i", str(base.path),
+            "-map", "0:v:0", "-map", "1:a:0", "-af", "atrim=start=0", "-c:a", "aac", "-b:a", "192k",
         ]
     else:
         args += ["-map", "0:v:0", "-an"]
@@ -332,7 +369,8 @@ def _encode(
         with _ffmpeg(args, reading=False) as process:
             try:
                 for image in frames:
-                    process.stdin.write(memoryview(image).cast("B"))
+                    if not _transfer(process.stdin, image, writing=True):
+                        break
                 process.stdin.close()
             except BrokenPipeError:
                 # FFmpeg may close the input after reaching the file limit.
@@ -376,7 +414,8 @@ def _matte(stack: ExitStack, media: _Media, reference: _Media, count: int, chann
         times, tick = _timeline(media, count)
         expected, ref_tick = _timeline(reference, count)
         if len(times) != count or len(expected) != count or any(
-            abs(a - b) > tick + ref_tick for a, b in zip(times, expected)
+            actual <= previous or _off_timeline(abs(actual - target), tick + ref_tick, target - prior_target)
+            for previous, actual, prior_target, target in zip(times, times[1:], expected, expected[1:])
         ):
             raise ToolError("moving matte presentation times must match its video", status=400)
     pixel_format = media.profile["pix_fmt"] or ""
@@ -388,12 +427,18 @@ def _matte(stack: ExitStack, media: _Media, reference: _Media, count: int, chann
     return _decode(stack, media, 1 if still else count, channel)
 
 
+def _scratch_reserve() -> int:
+    # Include pessimistic reservations for other active encoders. Existing
+    # artifacts are already reflected in the free space on the shared volume.
+    return _artifact_limit() * int(os.environ.get("LIVEPEER_TOOL_SCRATCH_SLOTS", "1"))
+
+
 def _fetch(stack: ExitStack, urls: list[str], work_dir: Path) -> dict[str, Path]:
     urls = list(dict.fromkeys(urls))
     paths = sdk.fetch_inputs(
         urls, Path(stack.enter_context(TemporaryDirectory(dir=work_dir))),
         max_bytes=64 * 1024**2, max_total_bytes=MAX_DOWNLOAD_BYTES,
-        min_free_bytes=_artifact_limit(),
+        min_free_bytes=_scratch_reserve(),
     )
     return dict(zip(urls, paths))
 

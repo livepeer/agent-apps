@@ -74,7 +74,9 @@ class DefinitionTests(unittest.TestCase):
             {"name": "FAL_KEY", "secret": "lp-app-fal", "key": "credential"},  # pragma: allowlist secret
         ])
         self.assertNotIn("secrets", tools["container"])
-        self.assertEqual(tools["container"]["environment"], {"BACKEND_KIND": "tools"})
+        self.assertEqual(tools["container"]["environment"], {
+            "BACKEND_KIND": "tools", "LIVEPEER_TOOL_SCRATCH_SLOTS": "2",
+        })
         # the models the shared price-step apps may run: every model whose base app fal.toml lists (an operator who
         # removes a model's apps removes it here too; review 2026-12-17)
         bases = {a["name"][len("storyboard/fal-"):] for a in fal["apps"]

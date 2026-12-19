@@ -79,7 +79,7 @@ of a 191-frame shot while retaining the base's original timeline and audio.
   edges. Later layers render over earlier layers.
 - Composite `fps` defaults to the constant base cadence. `total_frames`
   defaults to the base length and can trim it from frame zero. The render uses
-  the matching portion of the base audio.
+  the matching portion of the base's first audio track.
 
 Use `ffmpeg-retime` with `source_url`, `time_map`, and optional `fps`,
 `total_frames`, `easing` and `interpolation` for a video-only MP4. The time map

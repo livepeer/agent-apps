@@ -3,14 +3,17 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
 from PIL import Image
 
 from livepeer_tool_ffmpeg import tool_app
+from livepeer_tool_ffmpeg import regional
 from livepeer_tool_ffmpeg.regional import _Layer, _Sampler, _render_layers, _schedule, sdk
 from livepeer_tool_sdk import ToolError
 
@@ -34,6 +37,8 @@ def _write_video(path, frames, *, audio=False):
     if audio:
         args += [
             "-f", "lavfi", "-i", "aevalsrc='if(between(t,0.96,1.04),0.4*sin(2*PI*700*t),0)':s=48000",
+            "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000",
+            "-map", "0:v:0", "-map", "1:a:0", "-map", "2:a:0",
             "-shortest", "-c:a", "pcm_s16le",
         ]
     args += ["-c:v", "ffv1", "-threads", "1", str(path)]
@@ -174,6 +179,10 @@ def test_composite_retains_base_timeline_with_independent_layer_maps(monkeypatch
     for frame, source in ((62, 53), (89, 74), (131, 142), (158, 165)):
         x = 8 + source // 3
         assert actual[frame, 24:27, x + 5:x + 15, 1].mean() > 145
+    # Near the moving left edge, linear timing would expose the green pixel sooner.
+    assert actual[150, 24:29, 61, 1].mean() < 70
+    # Near the right edge, a nearest-frame sample exposes more green than flow.
+    assert 35 < actual[135, 24:29, 76, 1].mean() < 115
     assert actual[60, 70:80, 15:24, 0].mean() > 210
     assert actual[121, 70:80, 15:24, 0].mean() < 50
     for index in range(len(base)):
@@ -228,11 +237,13 @@ def test_composite_rejects_map_outside_explicit_output_before_fetch(monkeypatch,
         })
 
 
-def test_composite_rejects_a_moving_matte_with_a_dropped_frame(monkeypatch, tmp_path, media):
+@pytest.mark.parametrize("coarse_time_base", [False, True])
+def test_composite_rejects_a_moving_matte_with_a_dropped_frame(monkeypatch, tmp_path, media, coarse_time_base):
     assets, _ = media
-    dropped = tmp_path / "dropped.mkv"
+    dropped = tmp_path / ("dropped.mp4" if coarse_time_base else "dropped.mkv")
+    codec = ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-video_track_timescale", "24"] if coarse_time_base else ["-c:v", "ffv1"]
     _ffmpeg("-i", str(assets["head"]), "-vf", "select='not(eq(n,4))'", "-fps_mode", "passthrough",
-            "-c:v", "ffv1", str(dropped))
+            *codec, str(dropped))
     with pytest.raises(ToolError, match="presentation times"):
         _call(monkeypatch, tmp_path, "ffmpeg-masked-composite", {
             "base_url": "https://example.test/base", "total_frames": 20,
@@ -279,9 +290,10 @@ def test_no_raw_spool_or_full_length_reservation(monkeypatch, tmp_path):
     _ffmpeg("-f", "lavfi", "-i", "color=gray:size=854x480:rate=24", "-frames:v", "12", "-c:v", "libx264", str(base))
     matte = tmp_path / "matte.png"
     Image.new("L", (854, 480), 255).save(matte)
+    monkeypatch.setenv("LIVEPEER_TOOL_SCRATCH_SLOTS", "2")
 
     def check_space(path, size):
-        assert size <= 512 * 1024**2
+        assert size == 256 * 1024**2
         assert not list(path.rglob("*.raw"))
 
     monkeypatch.setattr(sdk, "require_free_space", check_space)
@@ -309,3 +321,21 @@ def test_retime_map_must_start_at_zero(tmp_path):
             "params": {"source_url": "https://example.test/source", "time_map": _anchors((2, 0), (4, 2))},
             "work_dir": tmp_path,
         })
+
+
+def test_pipe_timeout_when_no_decoder_frame_arrives(monkeypatch):
+    monkeypatch.setattr(regional, "PIPE_TIMEOUT_S", 0.02)
+    reader, writer = os.pipe()
+    with os.fdopen(reader, "rb") as stream, os.fdopen(writer, "wb"):
+        with pytest.raises(ToolError, match="timed out transferring"):
+            regional._transfer(stream, bytearray(4))
+
+
+def test_decoder_failure_after_last_frame_is_reported():
+    reader, writer = os.pipe()
+    with os.fdopen(writer, "wb") as stream:
+        stream.write(bytes(4))
+    with os.fdopen(reader, "rb") as stream:
+        frames = regional._Frames(SimpleNamespace(stdout=stream, wait=lambda timeout: 1), 1, (2, 2))
+        with pytest.raises(ToolError, match="could not finish decoding"):
+            frames[0]

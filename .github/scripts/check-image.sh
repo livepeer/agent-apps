@@ -62,7 +62,7 @@ python3 -m pip install --only-binary=:all: --target "$deps" pytest Pillow httpx
 chmod -R a+rX "$deps"
 if [[ $kind == runtime ]]; then
   suites=(/checks/tests/test_burn_real_render.py /checks/tests/test_output_contracts.py /checks/tests/test_regional.py)
-  media_limits=(--memory=4096m --tmpfs /tmp:rw,size=512m,mode=1777)
+  media_limits=(--memory=4096m --tmpfs /tmp:rw,size=512m,mode=1777 -e LIVEPEER_TOOL_SCRATCH_SLOTS=2)
 else
   suites=(/checks/tests)
   media_limits=()
