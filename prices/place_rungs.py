@@ -22,11 +22,9 @@ Placement (plan v5, then the host-pay rule, owner 2026-12-16):
     of the cheapest app whose price covers the job - its cost); any app whose price covers a job may run it
     (sdk-service routes by cost, fal-app's guard checks cost against price), and a job above its tier's max is
     refused, not paid.
-Names: a variant keeps its existing name (or its phase-1 name, inputs/phase1-variants.json) when the rung keeps the
-same job. A new rung is named by its job (tier, size,
-unit: `1080p5s`, `5000c`), which can only ever mean that job; a rung with no such name is named by its price and never
-takes a name already given for this model (runtime-app/route-table/routes.json). So a dropped name is never reused for
-another size.
+Names: keep an existing label for the same job. Prefer a job label (`1080p5s`, `5000c`) for a new rung.
+When a price label is needed, reserve the release, phase-1 and previous placement labels for this model,
+plus explicitly retired variants. Older price labels outside those inputs are available again.
 """
 
 from __future__ import annotations
@@ -44,8 +42,6 @@ sys.path.insert(0, str(HERE))
 
 import build_rates as br  # noqa: E402
 import size_variants as sv  # noqa: E402
-
-ROUTES = HERE.parent / "runtime-app" / "route-table" / "routes.json"
 
 
 def _size_args(rec: dict, args: dict) -> dict:
@@ -238,6 +234,16 @@ def _rule_rungs(rec: dict, fixed: list[float], x: "Model | None" = None) -> dict
     return added
 
 
+def _price_label(cap: str, price: float, taken: set[str]) -> str:
+    base = f"c{math.ceil(price * 100 - 1e-9)}"
+    label = base
+    k = 2
+    while label in taken or sv.variant_name(cap, label) in br.RETIRED:
+        label = f"{base}r{k}"
+        k += 1
+    return label
+
+
 def _phase1_names_safe(cap: str, rec: dict, entry: dict, base_price: float, variants: list, rule: dict | None,
                        taken: set, earlier: list) -> None:
     """A kept phase-1 name must accept every job whose cheapest covering app it is: an sdk-service still on main skips
@@ -276,10 +282,7 @@ def _phase1_names_safe(cap: str, rec: dict, entry: dict, base_price: float, vari
         # the price name this file gave the same job before (so a rerun keeps it), else a new one
         same = next((a["label"] for a in earlier if "phase1_max" not in a and a["label"].startswith("c")
                      and _same_job(rec, a, v) and a["label"] not in labels), None)
-        label = same or (base_label := f"c{math.ceil(v['price'] * 100 - 1e-9)}")
-        k = 2
-        while not same and (label in taken or label in labels):
-            label, k = f"{base_label}r{k}", k + 1
+        label = same or _price_label(cap, v["price"], taken | labels)
         labels.discard(bad)
         labels.add(label)
         v["label"] = label
@@ -293,8 +296,7 @@ def placement_budget() -> int:
     return br.MAX_APPS_PER_HOST - len(br.shared_apps()) + len(br.RETIRED)
 
 
-def place(models: dict, recs: dict, traffic: list, existing: dict, pinned: dict,
-          phase1: dict, previous: dict) -> tuple[dict, dict]:
+def place(models: dict, recs: dict, traffic: list, existing: dict, phase1: dict, previous: dict) -> tuple[dict, dict]:
     offered = br.offered_caps(models, recs)
     rows = collections.defaultdict(list)
     for r in traffic:
@@ -343,10 +345,10 @@ def place(models: dict, recs: dict, traffic: list, existing: dict, pinned: dict,
     out = {}
     for cap in sorted(m):
         rec = recs[cap]
-        taken = {n.split("--", 1)[1] for n in pinned if n.startswith(f"storyboard/fal-{cap}--")}
         # main's names, then the phase-1 names, then this file's own earlier names (so a rerun keeps them)
         old = [*((existing.get(cap) or {}).get("apps") or []), *_phase1_apps(rec, phase1.get(cap, [])),
                *((previous.get(cap) or {}).get("variants") or [])]
+        taken = {a["label"] for a in old}
         labels, variants = set(), []
         for price in sorted(apps[cap]):
             job = apps[cap][price]
@@ -356,14 +358,9 @@ def place(models: dict, recs: dict, traffic: list, existing: dict, pinned: dict,
                 extra = {"phase1_max": keep["phase1_max"]} if "phase1_max" in keep else {}
             else:
                 extra = {}
-                # A label named by the job (tier, size, unit) means that job wherever it was given before, so it
-                # may be given again. A price label (c<cents>) never takes a name already given for this model.
                 label = br._job_label(rec, float(job["quantity"]), job["args"])
                 if not label or label in labels:
-                    label = base_label = f"c{math.ceil(price * 100 - 1e-9)}"
-                    k = 2
-                    while label in taken or label in labels:
-                        label, k = f"{base_label}r{k}", k + 1
+                    label = _price_label(cap, price, taken | labels)
             labels.add(label)
             variants.append({"label": label, "quantity": float(job["quantity"]), "args": job["args"],
                              "price": price, **extra})
@@ -408,7 +405,7 @@ def main(argv: list[str] | None = None) -> int:
     models, catalogue, agent, schema, phase1 = br.load_inputs()
     recs, _, _ = br.records(models, catalogue, agent, schema, phase1)
     traffic = load(args.traffic)
-    placed, stats = place(models, recs, traffic, load(args.existing)["models"], load(ROUTES)["fal"],
+    placed, stats = place(models, recs, traffic, load(args.existing)["models"],
                           {**phase1["models"], "_rules": phase1["rules"]},
                           load(br.RUNGS)["models"] if br.RUNGS.exists() else {})
     jobs = sum(r["n"] for r in traffic)
