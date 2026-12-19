@@ -7,11 +7,21 @@ from pathlib import Path
 import sys
 import signal
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, Mock, patch
+from supervise import execute_process
 from livepeer_tool_ffmpeg.supervise import run
 from livepeer_live_runner.sessions import Result, Sessions
 
 class SupervisionTests(unittest.IsolatedAsyncioTestCase):
+    async def test_worker_inherits_scratch_reservation_but_not_unrelated_environment(self):
+        with patch.dict(os.environ, {"LIVEPEER_TOOL_SCRATCH_SLOTS": "2", "UNRELATED_CONFIG": "omitted"}), \
+             patch("supervise.run", AsyncMock(return_value=(0, b"{}"))) as run_worker:
+            status, _ = await execute_process("worker.py", 30, SimpleNamespace(name="ffmpeg-retime"), {}, "/tmp", {}, Mock())
+        self.assertEqual(status, 200)
+        child_env = run_worker.await_args.args[3]
+        self.assertEqual(child_env["LIVEPEER_TOOL_SCRATCH_SLOTS"], "2")
+        self.assertNotIn("UNRELATED_CONFIG", child_env)
+
     async def test_timeout_cleanup_survives_lease_cancellation(self):
         terminated, finish_wait = asyncio.Event(), asyncio.Event()
         process = SimpleNamespace(pid=123, returncode=None)
