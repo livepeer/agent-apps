@@ -139,7 +139,7 @@ def definition(kind, rows, config, image, openapi_url):
             f'secret = "lp-app-{secret_kind}"',  # pragma: allowlist secret
             'key = "credential"',
         ])
-    cpu, memory, scratch = ("1000m", "1536MiB", "512MiB") if kind == "tools" else ("500m", "512MiB", "128MiB")
+    cpu, memory, scratch = ("1000m", "4096MiB", "512MiB") if kind == "tools" else ("500m", "512MiB", "128MiB")
     lines.extend([
         "", "[resources.limits]", f'cpu = "{cpu}"', f'memory = "{memory}"', 'ephemeral_storage = "128MiB"',
         "", "[http]", "port = 8080",

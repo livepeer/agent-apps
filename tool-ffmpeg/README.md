@@ -113,5 +113,5 @@ returns HTTP 400. Omit optional numeric fields when unused.
 - Masked compositing and retiming support up to 360 output frames at 1–60 fps,
   source anchors through frame 599, and up to four layers per composite. Use a
   square-pixel SDR canvas with even dimensions within 1920 × 1080 in either
-  orientation. The job allows 64 MiB per download, 256 MiB total downloads,
-  and 5 GiB of decoded media and output frame data.
+  orientation. The job allows 64 MiB per download, 120 MiB total downloads,
+  and an MP4 artifact up to 128 MiB or the worker's lower configured limit.

@@ -136,7 +136,7 @@ def test_webp_rejects_output_cut_short_by_size_limit(webp_sources, tmp_path, mon
     if managed:
         monkeypatch.setenv("LIVEPEER_TOOL_MAX_ARTIFACT_BYTES", "512")
     else:
-        monkeypatch.setattr(tools, "_WEBP_MAX_ARTIFACT_BYTES", 512)
+        monkeypatch.setattr(tools, "_MAX_ARTIFACT_BYTES", 512)
     with pytest.raises(ToolError, match="maximum artifact size") as error:
         tool_app.handle("ffmpeg-webp", {"params": {"source_url": URL}, "work_dir": str(tmp_path)})
     assert error.value.status == 413

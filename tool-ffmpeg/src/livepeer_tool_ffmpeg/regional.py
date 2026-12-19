@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import json
 import math
+import struct
 import subprocess
+from contextlib import ExitStack, contextmanager, suppress
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
@@ -12,7 +14,7 @@ from tempfile import TemporaryDirectory
 
 from livepeer_tool_sdk import ToolError, sdk, tool
 
-from .tools import _OVERLAY_BASE_KEYS, _VIDEO_KEYS, _output_metadata, _probe_stream, _require_output
+from .tools import _OVERLAY_BASE_KEYS, _VIDEO_KEYS, _artifact_limit, _output_metadata, _probe_stream, _require_output
 
 MAX_FRAMES = 360
 MAX_SOURCE_FRAMES = 600
@@ -21,8 +23,7 @@ MAX_FEATHER = 64
 MAX_EDGE = 1920
 MAX_PIXELS = 1920 * 1080
 MAX_DECODE_PIXELS = str((MAX_EDGE + 64) ** 2)
-MAX_WORK_BYTES = 5 * 1024**3
-ENCODE_RESERVE_BYTES = 128 * 1024**2
+MAX_DOWNLOAD_BYTES = 120 * 1024**2  # Two renders plus capped artifacts fit managed scratch.
 
 _URL = {"type": "string", "format": "url"}
 _MASK_CHANNEL = {"type": "string", "enum": ["luma", "alpha"], "default": "luma"}
@@ -117,30 +118,61 @@ def _same_rate(left: Fraction | None, right: Fraction | None) -> bool:
     return left is not None and right is not None and abs(left - right) <= Fraction(1, 1000)
 
 
-def _check_base_cadence(base: _Media, fps: Fraction, count: int) -> None:
-    # Average and nominal rates can agree even when a clip has irregular
-    # timestamps. Verify each output frame's original presentation time.
+def _timeline(media: _Media, limit: int) -> tuple[list[Fraction], Fraction]:
     try:
         result = subprocess.run(["ffprobe", *sdk.ffprobe_with_protocol_whitelist([
             "-v", "error", "-max_pixels", MAX_DECODE_PIXELS,
-            "-select_streams", "v:0", "-read_intervals", f"%+#{count + 32}",
-            "-show_entries", "frame=best_effort_timestamp", "-of", "json", str(base.path),
+            "-select_streams", str(media.profile["video_index"]), "-read_intervals", f"%+#{limit + 32}",
+            "-show_entries", "frame=best_effort_timestamp", "-of", "json", str(media.path),
         ])], capture_output=True, text=True, check=True, timeout=30)
-        stamps = [int(frame["best_effort_timestamp"]) for frame in json.loads(result.stdout)["frames"][:count]]
-        tick = Fraction(base.profile["time_base"])
+        stamps = [int(frame["best_effort_timestamp"]) for frame in json.loads(result.stdout)["frames"][:limit]]
+        tick = Fraction(media.profile["time_base"])
     except (subprocess.SubprocessError, ValueError, TypeError, KeyError) as exc:
-        raise ToolError("could not verify base presentation timestamps", status=400) from exc
-    if len(stamps) != count or any(
-        abs((stamp - stamps[0]) * tick - index / fps) > tick for index, stamp in enumerate(stamps)
-    ):
+        raise ToolError("could not verify video presentation timestamps", status=400) from exc
+    return [(stamp - stamps[0]) * tick for stamp in stamps], tick
+
+
+def _base_frame_count(base: _Media, fps: Fraction, requested: int | None) -> int:
+    timeline, tick = _timeline(base, requested or MAX_FRAMES + 1)
+    count = len(timeline)
+    if not count or (requested is not None and count != requested):
+        raise ToolError("base has fewer frames than the requested output", status=400)
+    if count > MAX_FRAMES:
+        raise ToolError(f"set total_frames to trim a base longer than {MAX_FRAMES} frames", status=400)
+    if any(abs(time - index / fps) > tick for index, time in enumerate(timeline)):
         raise ToolError("base must have constant frame presentation times", status=400)
+    return count
 
 
-@dataclass(frozen=True)
+@contextmanager
+def _ffmpeg(args: list[str], *, reading: bool):
+    cmd = ["ffmpeg", "-v", "error", *sdk.with_protocol_whitelist(args)]
+    with subprocess.Popen(
+        cmd, stdin=subprocess.DEVNULL if reading else subprocess.PIPE,
+        stdout=subprocess.PIPE if reading else subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    ) as process:
+        try:
+            yield process
+        finally:
+            if process.poll() is None:
+                process.kill()
+            if process.stdin is not None:
+                with suppress(BrokenPipeError):
+                    process.stdin.close()
+
+
 class _Frames:
-    path: Path
-    count: int
-    shape: tuple[int, ...]
+    """Keep only the current frame and its predecessor for forward sampling."""
+
+    def __init__(self, stream, count: int, shape: tuple[int, ...]):
+        self.stream = stream
+        self.count = count
+        self.shape = shape
+        self.size = math.prod(shape)
+        self.index = -1
+        self.current = None
+        self.previous = None
 
     def __len__(self) -> int:
         return self.count
@@ -150,65 +182,36 @@ class _Frames:
 
         if not 0 <= index < self.count:
             raise IndexError(index)
-        size = math.prod(self.shape)
-        with self.path.open("rb") as stream:
-            stream.seek(index * size)
-            return np.frombuffer(stream.read(size), dtype=np.uint8).reshape(self.shape)
+        if self.index >= 1 and index == self.index - 1:
+            return self.previous
+        if index < self.index:
+            raise RuntimeError("frame sampler must advance monotonically")
+        while self.index < index:
+            frame = self.stream.read(self.size)
+            if len(frame) != self.size:
+                raise ToolError(f"input did not decode through frame {index}", status=400)
+            self.previous = self.current
+            self.current = np.frombuffer(frame, dtype=np.uint8).reshape(self.shape)
+            self.index += 1
+        return self.current
 
 
-class _Scratch:
-    """Decode bounded windows to disk and read only the frames being sampled."""
-
-    def __init__(self, directory: Path):
-        self.directory = directory
-        self.bytes = 0
-        self.next_input = 0
-        self.decoded = {}
-
-    def check_space(self, size: int) -> None:
-        if self.bytes + size > MAX_WORK_BYTES:
-            raise ToolError("render exceeds the 5 GiB decoded media budget", status=400)
-        sdk.require_free_space(self.directory, size + ENCODE_RESERVE_BYTES)
-
-    def decode(self, media: _Media, count: int, channel: str = "rgb"):
-        count = 1 if media.profile["is_still"] else count
-        key = (media.path, channel)
-        previous = self.decoded.get(key)
-        if previous is not None and len(previous) >= count:
-            return previous
-
-        path = self.directory / f"input-{self.next_input}.raw"
-        self.next_input += 1
-        channels = 3 if channel == "rgb" else 1
-        frame_bytes = media.width * media.height * channels
-        self.check_space(count * frame_bytes)
-        filters = {
-            "rgb": "format=rgb24",
-            "luma": "format=gray",
-            "alpha": "format=rgba,alphaextract",
-        }
-        if channel == "alpha" and media.profile.get("vcodec") in ("vp8", "vp9"):
-            decoder = ["-c:v", "libvpx-vp9" if media.profile["vcodec"] == "vp9" else "libvpx"]
-        else:
-            decoder = []
-        sdk.run_ffmpeg([
-            "-v", "error", "-xerror", "-nostdin", "-filter_threads", "1",
-            "-threads", "2", "-max_pixels", MAX_DECODE_PIXELS,
-            "-noautorotate", *decoder, "-i", str(media.path), "-map", f"0:{media.profile['video_index']}", "-an",
-            "-vf", f"scale={media.width}:{media.height},{filters[channel]}",
-            "-fps_mode", "passthrough", "-frames:v", str(count), "-threads", "1",
-            "-f", "rawvideo", "-y", str(path),
-        ], timeout_s=90)
-        size = path.stat().st_size
-        if size == 0 or size % frame_bytes:
-            raise ToolError("input did not decode into complete frames", status=400)
-        self.bytes += size
-        shape = (media.height, media.width)
-        if channels == 3:
-            shape += (3,)
-        frames = _Frames(path, size // frame_bytes, shape)
-        self.decoded[key] = frames
-        return frames
+def _decode(stack: ExitStack, media: _Media, count: int, channel: str = "rgb") -> _Frames:
+    if channel == "rgb":
+        pixel_filter, shape = "format=rgb24", (media.height, media.width, 3)
+    else:
+        pixel_filter = "format=rgba,alphaextract" if channel == "alpha" else "format=gray"
+        shape = media.height, media.width
+    decoder = []
+    if channel == "alpha" and media.profile["vcodec"] in ("vp8", "vp9"):
+        decoder = ["-c:v", {"vp8": "libvpx", "vp9": "libvpx-vp9"}[media.profile["vcodec"]]]
+    process = stack.enter_context(_ffmpeg([
+        "-xerror", "-filter_threads", "1", "-threads", "1", "-max_pixels", MAX_DECODE_PIXELS,
+        "-noautorotate", *decoder, "-i", str(media.path), "-map", f"0:{media.profile['video_index']}", "-an",
+        "-vf", f"scale={media.width}:{media.height},{pixel_filter}", "-fps_mode", "passthrough",
+        "-frames:v", str(count), "-threads", "1", "-f", "rawvideo", "pipe:1",
+    ], reading=True))
+    return _Frames(process.stdout, count, shape)
 
 
 @dataclass
@@ -222,11 +225,12 @@ class _Layer:
 class _Sampler:
     """Sample one clip and, when present, its source-aligned matte."""
 
-    def __init__(self, frames, matte, interpolation: str):
+    def __init__(self, frames, matte, interpolation: str, flow_state: dict | None = None):
         self.frames = frames
         self.matte = matte
         self.interpolation = interpolation
         self.pair = None
+        self.flow_state = {} if flow_state is None else flow_state
 
     def at(self, frame: float):
         left = math.floor(frame)
@@ -241,24 +245,26 @@ class _Sampler:
 
         right = left + 1
         if self.pair != left:
-            if self.pair is None:
+            if not self.flow_state:
                 cv2.setNumThreads(1)
-                self.flow = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_FAST)
                 y, x = np.indices(self.frames[left].shape[:2], dtype=np.float32)
-                self.grid = np.dstack((x, y))
+                self.flow_state.update(engine=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_FAST),
+                                       grid=np.dstack((x, y)))
+            flow = self.flow_state["engine"]
             first = cv2.cvtColor(self.frames[left], cv2.COLOR_RGB2GRAY)
             second = cv2.cvtColor(self.frames[right], cv2.COLOR_RGB2GRAY)
             try:
-                self.forward = self.flow.calc(first, second, None)
-                self.backward = self.flow.calc(second, first, None)
+                self.forward = flow.calc(first, second, None)
+                self.backward = flow.calc(second, first, None)
             except cv2.error as exc:
                 raise ToolError("optical flow could not interpolate the input frames", status=422) from exc
             self.pair = left
 
         # Approximate the backward sampling coordinates at the requested
         # time. Reuse both coordinate maps for pixels and moving matte.
-        left_map = self.grid - fraction * self.forward
-        right_map = self.grid - (1 - fraction) * self.backward
+        grid = self.flow_state["grid"]
+        left_map = grid - fraction * self.forward
+        right_map = grid - (1 - fraction) * self.backward
 
         def interpolate(frames):
             a = cv2.remap(frames[left], left_map, None, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
@@ -271,57 +277,76 @@ class _Sampler:
         return interpolate(self.frames), alpha
 
 
-def _render_layers(base, layers: list[_Layer], protection, dst: Path) -> None:
+def _render_layers(base, layers: list[_Layer], protection):
     import cv2
     import numpy as np
 
     cv2.setNumThreads(1)
-    with dst.open("wb") as stream:
-        for index, original in enumerate(base):
-            image = original
-            for layer in layers:
-                offset = index - layer.start
-                if offset < 0 or offset >= len(layer.samples):
-                    continue
-                pixels, mask = layer.sampler.at(layer.samples[offset])
-                if layer.feather:
-                    kernel = 2 * layer.feather + 1
-                    mask = cv2.GaussianBlur(
-                        mask, (kernel, kernel), layer.feather / 3, borderType=cv2.BORDER_REPLICATE,
-                    )
-                alpha = mask.astype(np.float32) * (1 / 255)
-                coverage = alpha[..., None]
-                image = np.rint(image + coverage * (pixels.astype(np.float32) - image)).astype(np.uint8)
-            if protection is not None and image is not original:
-                protected = protection[0 if len(protection) == 1 else index]
-                alpha = protected[..., None].astype(np.float32) * (1 / 255)
-                image = np.rint(image + alpha * (original.astype(np.float32) - image)).astype(np.uint8)
-            stream.write(image.tobytes())
+    for index, original in enumerate(base):
+        image = original
+        for layer in layers:
+            offset = index - layer.start
+            if not 0 <= offset < len(layer.samples):
+                continue
+            pixels, mask = layer.sampler.at(layer.samples[offset])
+            if layer.feather:
+                kernel = 2 * layer.feather + 1
+                mask = cv2.GaussianBlur(
+                    mask, (kernel, kernel), layer.feather / 3, borderType=cv2.BORDER_REPLICATE,
+                )
+            coverage = mask[..., None].astype(np.float32) * (1 / 255)
+            image = np.rint(image + coverage * (pixels.astype(np.float32) - image)).astype(np.uint8)
+        if protection is not None and image is not original:
+            protected = protection[0 if len(protection) == 1 else index]
+            alpha = protected[..., None].astype(np.float32) * (1 / 255)
+            image = np.rint(image + alpha * (original.astype(np.float32) - image)).astype(np.uint8)
+        yield image
 
 
 def _encode(
-    raw: Path, out: Path, size: tuple[int, int], fps: Fraction, count: int, base: _Media | None = None,
+    frames, out: Path, size: tuple[int, int], fps: Fraction, count: int, base: _Media | None = None,
 ) -> None:
-    sdk.require_free_space(raw.parent, ENCODE_RESERVE_BYTES)
+    max_bytes = _artifact_limit()
+    sdk.require_free_space(out.parent, max_bytes)
     args = [
-        "-v", "error", "-nostdin", "-filter_threads", "1", "-protocol_whitelist", "file",
-        "-f", "rawvideo", "-pixel_format", "rgb24", "-video_size", f"{size[0]}x{size[1]}",
-        "-framerate", str(fps), "-i", str(raw),
+        "-filter_threads", "1", "-protocol_whitelist", "pipe",
+        "-thread_queue_size", "1", "-f", "rawvideo", "-pixel_format", "rgb24", "-video_size", f"{size[0]}x{size[1]}",
+        "-framerate", str(fps), "-i", "pipe:0",
     ]
     if base is not None and base.profile["has_audio"]:
         start = base.profile["video_start"] - base.profile["container_start"]
         args += [
             "-protocol_whitelist", sdk.FFMPEG_PROTOCOL_WHITELIST,
-            "-itsoffset", str(-start), "-i", str(base.path),
-            "-map", "0:v:0", "-map", "1:a:0", "-af", "atrim=start=0", "-c:a", "aac", "-b:a", "192k",
+            "-thread_queue_size", "1", "-itsoffset", str(-start), "-i", str(base.path),
+            "-map", "0:v:0", "-map", "1:a", "-af", "atrim=start=0", "-c:a", "aac", "-b:a", "192k",
         ]
     else:
         args += ["-map", "0:v:0", "-an"]
-    sdk.run_ffmpeg([
-        *args, "-t", f"{float(count / fps):.9f}", "-c:v", "libx264", "-preset", "veryfast",
-        "-crf", "18", "-threads", "2", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
-        "-colorspace", "bt709", "-color_range", "tv", "-movflags", "+faststart", "-y", str(out),
-    ], timeout_s=120)
+    args += [
+        "-t", f"{float(count / fps):.9f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+        "-tune", "zerolatency", "-threads", "1", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
+        "-colorspace", "bt709", "-color_range", "tv", "-movflags", "+faststart",
+        "-fs", str(max_bytes + 1), "-y", str(out),
+    ]
+    try:
+        with _ffmpeg(args, reading=False) as process:
+            try:
+                for image in frames:
+                    process.stdin.write(memoryview(image).cast("B"))
+                process.stdin.close()
+            except BrokenPipeError:
+                # FFmpeg may close the input after reaching the file limit.
+                # Check the encoded frame count before accepting the artifact.
+                pass
+            if process.wait(timeout=120):
+                raise ToolError("FFmpeg could not encode the rendered frames", status=502)
+    except subprocess.TimeoutExpired as exc:
+        raise ToolError("FFmpeg timed out finalizing the render", status=502) from exc
+
+    if out.exists() and out.stat().st_size > max_bytes:
+        raise ToolError(f"render exceeds the {max_bytes} byte output limit", status=413)
+    if _probe_stream(out).get("video_frames") != count:
+        raise ToolError("render ended before the requested frame count at the output limit", status=413)
 
 
 def _check_canvas(media: _Media) -> None:
@@ -329,33 +354,46 @@ def _check_canvas(media: _Media) -> None:
         raise ToolError("output canvas must have even dimensions for MP4", status=400)
 
 
-def _check_frames(frames, count: int, label: str) -> None:
-    if len(frames) < count:
-        raise ToolError(f"{label} needs {count} frames but has {len(frames)}", status=400)
+def _png_palette_has_alpha(path: Path) -> bool:
+    with path.open("rb") as png:
+        if png.read(8) != b"\x89PNG\r\n\x1a\n":
+            return False
+        while len(header := png.read(8)) == 8:
+            size, tag = struct.unpack(">I4s", header)
+            if tag == b"tRNS":
+                return size > 0
+            if tag in (b"IDAT", b"IEND"):
+                break
+            png.seek(size + 4, 1)
+    return False
 
 
-def _matte(scratch: _Scratch, media: _Media, reference: _Media, count: int, channel: str):
+def _matte(stack: ExitStack, media: _Media, reference: _Media, count: int, channel: str):
     if media.size != reference.size:
         raise ToolError("matte dimensions must match its video", status=400)
-    if not media.profile["is_still"] and not _same_rate(media.rate, reference.rate):
-        raise ToolError("moving matte frame rate must match its video", status=400)
+    still = media.profile["is_still"]
+    if not still:
+        times, tick = _timeline(media, count)
+        expected, ref_tick = _timeline(reference, count)
+        if len(times) != count or len(expected) != count or any(
+            abs(a - b) > tick + ref_tick for a, b in zip(times, expected)
+        ):
+            raise ToolError("moving matte presentation times must match its video", status=400)
     pixel_format = media.profile["pix_fmt"] or ""
     has_alpha = media.profile["alpha_mode"] == "1" or pixel_format.startswith((
-        "argb", "abgr", "rgba", "bgra", "yuva", "gbrap", "ya", "pal8", "ayuv", "vuya",
+        "argb", "abgr", "rgba", "bgra", "yuva", "gbrap", "ya", "ayuv", "vuya",
     ))
-    if channel == "alpha" and not has_alpha:
+    if channel == "alpha" and not (has_alpha or pixel_format == "pal8" and _png_palette_has_alpha(media.path)):
         raise ToolError("matte does not carry alpha; use mask channel luma for grayscale media", status=400)
-    frames = scratch.decode(media, count, channel)
-    if not media.profile["is_still"]:
-        _check_frames(frames, count, "moving matte")
-    return frames
+    return _decode(stack, media, 1 if still else count, channel)
 
 
-def _fetch(urls: list[str], work_dir: Path) -> dict[str, Path]:
+def _fetch(stack: ExitStack, urls: list[str], work_dir: Path) -> dict[str, Path]:
     urls = list(dict.fromkeys(urls))
     paths = sdk.fetch_inputs(
-        urls, work_dir, max_bytes=64 * 1024**2, max_total_bytes=256 * 1024**2,
-        min_free_bytes=ENCODE_RESERVE_BYTES,
+        urls, Path(stack.enter_context(TemporaryDirectory(dir=work_dir))),
+        max_bytes=64 * 1024**2, max_total_bytes=MAX_DOWNLOAD_BYTES,
+        min_free_bytes=_artifact_limit(),
     )
     return dict(zip(urls, paths))
 
@@ -389,29 +427,26 @@ def ffmpeg_masked_composite(params: dict, work_dir: Path, auth: dict) -> dict:
         _schedule(layer["time_map"], layer.get("easing", "linear")) if "time_map" in layer else None
         for layer in layers
     ]
+    requested = params.get("total_frames")
+    if requested is not None and any(mapping[0] + len(mapping[1]) > requested for mapping in maps if mapping):
+        raise ToolError("layer time_map exceeds the output frame count", status=400)
     protection_url = params.get("protection_mask_url")
     urls = [base_url, *(layer[key] for layer in layers for key in ("source_url", "mask_url"))]
     if protection_url is not None:
         urls.append(protection_url)
-    paths = _fetch(urls, work_dir)
-    base = _Media.open(paths[base_url])
-    _check_canvas(base)
-    fps = base.rate
-    if not _same_rate(fps, _rate(base.profile["fps"])):
-        raise ToolError("base must use a constant frame rate from 1 to 60 fps", status=400)
-    if "fps" in params and not _same_rate(fps, _rate(params["fps"])):
-        raise ToolError("fps must match the base cadence", status=400)
-
-    count = params.get("total_frames")
     out = work_dir / "out.mp4"
-    with TemporaryDirectory(dir=work_dir) as directory:
-        scratch = _Scratch(Path(directory))
-        original = scratch.decode(base, count or MAX_FRAMES + 1)
-        count = len(original) if count is None else count
-        if count > MAX_FRAMES:
-            raise ToolError(f"set total_frames to trim a base longer than {MAX_FRAMES} frames", status=400)
-        _check_frames(original, count, "base")
-        _check_base_cadence(base, fps, count)
+    flow_state = {}
+    with ExitStack() as stack:
+        paths = _fetch(stack, urls, work_dir)
+        base = _Media.open(paths[base_url])
+        _check_canvas(base)
+        fps = base.rate
+        if not _same_rate(fps, _rate(base.profile["fps"])):
+            raise ToolError("base must use a constant frame rate from 1 to 60 fps", status=400)
+        if "fps" in params and not _same_rate(fps, _rate(params["fps"])):
+            raise ToolError("fps must match the base cadence", status=400)
+        count = _base_frame_count(base, fps, requested)
+        original = _decode(stack, base, count)
         renders = []
         for layer, mapping in zip(layers, maps):
             start, samples = mapping if mapping is not None else (0, range(count))
@@ -423,21 +458,17 @@ def ffmpeg_masked_composite(params: dict, work_dir: Path, auth: dict) -> dict:
             if mapping is None and not _same_rate(fps, source.rate):
                 raise ToolError("a layer without time_map must match the base cadence", status=400)
             needed = math.ceil(samples[-1]) + 1
-            pixels = scratch.decode(source, needed)
-            _check_frames(pixels, needed, "layer source")
+            pixels = _decode(stack, source, needed)
             mask = _Media.open(paths[layer["mask_url"]], matte=True)
-            matte = _matte(scratch, mask, source, needed, layer.get("mask_channel", "luma"))
-            sampler = _Sampler(pixels, matte, layer.get("interpolation", "optical_flow"))
+            matte = _matte(stack, mask, source, needed, layer.get("mask_channel", "luma"))
+            sampler = _Sampler(pixels, matte, layer.get("interpolation", "optical_flow"), flow_state)
             renders.append(_Layer(start, samples, sampler, layer.get("feather_px", 0)))
 
         protection = None
         if protection_url is not None:
             mask = _Media.open(paths[protection_url], matte=True)
-            protection = _matte(scratch, mask, base, count, params.get("protection_mask_channel", "luma"))
-        raw = scratch.directory / "output.raw"
-        scratch.check_space(count * base.width * base.height * 3)
-        _render_layers(original, renders, protection, raw)
-        _encode(raw, out, base.size, fps, count, base)
+            protection = _matte(stack, mask, base, count, params.get("protection_mask_channel", "luma"))
+        _encode(_render_layers(original, renders, protection), out, base.size, fps, count, base)
 
     _require_output(out, "ffmpeg-masked-composite")
     return {"output": out.name, "metadata": _output_metadata(
@@ -462,25 +493,16 @@ def ffmpeg_retime(params: dict, work_dir: Path, auth: dict) -> dict:
     count = params.get("total_frames", len(samples))
     if start or count != len(samples):
         raise ToolError("time_map must span output frames 0 through total_frames - 1", status=400)
-    source = _Media.open(_fetch([url], work_dir)[url])
-    _check_canvas(source)
-    fps = _rate(params["fps"]) if "fps" in params else source.rate
-    if fps is None:
-        raise ToolError("set an output fps from 1 to 60", status=400)
     out = work_dir / "out.mp4"
-    with TemporaryDirectory(dir=work_dir) as directory:
-        scratch = _Scratch(Path(directory))
-        needed = math.ceil(samples[-1]) + 1
-        frames = scratch.decode(source, needed)
-        _check_frames(frames, needed, "source")
-        scratch.check_space(count * source.width * source.height * 3)
+    with ExitStack() as stack:
+        source = _Media.open(_fetch(stack, [url], work_dir)[url])
+        _check_canvas(source)
+        fps = _rate(params["fps"]) if "fps" in params else source.rate
+        if fps is None:
+            raise ToolError("set an output fps from 1 to 60", status=400)
+        frames = _decode(stack, source, math.ceil(samples[-1]) + 1)
         sampler = _Sampler(frames, None, params.get("interpolation", "optical_flow"))
-        raw = scratch.directory / "output.raw"
-        with raw.open("wb") as stream:
-            for frame in samples:
-                pixels, _ = sampler.at(frame)
-                stream.write(pixels.tobytes())
-        _encode(raw, out, source.size, fps, count)
+        _encode((sampler.at(frame)[0] for frame in samples), out, source.size, fps, count)
 
     _require_output(out, "ffmpeg-retime")
     return {"output": out.name, "metadata": _output_metadata(

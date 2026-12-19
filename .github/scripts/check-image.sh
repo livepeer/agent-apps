@@ -62,10 +62,12 @@ python3 -m pip install --only-binary=:all: --target "$deps" pytest Pillow httpx
 chmod -R a+rX "$deps"
 if [[ $kind == runtime ]]; then
   suites=(/checks/tests/test_burn_real_render.py /checks/tests/test_output_contracts.py /checks/tests/test_regional.py)
+  media_limits=(--memory=4096m --tmpfs /tmp:rw,size=512m,mode=1777)
 else
   suites=(/checks/tests)
+  media_limits=()
 fi
-docker run --rm --network=none --entrypoint python \
+docker run --rm --network=none "${media_limits[@]}" --entrypoint python \
   -e PYTHONPATH=/test-deps -e REQUIRE_REAL_TOOLS=1 \
   -v "$deps:/test-deps:ro" -v "$PWD/tool-ffmpeg:/checks:ro" \
   "$image" -m pytest "${suites[@]}" -q -p no:cacheprovider

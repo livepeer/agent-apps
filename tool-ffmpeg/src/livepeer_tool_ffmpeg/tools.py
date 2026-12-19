@@ -852,6 +852,14 @@ def _output_metadata(out: Path, **extra: object) -> dict:
     return {"size_bytes": out.stat().st_size, **extra}
 
 
+_MAX_ARTIFACT_BYTES = 128 * 1024**2
+
+
+def _artifact_limit() -> int:
+    return min(int(os.environ.get("LIVEPEER_TOOL_MAX_ARTIFACT_BYTES", "0")) or _MAX_ARTIFACT_BYTES,
+               _MAX_ARTIFACT_BYTES)
+
+
 def _require_output(out: Path, cap_name: str, *, min_bytes: int = 1024) -> None:
     if not out.exists() or out.stat().st_size < min_bytes:
         raise ToolError(
@@ -1930,7 +1938,6 @@ def ffmpeg_export(params: dict, work_dir: Path, auth: dict) -> dict:
 
 _WEBP_MAX_SIDE = 4096
 _WEBP_MAX_FRAME_PIXELS = _WEBP_MAX_SIDE * 2160
-_WEBP_MAX_ARTIFACT_BYTES = 128 * 1024 * 1024
 
 
 def _set_webp_frame_replacement(out: Path) -> None:
@@ -1971,8 +1978,7 @@ def ffmpeg_webp(params: dict, work_dir: Path, auth: dict) -> dict:
     video = _probe_real_video(inp)["video"]
     loop = params.get("loop", 0)
     out = work_dir / "out.webp"
-    managed_limit = int(os.environ.get("LIVEPEER_TOOL_MAX_ARTIFACT_BYTES", "0"))
-    max_bytes = min(managed_limit or _WEBP_MAX_ARTIFACT_BYTES, _WEBP_MAX_ARTIFACT_BYTES)
+    max_bytes = _artifact_limit()
     # The native VP8/VP9 decoders discard WebM's separate alpha plane.
     decoder = {"vp8": "libvpx", "vp9": "libvpx-vp9"}.get(video.get("codec_name"))
     decode = [f"-c:{video['index']}", decoder] if decoder and video.get("tags", {}).get("alpha_mode") == "1" else []

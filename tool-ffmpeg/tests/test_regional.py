@@ -26,13 +26,16 @@ def _ffmpeg(*args, **kwargs):
 def _write_video(path, frames, *, audio=False):
     # Lossless RGB keeps the assertions about protected regions independent of
     # the input encoder. The artefact still goes through the production encoder.
-    fmt = "gray" if frames.ndim == 3 else "rgb24"
+    fmt = "gray" if frames.ndim == 3 else {3: "rgb24", 4: "rgba"}[frames.shape[-1]]
     args = [
         "-f", "rawvideo", "-pixel_format", fmt, "-video_size", f"{WIDTH}x{HEIGHT}",
         "-framerate", str(FPS), "-i", "pipe:0",
     ]
     if audio:
-        args += ["-f", "lavfi", "-i", "sine=frequency=700:sample_rate=48000", "-shortest", "-c:a", "aac"]
+        args += [
+            "-f", "lavfi", "-i", "aevalsrc='if(between(t,0.96,1.04),0.4*sin(2*PI*700*t),0)':s=48000",
+            "-shortest", "-c:a", "pcm_s16le",
+        ]
     args += ["-c:v", "ffv1", "-threads", "1", str(path)]
     _ffmpeg(*args, input=frames.tobytes())
 
@@ -49,6 +52,11 @@ def _streams(path):
     return json.loads(subprocess.check_output([
         "ffprobe", "-v", "error", "-show_streams", "-of", "json", str(path),
     ]))["streams"]
+
+
+def _audio_onset(path):
+    audio = _ffmpeg("-i", str(path), "-map", "0:a:0", "-f", "f32le", "pipe:1", capture_output=True).stdout
+    return np.flatnonzero(np.abs(np.frombuffer(audio, dtype="<f4")) > 0.1)[0] / 48000
 
 
 def _call(monkeypatch, tmp_path, name, params, assets):
@@ -94,25 +102,26 @@ def test_optical_flow_moves_a_texture_and_its_matte_together():
     assert frame[45:52, 41:66].mean() > 150
 
 
-def test_feathering_and_protection_apply_over_overlapping_layers(tmp_path):
-    base = np.full((1, HEIGHT, WIDTH, 3), 30, np.uint8)
-    mask = np.zeros((1, HEIGHT, WIDTH), np.uint8)
+def test_feathering_and_protection_apply_over_overlapping_layers():
+    base = np.full((2, HEIGHT, WIDTH, 3), 30, np.uint8)
+    mask = np.zeros((2, HEIGHT, WIDTH), np.uint8)
     mask[:, 24:64, 24:96] = 255
     protection = np.zeros_like(mask)
-    protection[:, 36:48, 36:48] = 255
+    protection[0, 36:48, 36:48] = 255
+    protection[1, 36:48, 78:90] = 255
     protection[:, 36:48, 60:72] = 128
     layers = [
-        _Layer(0, range(1), _Sampler(np.full_like(base, value), mask, "nearest"), 6)
+        _Layer(0, range(2), _Sampler(np.full_like(base, value), mask, "nearest"), 6)
         for value in (190, 230)
     ]
-    path = tmp_path / "output.raw"
-    _render_layers(base, layers, protection, path)
-    frame = np.frombuffer(path.read_bytes(), np.uint8).reshape(HEIGHT, WIDTH, 3)
+    frame, next_frame = _render_layers(base, layers, protection)
     assert np.all(frame[40, 40] == 30)
     assert np.all(frame[40, 65] == 130)
     assert np.all(frame[40, 80] == 230)
     assert np.all(frame[40, 12] == 30)
     assert np.all((30 < frame[40, 24]) & (frame[40, 24] < 230))
+    assert np.all(next_frame[40, 40] == 230)
+    assert np.all(next_frame[40, 80] == 30)
 
 
 @pytest.fixture(scope="module")
@@ -123,15 +132,15 @@ def media(tmp_path_factory):
     base = np.full((191, HEIGHT, WIDTH, 3), 24, np.uint8)
     protection = np.zeros((191, HEIGHT, WIDTH), np.uint8)
     for index in range(191):
-        x = 40 + index % 8
+        x = 34 + index % 24
         base[index, 30:46, x:x + 16] = [30, 110, 240]
-        protection[index, 26:50, x - 4:x + 20] = 255
+        protection[index, 30:46, x:x + 16] = 255
     replacement = np.full((166, HEIGHT, WIDTH, 3), 24, np.uint8)
-    head_mask = np.zeros((166, HEIGHT, WIDTH), np.uint8)
+    head_mask = np.zeros((166, HEIGHT, WIDTH, 4), np.uint8)
     for index in range(166):
         x = 8 + index // 3
         replacement[index, 22:54, x:x + 20] = [20, 230, 40]
-        head_mask[index, 22:54, x:x + 20] = 255
+        head_mask[index, 22:54, x:x + 20, 3] = 255
         replacement[index, 64:84, 8 + index // 2:28 + index // 2] = [240, 30, 20]
 
     assets = {key: tmp_path / f"{key}.mkv" for key in ("base", "source", "head", "protect")}
@@ -154,7 +163,7 @@ def test_composite_retains_base_timeline_with_independent_layer_maps(monkeypatch
         "protection_mask_url": "https://example.test/protect",
         "layers": [
             {"source_url": "https://example.test/source", "mask_url": "https://example.test/head",
-             "feather_px": 3, "time_map": head, "easing": "ease_in_out"},
+             "mask_channel": "alpha", "feather_px": 3, "time_map": head, "easing": "ease_in_out"},
             {"source_url": "https://example.test/source", "mask_url": "https://example.test/hand",
              "mask_channel": "alpha", "time_map": _anchors((30, 4), (120, 4))},
         ],
@@ -168,7 +177,7 @@ def test_composite_retains_base_timeline_with_independent_layer_maps(monkeypatch
     assert actual[60, 70:80, 15:24, 0].mean() > 210
     assert actual[121, 70:80, 15:24, 0].mean() < 50
     for index in range(len(base)):
-        x = 40 + index % 8
+        x = 34 + index % 24
         wanted = base[index, 33:43, x + 4:x + 12].astype(int)
         delivered = actual[index, 33:43, x + 4:x + 12].astype(int)
         assert np.abs(wanted - delivered).mean() < 10
@@ -178,6 +187,7 @@ def test_composite_retains_base_timeline_with_independent_layer_maps(monkeypatch
     assert video["avg_frame_rate"] == "24/1"
     assert abs(float(video["duration"]) - 191 / 24) < 0.001
     assert abs(float(audio["duration"]) - 191 / 24) < 0.03
+    assert abs(_audio_onset(path) - _audio_onset(assets["base"])) < 0.003
 
 
 def test_retime_with_exact_output_duration_and_no_audio(monkeypatch, tmp_path, media):
@@ -204,6 +214,96 @@ def test_contract_rejects_nested_missing_fields_and_out_of_range_map(tmp_path):
             ]},
             "work_dir": tmp_path,
         })
+
+
+def test_composite_rejects_map_outside_explicit_output_before_fetch(monkeypatch, tmp_path):
+    monkeypatch.setattr(sdk, "fetch_inputs", lambda *a, **kw: pytest.fail("invalid request downloaded media"))
+    with pytest.raises(ToolError, match="exceeds the output"):
+        tool_app.handle("ffmpeg-masked-composite", {
+            "work_dir": tmp_path,
+            "params": {"base_url": "https://example.test/base", "total_frames": 10, "layers": [
+                {"source_url": "https://example.test/source", "mask_url": "https://example.test/mask",
+                 "time_map": _anchors((0, 0), (10, 10))},
+            ]},
+        })
+
+
+def test_composite_rejects_a_moving_matte_with_a_dropped_frame(monkeypatch, tmp_path, media):
+    assets, _ = media
+    dropped = tmp_path / "dropped.mkv"
+    _ffmpeg("-i", str(assets["head"]), "-vf", "select='not(eq(n,4))'", "-fps_mode", "passthrough",
+            "-c:v", "ffv1", str(dropped))
+    with pytest.raises(ToolError, match="presentation times"):
+        _call(monkeypatch, tmp_path, "ffmpeg-masked-composite", {
+            "base_url": "https://example.test/base", "total_frames": 20,
+            "layers": [{"source_url": "https://example.test/source", "mask_url": "https://example.test/dropped"}],
+        }, {**assets, "dropped": dropped})
+
+
+@pytest.mark.parametrize("transparency", [None, 0])
+def test_indexed_alpha_requires_transparency_metadata(monkeypatch, tmp_path, media, transparency):
+    assets, _ = media
+    matte = tmp_path / "indexed.png"
+    Image.new("P", (WIDTH, HEIGHT)).save(matte, transparency=transparency)
+    params = {
+        "base_url": "https://example.test/base", "total_frames": 20,
+        "layers": [{"source_url": "https://example.test/source", "mask_url": "https://example.test/indexed",
+                    "mask_channel": "alpha"}],
+    }
+    if transparency is None:
+        with pytest.raises(ToolError, match="matte does not carry alpha"):
+            _call(monkeypatch, tmp_path, "ffmpeg-masked-composite", params, {**assets, "indexed": matte})
+    else:
+        result, _ = _call(monkeypatch, tmp_path, "ffmpeg-masked-composite", params, {**assets, "indexed": matte})
+        assert result["metadata"]["total_frames"] == 20
+
+
+def test_whole_clip_and_opaque_layer_use_the_same_fractional_schedule(monkeypatch, tmp_path, media):
+    assets, _ = media
+    matte = tmp_path / "opaque.png"
+    Image.new("L", (WIDTH, HEIGHT), 255).save(matte)
+    timing = {"time_map": _anchors((0, 24), (8, 30), (23, 36)), "easing": "ease_in_out"}
+    source = {"source_url": "https://example.test/source", **timing}
+    _, retimed = _call(monkeypatch, tmp_path, "ffmpeg-retime", source, assets)
+    _, composite = _call(monkeypatch, tmp_path, "ffmpeg-masked-composite", {
+        "base_url": "https://example.test/base", "total_frames": 24,
+        "layers": [{**source, "mask_url": "https://example.test/opaque"}],
+    }, {**assets, "opaque": matte})
+    assert np.array_equal(_read_video(retimed), _read_video(composite))
+
+
+def test_no_raw_spool_or_full_length_reservation(monkeypatch, tmp_path):
+    if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
+        pytest.skip("ffmpeg and ffprobe are required")
+    base = tmp_path / "base.mp4"
+    _ffmpeg("-f", "lavfi", "-i", "color=gray:size=854x480:rate=24", "-frames:v", "12", "-c:v", "libx264", str(base))
+    matte = tmp_path / "matte.png"
+    Image.new("L", (854, 480), 255).save(matte)
+
+    def check_space(path, size):
+        assert size <= 512 * 1024**2
+        assert not list(path.rglob("*.raw"))
+
+    monkeypatch.setattr(sdk, "require_free_space", check_space)
+    result, _ = _call(monkeypatch, tmp_path, "ffmpeg-masked-composite", {
+        "base_url": "https://example.test/base", "layers": [
+            {"source_url": "https://example.test/base", "mask_url": "https://example.test/matte"},
+        ],
+    }, {"base": base, "matte": matte})
+    assert result["metadata"]["total_frames"] == 12
+
+
+def test_retime_honors_managed_artifact_limit(monkeypatch, tmp_path, media):
+    assets, _ = media
+    monkeypatch.setenv("LIVEPEER_TOOL_MAX_ARTIFACT_BYTES", "1000")
+    with pytest.raises(ToolError, match="output limit") as exc:
+        _call(monkeypatch, tmp_path, "ffmpeg-retime", {
+            "source_url": "https://example.test/base", "time_map": _anchors((0, 0), (24, 24)),
+        }, assets)
+    assert exc.value.status == 413
+
+
+def test_retime_map_must_start_at_zero(tmp_path):
     with pytest.raises(ToolError, match="span output frames"):
         tool_app.handle("ffmpeg-retime", {
             "params": {"source_url": "https://example.test/source", "time_map": _anchors((2, 0), (4, 2))},
