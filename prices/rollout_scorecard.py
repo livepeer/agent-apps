@@ -104,7 +104,7 @@ def expected_apps(models: dict | None = None) -> dict[str, float | None]:
     doc = models or json.loads(cq.MODELS.read_text())
     out = {}
     for cap, e in doc["models"].items():
-        if e.get("capacity") == 0:
+        if e.get("capacity") == 0 or e.get("managed_only"):
             continue
         out[FAL + cap] = float(e["price"]) if "price" in e else None
         for v in (e.get("size") or {}).get("variants") or []:

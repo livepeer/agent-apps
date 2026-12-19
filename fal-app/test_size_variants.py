@@ -184,7 +184,6 @@ def test_every_job_logs_one_fal_billed_line(caplog):
 
 def test_variants_are_off_unless_the_flag_is_set(monkeypatch):
     monkeypatch.delenv("FAL_SIZE_VARIANTS", raising=False)
-    standalone = {name: model for name, model in ACTIVE.items() if not model.get("managed_only")}
     assert not fal_app.size_variants_enabled()
     monkeypatch.setenv("FAL_SIZE_VARIANTS", "1")
     assert fal_app.size_variants_enabled()
@@ -374,6 +373,7 @@ def test_main_registers_variants_only_with_the_flag(monkeypatch):
     monkeypatch.setattr(fal_app, "create_app", lambda args, catalog, override=None: seen.setdefault("n", len(catalog)))
     monkeypatch.setattr(fal_app.web, "run_app", lambda *a, **k: None)
     monkeypatch.delenv("FAL_SIZE_VARIANTS", raising=False)
+    standalone = {name: model for name, model in ACTIVE.items() if not model.get("managed_only")}
     shared = fal_app.load_shared(fal_app._MODELS_DEFAULT)
     assert len(shared["apps"]) == 29  # and either way the 29 shared price-step apps (LPA-819 d2)
     fal_app.main()
