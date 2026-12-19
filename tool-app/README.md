@@ -6,8 +6,8 @@ returns an artifact manifest. The client downloads artifacts during the session.
 
 ## Session contract
 
-Node reserves a session and supplies `Livepeer-Session-Id` and
-`Livepeer-Runner-Route` on every proxied request. `POST /<capability>` (also
+After reserving through Node, the client sends its `App-Job-Id` on every app
+request. Node supplies `Livepeer-Runner-Route`. `POST /<capability>` (also
 `POST /inference/<capability>`) accepts one JSON request and answers 202 immediately.
 An identical repeat returns its state; a different body returns 409. Calls without
 a session return 400 before executing the tool.
@@ -31,9 +31,11 @@ directory. Current tools emit one artifact. Tools that publish results return
 
 `POST /heartbeat` renews the SDK lease; `GET /status` and `GET /result` do not.
 The SDK must keep renewing until downloads and uploads finish, then stop the
-session. Files disappear on release, lease expiry, failure, or shutdown. Restart
-loses in-memory sessions and removes abandoned `.tool-jobs` directories; it keeps
-the input fetch cache. There is no durable runner recovery.
+session. The local app timer removes files on lease expiry even when requests
+stop arriving. App stop, failure, and shutdown also clean up files. Restart
+loses in-memory jobs and removes abandoned `.tool-jobs` directories. The input
+fetch cache survives a restart. See the
+[app job contract and migration settings](../live-runner/README.md).
 
 ## Public-orchestrator setup
 

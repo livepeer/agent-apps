@@ -531,6 +531,64 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self.call("GET", song_uri)).status, 410)
         self.assertEqual((await self.call("POST", "v1/songs", json={"prompt": "x"})).status, 410)
 
+    async def test_native_daydream_signals_completion_only_for_terminal_work(self):
+        marker = "Livepeer-Session-Complete"
+        headers = {"App-Job-Id": "ba" * 32, "Livepeer-Runner-Route": "daydream-route"}
+        queued = {"id": "song-1", "status": "queued"}
+        self.enterContext(patch.dict(os.environ, {
+            "LR_APP_SESSION_COMPLETION": "1", "LR_ACCEPT_LEGACY_SESSION_ID": "0",
+        }))
+        await self.start([
+            queued, web.json_response({"error": "retry"}, status=503),
+            queued, {**queued, "status": "done", "takes": [{**TAKES[0], "stems_ready": False}]},
+            {**queued, "status": "done", "takes": TAKES},
+        ], kind="daydream")
+        response = await self.client.post("/apps/o0/v1/songs", headers=headers, json={"prompt": "piano"})
+        self.assertEqual(response.status, 202)
+        self.assertNotIn(marker, response.headers)
+        for status in (503, 200, 200):
+            response = await self.client.get("/apps/o0/v1/songs/song-1", headers=headers)
+            self.assertEqual(response.status, status)
+            self.assertNotIn(marker, response.headers)
+        response = await self.client.get("/apps/o0/v1/songs/song-1", headers=headers)
+        self.assertEqual((response.status, response.headers[marker]), (200, "idle"))
+        response = await self.client.post("/apps/o0/job/stop", headers=headers)
+        self.assertEqual((response.status, response.headers[marker]), (204, "now"))
+        self.assertFalse(self.sessions.jobs)
+
+    async def test_stop_cancels_in_flight_preparation_and_native_poll(self):
+        self.enterContext(patch.dict(os.environ, {"LR_APP_SESSION_COMPLETION": "1"}))
+        for polling in (False, True):
+            with self.subTest(polling=polling):
+                started = asyncio.Event()
+                cancelled = asyncio.Event()
+
+                async def blocked(*args):
+                    started.set()
+                    try:
+                        await asyncio.Future()
+                    finally:
+                        cancelled.set()
+
+                await self.start([{"id": "song-1", "status": "queued"}], kind="daydream")
+                headers = {"App-Job-Id": "cb" * 32, "Livepeer-Runner-Route": "daydream-route"}
+                if polling:
+                    await self.client.post("/apps/o0/v1/songs", headers=headers, json={"prompt": "piano"})
+                    method, url, operation = "GET", "/apps/o0/v1/songs/song-1", "get_song"
+                else:
+                    method, url, operation = "POST", "/apps/o0/v1/plan", "prepare"
+                with patch.object(daydream.Songs, operation, blocked):
+                    pending = asyncio.create_task(self.client.request(method, url, headers=headers, json={"prompt": "piano"}))
+                    try:
+                        await asyncio.wait_for(started.wait(), 1)
+                        stopped = await self.client.post("/apps/o0/job/stop", headers=headers)
+                        self.assertEqual(stopped.status, 204)
+                        await asyncio.wait_for(cancelled.wait(), 1)
+                        self.assertEqual((await asyncio.wait_for(pending, 1)).status, 410)
+                    finally:
+                        pending.cancel()
+                        await asyncio.gather(pending, return_exceptions=True)
+
     async def test_ambiguous_submission_failures_replay_as_json_503(self):
         done = asyncio.Event()
 

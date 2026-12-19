@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import logging
+import os
 import re
+import uuid
 from collections import OrderedDict
 from collections.abc import Callable
 from contextlib import suppress
@@ -16,10 +19,11 @@ from aiohttp import web
 
 from .artifacts import Artifacts
 
-SESSION_HEADER = "Livepeer-Session-Id"
+JOB_HEADER = "App-Job-Id"
+LEGACY_SESSION_HEADER = "Livepeer-Session-Id"
 ROUTE_HEADER = "Livepeer-Runner-Route"
 SAFE_ID = re.compile(r"[A-Za-z0-9_-]{1,128}")
-CLEANUP_TIMEOUT_S = 5.0
+JOB_ID = re.compile(r"[0-9a-f]{64}")
 DEFAULT_HISTORY_LIMIT = 100_000
 
 
@@ -47,12 +51,12 @@ class ManagedRoute:
 
 
 class Job:
-    def __init__(self, session_id, name, backend, route_id, stop):
+    def __init__(self, key, session_id, name, backend, route_id):
+        self.key = key
         self.session_id = session_id
         self.name = name
         self.backend = backend
         self.route_id = route_id
-        self.stop = stop
         self.state = "reserved"
         self.payload_key = None
         self.progress = None
@@ -91,7 +95,6 @@ async def cancel_quietly(task):
 class Sessions:
     def __init__(
         self, lease_s: float, create_job: Callable[[str, str], BackendJob], *,
-        reserve_wait_s: float = 5.0, reserve_warn_ms: int = 5000,
         initial_state: str = "running", capacity: int | None = None,
         history_limit: int = DEFAULT_HISTORY_LIMIT, logger=None,
         shutdown_timeout_s: float | None = None,
@@ -104,70 +107,54 @@ class Sessions:
             raise ValueError("LR_APP_SESSION_HISTORY_LIMIT must be positive")
         self.lease_s = lease_s
         self.create_job = create_job
-        self.reserve_wait_s = reserve_wait_s
-        self.reserve_warn_ms = reserve_warn_ms
+        self.accept_legacy = os.getenv("LR_ACCEPT_LEGACY_SESSION_ID", "1") == "1"
+        self.signal_completion = os.getenv("LR_APP_SESSION_COMPLETION", "0") == "1"
+        self.standalone_offering: Callable[[str], str | None] | None = None
         self.initial_state = initial_state
         self.log = logger or logging.getLogger(__name__)
         self.shutdown_timeout_s = shutdown_timeout_s
-        self.jobs: dict[str, Job] = {}
+        self.jobs: dict[str | bytes, Job] = {}
         self.cleanups = set()
         self._deferred = set()
         self._closing = False
-        self._changed = asyncio.Event()
         self._slots = asyncio.Semaphore(capacity) if capacity is not None else None
         self.history_limit = history_limit
-        # Managed mode records admissions in order, including live sessions.
         # The bounded history prevents late requests from recreating recent jobs.
         self._seen = OrderedDict()
 
-    def reserve(self, sid, name, route_id, stop=None):
-        if self._closing or sid in self.jobs:
-            return
-        job = Job(sid, name, self.create_job(sid, name), route_id, stop)
-        self.jobs[sid] = job
+    def reserve(self, key, name, route_id):
+        session_id = uuid.uuid4().hex if isinstance(key, bytes) else key
+        job = Job(key, session_id, name, self.create_job(session_id, name), route_id)
+        self.jobs[key] = job
+        self._seen[key] = name, route_id
+        if len(self._seen) > self.history_limit:
+            self._seen.popitem(last=False)
         self.renew(job)
-        self._changed.set()
-        self._changed = asyncio.Event()
+        return job
 
-    def standalone_callbacks(self, name, registration):
-        def reserve(event):
-            # A reserve callback can arrive before register_runner returns.
-            def runner_id():
-                return getattr(registration(), "runner_id", None)
+    def _expire(self, job, deadline):
+        if self.jobs.get(job.key) is job and job.deadline == deadline:
+            self.log.warning("session %s (%s): SDK lease expired", job.session_id, job.name)
+            self.release_soon(job.key)
 
-            async def stop(sid):
-                await registration().stop_session(sid)
-
-            self.reserve(event.session_id, name, runner_id, stop)
-
-        def release(event):
-            self.release_soon(event.session_id)
-
-        return {"on_session_reserve": reserve, "on_session_release": release}
-
-    def _expire(self, job):
-        self.log.warning("session %s (%s): SDK lease expired", job.session_id, job.name)
-        self.release_soon(job.session_id, stop=True)
-
-    def release_soon(self, sid, *, stop=False):
-        job = self.jobs.pop(sid, None)
+    def release_soon(self, key):
+        job = self.jobs.pop(key, None)
         if job is None:
             return None
         job.lease.cancel()
         job.state = "released"
         job.notify()
-        # Keep the event reader moving while provider or subprocess cleanup runs.
-        task = asyncio.create_task(self._cleanup(job, stop))
+        task = asyncio.create_task(self._cleanup(job))
         self.cleanups.add(task)
         task.add_done_callback(self.cleanups.discard)
         return task
 
-    async def release(self, sid, *, stop=False):
-        task = self.release_soon(sid, stop=stop)
+    async def release(self, key):
+        task = self.release_soon(key)
         if task is not None:
             await asyncio.shield(task)
 
-    async def _cleanup(self, job, stop):
+    async def _cleanup(self, job):
         if job.execution is not None:
             # Once teardown starts, let it finish without a second cancellation.
             if job.result is None and not job.cancelling:
@@ -178,17 +165,11 @@ class Sessions:
                 raise asyncio.CancelledError
         if not job.cancelling:
             await self._cancel(job)
-        if stop and job.stop is not None:
-            try:
-                await asyncio.wait_for(job.stop(job.session_id), CLEANUP_TIMEOUT_S)
-            except Exception:
-                self.log.warning("Runner stop failed for session %s", job.session_id, exc_info=True)
 
     async def close(self):
         self._closing = True
-        self._changed.set()
-        for sid in list(self.jobs):
-            self.release_soon(sid, stop=True)
+        for key in list(self.jobs):
+            self.release_soon(key)
         loop = asyncio.get_running_loop()
         deadline = None if self.shutdown_timeout_s is None else loop.time() + self.shutdown_timeout_s
         # Ordinary cleanup can put a late provider handle in the deferred set.
@@ -208,64 +189,63 @@ class Sessions:
                     task.cancel()
                 return
 
-    async def _wait_for_reserve(self, sid):
-        if sid in self.jobs:
-            return
-        loop = asyncio.get_running_loop()
-        started = loop.time()
-        try:
-            async with asyncio.timeout(self.reserve_wait_s):
-                while sid not in self.jobs and not self._closing:
-                    await self._changed.wait()
-        except TimeoutError:
-            self.log.warning("session=%s reserve_wait_ms=%d reserve event not found within %.1fs",
-                             sid, round((loop.time() - started) * 1000), self.reserve_wait_s)
-            raise web.HTTPNotFound(text="session not found") from None
-        if sid not in self.jobs:
-            raise web.HTTPNotFound(text="session not found")
-        wait_ms = round((loop.time() - started) * 1000)
-        self.log.log(logging.WARNING if wait_ms > self.reserve_warn_ms else logging.INFO,
-                     "session=%s reserve_wait_ms=%d reserve event arrived after the first app request",
-                     sid, wait_ms)
+    def offering(self, request, route: ManagedRoute | None):
+        if route is not None:
+            return route.name
+        if self.standalone_offering is not None:
+            return self.standalone_offering(request.headers.get(ROUTE_HEADER, ""))
+        return None
 
-    async def lookup(self, request, route: ManagedRoute | None = None, *, admit=True):
-        sid = request.headers.get(SESSION_HEADER, "")
-        route_id = request.headers.get(ROUTE_HEADER)
-        if route is None:
-            if not sid:
-                raise web.HTTPBadRequest(text=f"{SESSION_HEADER} is required")
-            await self._wait_for_reserve(sid)
-        else:
-            if not SAFE_ID.fullmatch(route_id or "") or not SAFE_ID.fullmatch(sid):
-                raise web.HTTPNotFound()
-            if sid not in self.jobs and not self._closing:
-                identity = route.name, route_id
-                if sid in self._seen:
-                    if self._seen[sid] != identity:
-                        raise web.HTTPNotFound()
-                    raise web.HTTPGone(text="application session ended")
-                if not admit:
+    def has_job_header(self, request):
+        return JOB_HEADER in request.headers or (self.accept_legacy and LEGACY_SESSION_HEADER in request.headers)
+
+    def _job_key(self, request, *, require_key):
+        values = request.headers.getall(JOB_HEADER, [])
+        if values:
+            if len(values) != 1 or not JOB_ID.fullmatch(values[0]):
+                raise web.HTTPBadRequest(text=f"invalid {JOB_HEADER}")
+            # This digest identifies an app job independently of Node session bindings.
+            # Digest bytes and legacy ID strings occupy distinct key spaces.
+            return hashlib.sha256(bytes.fromhex(values[0])).digest()
+        if self.accept_legacy and not require_key:
+            legacy_id = request.headers.get(LEGACY_SESSION_HEADER, "")
+            if legacy_id:
+                if not SAFE_ID.fullmatch(legacy_id):
                     raise web.HTTPNotFound(text="session not found")
-                # Node authorizes the request and supplies the reservation's opaque route ID.
-                self.reserve(sid, route.name, lambda: route_id)
-                self._seen[sid] = identity
-                if len(self._seen) > self.history_limit:
-                    self._seen.popitem(last=False)
+                return legacy_id
+        raise web.HTTPBadRequest(text=f"{JOB_HEADER} is required")
 
-        job = self.jobs.get(sid)
-        if job is None or route_id is None or route_id != job.route_id() or (route and route.name != job.name):
+    async def lookup(self, request, route: ManagedRoute | None = None, *, admit=True, require_key=False, name=None):
+        route_id = request.headers.get(ROUTE_HEADER, "")
+        offering = self.offering(request, route)
+        if not SAFE_ID.fullmatch(route_id) or offering is None or (name is not None and name != offering):
+            raise web.HTTPNotFound(text="session not found")
+        key = self._job_key(request, require_key=require_key)
+        identity = offering, route_id
+        job = self.jobs.get(key)
+        if job is None:
+            if key in self._seen:
+                if self._seen[key] != identity:
+                    raise web.HTTPNotFound(text="session not found")
+                raise web.HTTPGone(text="application session ended")
+            if not admit or self._closing:
+                raise web.HTTPNotFound(text="session not found")
+            job = self.reserve(key, offering, route_id)
+        if (job.name, job.route_id) != identity:
             raise web.HTTPNotFound(text="session not found")
         if job.deadline <= asyncio.get_running_loop().time():
-            await self.release(sid, stop=True)
+            await self.release(key)
             raise web.HTTPGone(text="SDK lease expired")
         return job
 
     def renew(self, job):
+        loop = asyncio.get_running_loop()
+        if job.lease is not None and (job.state == "released" or job.deadline <= loop.time()):
+            return
         if job.lease is not None:
             job.lease.cancel()
-        loop = asyncio.get_running_loop()
         job.deadline = loop.time() + self.lease_s
-        job.lease = loop.call_at(job.deadline, self._expire, job)
+        job.lease = loop.call_at(job.deadline, self._expire, job, job.deadline)
 
     def submit(self, job, payload, *, prepare=None, validate=None, conflict="session already has different parameters"):
         if job.state == "released" or job.deadline <= asyncio.get_running_loop().time():

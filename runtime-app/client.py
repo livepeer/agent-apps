@@ -5,39 +5,43 @@ import os
 import time
 import urllib.error
 import urllib.request
+from secrets import token_hex
 
-def request(url, method='GET', value=None, timeout=30):
+def request(url, method='GET', value=None, timeout=30, *, job_id=None):
     data = None if value is None else json.dumps(value).encode()
     req = urllib.request.Request(url, method=method, data=data, headers=({'Content-Type':'application/json'} if data is not None else {}))
+    if job_id is not None:
+        req.add_unredirected_header('App-Job-Id', job_id)
     try:
         with urllib.request.urlopen(req,timeout=timeout) as r:
             body=r.read(16*1024*1024+1)
             if len(body)>16*1024*1024:raise RuntimeError('oversized response')
             return r.status,body,r.headers.get('Content-Type','')
     except urllib.error.HTTPError as e:return e.code,e.read(1024*1024),e.headers.get('Content-Type','')
-def get_json(url,method='GET',value=None):
-    status,body,_=request(url,method,value)
+def get_json(url,method='GET',value=None, *, job_id=None):
+    status,body,_=request(url,method,value,job_id=job_id)
     if status not in (200,202):raise RuntimeError(f'{method} failed ({status})')
     return json.loads(body)
 
 def run(app, endpoint, payload):
     session=get_json(app['url'],'POST',{})
+    job_id = token_hex(32)
     started=time.monotonic()
     try:
         # This is the persistent protocol used by the Agent's SDK hop.
-        first=get_json(session['app_url']+'/heartbeat','POST',{})
-        status,body,_=request(session['app_url']+endpoint,'POST',payload)
+        get_json(session['app_url']+'/heartbeat','POST',{},job_id=job_id)
+        status,body,_=request(session['app_url']+endpoint,'POST',payload,job_id=job_id)
         if status!=202:raise RuntimeError(f'submit failed ({status}): '+body.decode()[:600])
         while time.monotonic()-started<180:
-            get_json(session['app_url']+'/heartbeat','POST',{})
-            status,body,_=request(session['app_url']+'/result')
+            get_json(session['app_url']+'/heartbeat','POST',{},job_id=job_id)
+            status,body,_=request(session['app_url']+'/result',job_id=job_id)
             if status==200:
                 result=json.loads(body)
                 for artifact in result.get('data',{}).get('artifacts',[]):
                     path=artifact['url']
                     if not path.startswith('/artifacts/') or '/' in path.removeprefix('/artifacts/'):
                         raise RuntimeError('invalid artifact URL')
-                    status,data,content=request(session['app_url']+path)
+                    status,data,content=request(session['app_url']+path,job_id=job_id)
                     if status!=200 or len(data)!=artifact['size_bytes']:
                         raise RuntimeError('artifact download failed')
                     artifact['sha256']=hashlib.sha256(data).hexdigest()

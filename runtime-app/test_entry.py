@@ -109,6 +109,12 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self.call("POST", "/heartbeat", sid="../bad")).status, 404)
         self.assertEqual((await self.client.post(f"{self.paths['probe']}/heartbeat",
                                                  headers={"Livepeer-Session-Id": "missing-route"})).status, 404)
+        for bad_values in (["not-a-key"], ["ab" * 32, "cd" * 32]):
+            response = await self.client.post(f"{self.paths['probe']}/heartbeat", headers=[
+                ("Livepeer-Session-Id", "legacy"), ("Livepeer-Runner-Route", "probe"),
+                *(("App-Job-Id", value) for value in bad_values),
+            ])
+            self.assertEqual(response.status, 400)
         self.assertFalse(self.sessions.jobs)
 
         self.assertEqual((await self.call("POST", "/heartbeat", sid="old")).status, 200)
@@ -285,6 +291,57 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
         await self.expire("one")
         self.assertFalse(directory.exists())
         self.assertEqual((await self.call("GET", url)).status, 410)
+
+    async def test_keyed_artifact_survives_completion_and_cleans_up_without_requests(self):
+        self.enterContext(patch.dict(os.environ, {"LR_APP_SESSION_COMPLETION": "1", "LR_ACCEPT_LEGACY_SESSION_ID": "0"}))
+        await self.start()
+        key = "ab" * 32
+        headers = {"App-Job-Id": key, "Livepeer-Runner-Route": "probe"}
+        base = self.paths["probe"]
+        marker = "Livepeer-Session-Complete"
+
+        async def worker(command, payload, timeout, env):
+            output = Path(json.loads(payload)["work_dir"]) / "result.json"
+            output.write_bytes(b"artifact")
+            return 0, json.dumps({"_output_abs_path": str(output)}).encode()
+
+        self.assertEqual((await self.client.get(base + "/result", headers=headers)).status, 404)
+        self.assertEqual((await self.client.post(base + "/heartbeat", headers=headers)).status, 200)
+        self.assertEqual((await self.client.get(base + "/result", headers=headers)).status, 404)
+        with patch.object(supervise, "run", side_effect=worker) as run:
+            for _ in range(2):
+                response = await self.client.post(base + "/ffprobe-info", headers=headers, json={})
+                self.assertEqual(response.status, 202)
+                self.assertNotIn(marker, response.headers)
+                self.assertNotEqual((await response.json())["session_id"], key)
+            job, = self.sessions.jobs.values()
+            await job.execution
+            run.assert_awaited_once()
+
+        head = await self.client.head(base + "/result", headers=headers)
+        self.assertNotIn(marker, head.headers)
+        response = await self.client.get(base + "/result", headers=headers)
+        self.assertEqual(response.headers[marker], "idle")
+        artifact, = (await response.json())["data"]["artifacts"]
+        downloaded = await self.client.get(base + artifact["url"], headers=headers)
+        self.assertEqual(await downloaded.read(), b"artifact")
+        self.assertEqual(downloaded.headers["Cache-Control"], "no-store")
+        self.assertNotIn(marker, downloaded.headers)
+        self.assertEqual((await self.client.post(self.paths["trim"] + "/job/stop", headers=headers)).status, 404)
+        self.assertEqual((await self.call("POST", "/heartbeat")).status, 400)
+
+        old_deadline = job.deadline
+        self.sessions.lease_s = .05
+        self.assertEqual((await self.client.post(base + "/heartbeat", headers=headers)).status, 200)
+        self.sessions._expire(job, old_deadline)
+        self.assertNotEqual(job.state, "released")
+        await asyncio.wait_for(job.changed.wait(), 1)
+        await asyncio.gather(*self.sessions.cleanups)
+        self.assertFalse(job.backend.artifacts.work_dir.exists())
+        self.assertFalse(self.sessions.jobs)
+        expired = await self.client.post(base + "/job/stop", headers=headers)
+        self.assertEqual(expired.status, 410)
+        self.assertNotIn(marker, expired.headers)
 
     async def test_tool_failures_and_cancellation_remove_outputs(self):
         await self.start(capacity=1)

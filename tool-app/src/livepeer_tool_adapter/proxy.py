@@ -17,7 +17,7 @@ from typing import Any, Optional
 from aiohttp import ClientSession, web
 
 from livepeer_live_runner.routes import add_routes
-from livepeer_live_runner.sessions import SESSION_HEADER, Sessions
+from livepeer_live_runner.sessions import ROUTE_HEADER, Sessions
 
 from .config import AdapterConfig, ToolCapability
 from .mcp_bridge import McpBridgeError, invoke_mcp, resolve_upstream_key
@@ -290,14 +290,13 @@ class ProxyServer:
                 status=404,
             )
 
-        # Node forwards the session ID for a reserved tool call.
-        if request.headers.get(SESSION_HEADER):
-            if cap.kind != "tool":
-                await self.sessions.lookup(request)
-                raise web.HTTPNotFound(text="session not found")
-            return await submit_tool(request, self.sessions, cap, auth=self._auth(request))
+        has_job_header = self.sessions.has_job_header(request)
         if cap.kind == "tool":
-            return web.json_response({"error": "tool calls require a persistent session"}, status=400)
+            if not has_job_header:
+                return web.json_response({"error": "tool calls require a persistent session"}, status=400)
+            return await submit_tool(request, self.sessions, cap, auth=self._auth(request))
+        if has_job_header or ROUTE_HEADER in request.headers:
+            raise web.HTTPNotFound(text="session not found")
 
         # Read request body. The orch forwards storyboard's params dict
         # plus any auth metadata as JSON.

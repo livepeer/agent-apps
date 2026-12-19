@@ -9,6 +9,7 @@ import asyncio
 import math
 import re
 from pathlib import Path
+from secrets import token_hex
 from urllib.parse import urlsplit
 
 import aiohttp
@@ -17,8 +18,9 @@ from livepeer_gateway import reserve_session
 
 async def keep_alive(http, app_url):
     while True:
-        async with http.post(f"{app_url}/heartbeat", json={}) as response:
-            response.raise_for_status()
+        async with http.post(f"{app_url}/heartbeat", json={}, allow_redirects=False) as response:
+            if response.status != 200:
+                raise RuntimeError(f"Heartbeat returned HTTP {response.status}")
         await asyncio.sleep(5)
 
 
@@ -27,8 +29,9 @@ async def download(http, app_url, artifact, file):
     if not re.fullmatch(r"/artifacts/[0-9a-f]{32}", path):
         raise ValueError("expected a session-relative artifact URL")
 
-    async with http.get(app_url + path) as response:
-        response.raise_for_status()
+    async with http.get(app_url + path, allow_redirects=False) as response:
+        if response.status != 200:
+            raise RuntimeError(f"Artifact download returned HTTP {response.status}")
         async for chunk in response.content.iter_chunked(64 * 1024):
             file.write(chunk)
         if file.tell() != artifact["size_bytes"]:
@@ -37,12 +40,12 @@ async def download(http, app_url, artifact, file):
 
 async def trim(http, app_url, args, file):
     params = {"source_url": args.source_url, "start_sec": args.start, "duration_sec": args.duration}
-    async with http.post(f"{app_url}/ffmpeg-trim", json=params) as response:
+    async with http.post(f"{app_url}/ffmpeg-trim", json=params, allow_redirects=False) as response:
         if response.status != 202:
             raise RuntimeError(f"trim submission returned HTTP {response.status}: {(await response.text())[:500]}")
 
     while True:
-        async with http.get(f"{app_url}/result") as response:
+        async with http.get(f"{app_url}/result", allow_redirects=False) as response:
             if response.status == 200:
                 result = await response.json()
                 break
@@ -65,7 +68,7 @@ async def run(args):
                 app_url = session.app_url.rstrip("/")
                 timeout = aiohttp.ClientTimeout(total=None, sock_connect=10, sock_read=15)
                 async with (
-                    aiohttp.ClientSession(timeout=timeout) as http,
+                    aiohttp.ClientSession(timeout=timeout, headers={"App-Job-Id": token_hex(32)}) as http,
                     asyncio.timeout(args.timeout),
                     asyncio.TaskGroup() as tasks,
                 ):
