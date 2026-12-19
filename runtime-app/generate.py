@@ -126,6 +126,7 @@ def definition(kind, rows, config, image, openapi_url):
         "", "[container.environment]", f"BACKEND_KIND = {quote(kind)}",
     ])
     if kind == "tools":
+        lines.append('REGIONAL_BACKEND_TIMEOUT = "480"')
         lines.append(f'LIVEPEER_TOOL_SCRATCH_SLOTS = {quote(str(capacity))}')
     served = sorted(n[len("storyboard/fal-"):] for n in rows if n.startswith("storyboard/fal-") and "--" not in n)
     if kind == "fal" and served:

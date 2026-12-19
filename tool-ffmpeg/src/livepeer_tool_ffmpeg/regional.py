@@ -332,6 +332,10 @@ def _render_layers(base, layers: list[_Layer], protection):
     import cv2
     import numpy as np
 
+    def blend(background, foreground, mask):
+        weight = mask.astype(np.float32)
+        return cv2.blendLinear(background, foreground, 255 - weight, weight)
+
     cv2.setNumThreads(1)
     for index, original in enumerate(base):
         image = original
@@ -345,12 +349,10 @@ def _render_layers(base, layers: list[_Layer], protection):
                 mask = cv2.GaussianBlur(
                     mask, (kernel, kernel), layer.feather / 3, borderType=cv2.BORDER_REPLICATE,
                 )
-            coverage = mask[..., None].astype(np.float32) * (1 / 255)
-            image = np.rint(image + coverage * (pixels.astype(np.float32) - image)).astype(np.uint8)
+            image = blend(image, pixels, mask)
         if protection is not None and image is not original:
             protected = protection[0 if len(protection) == 1 else index]
-            alpha = protected[..., None].astype(np.float32) * (1 / 255)
-            image = np.rint(image + alpha * (original.astype(np.float32) - image)).astype(np.uint8)
+            image = blend(image, original, protected)
         yield image
 
 

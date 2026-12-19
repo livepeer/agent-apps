@@ -403,7 +403,7 @@ def test_two_managed_workers_complete_at_the_supported_render_limit(tmp_path):
     }
     # Run independent children with the same process-group deadline as the managed worker.
     program = """
-import json, shutil, sys
+import json, shutil, sys, time
 from pathlib import Path
 from livepeer_tool_ffmpeg import regional, tool_app
 request = json.load(sys.stdin)
@@ -411,15 +411,20 @@ source = Path(request.pop('source'))
 def fetch(urls, directory, **options):
     return [Path(shutil.copyfile(source, directory / 'input'))]
 regional.sdk.fetch_inputs = fetch
-print(json.dumps(tool_app.handle('ffmpeg-masked-composite', request)['metadata']))
+start = time.monotonic()
+metadata = tool_app.handle('ffmpeg-masked-composite', request)['metadata']
+metadata['elapsed_seconds'] = round(time.monotonic() - start, 2)
+print(json.dumps(metadata))
 """
 
     async def check():
         results = await asyncio.gather(*(run([sys.executable, "-c", program], json.dumps({
             "source": str(source), "params": params, "work_dir": str(tmp_path / str(index)),
-        }).encode(), 300, stderr=None) for index in range(2)))
+        }).encode(), int(os.environ["REGIONAL_BACKEND_TIMEOUT"]), stderr=None) for index in range(2)))
         for code, output in results:
             assert code == 0, output
-            assert json.loads(output)["total_frames"] == 360
+            metadata = json.loads(output)
+            assert metadata["total_frames"] == 360, metadata
+            print(f"Managed regional render completed in {metadata['elapsed_seconds']} seconds")
 
     asyncio.run(check())
