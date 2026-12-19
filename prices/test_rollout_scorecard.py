@@ -79,6 +79,19 @@ def test_the_listing_passes_on_the_release_and_ignores_an_outside_tool():
     assert card.level("listing") == "FAIL"
 
 
+def test_staged_gemini_routes_under_its_existing_sdk_capability():
+    assert "gemini-text" in SCHEMAS and "gemini-text-openrouter" not in SCHEMAS
+    offerings = {cap: {"app": rs.FAL + cap} for cap in CAPS if cap != "gemini-text-openrouter"}
+    offerings["gemini-text"]["app"] = rs.FAL + "gemini-text-openrouter"
+    card = rs.Card()
+    rs.check_routing(card, {"offerings": offerings})
+    assert card.level("routing") == "PASS"
+    offerings["gemini-text"]["app"] = rs.FAL + "gemini-tts"
+    card = rs.Card()
+    rs.check_routing(card, {"offerings": offerings})
+    assert card.level("routing") == "FAIL"
+
+
 def test_changes_and_probes():
     before = {"a": {"status": "active", "cost": {"unit_usd": 1}}, "b": {"status": "active", "cost": {"unit_usd": 1}},
               "c": {"status": "active", "cost": {"unit_usd": 1}}}

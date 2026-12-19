@@ -4,7 +4,7 @@
     "prices/size_variants.py": "2aa4e764dc0040b4a132edd0c1439a6063ea004cc97816171989b1a1b9b48f51",
     "prices/size_phase1.py": "955dc227e2a02dc2a018f03cc2036e28429fae07fdb1f3ce82ad3d3e6d16af3b",
     "prices/phase1_payloads.py": "b89399aeedb54e08446b7f08194bb1d7429b0b3c8fa9ec2d242fdd9273e11cdd",
-    "prices/schemas.json": "09342ddd8499863d9c4c7af618271b12dd9414e01d67f3c13108f13fb38e957b",
+    "prices/schemas.json": "84823f5fa76087c7ad72b6843b4261a14da74ca7a9e0dbf7b2bda29c1f170875",
     "prices/model_cards.json": "f421f97dfd655323b8ba5de60098dc010937bfae0b50ea973d5aef8698d3a15d",
     "fal-app/models.json": "5472b208abceab50497e1a30ef6632e769bc497e4b4a0736f771f3ea16621095",
     "tool-app/capabilities.ffmpeg.json": "5170e5375ca6af2787b76a1b3b267fba2467ffcb7a68e89c5919b04a9f3a5a2c"

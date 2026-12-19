@@ -3751,12 +3751,6 @@
    "status": "active",
    "unit_kind": "call"
   },
-  "gemini-text-openrouter": {
-   "modality": "text",
-   "output_kind": "text",
-   "status": "active",
-   "unit_kind": "call"
-  },
   "gemini-tts": {
    "input_schema": {
     "properties": {
