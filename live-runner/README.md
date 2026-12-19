@@ -6,8 +6,9 @@ through the reserved `app_url`. Reuse it for submission retries, heartbeat,
 status, events, results, artifact downloads, and app stop. Treat it as an app
 credential and keep it out of URLs, logs, and external requests.
 
-Node forwards `App-Job-Id` unchanged. The app uses it to identify one backend job
-on its original app and runner route, independently of Node session bindings.
+Node selects the registered private backend path for the offering and forwards
+`App-Job-Id` unchanged. The app uses the key to identify one job on that path,
+independently of Node session bindings.
 
 The app arms a local idle timer at admission. Heartbeats and Daydream's
 documented lease renewals keep it alive. On expiry, the app cancels local work

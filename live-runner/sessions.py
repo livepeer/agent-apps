@@ -20,8 +20,7 @@ from aiohttp import web
 from .artifacts import Artifacts
 
 JOB_HEADER = "App-Job-Id"
-ROUTE_HEADER = "Livepeer-Runner-Route"
-SAFE_ID = re.compile(r"[A-Za-z0-9_-]{1,128}")
+STANDALONE_APP_PREFIX = "/apps"
 JOB_ID = re.compile(r"[0-9a-f]{64}")
 DEFAULT_HISTORY_LIMIT = 100_000
 
@@ -43,19 +42,26 @@ class BackendJob(Protocol):
         ...
 
 
+def standalone_app_path(name: str) -> str:
+    return f"{STANDALONE_APP_PREFIX}/{name.encode().hex()}"
+
+
 @dataclass(frozen=True)
-class ManagedRoute:
-    name: str
+class AppRoute:
+    name: str | Callable[[web.Request], str]
     path: str
+
+    def offering(self, request: web.Request) -> str:
+        return self.name(request) if callable(self.name) else self.name
 
 
 class Job:
-    def __init__(self, key, session_id, name, backend, route_id):
+    def __init__(self, key, session_id, name, backend, path):
         self.key = key
         self.session_id = session_id
         self.name = name
         self.backend = backend
-        self.route_id = route_id
+        self.path = path
         self.state = "reserved"
         self.payload_key = None
         self.progress = None
@@ -107,7 +113,6 @@ class Sessions:
         self.lease_s = lease_s
         self.create_job = create_job
         self.signal_completion = os.getenv("LR_APP_SESSION_COMPLETION", "0") == "1"
-        self.standalone_offering: Callable[[str], str | None] | None = None
         self.initial_state = initial_state
         self.log = logger or logging.getLogger(__name__)
         self.shutdown_timeout_s = shutdown_timeout_s
@@ -120,11 +125,11 @@ class Sessions:
         # The bounded history prevents late requests from recreating recent jobs.
         self._seen = OrderedDict()
 
-    def reserve(self, key: bytes, name, route_id):
+    def reserve(self, key: bytes, name, path):
         session_id = uuid.uuid4().hex
-        job = Job(key, session_id, name, self.create_job(session_id, name), route_id)
+        job = Job(key, session_id, name, self.create_job(session_id, name), path)
         self.jobs[key] = job
-        self._seen[key] = name, route_id
+        self._seen[key] = name, path
         if len(self._seen) > self.history_limit:
             self._seen.popitem(last=False)
         self.renew(job)
@@ -187,13 +192,6 @@ class Sessions:
                     task.cancel()
                 return
 
-    def offering(self, request, route: ManagedRoute | None):
-        if route is not None:
-            return route.name
-        if self.standalone_offering is not None:
-            return self.standalone_offering(request.headers.get(ROUTE_HEADER, ""))
-        return None
-
     def _job_key(self, request):
         values = request.headers.getall(JOB_HEADER, [])
         if not values:
@@ -203,13 +201,12 @@ class Sessions:
         # This digest identifies an app job independently of Node session bindings.
         return hashlib.sha256(bytes.fromhex(values[0])).digest()
 
-    async def lookup(self, request, route: ManagedRoute | None = None, *, admit=True, name=None):
-        route_id = request.headers.get(ROUTE_HEADER, "")
-        offering = self.offering(request, route)
-        if not SAFE_ID.fullmatch(route_id) or offering is None or (name is not None and name != offering):
+    async def lookup(self, request, route: AppRoute, *, admit=True, name=None):
+        offering = route.offering(request)
+        if name is not None and name != offering:
             raise web.HTTPNotFound(text="session not found")
         key = self._job_key(request)
-        identity = offering, route_id
+        identity = offering, route.path
         job = self.jobs.get(key)
         if job is None:
             if key in self._seen:
@@ -218,8 +215,8 @@ class Sessions:
                 raise web.HTTPGone(text="application session ended")
             if not admit or self._closing:
                 raise web.HTTPNotFound(text="session not found")
-            job = self.reserve(key, offering, route_id)
-        if (job.name, job.route_id) != identity:
+            job = self.reserve(key, offering, route.path)
+        if (job.name, job.path) != identity:
             raise web.HTTPNotFound(text="session not found")
         if job.deadline <= asyncio.get_running_loop().time():
             await self.release(key)

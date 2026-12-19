@@ -11,11 +11,11 @@ from unittest.mock import AsyncMock
 import pytest
 import pytest_asyncio
 from aiohttp import web
-from aiohttp.test_utils import TestClient, TestServer
+from aiohttp.test_utils import TestServer
 
 from livepeer_live_runner import sessions as session_module
 
-from fake_node import BOOTSTRAP, FakeNode
+from fake_node import BOOTSTRAP, FakeNode, SessionClient
 from test_fal_app import fal_app, _FalHTTPErr
 
 
@@ -63,13 +63,6 @@ class Provider:
         return self.result
 
 
-class SessionClient(TestClient):
-    prefix = ""
-
-    def make_url(self, path):
-        return super().make_url(self.prefix + str(path))
-
-
 @pytest.fixture
 def session_mode():
     return "standalone"
@@ -79,7 +72,6 @@ def session_mode():
 async def setup(monkeypatch, tmp_path, session_mode):
     provider = Provider()
     monkeypatch.setattr(fal_app.fal_client, "submit_async", provider.submit, raising=False)
-    reg = SimpleNamespace(runner_id="r")
     catalog = {"model": {"model_id": "m"}, "other": {"model_id": "other"}}
     if session_mode == "managed":
         monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "runtime-app"))
@@ -95,21 +87,19 @@ async def setup(monkeypatch, tmp_path, session_mode):
             ]},
         }))
         (tmp_path / "models.json").write_text(json.dumps({"models": catalog}))
-        reg.runner_id = "node-route-model"
         app = entry.create_app()
     else:
-        node = FakeNode(ids={fal_app.APP_PREFIX + "model": reg.runner_id})
-        args = SimpleNamespace(orchestrator="http://unused", orchSecret=BOOTSTRAP, runner_url="unused", price=0, capacity=1)
+        node = FakeNode()
+        args = SimpleNamespace(orchestrator="http://unused", orchSecret=BOOTSTRAP, runner_url="http://fal-app:8990", price=0, capacity=1)
         app = fal_app.create_app(args, catalog, lease_s=.2, runner_options=node.options())
 
     sessions = app[fal_app.SESSIONS_KEY]
-    client = SessionClient(TestServer(app), headers={"App-Job-Id": JOB_ID, "Livepeer-Runner-Route": reg.runner_id})
+    client = SessionClient(TestServer(app), headers={"App-Job-Id": JOB_ID})
     await client.start_server()
-    if session_mode == "managed":
-        client.prefix = "/model"
+    client.prefix = "/model" if session_mode == "managed" else node.app_path(fal_app.APP_PREFIX + "model")
     assert (await client.post("/heartbeat")).status == 200
     try:
-        yield sessions, provider, reg, client
+        yield sessions, provider, client
     finally:
         provider.accept.set()
         provider.finish.set()
@@ -120,7 +110,7 @@ async def setup(monkeypatch, tmp_path, session_mode):
 @pytest.mark.parametrize("batch", [False, True], ids=["single", "moderated_batch"])
 @pytest.mark.asyncio
 async def test_ack_duplicate_conflict_and_result_retention(setup, batch):
-    sessions, provider, reg, client = setup
+    sessions, provider, client = setup
     primary = "https://fal.test/image.png"
     expected = {"url": primary, "model_id": "m", "seed": 7}
     provider.result = {"video": {"url": primary}, "seed": 7}
@@ -158,7 +148,7 @@ async def test_ack_duplicate_conflict_and_result_retention(setup, batch):
 @pytest.mark.parametrize("session_mode", ["standalone", "managed"])
 @pytest.mark.asyncio
 async def test_renewal_does_not_depend_on_poll_or_viewer(setup, session_mode):
-    sessions, provider, reg, client = setup
+    sessions, provider, client = setup
     await client.post("/generate", json={"model_id": "m"})
     provider.accept.set()
     for _ in range(5):
@@ -180,14 +170,12 @@ async def test_renewal_does_not_depend_on_poll_or_viewer(setup, session_mode):
 @pytest.mark.parametrize("session_mode", ["standalone", "managed"])
 @pytest.mark.asyncio
 async def test_session_and_route_isolation(setup, session_mode):
-    sessions, provider, reg, client = setup
-    assert (await client.get("/status", headers={"Livepeer-Runner-Route": "wrong"})).status == 404
-    if session_mode == "managed":
-        client.prefix = "/other"
-        response = await client.post("/generate", headers={"Livepeer-Runner-Route": "node-route-other"},
-                                     json={"model_id": "other"})
-        assert response.status == 404
-        client.prefix = "/model"
+    sessions, provider, client = setup
+    original_path = client.prefix
+    client.prefix = "/other" if session_mode == "managed" else fal_app.standalone_app_path(fal_app.APP_PREFIX + "other")
+    assert (await client.get("/status")).status == 404
+    assert (await client.post("/generate", json={"model_id": "other"})).status == 404
+    client.prefix = original_path
     response = await client.get("/result", headers={"App-Job-Id": app_job_id("different")})
     assert response.status == 404
     assert sessions.jobs.keys() == {JOB_KEY}
@@ -196,7 +184,7 @@ async def test_session_and_route_isolation(setup, session_mode):
 
 @pytest.mark.asyncio
 async def test_admitted_job_expires_without_further_requests(setup):
-    sessions, provider, reg, client = setup
+    sessions, provider, client = setup
     await asyncio.sleep(0.25)
     assert not sessions.jobs
     provider.cancel.assert_not_called()
@@ -206,7 +194,7 @@ async def test_admitted_job_expires_without_further_requests(setup):
 @pytest.mark.asyncio
 @pytest.mark.parametrize("end", ["release", "expiry"])
 async def test_session_end_during_submission_cancels_late_handle_once(setup, end):
-    sessions, provider, reg, client = setup
+    sessions, provider, client = setup
     await client.post("/generate", json={"model_id": "m"})
     await provider.submitting.wait()
     if end == "expiry":
@@ -222,7 +210,7 @@ async def test_session_end_during_submission_cancels_late_handle_once(setup, end
 @pytest.mark.parametrize("session_mode", ["standalone", "managed"])
 @pytest.mark.asyncio
 async def test_shutdown_drains_a_submission_that_outlasts_the_cancel_timeout(setup, monkeypatch):
-    sessions, provider, _, client = setup
+    sessions, provider, client = setup
     monkeypatch.setattr(fal_app, "CLEANUP_TIMEOUT_S", .01)
     await client.post("/generate", json={"model_id": "m"})
     await provider.submitting.wait()
@@ -239,7 +227,7 @@ async def test_shutdown_drains_a_submission_that_outlasts_the_cancel_timeout(set
 @pytest.mark.parametrize("stage", ["submitting", "deferred_cancel", "inline_cancel"])
 @pytest.mark.asyncio
 async def test_shutdown_bounds_provider_cleanup(setup, monkeypatch, caplog, stage):
-    sessions, provider, reg, client = setup
+    sessions, provider, client = setup
     monkeypatch.setattr(sessions, "shutdown_timeout_s", .05)
     cancel_requested = asyncio.Event()
     cancellation_started = asyncio.Event()
@@ -316,7 +304,7 @@ async def test_shutdown_keeps_draining_after_a_provider_submission_is_cancelled(
 
 @pytest.mark.asyncio
 async def test_release_wins_when_provider_result_is_ready(setup):
-    sessions, provider, _, client = setup
+    sessions, provider, client = setup
     provider.accept.set()
     await client.post("/generate", json={"model_id": "m"})
     stream = await client.get("/events")
@@ -348,7 +336,7 @@ class _HttpxStatusErr(Exception):
     (RuntimeError("provider unavailable"), True),
 ])
 async def test_cancellation_logs_only_unexpected_failures(setup, caplog, error, warns):
-    sessions, provider, _, client = setup
+    sessions, provider, client = setup
     provider.cancel.side_effect = error
     provider.accept.set()
     assert (await client.post("/generate", json={"model_id": "m"})).status == 202
@@ -363,7 +351,7 @@ async def test_cancellation_logs_only_unexpected_failures(setup, caplog, error, 
 @pytest.mark.parametrize("session_mode", ["standalone", "managed"])
 @pytest.mark.asyncio
 async def test_sse_metadata_binary_retrieval_and_disconnect(setup, monkeypatch):
-    sessions, provider, reg, client = setup
+    sessions, provider, client = setup
     monkeypatch.setattr(fal_app, "SSE_HEARTBEAT_S", 0.01)
     provider.result = b"\x00binary-output\xff"
     provider.accept.set()
@@ -394,7 +382,7 @@ async def test_sse_metadata_binary_retrieval_and_disconnect(setup, monkeypatch):
 
 @pytest.mark.asyncio
 async def test_invalid_and_wrong_model_never_submit(setup):
-    sessions, provider, reg, client = setup
+    sessions, provider, client = setup
     for payload in [[], {}, {"model_id": 42}, {"model_id": "other"}]:
         assert (await client.post("/generate", json=payload)).status == 400
     assert provider.calls == 0
@@ -402,7 +390,7 @@ async def test_invalid_and_wrong_model_never_submit(setup):
 
 @pytest.mark.asyncio
 async def test_client_timeout_still_cancels_late_submission(setup, monkeypatch):
-    sessions, provider, reg, client = setup
+    sessions, provider, client = setup
     monkeypatch.setattr(fal_app, "CLIENT_TIMEOUT_S", 0.01)
     await client.post("/generate", json={"model_id": "m"})
     await sessions.jobs[JOB_KEY].execution
@@ -419,7 +407,7 @@ async def test_client_timeout_still_cancels_late_submission(setup, monkeypatch):
     (TimeoutError("provider transport timeout"), 502, False),
 ])
 async def test_provider_errors_keep_their_response(setup, error, status, retryable):
-    sessions, provider, reg, client = setup
+    sessions, provider, client = setup
     provider.submit_error = error
     provider.accept.set()
     await client.post("/generate", json={"model_id": "m"})
@@ -440,7 +428,7 @@ _TRAINERS = sorted({m["model_id"] for m in json.loads(fal_app._MODELS_DEFAULT.re
 @pytest.mark.parametrize("model_id,media", [("fal-ai/flux/dev", True), *[(m, False) for m in _TRAINERS]])
 @pytest.mark.parametrize("client_timeout", [None, 40.0])
 async def test_actual_provider_timeout_arguments(setup, monkeypatch, model_id, media, client_timeout):
-    sessions, provider, reg, client = setup
+    sessions, provider, client = setup
     monkeypatch.setattr(fal_app, "START_TIMEOUT_S", 17.0)
     monkeypatch.setattr(fal_app, "CLIENT_TIMEOUT_S", client_timeout)
     sessions.jobs[JOB_KEY].backend.meta = {"model_id": model_id}
@@ -459,7 +447,7 @@ async def test_actual_provider_timeout_arguments(setup, monkeypatch, model_id, m
 @pytest.mark.asyncio
 @pytest.mark.parametrize("end", ["release", "expiry", "deadline"])
 async def test_session_ending_during_body_read_cannot_start_generation(setup, monkeypatch, end):
-    sessions, provider, reg, client = setup
+    sessions, provider, client = setup
     reading, resume = asyncio.Event(), asyncio.Event()
     original_json = web.Request.json
     async def delayed_json(request, *args, **kwargs):
@@ -487,7 +475,7 @@ async def test_session_ending_during_body_read_cannot_start_generation(setup, mo
 
 @pytest.mark.asyncio
 async def test_local_cleanup_does_not_delay_new_app_requests(setup):
-    sessions, _, reg, client = setup
+    sessions, _, client = setup
     sessions.lease_s = 60
     sessions.renew(sessions.jobs[JOB_KEY])
     unblock = asyncio.Event()
@@ -495,7 +483,7 @@ async def test_local_cleanup_does_not_delay_new_app_requests(setup):
     old = [f"old{i}" for i in range(10)]
     new = [f"new{i}" for i in range(5)]
     for label in old:
-        job = sessions.reserve(app_job_key(label), fal_app.APP_PREFIX + "model", reg.runner_id)
+        job = sessions.reserve(app_job_key(label), fal_app.APP_PREFIX + "model", client.prefix)
         job.backend.handle = SimpleNamespace(cancel=cancel)
         sessions.release_soon(job.key)
     try:
@@ -530,7 +518,7 @@ class Completed(SimpleNamespace):
     (False, False, 503, "provider_queue_timeout:"),
 ])
 async def test_start_timeout_after_the_request_ran_is_not_reported_unbilled(setup, monkeypatch, ran, late, status, prefix):
-    sessions, provider, reg, client = setup
+    sessions, provider, client = setup
     monkeypatch.setattr(fal_app, "START_TIMEOUT_S", 0.05)
     monkeypatch.setattr(fal_app, "START_TIMEOUT_GRACE_S", 0.05)
 
@@ -568,7 +556,7 @@ async def test_start_timeout_after_the_request_ran_is_not_reported_unbilled(setu
     ({"model_id": "fal-ai/flux/dev"}, 17.0),
 ])
 async def test_a_model_can_wait_longer_in_the_provider_queue(setup, monkeypatch, meta, expected):
-    sessions, provider, reg, client = setup
+    sessions, provider, client = setup
     monkeypatch.setattr(fal_app, "START_TIMEOUT_S", 17.0)
     sessions.jobs[JOB_KEY].backend.meta = meta
     provider.accept.set()
@@ -619,7 +607,7 @@ _CONTENT_POLICY = [{
 
 @pytest.mark.asyncio
 async def test_a_provider_refusal_of_the_input_stays_a_422(setup):
-    sessions, provider, reg, client = setup
+    sessions, provider, client = setup
     provider.submit_error = _FalRejection(422, _CONTENT_POLICY, {"x-fal-billable-units": "0"})
     provider.accept.set()
     await client.post("/generate", json={"model_id": "m"})
@@ -640,7 +628,7 @@ async def test_a_provider_refusal_of_the_input_stays_a_422(setup):
 async def test_other_provider_http_errors_are_still_a_502(setup, caplog, status):
     """Only 422 (fal's input validation) is the caller's input. A 401/403 is OUR key, a 429 our
     rate limit: those stay gateway failures and must not be reported as a bad input."""
-    sessions, provider, reg, client = setup
+    sessions, provider, client = setup
     provider.submit_error = _FalRejection(status, "private-detail", {"X-Fal-Request-Id": "fal-submit"})
     provider.accept.set()
     await client.post("/generate", json={"model_id": "m"})
@@ -659,7 +647,7 @@ async def test_other_provider_http_errors_are_still_a_502(setup, caplog, status)
 # retention, instead of fal's unpublished account default. The SDK falls back to this URL when it cannot copy it.
 @pytest.mark.asyncio
 async def test_every_submit_asks_fal_to_keep_the_result_30_days(setup):
-    sessions, provider, reg, client = setup
+    sessions, provider, client = setup
     sessions.jobs[JOB_KEY].backend.meta = {"model_id": "fal-ai/flux/dev"}
     provider.accept.set()
     provider.finish.set()

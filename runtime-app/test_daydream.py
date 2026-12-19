@@ -78,9 +78,9 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
         self.sessions = app[entry.SESSIONS_KEY]
         self.client = await self.enterAsyncContext(TestClient(TestServer(app)))
 
-    async def call(self, method, endpoint, *, sid="one", route="daydream-route", headers=None, **kwargs):
+    async def call(self, method, endpoint, *, sid="one", headers=None, **kwargs):
         return await self.client.request(method, f"/apps/o0/{endpoint}", headers={
-            "App-Job-Id": app_job_id(sid), "Livepeer-Runner-Route": route, **(headers or {}),
+            "App-Job-Id": app_job_id(sid), **(headers or {}),
         }, **kwargs)
 
     async def generate(self, payload, status=202, **kwargs):
@@ -211,7 +211,6 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
             {"id": "song-1", "status": "done", "takes": TAKES, "access_token": "private-key"},
         ])
         self.assertEqual((await self.client.get("/health")).status, 200)
-        await self.generate({"prompt": "piano"}, 404, route="")
         self.assertEqual((await self.client.post("/generate", json={"prompt": "piano"})).status, 404)
         self.assertFalse(self.sessions.jobs)
 
@@ -542,7 +541,7 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_native_daydream_signals_completion_only_for_terminal_work(self):
         marker = "Livepeer-Session-Complete"
-        headers = {"App-Job-Id": "ba" * 32, "Livepeer-Runner-Route": "daydream-route"}
+        headers = {"App-Job-Id": "ba" * 32}
         queued = {"id": "song-1", "status": "queued"}
         self.enterContext(patch.dict(os.environ, {"LR_APP_SESSION_COMPLETION": "1"}))
         await self.start([
@@ -578,7 +577,7 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
                         cancelled.set()
 
                 await self.start([{"id": "song-1", "status": "queued"}], kind="daydream")
-                headers = {"App-Job-Id": "cb" * 32, "Livepeer-Runner-Route": "daydream-route"}
+                headers = {"App-Job-Id": "cb" * 32}
                 if polling:
                     await self.client.post("/apps/o0/v1/songs", headers=headers, json={"prompt": "piano"})
                     method, url, operation = "GET", "/apps/o0/v1/songs/song-1", "get_song"

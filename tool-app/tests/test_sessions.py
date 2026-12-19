@@ -18,8 +18,8 @@ from aiohttp import ClientSession, web
 from aiohttp.test_utils import TestServer
 
 from livepeer_live_runner import artifacts
+from livepeer_live_runner.sessions import standalone_app_path
 from livepeer_tool_adapter.config import AdapterConfig, ToolCapability
-from livepeer_tool_adapter.lr_registrar import LrRegistrar
 from livepeer_tool_adapter.proxy import ProxyServer
 
 pytestmark = pytest.mark.asyncio
@@ -46,15 +46,6 @@ def _config(tmp_path: Path, caps) -> AdapterConfig:
         adapter_host="127.0.0.1", adapter_port=0, backend_timeout=10,
         capabilities=caps, shared_volume=str(tmp_path / "shared"),
     )
-
-
-class FakeRegistration:
-    def __init__(self, runner_id: str):
-        self.runner_id = runner_id
-        self.stopped: list[str] = []
-
-    async def stop_session(self, session_id: str) -> None:
-        self.stopped.append(session_id)
 
 
 class Tool:
@@ -109,8 +100,6 @@ class Harness:
         self.sessions = self.proxy.sessions
         self.server = TestServer(self.proxy.app)
         await self.server.start_server()
-        routes = {"runner_trim": "ffmpeg-trim", "runner_loop": "ffmpeg-loop"}
-        self.sessions.standalone_offering = routes.get
         self.http = ClientSession()
         return self
 
@@ -122,15 +111,18 @@ class Harness:
         if self.tool_server:
             await self.tool_server.close()
 
-    def reserve(self, sid: str = "s1", cap: str = "ffmpeg-trim") -> None:
-        self.sessions.reserve(app_job_key(sid), cap, "runner_loop" if cap == "ffmpeg-loop" else "runner_trim")
+    def url(self, path, offering="ffmpeg-trim"):
+        return self.server.make_url(standalone_app_path(offering) + path)
 
-    def headers(self, sid: str = "s1", route: str = "runner_trim") -> dict:
-        return {"App-Job-Id": app_job_id(sid), "Livepeer-Runner-Route": route}
+    async def reserve(self, sid="s1", cap="ffmpeg-trim"):
+        status, _ = await self.call("POST", "/heartbeat", sid=sid, offering=cap)
+        assert status == 200
 
-    async def call(self, method: str, path: str, *, sid: str = "s1", route: str = "runner_trim", json=None):
-        async with self.http.request(method, str(self.server.make_url(path)), json=json,
-                                     headers=self.headers(sid, route)) as r:
+    def headers(self, sid="s1"):
+        return {"App-Job-Id": app_job_id(sid)}
+
+    async def call(self, method, path, *, sid="s1", offering="ffmpeg-trim", json=None):
+        async with self.http.request(method, self.url(path, offering), json=json, headers=self.headers(sid)) as r:
             text = await r.text()
             try:
                 return r.status, jsonlib.loads(text)
@@ -168,7 +160,7 @@ async def test_submit_answers_202_before_a_slow_tool_finishes_and_retains_artifa
         assert artifact["size_bytes"] == 2048 and artifact["content_type"] == content_type
         assert "url" not in result["data"]
         for _ in range(2):
-            async with h.http.get(h.server.make_url(artifact["url"]), headers=h.headers()) as response:
+            async with h.http.get(h.url(artifact["url"]), headers=h.headers()) as response:
                 assert response.status == 200 and await response.read() == b"x" * 2048
                 assert response.content_type == content_type
         assert (await h.call("GET", "/result"))[1] == result
@@ -241,11 +233,12 @@ async def test_a_repeat_submission_is_idempotent_and_a_different_one_conflicts(t
 
 async def test_session_routes_require_the_registered_runner(tmp_path):
     async with Harness(tmp_path, Tool()) as h:
-        h.reserve()
-        assert (await h.call("POST", "/heartbeat", route="runner_other"))[0] == 404
+        await h.reserve()
+        assert (await h.call("POST", "/heartbeat", offering="ffmpeg-loop"))[0] == 404
         # A session reserved for another capability cannot run this one.
-        h.reserve("s2", cap="ffmpeg-loop")
+        await h.reserve("s2", cap="ffmpeg-loop")
         assert (await h.call("POST", "/ffmpeg-trim", sid="s2", json=BODY))[0] == 404
+        assert (await h.call("POST", "/ffmpeg-trim", sid="s2", offering="ffmpeg-loop", json=BODY))[0] == 404
         assert h.tool.calls == 0
 
 
@@ -275,15 +268,15 @@ async def test_a_lapsed_lease_stops_the_session_and_drops_the_call(tmp_path):
 async def test_app_stop_cancels_a_running_call(tmp_path, monkeypatch, signal):
     monkeypatch.setenv("LR_APP_SESSION_COMPLETION", "1" if signal else "0")
     async with Harness(tmp_path, Tool(delay=5)) as h:
-        headers = {"App-Job-Id": "ab" * 32, "Livepeer-Runner-Route": "runner_trim"}
-        async with h.http.post(h.server.make_url("/job/stop"), headers=headers) as response:
+        headers = {"App-Job-Id": "ab" * 32}
+        async with h.http.post(h.url("/job/stop"), headers=headers) as response:
             assert response.status == 404 and "Livepeer-Session-Complete" not in response.headers
-        async with h.http.post(h.server.make_url("/ffmpeg-trim"), headers=headers, json=BODY) as response:
+        async with h.http.post(h.url("/ffmpeg-trim"), headers=headers, json=BODY) as response:
             assert response.status == 202 and "Livepeer-Session-Complete" not in response.headers
         async with asyncio.timeout(1):
             while not h.tool.calls:
                 await asyncio.sleep(0.01)
-        async with h.http.post(h.server.make_url("/job/stop"), headers=headers) as response:
+        async with h.http.post(h.url("/job/stop"), headers=headers) as response:
             assert response.status == 204
             assert response.headers.get("Livepeer-Session-Complete") == ("now" if signal else None)
         async with asyncio.timeout(1):
@@ -294,31 +287,10 @@ async def test_app_stop_cancels_a_running_call(tmp_path, monkeypatch, signal):
 
 async def test_shutdown_stops_every_live_session(tmp_path):
     async with Harness(tmp_path, Tool(delay=5)) as h:
-        h.reserve("a")
-        h.reserve("b")
+        await h.reserve("a")
+        await h.reserve("b")
         await h.sessions.close()
         assert h.sessions.jobs == {}
-
-
-async def test_registrar_resolves_the_offering_by_registered_route(tmp_path):
-    calls = []
-
-    async def fake_register(orch, **kw):
-        calls.append(kw)
-        return FakeRegistration("runner_" + kw["app"])
-
-    caps = [_cap("ffmpeg-trim", "http://x"), _cap("ffmpeg-loop", "http://x")]
-    config = _config(tmp_path, caps)
-    sessions = ProxyServer(config).sessions
-    reg = LrRegistrar(config, register_runner=fake_register, sessions=sessions)
-    assert await reg.register() is True
-    assert {kw["mode"] for kw in calls} == {"persistent"}
-    assert all(kw["unit"] == "fixed" and kw["currency"] == "USD" for kw in calls)
-    for registration in calls:
-        app_name = registration["app"]
-        assert sessions.standalone_offering(f"runner_{app_name}") == app_name
-    assert sessions.jobs == {}
-    await sessions.close()
 
 
 async def test_session_lease_comes_from_the_environment(monkeypatch):
@@ -341,15 +313,25 @@ async def test_artifacts_are_isolated_and_cannot_follow_replaced_files(tmp_path)
         await h.call("POST", "/ffmpeg-trim", json=BODY)
         _, result = await h.wait_result()
         url = result["data"]["artifacts"][0]["url"]
-        h.reserve("other")
+        await h.reserve("other")
         assert (await h.call("GET", url, sid="other"))[0] == 404
-        assert (await h.call("GET", url, route="wrong"))[0] == 404
+        assert (await h.call("GET", url, offering="ffmpeg-loop"))[0] == 404
+
+        h.proxy._config.capabilities.clear()
+        assert (await h.call("POST", "/heartbeat", sid="new"))[0] == 404
+        assert (await h.call("POST", "/heartbeat"))[0] == 200
+        assert (await h.call("GET", "/result")) == (200, result)
+        async with h.http.get(h.url(url), headers=h.headers()) as response:
+            assert response.status == 200
+            assert await response.read() == b"x" * 2048
         job = h.sessions.jobs[app_job_key("s1")]
         output = job.backend.artifacts.work_dir / "out.mp4"
         output.unlink()
         output.symlink_to(tmp_path / "private")
         (tmp_path / "private").write_bytes(b"secret")
         assert (await h.call("GET", url))[0] == 404
+        assert (await h.call("POST", "/job/stop"))[0] == 204
+        assert job.key not in h.sessions.jobs
 
 
 @pytest.mark.parametrize("output", ["/etc/passwd", "relative.mp4", "/tmp/../etc/passwd"])
@@ -494,7 +476,7 @@ async def test_real_worker_http_stays_responsive_and_dispatches_once(tmp_path, r
         assert status == 200 and body["data"]["units_metered"] == 1
         assert len(render_command.read_text().splitlines()) == 1
         [artifact] = body["data"]["artifacts"]
-        async with h.http.get(h.server.make_url(artifact["url"]), headers=h.headers()) as response:
+        async with h.http.get(h.url(artifact["url"]), headers=h.headers()) as response:
             assert response.status == 200 and await response.read() == b"rendered"
         await h.sessions.release(app_job_key("s1"))
         assert not any((tmp_path / "shared" / ".tool-jobs").iterdir())

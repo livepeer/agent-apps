@@ -26,7 +26,7 @@ import fal_client
 from aiohttp import web
 
 from livepeer_live_runner.routes import SESSIONS_KEY, add_routes, submit_request
-from livepeer_live_runner.sessions import Result, Sessions
+from livepeer_live_runner.sessions import AppRoute, Result, Sessions, standalone_app_path
 
 import media_probe
 import net_guard
@@ -1944,7 +1944,7 @@ def _shared_registration(backend) -> dict | None:
     return registration if isinstance(registration, dict) and registration.get("shared_tier") else None
 
 
-def add_fal_routes(app, sessions, route=None):
+def add_fal_routes(app, sessions, route):
     add_routes(app, sessions, route=route, sse_heartbeat=lambda: SSE_HEARTBEAT_S)
 
     def job_meta(backend, payload):
@@ -2014,7 +2014,7 @@ def add_fal_routes(app, sessions, route=None):
             job.guard_measured = (key, measured)  # the lengths this payload was admitted with
         return response
 
-    app.router.add_post((route.path if route else "") + "/generate", generate)
+    app.router.add_post(route.path + "/generate", generate)
 
 
 async def _handle_health(_: web.Request) -> web.Response:
@@ -2064,11 +2064,13 @@ def create_app(args, catalog, override=None, *, lease_s=LEASE_S, runner_options=
 
     # One runner carries every app (node >= v1.0.13: 256 runners, 1,024 apps per runner; LPA-819).
     runner = MultiAppRunner(args.orchestrator, args.orchSecret, **(runner_options or {}))
-    sessions.standalone_offering = runner.offering
+    app = web.Application()
     for name, meta in (catalog or {None: {}}).items():
         app_id = app_id_for(name, meta)
+        route = AppRoute(app_id, standalone_app_path(app_id))
+        add_fal_routes(app, sessions, route)
         runner.add(app_id, {  # Livepeer: 1
-            "runner_url": args.runner_url,
+            "runner_url": args.runner_url.rstrip("/") + route.path,
             "mode": "persistent",
             "status": "ready",
             "capacity": effective_capacity(name, meta, args.capacity, capacity) if not catalog
@@ -2086,10 +2088,8 @@ def create_app(args, catalog, override=None, *, lease_s=LEASE_S, runner_options=
     async def _on_cleanup(app: web.Application) -> None:
         await runner.close()  # Livepeer: 2
 
-    app = web.Application()
     app[SESSIONS_KEY] = sessions
     app[RUNNER_KEY] = runner
-    add_fal_routes(app, sessions)
     app.router.add_get("/health", _handle_health)
     app.on_startup.append(_on_startup)
     app.on_shutdown.append(_on_shutdown)

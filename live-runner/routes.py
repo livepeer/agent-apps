@@ -12,7 +12,7 @@ COMPLETE_HEADER = "Livepeer-Session-Complete"
 
 
 async def submit_request(
-    request, sessions, *, name=None, route=None, prepare=None, validate=None, before_submit=None,
+    request, sessions, *, route, name=None, prepare=None, validate=None, before_submit=None,
     invalid_json=None, conflict="session already has different parameters",
 ):
     job = await sessions.lookup(request, route, name=name)
@@ -41,21 +41,20 @@ async def protect_job_response(request, response):
         response.headers["Cache-Control"] = "no-store"
 
 
-def add_stop_route(app, sessions, route=None):
+def add_stop_route(app, sessions, route):
     async def stop(request):
         job = await sessions.lookup(request, route, admit=False)
         sessions.release_soon(job.key)
         headers = {COMPLETE_HEADER: "now"} if sessions.signal_completion else None
         return web.Response(status=204, headers=headers)
 
-    prefix = route.path if route is not None else ""
-    app.router.add_post(prefix + "/job/stop", stop)
+    app.router.add_post(route.path + "/job/stop", stop)
     if protect_job_response not in app.on_response_prepare:
         app.on_response_prepare.append(protect_job_response)
 
 
-def add_routes(app, sessions, *, route=None, sse_heartbeat=None, artifacts=False):
-    prefix = route.path if route is not None else ""
+def add_routes(app, sessions, *, route, sse_heartbeat=None, artifacts=False):
+    prefix = route.path
     add_stop_route(app, sessions, route)
 
     async def status(request):
@@ -108,5 +107,4 @@ def add_routes(app, sessions, *, route=None, sse_heartbeat=None, artifacts=False
     if sse_heartbeat is not None:
         app.router.add_get(prefix + "/events", events)
     if artifacts:
-        path = "/artifacts/{id:[a-f0-9]{32}}" if route else "/artifacts/{id}"
-        app.router.add_get(prefix + path, artifact)
+        app.router.add_get(prefix + "/artifacts/{id:[a-f0-9]{32}}", artifact)

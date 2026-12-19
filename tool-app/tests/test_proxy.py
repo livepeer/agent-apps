@@ -6,6 +6,8 @@ import pytest
 from aiohttp import ClientSession, web
 from aiohttp.test_utils import TestServer
 
+from livepeer_live_runner.sessions import standalone_app_path
+
 from livepeer_tool_adapter.config import AdapterConfig, ToolCapability
 from livepeer_tool_adapter.proxy import ProxyServer
 
@@ -51,7 +53,7 @@ async def test_runner_request_without_key_does_not_dispatch_to_mcp(tmp_path, mon
     invoke = AsyncMock(return_value=web.Response(status=204))
     monkeypatch.setattr(proxy, "_handle_mcp_inference", invoke)
     async with TestServer(proxy.app) as server, ClientSession() as http:
-        async with http.post(server.make_url("/inference/bridge"), headers={"Livepeer-Runner-Route": "r"}, json={}) as reply:
+        async with http.post(server.make_url(standalone_app_path("bridge") + "/inference/bridge"), json={}) as reply:
             assert reply.status == 404
         invoke.assert_not_awaited()
         async with http.post(server.make_url("/inference/bridge"), json={}) as reply:

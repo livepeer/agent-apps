@@ -12,9 +12,9 @@ from types import SimpleNamespace
 
 import pytest
 import pytest_asyncio
-from aiohttp.test_utils import TestClient, TestServer
+from aiohttp.test_utils import TestServer
 
-from fake_node import BOOTSTRAP, FakeNode
+from fake_node import BOOTSTRAP, FakeNode, SessionClient
 from test_fal_app import fal_app
 
 import size_variants as sv  # prices/size_variants.py, on the path through conftest.py
@@ -229,11 +229,13 @@ class Provider:
 
 async def _client(catalog, name, override=None):
     """A runner for `catalog` with a default route and the price of each app."""
-    node = FakeNode(ids={fal_app.APP_PREFIX + name: "r"})
-    args = SimpleNamespace(orchestrator="http://unused", orchSecret=BOOTSTRAP, runner_url="unused", price=0, capacity=1)
+    node = FakeNode()
+    args = SimpleNamespace(orchestrator="http://unused", orchSecret=BOOTSTRAP, runner_url="http://fal-app:8990",
+                           price=0, capacity=1)
     app = fal_app.create_app(args, catalog, override, lease_s=5, runner_options=node.options())
-    client = TestClient(TestServer(app), headers={"App-Job-Id": "01" * 32, "Livepeer-Runner-Route": "r"})
+    client = SessionClient(TestServer(app), headers={"App-Job-Id": "01" * 32})
     await client.start_server()
+    client.prefix = node.app_path(fal_app.APP_PREFIX + name)
     return client, node.prices()
 
 

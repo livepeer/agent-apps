@@ -90,11 +90,10 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
         self.sessions = app[entry.SESSIONS_KEY]
         self.client = await self.enterAsyncContext(TestClient(TestServer(app)))
 
-    async def call(self, method, suffix, *, sid="one", path=None, route=None, **kwargs):
+    async def call(self, method, suffix, *, sid="one", path=None, **kwargs):
         path = path or next(iter(self.paths))
         return await self.client.request(method, f"{self.paths[path]}{suffix}", headers={
             "App-Job-Id": app_job_id(sid),
-            "Livepeer-Runner-Route": route or path,
             "Livepeer-Session-Control": "http://unreachable.invalid/stop",
         }, **kwargs)
 
@@ -115,24 +114,20 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
         for path in ("/heartbeat", f"{self.paths['probe']}/admin", f"{self.paths['probe']}/ffmpeg-trim",
                      "/_livepeer/events", "/_livepeer/drained"):
             self.assertEqual((await self.client.post(path)).status, 404)
-        self.assertEqual((await self.client.post(f"{self.paths['probe']}/heartbeat",
-                                                 headers={"App-Job-Id": app_job_id("missing-route")})).status, 404)
         for bad_values in ([], ["not-a-key"], ["ab" * 32, "cd" * 32]):
             response = await self.client.post(f"{self.paths['probe']}/heartbeat", headers=[
-                ("Livepeer-Runner-Route", "probe"),
                 *(("App-Job-Id", value) for value in bad_values),
             ])
             self.assertEqual(response.status, 400)
         self.assertFalse(self.sessions.jobs)
 
         self.assertEqual((await self.call("POST", "/heartbeat", sid="old")).status, 200)
-        self.assertEqual((await self.call("POST", "/heartbeat", sid="old", path="trim", route="probe")).status, 404)
-        self.assertEqual((await self.call("POST", "/heartbeat", sid="old", route="trim")).status, 404)
+        self.assertEqual((await self.call("POST", "/heartbeat", sid="old", path="trim")).status, 404)
         self.assertEqual((await self.call("POST", "/heartbeat", sid="closed")).status, 200)
         old = self.sessions.jobs[app_job_key("old")]
         await self.expire("closed")
         self.assertEqual((await self.call("GET", "/result", sid="closed")).status, 410)
-        self.assertEqual((await self.call("GET", "/result", sid="closed", path="trim", route="probe")).status, 404)
+        self.assertEqual((await self.call("GET", "/result", sid="closed", path="trim")).status, 404)
         self.assertEqual((await self.call("POST", "/heartbeat", sid="new")).status, 200)
         self.assertEqual((await self.call("GET", "/status", sid="old")).status, 200)
         self.assertIs(self.sessions.jobs[app_job_key("old")], old)
@@ -308,7 +303,7 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
         output.unlink()
         output.symlink_to("/etc/passwd")
         self.assertEqual((await self.call("GET", url)).status, 404)
-        self.assertEqual((await self.call("POST", "/job/stop", path="trim", route="probe")).status, 404)
+        self.assertEqual((await self.call("POST", "/job/stop", path="trim")).status, 404)
 
         old_deadline = job.deadline
         self.sessions.lease_s = .1

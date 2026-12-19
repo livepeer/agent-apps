@@ -191,9 +191,9 @@ class ToolJob:
         return Result(200, {"data": data}, artifacts=self.artifacts)
 
 
-async def submit_tool(request, sessions, cap, *, route=None, auth=None):
+async def submit_tool(request, sessions, cap, *, route, auth=None):
     def prepare(backend, body):
-        queued_at = time.monotonic() if route else None
+        queued_at = time.monotonic() if backend.managed else None
         return backend.prepare(cap, body, auth or {}, queued_at)
 
     return await submit_request(

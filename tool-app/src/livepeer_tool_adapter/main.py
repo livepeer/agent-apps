@@ -37,7 +37,7 @@ async def main() -> int:
     sessions = proxy.sessions
     await proxy.start()
 
-    registrar = LrRegistrar(config, sessions=sessions)
+    registrar = LrRegistrar(config)
     # Retry the initial register loop a few times — orch may not have
     # finished its TLS handshake when the adapter starts.
     for attempt in range(1, 31):
@@ -76,7 +76,6 @@ async def main() -> int:
     await stop_event.wait()
 
     log.info("shutting down")
-    # Stop live sessions while the registrations (and their session tokens) exist.
     await sessions.close()
     await registrar.close()
     await proxy.stop()

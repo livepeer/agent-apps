@@ -54,7 +54,6 @@ class AppHandle:
 
     @property
     def runner_id(self) -> str | None:
-        # Node routes a session to the runner with Livepeer-Runner-Route = the app's id.
         return self._runner.ids.get(self._name)
 
     async def stop_session(self, session_id: str) -> None:
@@ -77,9 +76,6 @@ class MultiAppRunner:
 
     def add(self, name: str, entry: dict, callbacks: dict | None = None) -> None:
         self.apps[name], self.callbacks[name] = {**entry, "app": name}, callbacks or {}
-
-    def offering(self, route_id: str) -> str | None:
-        return self._names.get(route_id)
 
     def handle(self, name: str) -> AppHandle:
         return AppHandle(self, name)
