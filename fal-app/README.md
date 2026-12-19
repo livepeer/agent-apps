@@ -31,6 +31,7 @@ missing, unreadable, or has invalid model entries.
 
 Set bundled capacities under `fal.capacity` in [caps.json](../caps.json). Run
 `python3 prices/sync_prices.py` from the repository root to rebuild the catalog.
+Entries with `fal.managed_only` are available to Control Center Runtime apps.
 
 `FAL_PRICE_GUARD` decides what an app does with a request whose fal cost is
 above the app's own price. `log` (the default) runs it and logs it, as before.

@@ -137,6 +137,7 @@ NOT_OFFERED = {
     "bria-video-bg-remove-rt": _COST_UNKNOWN,
     "flux-3-draft-enhance": _COST_UNKNOWN,
     "gemini-text": _COST_UNKNOWN,
+    "gemini-text-openrouter": _COST_UNKNOWN,
     "marlin-video": _COST_UNKNOWN,
     "nemotron-omni-audio": _COST_UNKNOWN,
     "nemotron-omni-video": _COST_UNKNOWN,
@@ -1144,11 +1145,10 @@ def _biggest_job(rec: dict) -> tuple[float, float, dict]:
 
 
 def active_app_count(models: dict, recs: dict) -> int:
-    """The apps a fal host registers, counted as fal-app's with_variants and with_shared count them: one base app per
-    active model (capacity not 0), one per rung of each active, priced model, and the shared apps."""
+    """Count the standalone fleet's base apps, priced rungs, and shared apps."""
     n = 0
     for cap, entry in models["models"].items():
-        if entry.get("capacity") == 0:
+        if entry.get("capacity") == 0 or entry.get("managed_only"):
             continue
         n += 1 + len((recs.get(cap) or {}).get("apps") or [])
     if offered_caps(models, recs):

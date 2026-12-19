@@ -97,7 +97,7 @@ def _references(props: dict) -> list[dict]:
 
 def _cost(row: dict, size: dict) -> dict | None:
     cost = row.get("cost")
-    if not cost:
+    if not cost or (cost.get("cost_basis") == "none" and "unit_usd" not in cost):
         return None
     tiers = (row.get("tiers") or {}).get("tiers") or {}
     offered = size.get("offered_tiers")
