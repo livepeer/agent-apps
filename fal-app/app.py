@@ -944,19 +944,9 @@ def extract_draft_cache_url(result: Any) -> str | None:
 
 
 def extract_usage(result: Any) -> dict[str, Any] | None:
-    """What the provider says it actually billed, for per-token capabilities.
+    """Normalize billed prompt and completion counts to input_tokens and output_tokens.
 
-    Capabilities priced per 1000 tokens are billed on input PLUS generated
-    tokens, and the generated count is not knowable before dispatch. So the
-    caller's cost estimate has to assume the endpoint's `max_tokens` ceiling,
-    which is an upper bound and nothing better: on a one-word answer it
-    over-quotes by ~50x.
-
-    Normalize OpenRouter's prompt/completion counts to the same input/output
-    keys as other Fal endpoints.
-
-    Additive by construction: returns None unless the provider sent it, so every
-    capability that does not report usage keeps its exact existing body.
+    Return None when the provider reports no valid counts.
     """
     if not isinstance(result, dict):
         return None
