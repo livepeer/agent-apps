@@ -15,7 +15,7 @@ from aiohttp import web
 from jsonschema import Draft202012Validator
 
 from daydream_schema import PARTS, PLAN_FIELDS, UPLOAD_INPUT, edit_schema
-from livepeer_live_runner.routes import add_routes
+from livepeer_live_runner.routes import add_routes, add_stop_route, completion_headers
 from livepeer_live_runner.sessions import SAFE_ID, Result, Sessions
 
 MUSIC_APP = "daydream/music"
@@ -331,6 +331,10 @@ def primary_mix(song):
         return None
 
 
+def stems_ready(song):
+    return all(take.get("stems_ready") is not False for take in song["takes"] if isinstance(take, dict))
+
+
 def song_result(song):
     metadata = {name: song[name] for name in SONG_FIELDS if name in song}
     metadata["takes"] = [
@@ -386,6 +390,7 @@ class Songs:
         self.handles = {kind: set() for kind in ("plan", "audio", "video")}
         self.preparation_calls = dict.fromkeys(PREPARATION_LIMITS, 0)
         self.preparing = False
+        self.requests = set()
         self.edit_token = None
 
     def resolve_handle(self, handle, kind):
@@ -498,8 +503,7 @@ class Songs:
                         break
                     if status == "done":
                         ready = song_result(self.with_edit_token(song))
-                        takes = ready["metadata"]["daydream"]["takes"]
-                        if all(take.get("stems_ready") is not False for take in takes):
+                        if stems_ready(song):
                             return Result(200, ready)
                     method = "GET"
                     reply = await self.poll(song_id)
@@ -527,8 +531,10 @@ class Songs:
         return Result(503, body)
 
     async def cancel(self):
-        # The session adapter cancels local polling. Daydream has no cancel endpoint.
-        return None
+        requests = tuple(self.requests)
+        for task in requests:
+            task.cancel()
+        await asyncio.gather(*requests, return_exceptions=True)
 
 
 def add_daydream_app(app, route, options, api_key):
@@ -595,7 +601,8 @@ def add_daydream_app(app, route, options, api_key):
             if not job.execution.cancelled():
                 raise
         require_live(job)
-        return native_response(job.result, backend)
+        headers = completion_headers(sessions, job, job.result.status)
+        return native_response(job.result, backend, headers=headers)
 
     async def prepare(job, path, payload):
         backend = job.backend
@@ -607,8 +614,7 @@ def add_daydream_app(app, route, options, api_key):
         backend.preparation_calls[path] += 1
         backend.preparing = True
         try:
-            reply = await backend.prepare(path, payload)
-            require_live(job)
+            reply = await run_job_request(job, backend.prepare(path, payload))
             if reply.status == 200:
                 sessions.renew(job)
             return native_response(reply)
@@ -620,11 +626,14 @@ def add_daydream_app(app, route, options, api_key):
         song_id = request.match_info["id"]
         if job.result is None or job.result.status != 202 or job.result.body["id"] != song_id:
             raise web.HTTPNotFound(text="song not found")
-        reply = await job.backend.get_song(song_id)
-        require_live(job)
+        reply = await run_job_request(job, job.backend.get_song(song_id))
+        headers = None
         if reply.status == 200:
             sessions.renew(job)
-        return native_response(reply, job.backend)
+            state = reply.body["status"]
+            if state == "failed" or (state == "done" and stems_ready(reply.body)):
+                headers = completion_headers(sessions, job, reply.status)
+        return native_response(reply, job.backend, headers=headers)
 
     async def heartbeat(request):
         job = await sessions.lookup(request, route)
@@ -641,6 +650,7 @@ def add_daydream_app(app, route, options, api_key):
 
         app.on_response_prepare.append(protect_result)
     else:
+        add_stop_route(app, sessions, route)
         app.router.add_post(f"{route.path}/v1/songs", post)
         app.router.add_get(f"{route.path}/v1/songs/{{id}}", get_song, allow_head=False)
         app.router.add_post(f"{route.path}/heartbeat", heartbeat)
@@ -650,11 +660,27 @@ def add_daydream_app(app, route, options, api_key):
     return sessions
 
 
+async def run_job_request(job, operation):
+    task = asyncio.create_task(operation)
+    job.backend.requests.add(task)
+    try:
+        reply = await task
+    except asyncio.CancelledError:
+        require_live(job)
+        raise
+    finally:
+        job.backend.requests.discard(task)
+    require_live(job)
+    return reply
+
+
 def require_live(job):
     if job.state == "released" or job.deadline <= asyncio.get_running_loop().time():
         raise web.HTTPGone(text="application session ended")
 
 
-def native_response(reply, songs=None):
+def native_response(reply, songs=None, *, headers=None):
     body = songs.with_edit_token(reply.body) if songs is not None and reply.status in (200, 202) else reply.body
-    return web.json_response(body, status=reply.status, headers={"Cache-Control": "no-store", **(reply.headers or {})})
+    return web.json_response(body, status=reply.status, headers={
+        "Cache-Control": "no-store", **(reply.headers or {}), **(headers or {}),
+    })

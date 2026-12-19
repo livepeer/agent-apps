@@ -10,6 +10,7 @@
 import argparse
 import asyncio
 from datetime import UTC, datetime
+from secrets import token_hex
 
 import aiohttp
 from aiohttp.helpers import parse_http_date
@@ -23,11 +24,13 @@ async def run(args):
             app="daydream/music",
             discovery_url="https://controlcenter-api.livepeer.live/discovery",
         ) as session,
-        aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=30)) as http,
+        aiohttp.ClientSession(
+            timeout=aiohttp.ClientTimeout(total=30), headers={"App-Job-Id": token_hex(32)},
+        ) as http,
         asyncio.timeout(args.timeout),
     ):
         songs_url = f"{session.app_url}/v1/songs"
-        async with http.post(songs_url, json={"prompt": args.prompt, "duration": 10}) as response:
+        async with http.post(songs_url, json={"prompt": args.prompt, "duration": 10}, allow_redirects=False) as response:
             if response.status != 202:
                 raise RuntimeError(f"Song submission returned HTTP {response.status}: {(await response.text())[:500]}")
             song_id = (await response.json())["id"]
@@ -36,7 +39,7 @@ async def run(args):
         while True:
             await asyncio.sleep(delay)
             delay = 2
-            async with http.get(f"{songs_url}/{song_id}") as response:
+            async with http.get(f"{songs_url}/{song_id}", allow_redirects=False) as response:
                 if response.status in (408, 429, 500, 503):
                     retry_after = response.headers.get("Retry-After", "")
                     if retry_after.isdecimal():
@@ -44,7 +47,8 @@ async def run(args):
                     elif retry_at := parse_http_date(retry_after):
                         delay = max(delay, (retry_at - datetime.now(UTC)).total_seconds())
                     continue
-                response.raise_for_status()
+                if response.status != 200:
+                    raise RuntimeError(f"Song poll returned HTTP {response.status}")
                 song = await response.json()
             if song["status"] == "failed":
                 raise RuntimeError(f"Song generation failed: {song.get('error')}")

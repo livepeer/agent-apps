@@ -51,12 +51,30 @@ def session_servers():
     }]
 
 
+def add_job_contract(spec):
+    spec["components"]["securitySchemes"] = {"AppJobId": {
+        "type": "apiKey", "in": "header", "name": "App-Job-Id",
+        "description": "Generate 32 random bytes in lowercase hex and reuse the ID for all app requests in this reservation.",
+    }}
+    spec["security"] = [{"AppJobId": []}]
+    spec["paths"]["/job/stop"] = {"post": {
+        "summary": "Stop this app job",
+        "description": "When app completion is enabled, Node also releases the reservation.",
+        "responses": {
+            "204": {"description": "Job stopped"},
+            "400": {"description": "Missing or invalid App-Job-Id"},
+            **SESSION_ERRORS,
+        },
+    }}
+    return spec
+
+
 def session_spec(title, results, schemas):
     status_responses = {
         "200": json_response("Current job state", schema_ref("SessionStatus")),
         **SESSION_ERRORS,
     }
-    return {
+    return add_job_contract({
         "openapi": "3.1.0",
         "info": {
             "title": title,
@@ -88,7 +106,7 @@ def session_spec(title, results, schemas):
         },
         "components": {"schemas": {
             "SessionStatus": object_schema({
-                "session_id": STRING,
+                "session_id": {**STRING, "description": "App-generated diagnostic ID for this job."},
                 "state": {"enum": ["reserved", "submitting", "running", "completed", "failed", "released"]},
                 "progress": {"type": "object"},
                 "result_url": {
@@ -99,7 +117,7 @@ def session_spec(title, results, schemas):
             }, "session_id", "state"),
             **schemas,
         }},
-    }
+    })
 
 
 def events_spec():

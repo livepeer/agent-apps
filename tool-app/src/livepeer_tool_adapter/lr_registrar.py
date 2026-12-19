@@ -1,7 +1,7 @@
 """Register tool capabilities with Livepeer Node as fixed-price persistent runners.
 
-The capability name is the app ID, so the SDK submits to ``POST /<capability>``.
-Node's reserve and release events drive the shared session manager.
+The SDK submits to ``POST /<capability>``. Node's app route identifies the
+registered capability when a job is admitted.
 
 Only standalone registration imports ``livepeer_gateway``.
 """
@@ -25,8 +25,11 @@ class LrRegistrar:
     def __init__(self, config: AdapterConfig, *, sessions: Sessions, register_runner=None) -> None:
         self._config = config
         self._register_runner = register_runner
-        self._sessions = sessions
         self._handles: dict[str, Any] = {}
+        sessions.standalone_offering = self.offering
+
+    def offering(self, route_id: str) -> str | None:
+        return next((name for name, handle in self._handles.items() if handle.runner_id == route_id), None)
 
     def _caps(self) -> list[ToolCapability]:
         # MCP-bridged capabilities have no local tool container; they are not
@@ -61,9 +64,6 @@ class LrRegistrar:
                     currency="USD",
                     unit="fixed",
                     capacity=cap.capacity,
-                    **self._sessions.standalone_callbacks(
-                        cap.name, lambda name=cap.name: self._handles.get(name),
-                    ),
                 )
                 logger.info("registered LR runner app=%s mode=persistent capacity=%d", cap.name, cap.capacity)
             except Exception as exc:  # noqa: BLE001 — report, caller retries

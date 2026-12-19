@@ -386,14 +386,13 @@ def test_a_cancelled_job_keeps_its_model_slot_until_the_provider_cancel_resolves
 
 @pytest.mark.parametrize("mode", ["log", "refuse"])
 @pytest.mark.asyncio
-async def test_an_unknown_session_waits_for_reservation_once(provider, monkeypatch, mode):
+async def test_an_unknown_app_route_is_rejected_after_one_lookup(provider, monkeypatch, mode):
     monkeypatch.setenv("FAL_PRICE_GUARD", mode)
     client, _ = await _client(_catalog(VEO), {})
     try:
         sessions = client.server.app[fal_app.SESSIONS_KEY]
         lookup = AsyncMock(wraps=sessions.lookup)
         monkeypatch.setattr(sessions, "lookup", lookup)
-        monkeypatch.setattr(sessions, "reserve_wait_s", 0.01)
         resp = await client.post("/generate", json=VEO_8S, headers={"Livepeer-Session-Id": "unknown"})
         assert resp.status == 404
         lookup.assert_awaited_once()
@@ -402,39 +401,26 @@ async def test_an_unknown_session_waits_for_reservation_once(provider, monkeypat
 
 
 @pytest.mark.asyncio
-async def test_generate_before_the_shared_reservation_still_measures_in_log_mode(provider, monkeypatch):
+async def test_first_keyed_shared_request_measures_in_log_mode(provider, monkeypatch):
     app_id = "storyboard/falpay-c18"
     client, node = await _client(_catalog(BRIA), {})
     sessions = client.server.app[fal_app.SESSIONS_KEY]
-    lookup = sessions.lookup
-    waiting = asyncio.Event()
-    lookups, probes = [], []
+    lookup = AsyncMock(wraps=sessions.lookup)
     url = "https://media.example/clip.mp4"
-
-    async def counted(*args):
-        lookups.append(1)
-        waiting.set()
-        return await lookup(*args)
-
-    async def measure(meta, payload):
-        probes.append(meta["capability"])
-        return {"video_url": (url, 2.0)}
-
-    monkeypatch.setattr(sessions, "lookup", counted)
+    measure = AsyncMock(return_value={"video_url": (url, 2.0)})
+    monkeypatch.setattr(sessions, "lookup", lookup)
     monkeypatch.setattr(fal_app, "guard_measure", measure)
-    async with asyncio.TaskGroup() as tasks:
-        try:
-            pending = tasks.create_task(client.post(
-                "/generate", json={"model_id": MODELS[BRIA]["model_id"], "capability": BRIA, "video_url": url},
-                headers={"Livepeer-Session-Id": "s", "Livepeer-Runner-Route": node.listed()[app_id]},
-            ))
-            await asyncio.wait_for(waiting.wait(), 1.0)
-            await node.reserve(app_id, "s")
-            response = await pending
-            assert response.status == 202, await response.text()
-            assert lookups == [1] and probes == [BRIA]
-        finally:
-            await client.close()
+    try:
+        response = await client.post(
+            "/generate", json={"model_id": MODELS[BRIA]["model_id"], "capability": BRIA, "video_url": url},
+            headers={"App-Job-Id": "ab" * 32, "Livepeer-Runner-Route": node.listed()[app_id]},
+        )
+        assert response.status == 202, await response.text()
+        lookup.assert_awaited_once()
+        measure.assert_awaited_once()
+        assert measure.await_args.args[0]["capability"] == BRIA
+    finally:
+        await client.close()
 
 
 @pytest.mark.parametrize("cap,args", [

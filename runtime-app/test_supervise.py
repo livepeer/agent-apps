@@ -91,7 +91,7 @@ class SupervisionTests(unittest.IsolatedAsyncioTestCase):
 
         sessions = Sessions(60, lambda sid, name: WorkerJob(), capacity=1)
         self.addAsyncCleanup(sessions.close)
-        sessions.reserve("session", "ffmpeg-trim", lambda: "tool")
+        sessions.reserve("session", "ffmpeg-trim", "tool")
         job = sessions.jobs["session"]
         sessions.submit(job, {})
         child = await asyncio.wait_for(pid, 3)
@@ -107,7 +107,7 @@ class SupervisionTests(unittest.IsolatedAsyncioTestCase):
             await asyncio.sleep(.1)
             os.kill(media, 0)
             os.kill(child, 0)
-            await sessions.release('session', stop=True)
+            await sessions.release('session')
             self.assertNotIn('session', sessions.jobs)
         with self.assertRaises(ProcessLookupError):
             os.kill(child, 0)

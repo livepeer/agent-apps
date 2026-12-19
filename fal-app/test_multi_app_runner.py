@@ -106,19 +106,26 @@ async def test_app_ids_stay_the_same_across_heartbeats(host):
 
 
 @pytest.mark.asyncio
-async def test_an_o2r_event_for_a_size_app_reaches_its_model_and_stop_goes_to_its_app(host):
+async def test_app_job_id_is_admitted_on_the_registered_route_without_o2r(host):
     node, runner, sessions, client, submitted = host
+    sessions.signal_completion = True
     name = fal_app.APP_PREFIX + SIZE_APP
     app_id = node.listed()[name]
-    await node.reserve(name, "s")
-    assert sessions.jobs["s"].name == name
-    resp = await client.post("/generate", json={"model_id": MODEL_ID, "prompt": "p"},
-                             headers={"Livepeer-Session-Id": "s", "Livepeer-Runner-Route": app_id})
+    key = "ab" * 32
+    headers = {"App-Job-Id": key, "Livepeer-Runner-Route": app_id}
+    assert (await client.get("/result", headers=headers)).status == 404
+    assert (await client.post("/heartbeat", headers=headers)).status == 200
+    assert (await client.get("/result", headers=headers)).status == 404
+    resp = await client.post("/generate", json={"model_id": MODEL_ID, "prompt": "p"}, headers=headers)
     assert resp.status == 202
-    await asyncio.sleep(0.05)
+    job, = sessions.jobs.values()
+    assert job.name == name and (await resp.json())["session_id"] != key
+    await job.execution
     assert submitted == [MODEL_ID]
-    await sessions.release("s", stop=True)
-    assert node.stops == [(app_id, "s")]
+    result = await client.get("/result", headers={"App-Job-Id": key, "Livepeer-Runner-Route": app_id})
+    assert result.status >= 400 and result.headers["Livepeer-Session-Complete"] == "idle"
+    await sessions.release(job.key)
+    assert not node.readers and not node.stops
 
 
 @pytest.mark.asyncio
@@ -141,7 +148,10 @@ async def test_a_runner_node_forgot_registers_again_with_the_same_ids(host, capl
     assert "registering again" in caplog.text
     assert [auth for auth, _ in node.heartbeats[2:]] == [credential, BOOTSTRAP, node.runners[runner_id]["credential"]]
     assert node.listed() == listed and runner.runner_id == runner_id
-    await node.reserve(fal_app.APP_PREFIX + SIZE_APP, "after-restart")
+    response = await host[3].post("/heartbeat", headers={
+        "Livepeer-Session-Id": "after-restart", "Livepeer-Runner-Route": listed[fal_app.APP_PREFIX + SIZE_APP],
+    })
+    assert response.status == 200
     assert "after-restart" in host[2].jobs
 
 
@@ -195,16 +205,25 @@ async def test_without_a_catalog_the_shared_app_registers(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_a_stopped_o2r_reader_is_read_again_on_the_next_heartbeat(host, caplog):
-    """The gateway reader gives up after a few failed reads; every app's sessions come on this one channel."""
-    node, runner, sessions, *_ = host
-    (url, start), = node.opened
-    assert start == 0
-    node.last_reader.stopped = True
-    with caplog.at_level("WARNING", logger="fal-app"):
+async def test_a_stopped_o2r_reader_is_read_again_when_callbacks_are_configured(caplog):
+    node = FakeNode()
+    runner = mar.MultiAppRunner("http://orchestrator:8935", BOOTSTRAP, **node.options())
+    events = []
+    name = "storyboard/fal-a"
+    runner.add(name, {"runner_url": "u", "capacity": 1, "price_info": {"price": 1}}, {
+        "on_session_reserve": events.append,
+    })
+    await runner.start()
+    try:
+        (url, start), = node.opened
+        assert start == 0
+        node.last_reader.stopped = True
+        with caplog.at_level("WARNING", logger="fal-app"):
+            await runner.heartbeat()
+        assert node.opened == [(url, 0), (url, -2)] and "reading the channel again" in caplog.text
         await runner.heartbeat()
-    assert node.opened == [(url, 0), (url, -2)] and "reading the channel again" in caplog.text
-    await runner.heartbeat()
-    assert len(node.opened) == 2  # a running reader is kept
-    await node.reserve(fal_app.APP_PREFIX + SIZE_APP, "after-blip")
-    assert "after-blip" in sessions.jobs
+        assert len(node.opened) == 2
+        await node.reserve(name, "after-blip")
+        assert events[0].session_id == "after-blip"
+    finally:
+        await runner.close()
