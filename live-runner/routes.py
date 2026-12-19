@@ -5,7 +5,7 @@ import json
 
 from aiohttp import web
 
-from .sessions import JOB_HEADER, LEGACY_SESSION_HEADER, Sessions
+from .sessions import JOB_HEADER, Sessions
 
 SESSIONS_KEY = web.AppKey("sessions", Sessions)
 COMPLETE_HEADER = "Livepeer-Session-Complete"
@@ -30,21 +30,20 @@ async def submit_request(
     return web.json_response(job.status(), status=202)
 
 
-def completion_headers(sessions, job, response_status):
-    if (sessions.signal_completion and isinstance(job.key, bytes)
-            and (response_status in (200, 204) or 400 <= response_status < 600)):
+def completion_headers(sessions, response_status):
+    if sessions.signal_completion and (response_status in (200, 204) or 400 <= response_status < 600):
         return {COMPLETE_HEADER: "idle"}
     return {}
 
 
 async def protect_job_response(request, response):
-    if JOB_HEADER in request.headers or LEGACY_SESSION_HEADER in request.headers:
+    if JOB_HEADER in request.headers:
         response.headers["Cache-Control"] = "no-store"
 
 
 def add_stop_route(app, sessions, route=None):
     async def stop(request):
-        job = await sessions.lookup(request, route, admit=False, require_key=True)
+        job = await sessions.lookup(request, route, admit=False)
         sessions.release_soon(job.key)
         headers = {COMPLETE_HEADER: "now"} if sessions.signal_completion else None
         return web.Response(status=204, headers=headers)
@@ -66,14 +65,13 @@ def add_routes(app, sessions, *, route=None, sse_heartbeat=None, artifacts=False
         return web.json_response(job.status())
 
     async def result(request):
-        keyed = JOB_HEADER in request.headers
-        job = await sessions.lookup(request, route, admit=not keyed)
-        if keyed and job.execution is None:
+        job = await sessions.lookup(request, route, admit=False)
+        if job.execution is None:
             raise web.HTTPNotFound(text="job not submitted")
         if job.result is None:
             return web.json_response(job.status(), status=202)
         reply = job.result
-        headers = completion_headers(sessions, job, reply.status) if request.method == "GET" else {}
+        headers = completion_headers(sessions, reply.status) if request.method == "GET" else {}
         if isinstance(reply.body, bytes):
             return web.Response(body=reply.body, status=reply.status, content_type=reply.content_type, headers=headers)
         return web.json_response(reply.body, status=reply.status, content_type=reply.content_type, headers=headers)

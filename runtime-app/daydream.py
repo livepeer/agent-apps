@@ -601,7 +601,7 @@ def add_daydream_app(app, route, options, api_key):
             if not job.execution.cancelled():
                 raise
         require_live(job)
-        headers = completion_headers(sessions, job, job.result.status)
+        headers = completion_headers(sessions, job.result.status)
         return native_response(job.result, backend, headers=headers)
 
     async def prepare(job, path, payload):
@@ -632,7 +632,7 @@ def add_daydream_app(app, route, options, api_key):
             sessions.renew(job)
             state = reply.body["status"]
             if state == "failed" or (state == "done" and stems_ready(reply.body)):
-                headers = completion_headers(sessions, job, reply.status)
+                headers = completion_headers(sessions, reply.status)
         return native_response(reply, job.backend, headers=headers)
 
     async def heartbeat(request):

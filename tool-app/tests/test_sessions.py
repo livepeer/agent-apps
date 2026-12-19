@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import json as jsonlib
+from hashlib import sha256
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -22,6 +23,14 @@ from livepeer_tool_adapter.lr_registrar import LrRegistrar
 from livepeer_tool_adapter.proxy import ProxyServer
 
 pytestmark = pytest.mark.asyncio
+
+
+def app_job_id(name):
+    return sha256(name.encode()).hexdigest()
+
+
+def app_job_key(name):
+    return sha256(bytes.fromhex(app_job_id(name))).digest()
 
 
 def _cap(name: str, url: str, *, price_usd: float = 0) -> ToolCapability:
@@ -114,10 +123,10 @@ class Harness:
             await self.tool_server.close()
 
     def reserve(self, sid: str = "s1", cap: str = "ffmpeg-trim") -> None:
-        self.sessions.reserve(sid, cap, "runner_loop" if cap == "ffmpeg-loop" else "runner_trim")
+        self.sessions.reserve(app_job_key(sid), cap, "runner_loop" if cap == "ffmpeg-loop" else "runner_trim")
 
     def headers(self, sid: str = "s1", route: str = "runner_trim") -> dict:
-        return {"Livepeer-Session-Id": sid, "Livepeer-Runner-Route": route}
+        return {"App-Job-Id": app_job_id(sid), "Livepeer-Runner-Route": route}
 
     async def call(self, method: str, path: str, *, sid: str = "s1", route: str = "runner_trim", json=None):
         async with self.http.request(method, str(self.server.make_url(path)), json=json,
@@ -156,7 +165,7 @@ async def test_submit_answers_202_before_a_slow_tool_finishes_and_retains_artifa
         t0 = loop.time()
         status, state = await h.call("POST", "/ffmpeg-trim", json=BODY)
         assert status == 202 and loop.time() - t0 < 0.3, "submission must not wait for the tool"
-        assert state == {"session_id": "s1", "state": "running"}
+        assert state == {"session_id": h.sessions.jobs[app_job_key("s1")].session_id, "state": "running"}
         assert (await h.call("GET", "/result"))[0] == 202
         status, result = await h.wait_result()
         assert status == 200
@@ -168,9 +177,9 @@ async def test_submit_answers_202_before_a_slow_tool_finishes_and_retains_artifa
                 assert response.status == 200 and await response.read() == b"x" * 2048
                 assert response.content_type == content_type
         assert (await h.call("GET", "/result"))[1] == result
-        work_dir = h.sessions.jobs["s1"].backend.artifacts.work_dir
+        work_dir = h.sessions.jobs[app_job_key("s1")].backend.artifacts.work_dir
         assert work_dir.exists()
-        await h.sessions.release("s1")
+        await h.sessions.release(app_job_key("s1"))
         assert not work_dir.exists()
         assert h.tool.calls == 1  # one per call: the session ran the tool exactly once
 
@@ -180,7 +189,7 @@ async def test_tool_errors_keep_their_status_and_body(tmp_path):
         h.reserve()
         assert (await h.call("POST", "/ffmpeg-trim", json=BODY))[0] == 202
         assert await h.wait_result() == (400, {"error": "missing required param 'start_sec'"})
-        assert not h.sessions.jobs["s1"].backend.artifacts.work_dir.exists()
+        assert not h.sessions.jobs[app_job_key("s1")].backend.artifacts.work_dir.exists()
         assert (await h.call("GET", "/status"))[1]["state"] == "failed"
 
 
@@ -205,7 +214,7 @@ async def test_reachable_backend_with_unusable_body(tmp_path, status, content_ty
         h.reserve()
         assert (await h.call("POST", "/ffmpeg-trim", json=BODY))[0] == 202
         assert await h.wait_result() == expected
-        assert not h.sessions.jobs["s1"].backend.artifacts.work_dir.exists()
+        assert not h.sessions.jobs[app_job_key("s1")].backend.artifacts.work_dir.exists()
 
 
 async def test_worker_crash_discards_staged_files(tmp_path):
@@ -265,7 +274,7 @@ async def test_a_lapsed_lease_stops_the_session_and_drops_the_call(tmp_path):
         h.reserve()
         assert (await h.call("POST", "/ffmpeg-trim", json=BODY))[0] == 202
         await asyncio.sleep(0.4)  # the SDK vanished: no heartbeat
-        assert "s1" not in h.sessions.jobs
+        assert app_job_key("s1") not in h.sessions.jobs
         assert (await h.call("GET", "/result"))[0] == 410
         assert h.tool.cancelled == 1, "the adapter dropped its request to the tool"
         assert not any((tmp_path / "shared" / ".tool-jobs").iterdir()), "the dropped call's work_dir is removed"
@@ -295,9 +304,9 @@ async def test_app_stop_cancels_a_running_call(tmp_path, monkeypatch, signal):
 async def test_a_repeated_submit_does_not_renew_the_lease(tmp_path):
     async with Harness(tmp_path, Tool(), lease_s=1.0) as h:
         assert (await h.call("POST", "/ffmpeg-trim", json=BODY))[0] == 202
-        deadline = h.sessions.jobs["s1"].deadline
+        deadline = h.sessions.jobs[app_job_key("s1")].deadline
         assert (await h.call("POST", "/ffmpeg-trim", json=BODY))[0] == 202
-        assert h.sessions.jobs["s1"].deadline == deadline
+        assert h.sessions.jobs[app_job_key("s1")].deadline == deadline
 
 
 async def test_without_a_session_header_no_tool_is_started(tmp_path):
@@ -360,7 +369,7 @@ async def test_artifacts_are_isolated_and_cannot_follow_replaced_files(tmp_path)
         h.reserve("other")
         assert (await h.call("GET", url, sid="other"))[0] == 404
         assert (await h.call("GET", url, route="wrong"))[0] == 404
-        job = h.sessions.jobs["s1"]
+        job = h.sessions.jobs[app_job_key("s1")]
         output = job.backend.artifacts.work_dir / "out.mp4"
         output.unlink()
         output.symlink_to(tmp_path / "private")
@@ -375,7 +384,7 @@ async def test_tool_cannot_advertise_an_output_outside_its_directory(tmp_path, o
         await h.call("POST", "/ffmpeg-trim", json=BODY)
         status, result = await h.wait_result()
         assert status == 502 and "invalid tool output" in result["error"]
-        assert not h.sessions.jobs["s1"].backend.artifacts.work_dir.exists()
+        assert not h.sessions.jobs[app_job_key("s1")].backend.artifacts.work_dir.exists()
 
 
 @pytest.mark.parametrize("prefix,expected_prefix", [("ingest/tool-edit", "ingest/tool-edit"), ("../../etc", None)])
@@ -403,7 +412,7 @@ async def test_passthrough_and_metering_do_not_create_artifacts(tmp_path):
         assert "artifacts" not in result["data"]
         assert "configured_fixed_price_usd" not in result["data"]
         assert result["data"]["units_metered"] == 10_000
-        assert not h.sessions.jobs["s1"].backend.artifacts.work_dir.exists()
+        assert not h.sessions.jobs[app_job_key("s1")].backend.artifacts.work_dir.exists()
 
 
 async def test_restart_removes_abandoned_jobs_but_keeps_fetch_cache(tmp_path):
@@ -505,7 +514,7 @@ async def test_real_worker_http_stays_responsive_and_dispatches_once(tmp_path, r
                 assert (await response.json())["status"] == "ok"
             h.reserve("unrelated")
             assert (await h.call("POST", "/ffmpeg-trim", sid="unrelated", json={}))[0] == 202
-            await h.sessions.jobs["unrelated"].execution
+            await h.sessions.jobs[app_job_key("unrelated")].execution
             assert await h.call("GET", "/result", sid="unrelated") == (400, {"error": "missing input"})
             assert (await h.call("POST", "/ffmpeg-trim", json=BODY))[0] == 202
             assert (await h.call("GET", "/result"))[0] == 202
@@ -517,7 +526,7 @@ async def test_real_worker_http_stays_responsive_and_dispatches_once(tmp_path, r
         [artifact] = body["data"]["artifacts"]
         async with h.http.get(h.server.make_url(artifact["url"]), headers=h.headers()) as response:
             assert response.status == 200 and await response.read() == b"rendered"
-        await h.sessions.release("s1")
+        await h.sessions.release(app_job_key("s1"))
         assert not any((tmp_path / "shared" / ".tool-jobs").iterdir())
 
 
@@ -534,7 +543,7 @@ async def test_real_worker_http_reaps_render_and_discards_files(tmp_path, render
         assert (await h.call("POST", "/ffmpeg-trim", json=BODY))[0] == 202
         pids = await _render_pids(render_command)
         if end == "release":
-            await h.sessions.release("s1")
+            await h.sessions.release(app_job_key("s1"))
         elif end == "timeout":
             assert (await h.wait_result())[0] == 504
         else:

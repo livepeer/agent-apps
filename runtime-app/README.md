@@ -128,7 +128,7 @@ and its name from `LR_FAL_MODELS` under `[container.environment]`. Shared
 ingress to Node and readiness probes. At job admission, the app scopes the
 client's `App-Job-Id` to its backend path and runner route. Later requests must
 match both. Node forwards the key independently of its session bindings.
-See the [app job contract and migration settings](../live-runner/README.md).
+See the [app job contract](../live-runner/README.md).
 
 Fal, FFmpeg, and `daydream/livepeer` clients renew the app lease with `/heartbeat`.
 Successful song polls renew the `daydream/music` lease. Clients should release

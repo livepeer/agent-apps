@@ -6,6 +6,7 @@ import asyncio
 import json
 import pathlib
 import re
+from hashlib import sha256
 from types import SimpleNamespace
 
 import pytest
@@ -148,11 +149,12 @@ async def test_a_runner_node_forgot_registers_again_with_the_same_ids(host, capl
     assert "registering again" in caplog.text
     assert [auth for auth, _ in node.heartbeats[2:]] == [credential, BOOTSTRAP, node.runners[runner_id]["credential"]]
     assert node.listed() == listed and runner.runner_id == runner_id
+    key = "01" * 32
     response = await host[3].post("/heartbeat", headers={
-        "Livepeer-Session-Id": "after-restart", "Livepeer-Runner-Route": listed[fal_app.APP_PREFIX + SIZE_APP],
+        "App-Job-Id": key, "Livepeer-Runner-Route": listed[fal_app.APP_PREFIX + SIZE_APP],
     })
     assert response.status == 200
-    assert "after-restart" in host[2].jobs
+    assert sha256(bytes.fromhex(key)).digest() in host[2].jobs
 
 
 @pytest.mark.asyncio

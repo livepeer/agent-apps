@@ -20,7 +20,6 @@ from aiohttp import web
 from .artifacts import Artifacts
 
 JOB_HEADER = "App-Job-Id"
-LEGACY_SESSION_HEADER = "Livepeer-Session-Id"
 ROUTE_HEADER = "Livepeer-Runner-Route"
 SAFE_ID = re.compile(r"[A-Za-z0-9_-]{1,128}")
 JOB_ID = re.compile(r"[0-9a-f]{64}")
@@ -107,13 +106,12 @@ class Sessions:
             raise ValueError("LR_APP_SESSION_HISTORY_LIMIT must be positive")
         self.lease_s = lease_s
         self.create_job = create_job
-        self.accept_legacy = os.getenv("LR_ACCEPT_LEGACY_SESSION_ID", "1") == "1"
         self.signal_completion = os.getenv("LR_APP_SESSION_COMPLETION", "0") == "1"
         self.standalone_offering: Callable[[str], str | None] | None = None
         self.initial_state = initial_state
         self.log = logger or logging.getLogger(__name__)
         self.shutdown_timeout_s = shutdown_timeout_s
-        self.jobs: dict[str | bytes, Job] = {}
+        self.jobs: dict[bytes, Job] = {}
         self.cleanups = set()
         self._deferred = set()
         self._closing = False
@@ -122,8 +120,8 @@ class Sessions:
         # The bounded history prevents late requests from recreating recent jobs.
         self._seen = OrderedDict()
 
-    def reserve(self, key, name, route_id):
-        session_id = uuid.uuid4().hex if isinstance(key, bytes) else key
+    def reserve(self, key: bytes, name, route_id):
+        session_id = uuid.uuid4().hex
         job = Job(key, session_id, name, self.create_job(session_id, name), route_id)
         self.jobs[key] = job
         self._seen[key] = name, route_id
@@ -196,31 +194,21 @@ class Sessions:
             return self.standalone_offering(request.headers.get(ROUTE_HEADER, ""))
         return None
 
-    def has_job_header(self, request):
-        return JOB_HEADER in request.headers or (self.accept_legacy and LEGACY_SESSION_HEADER in request.headers)
-
-    def _job_key(self, request, *, require_key):
+    def _job_key(self, request):
         values = request.headers.getall(JOB_HEADER, [])
-        if values:
-            if len(values) != 1 or not JOB_ID.fullmatch(values[0]):
-                raise web.HTTPBadRequest(text=f"invalid {JOB_HEADER}")
-            # This digest identifies an app job independently of Node session bindings.
-            # Digest bytes and legacy ID strings occupy distinct key spaces.
-            return hashlib.sha256(bytes.fromhex(values[0])).digest()
-        if self.accept_legacy and not require_key:
-            legacy_id = request.headers.get(LEGACY_SESSION_HEADER, "")
-            if legacy_id:
-                if not SAFE_ID.fullmatch(legacy_id):
-                    raise web.HTTPNotFound(text="session not found")
-                return legacy_id
-        raise web.HTTPBadRequest(text=f"{JOB_HEADER} is required")
+        if not values:
+            raise web.HTTPBadRequest(text=f"{JOB_HEADER} is required")
+        if len(values) != 1 or not JOB_ID.fullmatch(values[0]):
+            raise web.HTTPBadRequest(text=f"invalid {JOB_HEADER}")
+        # This digest identifies an app job independently of Node session bindings.
+        return hashlib.sha256(bytes.fromhex(values[0])).digest()
 
-    async def lookup(self, request, route: ManagedRoute | None = None, *, admit=True, require_key=False, name=None):
+    async def lookup(self, request, route: ManagedRoute | None = None, *, admit=True, name=None):
         route_id = request.headers.get(ROUTE_HEADER, "")
         offering = self.offering(request, route)
         if not SAFE_ID.fullmatch(route_id) or offering is None or (name is not None and name != offering):
             raise web.HTTPNotFound(text="session not found")
-        key = self._job_key(request, require_key=require_key)
+        key = self._job_key(request)
         identity = offering, route_id
         job = self.jobs.get(key)
         if job is None:

@@ -37,7 +37,6 @@ async def test_public_routes_require_sessions(tmp_path):
 
 @pytest.mark.asyncio
 async def test_runner_request_without_key_does_not_dispatch_to_mcp(tmp_path, monkeypatch):
-    monkeypatch.setenv("LR_ACCEPT_LEGACY_SESSION_ID", "0")
     config = AdapterConfig(
         orch_url="http://orch", orch_secret="s", adapter_url="http://adapter",
         adapter_host="127.0.0.1", adapter_port=0, backend_timeout=10,

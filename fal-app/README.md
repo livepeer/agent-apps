@@ -5,7 +5,7 @@ persistent Livepeer app, all on one runner (one heartbeat with an `apps[]` entry
 per app; [multi_app_runner.py](multi_app_runner.py)), so it needs livepeer/node
 v1.0.13 or later. It uses the Fal API for inference and supports reservation,
 submission, heartbeat, result collection, and release. See the
-[app job contract and migration settings](../live-runner/README.md).
+[app job contract](../live-runner/README.md).
 
 The runner includes an ordered `outputs` list of `{"url": "…"}` objects for
 recognized batches, even if only one asset survives moderation. `url` remains

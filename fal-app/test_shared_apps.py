@@ -10,6 +10,7 @@ Run:  python -m pytest fal-app/test_shared_apps.py -q
 import asyncio
 import json
 import pathlib
+from hashlib import sha256
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
@@ -63,7 +64,7 @@ async def _client(catalog, sessions: dict):
 
 
 def _post(client, sid, body):
-    return client.post("/generate", json=body, headers={"Livepeer-Session-Id": sid, "Livepeer-Runner-Route": sid})
+    return client.post("/generate", json=body, headers={"App-Job-Id": sha256(sid.encode()).hexdigest(), "Livepeer-Runner-Route": sid})
 
 
 @pytest.fixture
@@ -393,7 +394,7 @@ async def test_an_unknown_app_route_is_rejected_after_one_lookup(provider, monke
         sessions = client.server.app[fal_app.SESSIONS_KEY]
         lookup = AsyncMock(wraps=sessions.lookup)
         monkeypatch.setattr(sessions, "lookup", lookup)
-        resp = await client.post("/generate", json=VEO_8S, headers={"Livepeer-Session-Id": "unknown"})
+        resp = await client.post("/generate", json=VEO_8S, headers={"App-Job-Id": "01" * 32})
         assert resp.status == 404
         lookup.assert_awaited_once()
     finally:

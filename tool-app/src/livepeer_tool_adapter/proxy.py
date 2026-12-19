@@ -17,7 +17,7 @@ from typing import Any, Optional
 from aiohttp import ClientSession, web
 
 from livepeer_live_runner.routes import add_routes
-from livepeer_live_runner.sessions import ROUTE_HEADER, Sessions
+from livepeer_live_runner.sessions import JOB_HEADER, ROUTE_HEADER, Sessions
 
 from .config import AdapterConfig, ToolCapability
 from .mcp_bridge import McpBridgeError, invoke_mcp, resolve_upstream_key
@@ -290,7 +290,7 @@ class ProxyServer:
                 status=404,
             )
 
-        has_job_header = self.sessions.has_job_header(request)
+        has_job_header = JOB_HEADER in request.headers
         if cap.kind == "tool":
             if not has_job_header:
                 return web.json_response({"error": "tool calls require a persistent session"}, status=400)

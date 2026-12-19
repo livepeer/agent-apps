@@ -35,7 +35,7 @@ session. The local app timer removes files on lease expiry even when requests
 stop arriving. App stop, failure, and shutdown also clean up files. Restart
 loses in-memory jobs and removes abandoned `.tool-jobs` directories. The input
 fetch cache survives a restart. See the
-[app job contract and migration settings](../live-runner/README.md).
+[app job contract](../live-runner/README.md).
 
 ## Public-orchestrator setup
 

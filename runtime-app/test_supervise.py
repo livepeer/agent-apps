@@ -91,8 +91,7 @@ class SupervisionTests(unittest.IsolatedAsyncioTestCase):
 
         sessions = Sessions(60, lambda sid, name: WorkerJob(), capacity=1)
         self.addAsyncCleanup(sessions.close)
-        sessions.reserve("session", "ffmpeg-trim", "tool")
-        job = sessions.jobs["session"]
+        job = sessions.reserve(b"session", "ffmpeg-trim", "tool")
         sessions.submit(job, {})
         child = await asyncio.wait_for(pid, 3)
         for _ in range(100):
@@ -107,8 +106,8 @@ class SupervisionTests(unittest.IsolatedAsyncioTestCase):
             await asyncio.sleep(.1)
             os.kill(media, 0)
             os.kill(child, 0)
-            await sessions.release('session')
-            self.assertNotIn('session', sessions.jobs)
+            await sessions.release(job.key)
+            self.assertNotIn(job.key, sessions.jobs)
         with self.assertRaises(ProcessLookupError):
             os.kill(child, 0)
         # Outside the image, the host init reaps orphaned descendants asynchronously.

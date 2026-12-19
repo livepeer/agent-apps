@@ -232,7 +232,7 @@ async def _client(catalog, name, override=None):
     node = FakeNode(ids={fal_app.APP_PREFIX + name: "r"})
     args = SimpleNamespace(orchestrator="http://unused", orchSecret=BOOTSTRAP, runner_url="unused", price=0, capacity=1)
     app = fal_app.create_app(args, catalog, override, lease_s=5, runner_options=node.options())
-    client = TestClient(TestServer(app), headers={"Livepeer-Session-Id": "s", "Livepeer-Runner-Route": "r"})
+    client = TestClient(TestServer(app), headers={"App-Job-Id": "01" * 32, "Livepeer-Runner-Route": "r"})
     await client.start_server()
     await node.reserve(fal_app.APP_PREFIX + name, "s")
     return client, node.prices()
