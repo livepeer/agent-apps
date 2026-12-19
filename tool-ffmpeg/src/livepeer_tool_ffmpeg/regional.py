@@ -93,7 +93,7 @@ class _Media:
 
     @classmethod
     def open(cls, path: Path, *, matte: bool = False) -> _Media:
-        profile = _probe_stream(path, grid=matte)
+        profile = _probe_stream(path, grid=matte, include_cover=False)
         width, height = profile.get("width"), profile.get("height")
         if not width or not height:
             raise ToolError("input must have a readable video or matte image stream", status=400)
@@ -140,17 +140,17 @@ def _timeline(media: _Media, limit: int) -> tuple[list[Fraction], Fraction]:
     return [(stamp - stamps[0]) * tick for stamp in stamps], tick
 
 
-def _base_frame_count(base: _Media, fps: Fraction, requested: int | None) -> int:
-    timeline, tick = _timeline(base, requested or MAX_FRAMES + 1)
+def _check_cadence(media: _Media, fps: Fraction, requested: int | None, label: str) -> int:
+    timeline, tick = _timeline(media, requested or MAX_FRAMES + 1)
     count = len(timeline)
     if not count or (requested is not None and count != requested):
-        raise ToolError("base has fewer frames than the requested output", status=400)
+        raise ToolError(f"{label} has fewer frames than the requested output", status=400)
     if count > MAX_FRAMES:
         raise ToolError(f"set total_frames to trim a base longer than {MAX_FRAMES} frames", status=400)
     if any(_off_timeline(abs(time - index / fps), tick, 1 / fps) for index, time in enumerate(timeline)) or any(
         after <= before for before, after in zip(timeline, timeline[1:])
     ):
-        raise ToolError("base must have constant frame presentation times", status=400)
+        raise ToolError(f"{label} must match the base frame cadence", status=400)
     return count
 
 
@@ -234,8 +234,11 @@ class _Frames:
 
 
 def _decode(stack: ExitStack, media: _Media, count: int, channel: str = "rgb") -> _Frames:
+    scale = f"scale={media.width}:{media.height}"
     if channel == "rgb":
         pixel_filter, shape = "format=rgb24", (media.height, media.width, 3)
+        if media.profile["color_space"] in (None, "unknown", "unspecified") and max(media.size) >= 1280:
+            scale += ":in_color_matrix=bt709"
     else:
         pixel_filter = "format=rgba,alphaextract" if channel == "alpha" else "format=gray"
         shape = media.height, media.width
@@ -245,7 +248,7 @@ def _decode(stack: ExitStack, media: _Media, count: int, channel: str = "rgb") -
     process = stack.enter_context(_ffmpeg([
         "-xerror", "-filter_threads", "1", "-threads", "1", "-max_pixels", MAX_DECODE_PIXELS,
         "-noautorotate", *decoder, "-i", str(media.path), "-map", f"0:{media.profile['video_index']}", "-an",
-        "-vf", f"scale={media.width}:{media.height},{pixel_filter}", "-fps_mode", "passthrough",
+        "-vf", f"{scale},{pixel_filter}", "-fps_mode", "passthrough",
         "-frames:v", str(count), "-threads", "1", "-f", "rawvideo", "pipe:1",
     ], reading=True))
     return _Frames(process, count, shape)
@@ -485,12 +488,12 @@ def ffmpeg_masked_composite(params: dict, work_dir: Path, auth: dict) -> dict:
         paths = _fetch(stack, urls, work_dir)
         base = _Media.open(paths[base_url])
         _check_canvas(base)
-        fps = base.rate
-        if not _same_rate(fps, _rate(base.profile["fps"])):
+        fps = _rate(base.profile["fps"]) or base.rate
+        if fps is None:
             raise ToolError("base must use a constant frame rate from 1 to 60 fps", status=400)
         if "fps" in params and not _same_rate(fps, _rate(params["fps"])):
             raise ToolError("fps must match the base cadence", status=400)
-        count = _base_frame_count(base, fps, requested)
+        count = _check_cadence(base, fps, requested, "base")
         original = _decode(stack, base, count)
         renders = []
         for layer, mapping in zip(layers, maps):
@@ -500,8 +503,8 @@ def ffmpeg_masked_composite(params: dict, work_dir: Path, auth: dict) -> dict:
             source = _Media.open(paths[layer["source_url"]])
             if source.size != base.size:
                 raise ToolError("layer source dimensions must match the base canvas", status=400)
-            if mapping is None and not _same_rate(fps, source.rate):
-                raise ToolError("a layer without time_map must match the base cadence", status=400)
+            if mapping is None:
+                _check_cadence(source, fps, count, "layer without time_map")
             needed = math.ceil(samples[-1]) + 1
             pixels = _decode(stack, source, needed)
             mask = _Media.open(paths[layer["mask_url"]], matte=True)

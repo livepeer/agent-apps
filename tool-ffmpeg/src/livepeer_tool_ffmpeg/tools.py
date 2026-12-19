@@ -77,7 +77,7 @@ _X264_NORMALIZE = [
 ]
 
 
-def _probe_stream(path: Path, *, grid: bool = False) -> dict:
+def _probe_stream(path: Path, *, grid: bool = False, include_cover: bool = True) -> dict:
     """Probe a file's primary video + audio stream via ffprobe.
 
     Returns the fields that determine concat compatibility plus the
@@ -100,15 +100,16 @@ def _probe_stream(path: Path, *, grid: bool = False) -> dict:
         return {"vcodec": None, "has_audio": False, "duration": 0.0}
     streams = data.get("streams", [])
     fmt = data.get("format", {})
-    v = next((s for s in streams if s.get("codec_type") == "video"), {})
+    video = [s for s in streams if s.get("codec_type") == "video"
+             and (include_cover or not (s.get("disposition") or {}).get("attached_pic"))]
+    v = video[0] if video else {}
     tags = fmt.get("tags") or {}
     compatible = tags.get("compatible_brands") or ""
     brands = {tags.get("major_brand")}
     brands.update(compatible[i:i + 4] for i in range(0, len(compatible), 4))
     if grid and "avis" in brands:
         v = next(
-            (s for s in streams if s.get("codec_type") == "video"
-             and (_int_or_none(s.get("nb_frames")) or 0) > 1),
+            (s for s in video if (_int_or_none(s.get("nb_frames")) or 0) > 1),
             v,
         )
     a = next((s for s in streams if s.get("codec_type") == "audio"), None)
@@ -132,6 +133,7 @@ def _probe_stream(path: Path, *, grid: bool = False) -> dict:
         "pix_fmt": v.get("pix_fmt"),
         "sample_aspect_ratio": v.get("sample_aspect_ratio"),
         "has_rotation": any(side.get("rotation") for side in (v.get("side_data_list") or [])),
+        "color_space": v.get("color_space"),
         "color_transfer": v.get("color_transfer"),
         "alpha_mode": (v.get("tags") or {}).get("alpha_mode"),
         "fps": v.get("r_frame_rate"),

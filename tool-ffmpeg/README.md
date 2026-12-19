@@ -68,18 +68,19 @@ of a 191-frame shot while retaining the base's original timeline and audio.
 }
 ```
 
-- Use videos and mattes aligned to the same canvas. Supply still PNGs or
-  frame-aligned matte videos. White reveals the layer in a luma matte and black
-  hides it. Set `mask_channel` or `protection_mask_channel` to `alpha` to read
-  transparency from the corresponding input.
+- Align videos and mattes to the same canvas. Mattes can be still PNGs or
+  timed videos. In a luma matte, white reveals and black hides. Set
+  `mask_channel` or `protection_mask_channel` to `alpha` to use transparency.
 - Each mapped layer appears from its first through its last anchor, inclusive.
   A layer without a map follows the base frame for frame at the base cadence.
   Moving layer mattes follow their source maps. The protection matte follows
   the output frames and restores the base over all layers, including feathered
   edges. Later layers render over earlier layers.
-- Composite `fps` defaults to the constant base cadence. `total_frames`
-  defaults to the base length and can trim it from frame zero. The render uses
-  the matching portion of the base's first audio track.
+- Composite `fps` defaults to and must match the verified nominal base cadence.
+  `total_frames` defaults to the base length and can trim it from frame zero.
+  The base's first audio track stays synchronized with the output. The decoder
+  honors an explicit input color matrix. It assumes BT.709 for untagged inputs
+  with a side of at least 1280 pixels.
 
 Use `ffmpeg-retime` with `source_url`, `time_map`, and optional `fps`,
 `total_frames`, `easing` and `interpolation` for a video-only MP4. The time map
@@ -112,6 +113,7 @@ returns HTTP 400. Omit optional numeric fields when unused.
   and 4096 × 2160 pixels per frame. Each artifact is limited to 128 MiB.
 - Masked compositing and retiming support up to 360 output frames at 1–60 fps,
   source anchors through frame 599, and up to four layers per composite. Use a
-  square-pixel SDR canvas with even dimensions within 1920 × 1080 in either
-  orientation. The job allows 64 MiB per download, 120 MiB total downloads,
-  and an MP4 artifact up to 128 MiB or the worker's lower configured limit.
+  square-pixel SDR canvas with even dimensions, at most 1920 pixels per side
+  and 1920 × 1080 pixels total. Apply any rotation to the input beforehand.
+  Downloads are limited to 64 MiB each and 120 MiB total. The output limit is
+  128 MiB or the worker's lower configured limit.

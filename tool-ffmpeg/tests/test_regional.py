@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import shutil
 import subprocess
+import sys
+from contextlib import ExitStack
 from types import SimpleNamespace
 
 import numpy as np
@@ -15,6 +18,7 @@ from PIL import Image
 from livepeer_tool_ffmpeg import tool_app
 from livepeer_tool_ffmpeg import regional
 from livepeer_tool_ffmpeg.regional import _Layer, _Sampler, _render_layers, _schedule, sdk
+from livepeer_tool_ffmpeg.supervise import run
 from livepeer_tool_sdk import ToolError
 
 WIDTH, HEIGHT, FPS = 128, 96, 24
@@ -251,6 +255,80 @@ def test_composite_rejects_a_moving_matte_with_a_dropped_frame(monkeypatch, tmp_
         }, {**assets, "dropped": dropped})
 
 
+def test_untimed_layer_rejects_irregular_presentation_times(monkeypatch, tmp_path, media):
+    assets, _ = media
+    irregular = tmp_path / "irregular.mp4"
+    _ffmpeg("-i", str(assets["source"]), "-vf", "settb=1/24000,setpts='N*1000+if(eq(N,4),750,0)'",
+            "-fps_mode", "passthrough", "-c:v", "libx264", "-bf", "0", "-enc_time_base", "1:24000",
+            "-video_track_timescale", "24000", str(irregular))
+    probe = regional._probe_stream
+
+    def matching_average(path, **kwargs):
+        profile = probe(path, **kwargs)
+        if path == irregular:
+            profile["avg_fps"] = "24/1"
+        return profile
+
+    monkeypatch.setattr(regional, "_probe_stream", matching_average)
+    with pytest.raises(ToolError, match="layer without time_map must match the base frame cadence"):
+        _call(monkeypatch, tmp_path, "ffmpeg-masked-composite", {
+            "base_url": "https://example.test/base", "total_frames": 20,
+            "layers": [{"source_url": "https://example.test/irregular", "mask_url": "https://example.test/hand",
+                        "mask_channel": "alpha"}],
+        }, {**assets, "irregular": irregular})
+
+
+def test_video_probe_skips_attached_cover(monkeypatch, tmp_path):
+    streams = [
+        {"codec_type": "video", "index": 0, "width": 64, "height": 64, "disposition": {"attached_pic": 1}},
+        {"codec_type": "video", "index": 1, "width": WIDTH, "height": HEIGHT, "r_frame_rate": "24/1"},
+    ]
+    result = SimpleNamespace(stdout=json.dumps({"streams": streams}))
+    monkeypatch.setattr(subprocess, "run", lambda *args, **kw: result)
+    media = regional._Media.open(tmp_path / "cover-and-video")
+    assert (media.size, media.profile["video_index"], media.rate) == ((WIDTH, HEIGHT), 1, FPS)
+
+
+def test_untagged_hd_preserves_color_and_uses_verified_nominal_cadence(monkeypatch, tmp_path):
+    if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
+        pytest.skip("ffmpeg and ffprobe are required")
+    base = tmp_path / "untagged.mp4"
+    matte = tmp_path / "luma.mp4"
+    for path, filtergraph in (
+        (base, "color=0x00af40:size=1280x720:rate=24"),
+        (matte, "color=black:size=1280x720:rate=24,drawbox=x=640:y=0:w=640:h=720:color=white:t=fill"),
+    ):
+        _ffmpeg("-f", "lavfi", "-i", filtergraph, "-frames:v", "72", "-c:v", "libx264", "-threads", "1",
+                "-pix_fmt", "yuv420p", "-video_track_timescale", "24000", str(path))
+
+    probe = regional._probe_stream
+
+    def rounded_average(path, **kwargs):
+        profile = probe(path, **kwargs)
+        if path == base:
+            assert profile["color_space"] in (None, "unknown", "unspecified")
+            profile["avg_fps"] = "737280/30719"
+        return profile
+
+    monkeypatch.setattr(regional, "_probe_stream", rounded_average)
+    with ExitStack() as stack:
+        coverage = regional._decode(stack, regional._Media.open(matte, matte=True), 1, "luma")[0]
+    assert (coverage[360, 100], coverage[360, 800]) == (0, 255)
+    result, rendered = _call(monkeypatch, tmp_path, "ffmpeg-masked-composite", {
+        "base_url": "https://example.test/base", "layers": [
+            {"source_url": "https://example.test/base", "mask_url": "https://example.test/luma"},
+        ],
+    }, {"base": base, "luma": matte})
+
+    def first_yuv(path):
+        raw = _ffmpeg("-i", str(path), "-frames:v", "1", "-threads", "1", "-f", "rawvideo",
+                      "-pix_fmt", "yuv420p", "pipe:1", capture_output=True).stdout
+        return np.frombuffer(raw, np.uint8).astype(np.int16)
+
+    assert result["metadata"]["fps"] == FPS
+    assert np.abs(first_yuv(base) - first_yuv(rendered)).mean() < 3
+
+
 @pytest.mark.parametrize("transparency", [None, 0])
 def test_indexed_alpha_requires_transparency_metadata(monkeypatch, tmp_path, media, transparency):
     assets, _ = media
@@ -339,3 +417,42 @@ def test_decoder_failure_after_last_frame_is_reported():
         frames = regional._Frames(SimpleNamespace(stdout=stream, wait=lambda timeout: 1), 1, (2, 2))
         with pytest.raises(ToolError, match="could not finish decoding"):
             frames[0]
+
+
+@pytest.mark.skipif(os.environ.get("VERIFY_MANAGED_REGIONAL_LOAD") != "1", reason="managed image resource check")
+def test_two_managed_workers_complete_at_the_supported_render_limit(tmp_path):
+    source = tmp_path / "testsrc.mp4"
+    _ffmpeg("-f", "lavfi", "-i", "testsrc2=size=1920x1080:rate=24", "-frames:v", "360", "-c:v", "libx264",
+            "-preset", "ultrafast", "-threads", "2", str(source))
+    params = {
+        "base_url": "https://example.test/video", "protection_mask_url": "https://example.test/video",
+        "layers": [
+            {"source_url": "https://example.test/video", "mask_url": "https://example.test/video",
+             "feather_px": 64, "time_map": _anchors((0, 0), (359, 306 + offset)), "easing": "ease_in_out"}
+            for offset in range(4)
+        ],
+    }
+    # Run independent children with the same process-group deadline as the managed worker.
+    program = """
+import json, shutil, sys
+from pathlib import Path
+from livepeer_tool_ffmpeg import regional, tool_app
+request = json.load(sys.stdin)
+source = Path(request.pop('source'))
+def fetch(urls, directory, **options):
+    return [Path(shutil.copyfile(source, directory / 'input'))]
+regional.sdk.fetch_inputs = fetch
+print(json.dumps(tool_app.handle('ffmpeg-masked-composite', request)['metadata']))
+"""
+
+    async def check():
+        for index in range(2):
+            (tmp_path / str(index)).mkdir()
+        results = await asyncio.gather(*(run([sys.executable, "-c", program], json.dumps({
+            "source": str(source), "params": params, "work_dir": str(tmp_path / str(index)),
+        }).encode(), 300) for index in range(2)))
+        for code, output in results:
+            assert code == 0, output
+            assert json.loads(output)["total_frames"] == 360
+
+    asyncio.run(check())

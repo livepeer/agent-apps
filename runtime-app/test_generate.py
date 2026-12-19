@@ -35,8 +35,9 @@ class DefinitionTests(unittest.TestCase):
         self.assertEqual({path.name for path in self.root.glob("*.toml")}, {f"{kind}.toml" for kind in KINDS})
         definitions = {kind: tomllib.loads((self.root / f"{kind}.toml").read_text()) for kind in KINDS}
         fal, tools = definitions["fal"], definitions["tools"]
+        self.assertEqual(tools["resources"]["limits"]["cpu"], "2000m")
         self.assertEqual(tools["resources"]["limits"]["memory"], "4096MiB")
-        self.assertEqual(tools["filesystem"]["scratch"], [{"path": "/tmp", "size": "512MiB"}])
+        self.assertEqual(tools["filesystem"]["scratch"], [{"path": "/tmp", "size": "640MiB"}])
         models = json.loads((self.context / "models.json").read_text(), parse_float=Decimal)["models"]
         shared = json.loads((self.context / "models.json").read_text(), parse_float=Decimal)["shared"]
         self.assertEqual(len(shared["apps"]), 29)
