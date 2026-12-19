@@ -8,6 +8,7 @@ calls into ``app`` (a starlette/FastAPI app) which dispatches per
 """
 
 from .tools import ffmpeg_concat  # noqa: F401 — registers the @tool
+from .regional import ffmpeg_masked_composite, ffmpeg_retime  # noqa: F401
 
 # Importing tools above triggers @tool decorator side effects.
 # Construct ToolApp at module level so the FastAPI server can find it.

@@ -1351,6 +1351,163 @@
    "status": "active",
    "unit_kind": "call"
   },
+  "ffmpeg-masked-composite": {
+   "input_schema": {
+    "allOf": [
+     {
+      "anyOf": [
+       {
+        "properties": {
+         "base_url": {
+          "pattern": "\\S"
+         }
+        },
+        "required": [
+         "base_url"
+        ]
+       },
+       {
+        "properties": {
+         "source_url": {
+          "pattern": "\\S"
+         }
+        },
+        "required": [
+         "source_url"
+        ]
+       },
+       {
+        "properties": {
+         "video_url": {
+          "pattern": "\\S"
+         }
+        },
+        "required": [
+         "video_url"
+        ]
+       }
+      ]
+     }
+    ],
+    "properties": {
+     "base_url": {
+      "type": "string"
+     },
+     "fps": {
+      "maximum": 60,
+      "minimum": 1,
+      "type": "number"
+     },
+     "layers": {
+      "items": {
+       "properties": {
+        "easing": {
+         "default": "linear",
+         "enum": [
+          "linear",
+          "ease_in_out"
+         ],
+         "type": "string"
+        },
+        "feather_px": {
+         "default": 0,
+         "maximum": 64,
+         "minimum": 0,
+         "type": "integer"
+        },
+        "interpolation": {
+         "default": "optical_flow",
+         "enum": [
+          "nearest",
+          "optical_flow"
+         ],
+         "type": "string"
+        },
+        "mask_channel": {
+         "default": "luma",
+         "enum": [
+          "luma",
+          "alpha"
+         ],
+         "type": "string"
+        },
+        "mask_url": {
+         "format": "uri",
+         "type": "string"
+        },
+        "source_url": {
+         "format": "uri",
+         "type": "string"
+        },
+        "time_map": {
+         "items": {
+          "properties": {
+           "output_frame": {
+            "maximum": 359,
+            "minimum": 0,
+            "type": "integer"
+           },
+           "source_frame": {
+            "maximum": 599,
+            "minimum": 0,
+            "type": "integer"
+           }
+          },
+          "required": [
+           "output_frame",
+           "source_frame"
+          ],
+          "type": "object"
+         },
+         "maxItems": 360,
+         "minItems": 2,
+         "type": "array"
+        }
+       },
+       "required": [
+        "source_url",
+        "mask_url"
+       ],
+       "type": "object"
+      },
+      "maxItems": 4,
+      "minItems": 1,
+      "type": "array"
+     },
+     "protection_mask_channel": {
+      "default": "luma",
+      "enum": [
+       "luma",
+       "alpha"
+      ],
+      "type": "string"
+     },
+     "protection_mask_url": {
+      "type": "string"
+     },
+     "source_url": {
+      "type": "string"
+     },
+     "total_frames": {
+      "maximum": 360,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "video_url": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "layers"
+    ],
+    "type": "object",
+    "x_endpoint": "/run/ffmpeg-masked-composite"
+   },
+   "modality": "tool",
+   "output_kind": "video",
+   "status": "active",
+   "unit_kind": "call"
+  },
   "ffmpeg-mux": {
    "input_schema": {
     "properties": {
@@ -1515,6 +1672,116 @@
     },
     "type": "object",
     "x_endpoint": "/run/ffmpeg-reframe"
+   },
+   "modality": "tool",
+   "output_kind": "video",
+   "status": "active",
+   "unit_kind": "call"
+  },
+  "ffmpeg-retime": {
+   "input_schema": {
+    "allOf": [
+     {
+      "anyOf": [
+       {
+        "properties": {
+         "source_url": {
+          "pattern": "\\S"
+         }
+        },
+        "required": [
+         "source_url"
+        ]
+       },
+       {
+        "properties": {
+         "video_url": {
+          "pattern": "\\S"
+         }
+        },
+        "required": [
+         "video_url"
+        ]
+       },
+       {
+        "properties": {
+         "url": {
+          "pattern": "\\S"
+         }
+        },
+        "required": [
+         "url"
+        ]
+       }
+      ]
+     }
+    ],
+    "properties": {
+     "easing": {
+      "default": "linear",
+      "enum": [
+       "linear",
+       "ease_in_out"
+      ],
+      "type": "string"
+     },
+     "fps": {
+      "maximum": 60,
+      "minimum": 1,
+      "type": "number"
+     },
+     "interpolation": {
+      "default": "optical_flow",
+      "enum": [
+       "nearest",
+       "optical_flow"
+      ],
+      "type": "string"
+     },
+     "source_url": {
+      "type": "string"
+     },
+     "time_map": {
+      "items": {
+       "properties": {
+        "output_frame": {
+         "maximum": 359,
+         "minimum": 0,
+         "type": "integer"
+        },
+        "source_frame": {
+         "maximum": 599,
+         "minimum": 0,
+         "type": "integer"
+        }
+       },
+       "required": [
+        "output_frame",
+        "source_frame"
+       ],
+       "type": "object"
+      },
+      "maxItems": 360,
+      "minItems": 2,
+      "type": "array"
+     },
+     "total_frames": {
+      "maximum": 360,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "url": {
+      "type": "string"
+     },
+     "video_url": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "time_map"
+    ],
+    "type": "object",
+    "x_endpoint": "/run/ffmpeg-retime"
    },
    "modality": "tool",
    "output_kind": "video",

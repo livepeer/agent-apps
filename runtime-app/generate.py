@@ -125,6 +125,9 @@ def definition(kind, rows, config, image, openapi_url):
         "", "[container]", f"image = {quote(image)}", 'user = "10001:10001"',
         "", "[container.environment]", f"BACKEND_KIND = {quote(kind)}",
     ])
+    if kind == "tools":
+        lines.append('REGIONAL_BACKEND_TIMEOUT = "480"')
+        lines.append(f'LIVEPEER_TOOL_SCRATCH_SLOTS = {quote(str(capacity))}')
     served = sorted(n[len("storyboard/fal-"):] for n in rows if n.startswith("storyboard/fal-") and "--" not in n)
     if kind == "fal" and served:
         # The models the shared price-step apps (storyboard/falpay-*) may run here. Removing a model's apps above?
@@ -139,7 +142,7 @@ def definition(kind, rows, config, image, openapi_url):
             f'secret = "lp-app-{secret_kind}"',  # pragma: allowlist secret
             'key = "credential"',
         ])
-    cpu, memory, scratch = ("1000m", "1536MiB", "512MiB") if kind == "tools" else ("500m", "512MiB", "128MiB")
+    cpu, memory, scratch = ("2000m", "4096MiB", "640MiB") if kind == "tools" else ("500m", "512MiB", "128MiB")
     lines.extend([
         "", "[resources.limits]", f'cpu = "{cpu}"', f'memory = "{memory}"', 'ephemeral_storage = "128MiB"',
         "", "[http]", "port = 8080",

@@ -80,6 +80,14 @@
     "price_usd": 0.009524
   },
   {
+    "name": "ffmpeg-masked-composite",
+    "container": "tool-ffmpeg",
+    "endpoint": "/run/ffmpeg-masked-composite",
+    "description": "Composite up to four supplied matte layers with feathering, protection and independent frame maps",
+    "capacity": 1,
+    "price_usd": 0.028571
+  },
+  {
     "name": "ffmpeg-mux",
     "container": "tool-ffmpeg",
     "endpoint": "/run/ffmpeg-mux",
@@ -110,6 +118,14 @@
     "description": "Extract the final frame of a video as a full-resolution PNG",
     "capacity": 1,
     "price_usd": 0.001905
+  },
+  {
+    "name": "ffmpeg-retime",
+    "container": "tool-ffmpeg",
+    "endpoint": "/run/ffmpeg-retime",
+    "description": "Retime a video with frame anchors, easing and optical flow (video only)",
+    "capacity": 1,
+    "price_usd": 0.019048
   },
   {
     "name": "ffmpeg-silence-cut",

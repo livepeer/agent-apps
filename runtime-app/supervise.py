@@ -8,10 +8,13 @@ from livepeer_tool_ffmpeg.supervise import run
 
 async def execute_process(worker_path, timeout, cap, params, work_dir, auth, record_failure):
     # Each job gets a fresh process group and only the environment needed by FFmpeg.
-    child_env = {key: os.environ[key] for key in ("PATH", "PYTHONPATH", "LANG") if key in os.environ}
+    allowed = ("PATH", "PYTHONPATH", "LANG", "LIVEPEER_TOOL_SCRATCH_SLOTS")
+    child_env = {key: os.environ[key] for key in allowed if key in os.environ}
     child_env.update(HOME="/tmp", TMPDIR="/tmp")
     child_env["LIVEPEER_TOOL_MAX_ARTIFACT_BYTES"] = str(MAX_MANAGED_ARTIFACT_BYTES)
     payload = {"capability": cap.name, "params": params, "work_dir": str(work_dir)}
+    if cap.name in {"ffmpeg-masked-composite", "ffmpeg-retime"}:
+        timeout = int(os.environ.get("REGIONAL_BACKEND_TIMEOUT", timeout))
     code, output = await run(
         ["python", str(worker_path)], json.dumps(payload).encode(), timeout, child_env,
     )
