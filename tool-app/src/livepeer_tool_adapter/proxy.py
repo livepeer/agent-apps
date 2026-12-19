@@ -17,7 +17,7 @@ from typing import Any, Optional
 from aiohttp import ClientSession, web
 
 from livepeer_live_runner.routes import add_routes
-from livepeer_live_runner.sessions import ROUTE_HEADER, Sessions
+from livepeer_live_runner.sessions import JOB_HEADER, STANDALONE_APP_PREFIX, AppRoute, Sessions
 
 from .config import AdapterConfig, ToolCapability
 from .mcp_bridge import McpBridgeError, invoke_mcp, resolve_upstream_key
@@ -44,18 +44,21 @@ class ProxyServer:
         executor = partial(
             execute_http, self._get_session, config.http_backend_timeout or config.backend_timeout,
         )
-        self.sessions = Sessions(
-            config.lr_lease_s, lambda sid, name: ToolJob(sid, executor, self._jobs_dir),
-        )
+        def create_job(sid, name):
+            self._tool_capability(name)
+            return ToolJob(sid, executor, self._jobs_dir)
+
+        self.sessions = Sessions(config.lr_lease_s, create_job)
         self._app = web.Application()
         self._app.router.add_get("/health", self._handle_health)
         self._app.router.add_get("/capabilities", self._handle_list_capabilities)
         self._app.router.add_post("/inference/{capability}", self._handle_inference)
-        # Register session routes before the /{capability} catch-all below.
-        add_routes(self._app, self.sessions, artifacts=True)
-        # Live Runner: the orchestrator forwards a runner's request to `POST /<app>` (the SDK's default endpoint is the
-        # capability name), and the response body is handed to the caller as-is — the same handler as
-        # /inference/<capability>, so the `{"data": {...}}` envelope is identical on both routes.
+        self._tool_route = AppRoute(
+            self._tool_offering, STANDALONE_APP_PREFIX + "/{offering:[a-f0-9]+}",
+        )
+        add_routes(self._app, self.sessions, route=self._tool_route, artifacts=True)
+        self._app.router.add_post(self._tool_route.path + "/{capability}", self._handle_tool)
+        self._app.router.add_post(self._tool_route.path + "/inference/{capability}", self._handle_tool)
         self._app.router.add_post("/{capability}", self._handle_inference)
         # Admin surface — ADMIN_BEARER-gated. See docs/pricing-v1/
         # admin-bearer-rotation-runbook.md (storyboard-a3) for rotation flow.
@@ -281,6 +284,23 @@ class ProxyServer:
 
     # ---------------- end admin surface ----------------
 
+    @staticmethod
+    def _tool_offering(request: web.Request) -> str:
+        try:
+            return bytes.fromhex(request.match_info["offering"]).decode()
+        except ValueError:
+            raise web.HTTPNotFound(text="session not found") from None
+
+    def _tool_capability(self, name: str) -> ToolCapability:
+        cap = self._config.get_capability(name)
+        if cap is None or cap.kind != "tool":
+            raise web.HTTPNotFound(text="session not found")
+        return cap
+
+    async def _handle_tool(self, request: web.Request) -> web.Response:
+        cap = self._tool_capability(request.match_info["capability"])
+        return await submit_tool(request, self.sessions, cap, route=self._tool_route, auth=self._auth(request))
+
     async def _handle_inference(self, request: web.Request) -> web.Response:
         cap_name = request.match_info["capability"]
         cap = self._config.get_capability(cap_name)
@@ -290,12 +310,9 @@ class ProxyServer:
                 status=404,
             )
 
-        has_job_header = self.sessions.has_job_header(request)
         if cap.kind == "tool":
-            if not has_job_header:
-                return web.json_response({"error": "tool calls require a persistent session"}, status=400)
-            return await submit_tool(request, self.sessions, cap, auth=self._auth(request))
-        if has_job_header or ROUTE_HEADER in request.headers:
+            return web.json_response({"error": "tool calls require a persistent session"}, status=400)
+        if JOB_HEADER in request.headers:
             raise web.HTTPNotFound(text="session not found")
 
         # Read request body. The orch forwards storyboard's params dict

@@ -7,8 +7,9 @@ returns an artifact manifest. The client downloads artifacts during the session.
 ## Session contract
 
 After reserving through Node, the client sends its `App-Job-Id` on every app
-request. Node supplies `Livepeer-Runner-Route`. `POST /<capability>` (also
-`POST /inference/<capability>`) accepts one JSON request and answers 202 immediately.
+request. Node forwards requests to the private path registered for the capability.
+Through the reserved app URL, `POST /<capability>` and
+`POST /inference/<capability>` accept JSON and answer 202 immediately.
 An identical repeat returns its state; a different body returns 409. Calls without
 a session return 400 before executing the tool.
 
@@ -25,17 +26,18 @@ active registration with a different price. Use a trusted payment record to
 reconcile charges.
 
 Fetch each artifact with `GET <reserved-app-url>/artifacts/<id>`. The adapter checks
-the session and runner, then serves the registered regular file inside the job
+the app job and offering, then serves the registered regular file inside the job
 directory. Current tools emit one artifact. Tools that publish results return
 `data.url`. The SDK uploader also accepts an allowlisted `output_prefix`.
 
-`POST /heartbeat` renews the SDK lease; `GET /status` and `GET /result` do not.
+`POST /heartbeat` renews the app lease. Read status and results with
+`GET /status` and `GET /result`.
 The SDK must keep renewing until downloads and uploads finish, then stop the
 session. The local app timer removes files on lease expiry even when requests
 stop arriving. App stop, failure, and shutdown also clean up files. Restart
 loses in-memory jobs and removes abandoned `.tool-jobs` directories. The input
 fetch cache survives a restart. See the
-[app job contract and migration settings](../live-runner/README.md).
+[app job contract](../live-runner/README.md).
 
 ## Public-orchestrator setup
 
@@ -61,10 +63,9 @@ Configure the adapter with:
 | `LR_TOOL_LEASE_S` | lease seconds, default 60; longer than the SDK heartbeat interval |
 | `SHARED_VOLUME` | `/shared` by default |
 
-Expose the Node API to clients. Keep the adapter and ffmpeg ports private to Node
-and their container network: they trust session headers supplied by Node. The
-calling client fetches artifacts over the active session. If it republishes them
-to object storage, the storage credentials belong on the client side.
+Expose the Node API to clients. Keep adapter and FFmpeg ports private so Node
+selects the offering path for each paid request. Clients fetch artifacts through
+the reserved app URL and keep any object storage credentials on the client side.
 
 `GET /health`, `GET /capabilities`, and the `ADMIN_BEARER`-gated `/admin/*` surface
 remain available.

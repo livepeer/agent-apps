@@ -10,6 +10,7 @@ Run:  python -m pytest fal-app/test_shared_apps.py -q
 import asyncio
 import json
 import pathlib
+from hashlib import sha256
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
@@ -50,20 +51,18 @@ def _catalog(*caps, capacity=None, fleet=True):
     return fal_app.with_shared(variants, SHARED)
 
 
-async def _client(catalog, sessions: dict):
-    """A runner for `catalog`; `sessions` maps a session id to the app id it is reserved on (route id = session id)."""
-    node = FakeNode(ids={app: sid for sid, app in sessions.items()})
-    args = SimpleNamespace(orchestrator="http://unused", orchSecret=BOOTSTRAP, runner_url="unused", price=0, capacity=1)
+async def _client(catalog):
+    node = FakeNode()
+    args = SimpleNamespace(orchestrator="http://unused", orchSecret=BOOTSTRAP, runner_url="http://fal-app:8990", price=0, capacity=1)
     app = fal_app.create_app(args, catalog, lease_s=5, runner_options=node.options())
     client = TestClient(TestServer(app))
     await client.start_server()
-    for sid, app_id in sessions.items():
-        await node.reserve(app_id, sid)
     return client, node
 
 
-def _post(client, sid, body):
-    return client.post("/generate", json=body, headers={"Livepeer-Session-Id": sid, "Livepeer-Runner-Route": sid})
+def _post(client, offering, body, *, job="s"):
+    path = fal_app.standalone_app_path(offering)
+    return client.post(path + "/generate", json=body, headers={"App-Job-Id": sha256(job.encode()).hexdigest()})
 
 
 @pytest.fixture
@@ -101,7 +100,7 @@ def test_with_shared_adds_the_apps_only_for_models_this_host_has():
 
 @pytest.mark.asyncio
 async def test_the_shared_apps_register_on_the_one_runner_at_their_prices(provider):
-    client, node = await _client(_catalog(VEO), {"s": "storyboard/falpay-c121"})
+    client, node = await _client(_catalog(VEO))
     try:
         prices = node.prices()
         assert prices["storyboard/falpay-c2"] == 0.02 and prices["storyboard/falpay-c1500"] == 15.0
@@ -118,9 +117,9 @@ async def test_the_shared_apps_register_on_the_one_runner_at_their_prices(provid
 async def test_a_job_its_shared_price_covers_runs_as_its_model_without_the_capability_field(provider):
     """veo-t2v 720p 8 s costs $1.20: admitted on the $1.21 shared app; fal gets veo's own arguments (and fal's
     defaults), not `capability`."""
-    client, _ = await _client(_catalog(VEO), {"s": "storyboard/falpay-c121"})
+    client, _ = await _client(_catalog(VEO))
     try:
-        resp = await _post(client, "s", {**VEO_8S, "capability": VEO})
+        resp = await _post(client, "storyboard/falpay-c121", {**VEO_8S, "capability": VEO})
         assert resp.status == 202, await resp.text()
         await asyncio.sleep(0.05)
         assert provider.calls == 1
@@ -133,9 +132,9 @@ async def test_a_job_its_shared_price_covers_runs_as_its_model_without_the_capab
 
 @pytest.mark.asyncio
 async def test_a_job_above_the_shared_price_is_refused_before_fal(provider):
-    client, _ = await _client(_catalog(VEO), {"s": "storyboard/falpay-c97"})
+    client, _ = await _client(_catalog(VEO))
     try:
-        resp = await _post(client, "s", {**VEO_8S, "capability": VEO})
+        resp = await _post(client, "storyboard/falpay-c97", {**VEO_8S, "capability": VEO})
         body = await resp.json()
         assert resp.status == 413 and body["code"] == "size_above_price"
         assert body["price"] == 0.97 and body["cost"] == pytest.approx(1.2)
@@ -150,10 +149,10 @@ async def test_a_job_above_the_shared_price_is_refused_before_fal(provider):
 async def test_a_model_this_host_does_not_offer_is_refused_before_fal(provider, capability):
     """Missing, unknown, not offered by the release (gemini-text), or offered but not on this host (kling-o3-t2v is
     not in this catalog): refused, nothing reaches fal."""
-    client, _ = await _client(_catalog(VEO), {"s": "storyboard/falpay-c121"})
+    client, _ = await _client(_catalog(VEO))
     try:
         body = {**VEO_8S, **({"capability": capability} if capability is not None else {})}
-        resp = await _post(client, "s", body)
+        resp = await _post(client, "storyboard/falpay-c121", body)
         out = await resp.json()
         assert resp.status == 422 and out["code"] == "shared_refused", out
         assert provider.calls == 0
@@ -163,9 +162,9 @@ async def test_a_model_this_host_does_not_offer_is_refused_before_fal(provider, 
 
 @pytest.mark.asyncio
 async def test_a_model_id_that_is_not_the_capabilitys_endpoint_is_refused(provider):
-    client, _ = await _client(_catalog(VEO, BRIA), {"s": "storyboard/falpay-c121"})
+    client, _ = await _client(_catalog(VEO, BRIA))
     try:
-        resp = await _post(client, "s", {**VEO_8S, "capability": BRIA})
+        resp = await _post(client, "storyboard/falpay-c121", {**VEO_8S, "capability": BRIA})
         assert resp.status == 400 and provider.calls == 0
     finally:
         await client.close()
@@ -176,10 +175,10 @@ async def test_an_unknown_size_is_refused_on_a_shared_app_even_where_the_biggest
     """Owner D3: no bound. bria's biggest job (60 s, $3) fits the $15 app, but an input that cannot be measured is
     refused (size_unknown); under FAL_PRICE_GUARD=refuse the per-model apps refuse it too (review 2026-12-17)."""
     monkeypatch.setattr(fal_app, "probe_fetch_range", lambda *a, **k: (_ for _ in ()).throw(OSError("unreachable")))
-    client, _ = await _client(_catalog(BRIA), {"s": "storyboard/falpay-c1500"})
+    client, _ = await _client(_catalog(BRIA))
     try:
         body = {"model_id": MODELS[BRIA]["model_id"], "video_url": "https://example.com/v.mp4", "capability": BRIA}
-        resp = await _post(client, "s", body)
+        resp = await _post(client, "storyboard/falpay-c1500", body)
         out = await resp.json()
         assert resp.status == 413 and out["code"] == "size_unknown", out
         assert provider.calls == 0
@@ -216,16 +215,15 @@ async def test_a_models_capacity_holds_across_its_own_and_shared_apps(monkeypatc
     provider = Provider(hold)
     monkeypatch.setattr(fal_app.fal_client, "submit_async", provider.submit, raising=False)
     base = f"storyboard/fal-{VEO}--4k8s"
-    client, _ = await _client(_catalog(VEO, capacity=1), {"a": base, "b": "storyboard/falpay-c121",
-                                                          "c": "storyboard/falpay-c151"})
+    client, _ = await _client(_catalog(VEO, capacity=1))
     try:
-        assert (await _post(client, "a", {**VEO_8S})).status == 202
+        assert (await _post(client, base, VEO_8S, job="a")).status == 202
         await asyncio.sleep(0.05)
-        resp = await _post(client, "b", {**VEO_8S, "capability": VEO})
+        resp = await _post(client, "storyboard/falpay-c121", {**VEO_8S, "capability": VEO}, job="b")
         assert resp.status == 503 and (await resp.json())["code"] == "model_at_capacity"
         hold.set()  # the first job ends (fal fails it): its slot is free again
         await asyncio.sleep(0.05)
-        resp = await _post(client, "c", {**VEO_8S, "capability": VEO})
+        resp = await _post(client, "storyboard/falpay-c151", {**VEO_8S, "capability": VEO}, job="c")
         assert resp.status == 202, await resp.text()
         await asyncio.sleep(0.05)
         assert provider.calls == 2
@@ -274,15 +272,14 @@ def test_an_lcc_host_guards_its_shared_apps_the_same_way(monkeypatch):
 async def test_a_price_override_is_the_price_a_shared_app_checks_against(provider, monkeypatch):
     """LR_PRICE_OVERRIDE advertises one price for every app: a shared app's job is checked against that price (the
     registration's), not its tier's. veo 720p 8 s ($1.20) on falpay-c121 at an override of $0.50 is refused."""
-    node = FakeNode(ids={"storyboard/falpay-c121": "s"})
-    args = SimpleNamespace(orchestrator="http://unused", orchSecret=BOOTSTRAP, runner_url="unused", price=0, capacity=1)
+    node = FakeNode()
+    args = SimpleNamespace(orchestrator="http://unused", orchSecret=BOOTSTRAP, runner_url="http://fal-app:8990", price=0, capacity=1)
     app = fal_app.create_app(args, _catalog(VEO), 0.5, lease_s=5, runner_options=node.options())
     client = TestClient(TestServer(app))
     await client.start_server()
     try:
-        await node.reserve("storyboard/falpay-c121", "s")
         assert node.prices()["storyboard/falpay-c121"] == 0.5
-        resp = await _post(client, "s", {**VEO_8S, "capability": VEO})
+        resp = await _post(client, "storyboard/falpay-c121", {**VEO_8S, "capability": VEO})
         out = await resp.json()
         assert resp.status == 413 and out["code"] == "size_above_price" and out["price"] == 0.5, out
         assert provider.calls == 0
@@ -317,12 +314,12 @@ def test_a_model_limit_of_zero_refuses_never_unlimited():
 async def test_a_capacity_override_is_what_a_shared_app_advertises_and_enforces(provider, monkeypatch):
     monkeypatch.setenv("LR_CAPACITY_OVERRIDES", json.dumps({VEO: 0}))
     hold = asyncio.Event()
-    client, node = await _client(_catalog(VEO, BRIA), {"s": "storyboard/falpay-c121"})
+    client, node = await _client(_catalog(VEO, BRIA))
     try:
         caps = {e["app"]: e["capacity"] for r in node.runners.values() for e in r["apps"].values()}
         assert caps[f"storyboard/fal-{VEO}"] == 0
         assert caps["storyboard/falpay-c121"] == MODELS[BRIA]["capacity"]
-        resp = await _post(client, "s", {**VEO_8S, "capability": VEO})
+        resp = await _post(client, "storyboard/falpay-c121", {**VEO_8S, "capability": VEO})
         assert resp.status == 422 and (await resp.json())["code"] == "shared_refused"
     finally:
         hold.set()
@@ -384,18 +381,18 @@ def test_a_cancelled_job_keeps_its_model_slot_until_the_provider_cancel_resolves
     asyncio.run(run())
 
 
-@pytest.mark.parametrize("mode", ["log", "refuse"])
 @pytest.mark.asyncio
-async def test_an_unknown_app_route_is_rejected_after_one_lookup(provider, monkeypatch, mode):
-    monkeypatch.setenv("FAL_PRICE_GUARD", mode)
-    client, _ = await _client(_catalog(VEO), {})
+async def test_an_unknown_app_path_is_rejected_before_lookup(provider, monkeypatch):
+    monkeypatch.setenv("FAL_PRICE_GUARD", "refuse")
+    client, _ = await _client(_catalog(VEO))
     try:
         sessions = client.server.app[fal_app.SESSIONS_KEY]
         lookup = AsyncMock(wraps=sessions.lookup)
         monkeypatch.setattr(sessions, "lookup", lookup)
-        resp = await client.post("/generate", json=VEO_8S, headers={"Livepeer-Session-Id": "unknown"})
+        resp = await _post(client, "unknown-offering", VEO_8S)
         assert resp.status == 404
-        lookup.assert_awaited_once()
+        lookup.assert_not_awaited()
+        assert provider.calls == 0
     finally:
         await client.close()
 
@@ -403,7 +400,7 @@ async def test_an_unknown_app_route_is_rejected_after_one_lookup(provider, monke
 @pytest.mark.asyncio
 async def test_first_keyed_shared_request_measures_in_log_mode(provider, monkeypatch):
     app_id = "storyboard/falpay-c18"
-    client, node = await _client(_catalog(BRIA), {})
+    client, node = await _client(_catalog(BRIA))
     sessions = client.server.app[fal_app.SESSIONS_KEY]
     lookup = AsyncMock(wraps=sessions.lookup)
     url = "https://media.example/clip.mp4"
@@ -412,8 +409,9 @@ async def test_first_keyed_shared_request_measures_in_log_mode(provider, monkeyp
     monkeypatch.setattr(fal_app, "guard_measure", measure)
     try:
         response = await client.post(
-            "/generate", json={"model_id": MODELS[BRIA]["model_id"], "capability": BRIA, "video_url": url},
-            headers={"App-Job-Id": "ab" * 32, "Livepeer-Runner-Route": node.listed()[app_id]},
+            node.app_path(app_id) + "/generate",
+            json={"model_id": MODELS[BRIA]["model_id"], "capability": BRIA, "video_url": url},
+            headers={"App-Job-Id": "ab" * 32},
         )
         assert response.status == 202, await response.text()
         lookup.assert_awaited_once()

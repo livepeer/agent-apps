@@ -3,6 +3,7 @@ import asyncio
 import json
 import logging
 import sys
+from hashlib import sha256
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -10,18 +11,31 @@ from unittest.mock import AsyncMock
 import pytest
 import pytest_asyncio
 from aiohttp import web
-from aiohttp.test_utils import TestClient, TestServer
+from aiohttp.test_utils import TestServer
 
 from livepeer_live_runner import sessions as session_module
 
-from fake_node import BOOTSTRAP, FakeNode
+from fake_node import BOOTSTRAP, FakeNode, SessionClient
 from test_fal_app import fal_app, _FalHTTPErr
+
+
+def app_job_id(name):
+    return sha256(name.encode()).hexdigest()
+
+
+def app_job_key(name):
+    return sha256(bytes.fromhex(app_job_id(name))).digest()
+
+
+JOB_ID = app_job_id("s")
+JOB_KEY = app_job_key("s")
 
 
 class Provider:
     def __init__(self):
         self.submitting = asyncio.Event()
         self.accept = asyncio.Event()
+        self.polling = asyncio.Event()
         self.finish = asyncio.Event()
         self.cancel = AsyncMock()
         self.calls = 0
@@ -40,19 +54,13 @@ class Provider:
 
     async def iter_events(self, **kwargs):
         self.poll_options = kwargs
+        self.polling.set()
         yield SimpleNamespace(position=2, logs=[{"message": "working", "binary": b"secret"}])
         await self.finish.wait()
         yield SimpleNamespace()
 
     async def get(self, **kwargs):
         return self.result
-
-
-class SessionClient(TestClient):
-    prefix = ""
-
-    def make_url(self, path):
-        return super().make_url(self.prefix + str(path))
 
 
 @pytest.fixture
@@ -64,7 +72,6 @@ def session_mode():
 async def setup(monkeypatch, tmp_path, session_mode):
     provider = Provider()
     monkeypatch.setattr(fal_app.fal_client, "submit_async", provider.submit, raising=False)
-    reg = SimpleNamespace(runner_id="r")
     catalog = {"model": {"model_id": "m"}, "other": {"model_id": "other"}}
     if session_mode == "managed":
         monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "runtime-app"))
@@ -80,21 +87,19 @@ async def setup(monkeypatch, tmp_path, session_mode):
             ]},
         }))
         (tmp_path / "models.json").write_text(json.dumps({"models": catalog}))
-        reg.runner_id = "node-route-model"
         app = entry.create_app()
     else:
-        node = FakeNode(ids={fal_app.APP_PREFIX + "model": reg.runner_id})
-        args = SimpleNamespace(orchestrator="http://unused", orchSecret=BOOTSTRAP, runner_url="unused", price=0, capacity=1)
+        node = FakeNode()
+        args = SimpleNamespace(orchestrator="http://unused", orchSecret=BOOTSTRAP, runner_url="http://fal-app:8990", price=0, capacity=1)
         app = fal_app.create_app(args, catalog, lease_s=.2, runner_options=node.options())
 
     sessions = app[fal_app.SESSIONS_KEY]
-    client = SessionClient(TestServer(app), headers={"Livepeer-Session-Id": "s", "Livepeer-Runner-Route": reg.runner_id})
+    client = SessionClient(TestServer(app), headers={"App-Job-Id": JOB_ID})
     await client.start_server()
-    if session_mode == "managed":
-        client.prefix = "/model"
+    client.prefix = "/model" if session_mode == "managed" else node.app_path(fal_app.APP_PREFIX + "model")
     assert (await client.post("/heartbeat")).status == 200
     try:
-        yield sessions, provider, reg, client
+        yield sessions, provider, client
     finally:
         provider.accept.set()
         provider.finish.set()
@@ -105,7 +110,7 @@ async def setup(monkeypatch, tmp_path, session_mode):
 @pytest.mark.parametrize("batch", [False, True], ids=["single", "moderated_batch"])
 @pytest.mark.asyncio
 async def test_ack_duplicate_conflict_and_result_retention(setup, batch):
-    sessions, provider, reg, client = setup
+    sessions, provider, client = setup
     primary = "https://fal.test/image.png"
     expected = {"url": primary, "model_id": "m", "seed": 7}
     provider.result = {"video": {"url": primary}, "seed": 7}
@@ -127,7 +132,7 @@ async def test_ack_duplicate_conflict_and_result_retention(setup, batch):
     assert conflict.status == 409 and await conflict.text() == "session already has different generation parameters"
     provider.accept.set()
     provider.finish.set()
-    await sessions.jobs["s"].execution
+    await sessions.jobs[JOB_KEY].execution
     if batch:
         assert provider.options["arguments"]["num_images"] == 3
     for _ in range(3):
@@ -135,24 +140,26 @@ async def test_ack_duplicate_conflict_and_result_retention(setup, batch):
         assert result.status == 200
         assert await result.json() == expected
     assert provider.calls == 1
-    assert "s" in sessions.jobs
+    assert JOB_KEY in sessions.jobs
+    await sessions.release(JOB_KEY)
+    provider.cancel.assert_not_called()
 
 
 @pytest.mark.parametrize("session_mode", ["standalone", "managed"])
 @pytest.mark.asyncio
 async def test_renewal_does_not_depend_on_poll_or_viewer(setup, session_mode):
-    sessions, provider, reg, client = setup
+    sessions, provider, client = setup
     await client.post("/generate", json={"model_id": "m"})
     provider.accept.set()
     for _ in range(5):
         await asyncio.sleep(0.08)
         assert (await client.post("/heartbeat")).status == 200
-    assert "s" in sessions.jobs
+    assert JOB_KEY in sessions.jobs
     # SDK disappearance: no heartbeat, even though status is being read.
-    deadline = sessions.jobs["s"].deadline
+    deadline = sessions.jobs[JOB_KEY].deadline
     for _ in range(3):
         assert (await client.get("/status")).status == 200
-        assert sessions.jobs["s"].deadline == deadline
+        assert sessions.jobs[JOB_KEY].deadline == deadline
         await asyncio.sleep(0.03)
     await asyncio.sleep(0.18)
     assert not sessions.jobs
@@ -163,22 +170,21 @@ async def test_renewal_does_not_depend_on_poll_or_viewer(setup, session_mode):
 @pytest.mark.parametrize("session_mode", ["standalone", "managed"])
 @pytest.mark.asyncio
 async def test_session_and_route_isolation(setup, session_mode):
-    sessions, provider, reg, client = setup
-    assert (await client.get("/status", headers={"Livepeer-Runner-Route": "wrong"})).status == 404
-    if session_mode == "managed":
-        client.prefix = "/other"
-        response = await client.post("/generate", headers={"Livepeer-Runner-Route": "node-route-other"},
-                                     json={"model_id": "other"})
-        assert response.status == 404
-        client.prefix = "/model"
-    response = await client.get("/result", headers={"Livepeer-Session-Id": "different"})
-    assert response.status == 202
+    sessions, provider, client = setup
+    original_path = client.prefix
+    client.prefix = "/other" if session_mode == "managed" else fal_app.standalone_app_path(fal_app.APP_PREFIX + "other")
+    assert (await client.get("/status")).status == 404
+    assert (await client.post("/generate", json={"model_id": "other"})).status == 404
+    client.prefix = original_path
+    response = await client.get("/result", headers={"App-Job-Id": app_job_id("different")})
+    assert response.status == 404
+    assert sessions.jobs.keys() == {JOB_KEY}
     assert not provider.calls
 
 
 @pytest.mark.asyncio
 async def test_admitted_job_expires_without_further_requests(setup):
-    sessions, provider, reg, client = setup
+    sessions, provider, client = setup
     await asyncio.sleep(0.25)
     assert not sessions.jobs
     provider.cancel.assert_not_called()
@@ -188,13 +194,13 @@ async def test_admitted_job_expires_without_further_requests(setup):
 @pytest.mark.asyncio
 @pytest.mark.parametrize("end", ["release", "expiry"])
 async def test_session_end_during_submission_cancels_late_handle_once(setup, end):
-    sessions, provider, reg, client = setup
+    sessions, provider, client = setup
     await client.post("/generate", json={"model_id": "m"})
     await provider.submitting.wait()
     if end == "expiry":
-        await asyncio.wait_for(sessions.jobs["s"].changed.wait(), 1)
+        await asyncio.wait_for(sessions.jobs[JOB_KEY].changed.wait(), 1)
     else:
-        await asyncio.gather(sessions.release("s"), sessions.release("s"))
+        await asyncio.gather(sessions.release(JOB_KEY), sessions.release(JOB_KEY))
     assert not sessions.jobs
     provider.accept.set()
     await asyncio.sleep(0.01)
@@ -204,7 +210,7 @@ async def test_session_end_during_submission_cancels_late_handle_once(setup, end
 @pytest.mark.parametrize("session_mode", ["standalone", "managed"])
 @pytest.mark.asyncio
 async def test_shutdown_drains_a_submission_that_outlasts_the_cancel_timeout(setup, monkeypatch):
-    sessions, provider, _, client = setup
+    sessions, provider, client = setup
     monkeypatch.setattr(fal_app, "CLEANUP_TIMEOUT_S", .01)
     await client.post("/generate", json={"model_id": "m"})
     await provider.submitting.wait()
@@ -221,7 +227,7 @@ async def test_shutdown_drains_a_submission_that_outlasts_the_cancel_timeout(set
 @pytest.mark.parametrize("stage", ["submitting", "deferred_cancel", "inline_cancel"])
 @pytest.mark.asyncio
 async def test_shutdown_bounds_provider_cleanup(setup, monkeypatch, caplog, stage):
-    sessions, provider, reg, client = setup
+    sessions, provider, client = setup
     monkeypatch.setattr(sessions, "shutdown_timeout_s", .05)
     cancel_requested = asyncio.Event()
     cancellation_started = asyncio.Event()
@@ -238,14 +244,14 @@ async def test_shutdown_bounds_provider_cleanup(setup, monkeypatch, caplog, stag
     provider.cancel.side_effect = cancel
     await client.post("/generate", json={"model_id": "m"})
     await provider.submitting.wait()
-    job = sessions.jobs["s"]
+    job = sessions.jobs[JOB_KEY]
     if stage == "inline_cancel":
         provider.accept.set()
         await job.backend.submission
-        pending = sessions.release_soon("s")
+        pending = sessions.release_soon(JOB_KEY)
         await asyncio.wait_for(cancel_requested.wait(), 1)
     else:
-        await sessions.release("s")
+        await sessions.release(JOB_KEY)
         pending, = sessions._deferred
     if stage == "deferred_cancel":
         provider.accept.set()
@@ -281,12 +287,12 @@ async def test_cancelling_a_never_started_provider_cleanup_also_cancels_submissi
 async def test_shutdown_keeps_draining_after_a_provider_submission_is_cancelled():
     sessions = session_module.Sessions(1, lambda sid, _: fal_app.FalJob(sid, {}), shutdown_timeout_s=.05)
     submissions = []
-    for sid in ("cancelled", "pending"):
-        sessions.reserve(sid, "model", "r")
+    for key in (b"cancelled", b"pending"):
+        job = sessions.reserve(key, "model", "r")
         submission = asyncio.create_task(asyncio.Event().wait())
-        sessions.jobs[sid].backend.submission = submission
+        job.backend.submission = submission
         submissions.append(submission)
-        await sessions.release(sid)
+        await sessions.release(key)
 
     closing = asyncio.create_task(sessions.close())
     await asyncio.sleep(0)  # Let shutdown capture both pending cleanups.
@@ -298,44 +304,19 @@ async def test_shutdown_keeps_draining_after_a_provider_submission_is_cancelled(
 
 @pytest.mark.asyncio
 async def test_release_wins_when_provider_result_is_ready(setup):
-    sessions, provider, _, client = setup
+    sessions, provider, client = setup
     provider.accept.set()
     await client.post("/generate", json={"model_id": "m"})
     stream = await client.get("/events")
     async with asyncio.timeout(1):
         while b'"position": 2' not in await stream.content.readuntil(b"\n\n"):
             pass
-    job = sessions.jobs["s"]
+    job = sessions.jobs[JOB_KEY]
     provider.finish.set()
-    await sessions.release_soon("s")
+    await sessions.release_soon(JOB_KEY)
     assert job.state == "released" and job.result is None
     events = await stream.read()
     assert b"event: released" in events and b"event: result-ready" not in events
-
-
-@pytest.mark.asyncio
-async def test_expiry_racing_release_and_cancellation_failure(setup):
-    sessions, provider, reg, client = setup
-    provider.cancel.side_effect = RuntimeError("provider unavailable")
-    provider.accept.set()
-    await client.post("/generate", json={"model_id": "m"})
-    await asyncio.sleep(0.01)
-    await asyncio.gather(sessions.release("s"), sessions.release("s"), sessions.release("s"))
-    assert not sessions.jobs
-    provider.cancel.assert_awaited_once()
-
-
-@pytest.mark.asyncio
-async def test_release_after_the_provider_answered_does_not_cancel(setup):
-    # LPA-363: fal answers 400 ALREADY_COMPLETED to a cancel of a finished request.
-    sessions, provider, reg, client = setup
-    provider.accept.set()
-    provider.finish.set()
-    await client.post("/generate", json={"model_id": "m"})
-    await asyncio.sleep(0.01)
-    assert sessions.jobs["s"].result.status == 200
-    await sessions.release("s")
-    provider.cancel.assert_not_called()
 
 
 class _HttpxStatusErr(Exception):
@@ -347,53 +328,47 @@ class _HttpxStatusErr(Exception):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("error", [_HttpxStatusErr(400), _FalHTTPErr(400, {})])
-async def test_cancel_racing_completion_is_not_a_failure(setup, caplog, error):
-    sessions, provider, reg, client = setup
+@pytest.mark.parametrize(("error", "warns"), [
+    (_HttpxStatusErr(400), False),
+    (_FalHTTPErr(400, {}), False),
+    (_HttpxStatusErr(404), True),
+    (_FalHTTPErr(500, {}), True),
+    (RuntimeError("provider unavailable"), True),
+])
+async def test_cancellation_logs_only_unexpected_failures(setup, caplog, error, warns):
+    sessions, provider, client = setup
     provider.cancel.side_effect = error
     provider.accept.set()
-    await client.post("/generate", json={"model_id": "m"})
-    await asyncio.sleep(0.01)
+    assert (await client.post("/generate", json={"model_id": "m"})).status == 202
+    await asyncio.wait_for(provider.polling.wait(), 1)
     with caplog.at_level(logging.WARNING, logger="fal-app"):
-        await sessions.release("s")
+        await asyncio.gather(sessions.release(JOB_KEY), sessions.release(JOB_KEY))
+    assert not sessions.jobs
     provider.cancel.assert_awaited_once()
-    assert not [r for r in caplog.records if "Fal cancellation failed" in r.getMessage()]
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize("error", [_HttpxStatusErr(404), _FalHTTPErr(500, {}), RuntimeError("down")])
-async def test_other_cancel_failures_still_warn(setup, caplog, error):
-    sessions, provider, reg, client = setup
-    provider.cancel.side_effect = error
-    provider.accept.set()
-    await client.post("/generate", json={"model_id": "m"})
-    await asyncio.sleep(0.01)
-    with caplog.at_level(logging.WARNING, logger="fal-app"):
-        await sessions.release("s")
-    assert [r for r in caplog.records if "Fal cancellation failed" in r.getMessage()]
+    assert any("Fal cancellation failed" in r.getMessage() for r in caplog.records) is warns
 
 
 @pytest.mark.parametrize("session_mode", ["standalone", "managed"])
 @pytest.mark.asyncio
 async def test_sse_metadata_binary_retrieval_and_disconnect(setup, monkeypatch):
-    sessions, provider, reg, client = setup
+    sessions, provider, client = setup
     monkeypatch.setattr(fal_app, "SSE_HEARTBEAT_S", 0.01)
     provider.result = b"\x00binary-output\xff"
     provider.accept.set()
     await client.post("/generate", json={"model_id": "m"})
     stream = await client.get("/events")
-    deadline = sessions.jobs["s"].deadline
+    deadline = sessions.jobs[JOB_KEY].deadline
     assert b"event: progress" in await stream.content.readuntil(b"\n\n")
     while b"event: heartbeat" not in await stream.content.readuntil(b"\n\n"):
         pass
-    assert sessions.jobs["s"].deadline == deadline
+    assert sessions.jobs[JOB_KEY].deadline == deadline
     stream.close()
     for _ in range(3):
         await asyncio.sleep(0.08)
         await client.post("/heartbeat")
-    assert "s" in sessions.jobs
+    assert JOB_KEY in sessions.jobs
     provider.finish.set()
-    await sessions.jobs["s"].execution
+    await sessions.jobs[JOB_KEY].execution
     events = await (await client.get("/events")).text()
     assert "event: result-ready" in events
     metadata = json.loads(events.split("data: ")[1])
@@ -407,7 +382,7 @@ async def test_sse_metadata_binary_retrieval_and_disconnect(setup, monkeypatch):
 
 @pytest.mark.asyncio
 async def test_invalid_and_wrong_model_never_submit(setup):
-    sessions, provider, reg, client = setup
+    sessions, provider, client = setup
     for payload in [[], {}, {"model_id": 42}, {"model_id": "other"}]:
         assert (await client.post("/generate", json=payload)).status == 400
     assert provider.calls == 0
@@ -415,10 +390,10 @@ async def test_invalid_and_wrong_model_never_submit(setup):
 
 @pytest.mark.asyncio
 async def test_client_timeout_still_cancels_late_submission(setup, monkeypatch):
-    sessions, provider, reg, client = setup
+    sessions, provider, client = setup
     monkeypatch.setattr(fal_app, "CLIENT_TIMEOUT_S", 0.01)
     await client.post("/generate", json={"model_id": "m"})
-    await sessions.jobs["s"].execution
+    await sessions.jobs[JOB_KEY].execution
     assert (await client.get("/result")).status == 502
     provider.accept.set()
     await asyncio.sleep(0.01)
@@ -432,11 +407,11 @@ async def test_client_timeout_still_cancels_late_submission(setup, monkeypatch):
     (TimeoutError("provider transport timeout"), 502, False),
 ])
 async def test_provider_errors_keep_their_response(setup, error, status, retryable):
-    sessions, provider, reg, client = setup
+    sessions, provider, client = setup
     provider.submit_error = error
     provider.accept.set()
     await client.post("/generate", json={"model_id": "m"})
-    await sessions.jobs["s"].execution
+    await sessions.jobs[JOB_KEY].execution
     response = await client.get("/result")
     body = await response.json()
     assert response.status == status
@@ -453,14 +428,14 @@ _TRAINERS = sorted({m["model_id"] for m in json.loads(fal_app._MODELS_DEFAULT.re
 @pytest.mark.parametrize("model_id,media", [("fal-ai/flux/dev", True), *[(m, False) for m in _TRAINERS]])
 @pytest.mark.parametrize("client_timeout", [None, 40.0])
 async def test_actual_provider_timeout_arguments(setup, monkeypatch, model_id, media, client_timeout):
-    sessions, provider, reg, client = setup
+    sessions, provider, client = setup
     monkeypatch.setattr(fal_app, "START_TIMEOUT_S", 17.0)
     monkeypatch.setattr(fal_app, "CLIENT_TIMEOUT_S", client_timeout)
-    sessions.jobs["s"].backend.meta = {"model_id": model_id}
+    sessions.jobs[JOB_KEY].backend.meta = {"model_id": model_id}
     provider.accept.set()
     provider.finish.set()
     await client.post("/generate", json={"model_id": model_id, "source_url": "https://input.test/image.png"})
-    await sessions.jobs["s"].execution
+    await sessions.jobs[JOB_KEY].execution
     assert provider.model_id == model_id
     assert provider.options == {"arguments": {"image_url": "https://input.test/image.png"},
                                 "start_timeout": 17.0 if media else client_timeout,
@@ -472,7 +447,7 @@ async def test_actual_provider_timeout_arguments(setup, monkeypatch, model_id, m
 @pytest.mark.asyncio
 @pytest.mark.parametrize("end", ["release", "expiry", "deadline"])
 async def test_session_ending_during_body_read_cannot_start_generation(setup, monkeypatch, end):
-    sessions, provider, reg, client = setup
+    sessions, provider, client = setup
     reading, resume = asyncio.Event(), asyncio.Event()
     original_json = web.Request.json
     async def delayed_json(request, *args, **kwargs):
@@ -480,11 +455,11 @@ async def test_session_ending_during_body_read_cannot_start_generation(setup, mo
         await resume.wait()
         return await original_json(request, *args, **kwargs)
     monkeypatch.setattr(web.Request, "json", delayed_json)
-    job = sessions.jobs["s"]
+    job = sessions.jobs[JOB_KEY]
     request = asyncio.create_task(client.post("/generate", json={"model_id": "m"}))
     await asyncio.wait_for(reading.wait(), 1)
     if end == "release":
-        await sessions.release("s")
+        await sessions.release(JOB_KEY)
     elif end == "expiry":
         await asyncio.wait_for(job.changed.wait(), 1)
     else:
@@ -494,29 +469,29 @@ async def test_session_ending_during_body_read_cannot_start_generation(setup, mo
     assert (await request).status == 410
     assert job.execution is None
     assert provider.calls == 0
-    await sessions.release("s")
+    await sessions.release(JOB_KEY)
     assert not sessions.jobs and job.state == "released"
 
 
 @pytest.mark.asyncio
 async def test_local_cleanup_does_not_delay_new_app_requests(setup):
-    sessions, _, reg, client = setup
+    sessions, _, client = setup
     sessions.lease_s = 60
-    sessions.renew(sessions.jobs["s"])
+    sessions.renew(sessions.jobs[JOB_KEY])
     unblock = asyncio.Event()
     cancel = AsyncMock(side_effect=unblock.wait)
     old = [f"old{i}" for i in range(10)]
     new = [f"new{i}" for i in range(5)]
-    for sid in old:
-        job = sessions.reserve(sid, fal_app.APP_PREFIX + "model", reg.runner_id)
+    for label in old:
+        job = sessions.reserve(app_job_key(label), fal_app.APP_PREFIX + "model", client.prefix)
         job.backend.handle = SimpleNamespace(cancel=cancel)
-        sessions.release_soon(sid)
+        sessions.release_soon(job.key)
     try:
         responses = await asyncio.gather(*(
-            client.post("/heartbeat", headers={"Livepeer-Session-Id": sid}) for sid in new
+            client.post("/heartbeat", headers={"App-Job-Id": app_job_id(label)}) for label in new
         ))
         assert [response.status for response in responses] == [200] * len(new)
-        assert not any(sid in sessions.jobs for sid in old)
+        assert not any(app_job_key(label) in sessions.jobs for label in old)
         assert len(sessions.cleanups) == len(old)
     finally:
         unblock.set()
@@ -543,7 +518,7 @@ class Completed(SimpleNamespace):
     (False, False, 503, "provider_queue_timeout:"),
 ])
 async def test_start_timeout_after_the_request_ran_is_not_reported_unbilled(setup, monkeypatch, ran, late, status, prefix):
-    sessions, provider, reg, client = setup
+    sessions, provider, client = setup
     monkeypatch.setattr(fal_app, "START_TIMEOUT_S", 0.05)
     monkeypatch.setattr(fal_app, "START_TIMEOUT_GRACE_S", 0.05)
 
@@ -561,7 +536,7 @@ async def test_start_timeout_after_the_request_ran_is_not_reported_unbilled(setu
     provider.get = get
     provider.accept.set()
     await client.post("/generate", json={"model_id": "m"})
-    await sessions.jobs["s"].execution
+    await sessions.jobs[JOB_KEY].execution
     response = await client.get("/result")
     body = await response.json()
     assert response.status == status
@@ -581,13 +556,13 @@ async def test_start_timeout_after_the_request_ran_is_not_reported_unbilled(setu
     ({"model_id": "fal-ai/flux/dev"}, 17.0),
 ])
 async def test_a_model_can_wait_longer_in_the_provider_queue(setup, monkeypatch, meta, expected):
-    sessions, provider, reg, client = setup
+    sessions, provider, client = setup
     monkeypatch.setattr(fal_app, "START_TIMEOUT_S", 17.0)
-    sessions.jobs["s"].backend.meta = meta
+    sessions.jobs[JOB_KEY].backend.meta = meta
     provider.accept.set()
     provider.finish.set()
     await client.post("/generate", json={"model_id": meta["model_id"], "source_url": "https://input.test/v.mp4"})
-    await sessions.jobs["s"].execution
+    await sessions.jobs[JOB_KEY].execution
     assert provider.options["start_timeout"] == expected
 
 
@@ -632,11 +607,11 @@ _CONTENT_POLICY = [{
 
 @pytest.mark.asyncio
 async def test_a_provider_refusal_of_the_input_stays_a_422(setup):
-    sessions, provider, reg, client = setup
+    sessions, provider, client = setup
     provider.submit_error = _FalRejection(422, _CONTENT_POLICY, {"x-fal-billable-units": "0"})
     provider.accept.set()
     await client.post("/generate", json={"model_id": "m"})
-    await sessions.jobs["s"].execution
+    await sessions.jobs[JOB_KEY].execution
     response = await client.get("/result")
     body = await response.json()
     assert response.status == 422
@@ -645,7 +620,7 @@ async def test_a_provider_refusal_of_the_input_stays_a_422(setup):
     assert body["error"].startswith("provider_rejected_input: m ")
     assert "content_policy_violation" in body["error"]
     assert body["provider_billable_units"] == "0"
-    assert sessions.jobs["s"].state == "failed"
+    assert sessions.jobs[JOB_KEY].state == "failed"
 
 
 @pytest.mark.asyncio
@@ -653,17 +628,17 @@ async def test_a_provider_refusal_of_the_input_stays_a_422(setup):
 async def test_other_provider_http_errors_are_still_a_502(setup, caplog, status):
     """Only 422 (fal's input validation) is the caller's input. A 401/403 is OUR key, a 429 our
     rate limit: those stay gateway failures and must not be reported as a bad input."""
-    sessions, provider, reg, client = setup
+    sessions, provider, client = setup
     provider.submit_error = _FalRejection(status, "private-detail", {"X-Fal-Request-Id": "fal-submit"})
     provider.accept.set()
     await client.post("/generate", json={"model_id": "m"})
-    await sessions.jobs["s"].execution
+    await sessions.jobs[JOB_KEY].execution
     for _ in range(3):
         response = await client.get("/result")
         assert response.status == 502
         assert (await response.json())["error"] == "private-detail"
     events = [json.loads(r.getMessage()) for r in caplog.records if r.name == "fal-app"]
-    assert events == [{"event": "fal_job_failed", "model_id": "m", "session_id": "s",
+    assert events == [{"event": "fal_job_failed", "model_id": "m", "session_id": sessions.jobs[JOB_KEY].session_id,
                        "fal_request_id": "fal-submit", "error_category": "_FalRejection", "upstream_status": status}]
     assert "private-detail" not in caplog.text
 
@@ -672,12 +647,12 @@ async def test_other_provider_http_errors_are_still_a_502(setup, caplog, status)
 # retention, instead of fal's unpublished account default. The SDK falls back to this URL when it cannot copy it.
 @pytest.mark.asyncio
 async def test_every_submit_asks_fal_to_keep_the_result_30_days(setup):
-    sessions, provider, reg, client = setup
-    sessions.jobs["s"].backend.meta = {"model_id": "fal-ai/flux/dev"}
+    sessions, provider, client = setup
+    sessions.jobs[JOB_KEY].backend.meta = {"model_id": "fal-ai/flux/dev"}
     provider.accept.set()
     provider.finish.set()
     await client.post("/generate", json={"model_id": "fal-ai/flux/dev", "source_url": "https://input.test/image.png"})
-    await sessions.jobs["s"].execution
+    await sessions.jobs[JOB_KEY].execution
     header = provider.options["headers"]["X-Fal-Object-Lifecycle-Preference"]
     assert json.loads(header) == {"expiration_duration_seconds": 2_592_000}
     assert provider.options["headers"] is not fal_app.OBJECT_LIFECYCLE_HEADERS  # fal-client mutates what it gets

@@ -10,7 +10,7 @@ from pathlib import Path
 from aiohttp import web
 
 from livepeer_live_runner.routes import SESSIONS_KEY, add_routes
-from livepeer_live_runner.sessions import DEFAULT_HISTORY_LIMIT, ManagedRoute, Sessions
+from livepeer_live_runner.sessions import DEFAULT_HISTORY_LIMIT, AppRoute, Sessions
 
 HERE = Path(__file__).parent
 
@@ -97,7 +97,7 @@ def load_config(kind):
 def create_app():
     kind = os.environ["BACKEND_KIND"]
     config = load_config(kind)
-    routes = [ManagedRoute(**route) for route in config["routes"]]
+    routes = [AppRoute(**route) for route in config["routes"]]
     options = {
         "capacity": config["capacity"],
         "history_limit": int(os.environ.get("LR_APP_SESSION_HISTORY_LIMIT", DEFAULT_HISTORY_LIMIT)),
