@@ -373,13 +373,14 @@ def test_main_registers_variants_only_with_the_flag(monkeypatch):
     monkeypatch.setattr(fal_app, "create_app", lambda args, catalog, override=None: seen.setdefault("n", len(catalog)))
     monkeypatch.setattr(fal_app.web, "run_app", lambda *a, **k: None)
     monkeypatch.delenv("FAL_SIZE_VARIANTS", raising=False)
+    standalone = {name: model for name, model in ACTIVE.items() if not model.get("managed_only")}
     shared = fal_app.load_shared(fal_app._MODELS_DEFAULT)
     assert len(shared["apps"]) == 29  # and either way the 29 shared price-step apps (LPA-819 d2)
     fal_app.main()
-    assert seen.pop("n") == len(fal_app.managed_variants(ACTIVE)) + 29
+    assert seen.pop("n") == len(fal_app.managed_variants(standalone)) + 29
     monkeypatch.setenv("FAL_SIZE_VARIANTS", "all")
     fal_app.main()
-    assert seen.pop("n") == len(fal_app.with_variants(ACTIVE)) + 29
+    assert seen.pop("n") == len(fal_app.with_variants(standalone)) + 29
 
 
 # --- the image and the app limits -------------------------------------------------------------------------------
@@ -411,9 +412,12 @@ def test_a_fal_host_registers_at_most_the_build_limit_of_apps():
     import build_rates as br
 
     assert br.MAX_APPS_PER_HOST == 960 == NODE_MAX_APPS - br.NON_FAL_APPS_ON_ORCHESTRATOR - br.APP_HEADROOM
-    variants = fal_app.with_variants(fal_app._load_models(str(HERE / "models.json")), True)
+    standalone = fal_app._load_models(HERE / "models.json", standalone=True)
+    assert "gemini-text" in standalone and "gemini-text-openrouter" not in standalone
+    variants = fal_app.with_variants(standalone, True)
     everything = fal_app.with_shared(variants, fal_app.load_shared(HERE / "models.json"))
     # own apps + 29 shared: the host is full (place_rungs.placement_budget, 2026-12-17)
     assert len(everything) == br.MAX_APPS_PER_HOST == 960
-    assert len(everything) == len(variants) + 29 and len(variants) == len(ACTIVE) + sum(
-        len(e["size"].get("variants") or []) for c, e in SIZED.items() if c in ACTIVE and not e["size"].get("exception"))
+    assert len(everything) == len(variants) + 29 and len(variants) == len(standalone) + sum(
+        len(e["size"].get("variants") or []) for c, e in SIZED.items()
+        if c in standalone and not e["size"].get("exception"))

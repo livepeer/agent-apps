@@ -15,7 +15,7 @@ def test_model_cards_json_is_what_build_model_cards_generates():
 
 
 def test_every_sold_cap_has_a_card_and_nothing_else_does():
-    sold = {c for c, r in CAPS.items() if r["status"] == "active" and "cost" in r}
+    sold = {c for c, r in CAPS.items() if r["status"] == "active" and "cost" in r and not r["fal"].get("managed_only")}
     assert CARDS["schema"] == "livepeer.model-card/v1"
     assert set(CARDS["cards"]) == sold
 

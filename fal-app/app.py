@@ -49,7 +49,7 @@ RUNNER_KEY = web.AppKey("runner", object)
 _MODELS_DEFAULT = pathlib.Path(__file__).with_name("models.json")
 
 
-def _load_models(path: str | pathlib.Path, *, required: bool = False) -> dict:
+def _load_models(path: str | pathlib.Path, *, required: bool = False, standalone: bool = False) -> dict:
     """Load a model catalog, requiring every entry when an operator supplies the path."""
     try:
         doc = json.loads(pathlib.Path(path).read_text())
@@ -78,9 +78,10 @@ def _load_models(path: str | pathlib.Path, *, required: bool = False) -> dict:
             raise SystemExit(f"Invalid model catalog at {path}: {exc}") from None
         log.warning("no model catalog at %s (%s); using the shared app", path, exc)
         return {}
-    active = {name: row for name, row in valid.items() if row.get("capacity") != 0}
+    active = {name: row for name, row in valid.items()
+              if row.get("capacity") != 0 and not (standalone and row.get("managed_only"))}
     if valid and not active:
-        raise SystemExit(f"Invalid model catalog at {path}: all models have zero capacity")
+        raise SystemExit(f"Invalid model catalog at {path}: no models eligible for registration")
     return active
 
 
@@ -943,31 +944,22 @@ def extract_draft_cache_url(result: Any) -> str | None:
 
 
 def extract_usage(result: Any) -> dict[str, Any] | None:
-    """What the provider says it actually billed, for per-token capabilities.
+    """Normalize billed prompt and completion counts to input_tokens and output_tokens.
 
-    Capabilities priced per 1000 tokens are billed on input PLUS generated
-    tokens, and the generated count is not knowable before dispatch. So the
-    caller's cost estimate has to assume the endpoint's `max_tokens` ceiling,
-    which is an upper bound and nothing better: on a one-word answer it
-    over-quotes by ~50x.
-
-    fal reports the real numbers as `usage: {input_tokens, output_tokens}` and
-    this runner was dropping them on the floor. Passing them through is what
-    lets spend reconcile to what was actually billed instead of to a ceiling.
-
-    Additive by construction: returns None unless the provider sent it, so every
-    capability that does not report usage keeps its exact existing body.
+    Return None when the provider reports no valid counts.
     """
     if not isinstance(result, dict):
         return None
     usage = result.get("usage")
     if not isinstance(usage, dict):
         return None
-    counts = {
-        k: usage[k]
-        for k in ("input_tokens", "output_tokens")
-        if isinstance(usage.get(k), int)
-    }
+    counts = {}
+    for key, alias in (("input_tokens", "prompt_tokens"), ("output_tokens", "completion_tokens")):
+        count = usage.get(key)
+        if type(count) is not int:
+            count = usage.get(alias)
+        if type(count) is int:
+            counts[key] = count
     return counts or None
 
 
@@ -2100,18 +2092,15 @@ def create_app(args, catalog, override=None, *, lease_s=LEASE_S, runner_options=
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     args = _parse_args()
-    catalog = (
-        _load_models(_MODELS_DEFAULT)
-        if args.models is None
-        else _load_models(args.models, required=True)
-    )
+    models_path = _MODELS_DEFAULT if args.models is None else args.models
+    catalog = _load_models(models_path, required=args.models is not None, standalone=True)
     if catalog:
         # As runtime-app/entry.py: the flag selects the fleet's phase-2 variants; unset, the image serves what
         # agent-apps main served (its variants with main's check; LPA-850 owner decision 2026-12-15). Either way the
         # catalog's shared price-step apps (LPA-819 d2) are registered for the models it lists.
         variants = with_variants(catalog, size_variant_selection()) if size_variants_enabled() \
             else managed_variants(catalog)
-        catalog = with_shared(variants, load_shared(_MODELS_DEFAULT if args.models is None else args.models))
+        catalog = with_shared(variants, load_shared(models_path))
     web.run_app(create_app(args, catalog, price_override()), host=args.host, port=8990)
 
 

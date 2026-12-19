@@ -137,6 +137,7 @@ NOT_OFFERED = {
     "bria-video-bg-remove-rt": _COST_UNKNOWN,
     "flux-3-draft-enhance": _COST_UNKNOWN,
     "gemini-text": _COST_UNKNOWN,
+    "gemini-text-openrouter": _COST_UNKNOWN,
     "marlin-video": _COST_UNKNOWN,
     "nemotron-omni-audio": _COST_UNKNOWN,
     "nemotron-omni-video": _COST_UNKNOWN,
@@ -1143,12 +1144,15 @@ def _biggest_job(rec: dict) -> tuple[float, float, dict]:
     return max(_jobs(rec), key=lambda j: (j[0], -len(j[2]), j[1]))
 
 
+def standalone_model(entry: dict) -> bool:
+    return entry.get("capacity") != 0 and not entry.get("managed_only")
+
+
 def active_app_count(models: dict, recs: dict) -> int:
-    """The apps a fal host registers, counted as fal-app's with_variants and with_shared count them: one base app per
-    active model (capacity not 0), one per rung of each active, priced model, and the shared apps."""
+    """Count the standalone fleet's base apps, priced rungs, and shared apps."""
     n = 0
     for cap, entry in models["models"].items():
-        if entry.get("capacity") == 0:
+        if not standalone_model(entry):
             continue
         n += 1 + len((recs.get(cap) or {}).get("apps") or [])
     if offered_caps(models, recs):
@@ -1219,7 +1223,7 @@ def records(models: dict, catalogue: dict, agent: dict, schema: dict, phase1: di
 
 def offered_caps(models: dict, recs: dict) -> list[str]:
     """The models that must cover every allowed job: active (capacity not 0), priced, and offered."""
-    return sorted(c for c in recs if models["models"][c].get("capacity") != 0 and c not in NOT_OFFERED)
+    return sorted(c for c in recs if standalone_model(models["models"][c]) and c not in NOT_OFFERED)
 
 
 def apply_rungs(models: dict, recs: dict, rungs: dict, phase1: dict) -> None:

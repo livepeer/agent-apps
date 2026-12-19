@@ -137,6 +137,8 @@ class DefinitionTests(unittest.TestCase):
         self.assertIn("503", wrapper_spec["paths"]["/result"]["get"]["responses"])
         offerings = fal_spec["x-livepeer-offerings"]
         offering_models = {name: row["model_id"] for name, row in offerings.items() if not row.get("shared")}
+        self.assertEqual(offering_models["storyboard/fal-gemini-text"], "fal-ai/any-llm")
+        self.assertEqual(offering_models["storyboard/fal-gemini-text-openrouter"], "openrouter/router")
         self.assertEqual(
             offering_models,
             {app["name"]: models[app["name"].removeprefix("storyboard/fal-").split("--", 1)[0]]["model_id"]

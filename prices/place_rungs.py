@@ -303,7 +303,7 @@ def place(models: dict, recs: dict, traffic: list, existing: dict, phase1: dict,
         if r.get("cost"):
             rows[r["cap"]].append(r)
     m = {cap: Model(cap, recs[cap], models["models"][cap], rows.get(cap, [])) for cap in offered}
-    count = sum(1 for e in models["models"].values() if e.get("capacity") != 0)  # one base app per active model
+    count = sum(br.standalone_model(entry) for entry in models["models"].values())
     bases = {cap: _base(cap, x, recs, previous) for cap, x in m.items()}
     apps: dict[str, dict[float, dict]] = {}
     for cap, x in m.items():  # every model's top app: no allowed job is left without an app
