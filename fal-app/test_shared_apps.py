@@ -52,14 +52,12 @@ def _catalog(*caps, capacity=None, fleet=True):
 
 
 async def _client(catalog, sessions: dict):
-    """A runner for `catalog`; `sessions` maps a session id to the app id it is reserved on (route id = session id)."""
+    """A runner for `catalog` with the supplied app route IDs."""
     node = FakeNode(ids={app: sid for sid, app in sessions.items()})
     args = SimpleNamespace(orchestrator="http://unused", orchSecret=BOOTSTRAP, runner_url="unused", price=0, capacity=1)
     app = fal_app.create_app(args, catalog, lease_s=5, runner_options=node.options())
     client = TestClient(TestServer(app))
     await client.start_server()
-    for sid, app_id in sessions.items():
-        await node.reserve(app_id, sid)
     return client, node
 
 
@@ -281,7 +279,6 @@ async def test_a_price_override_is_the_price_a_shared_app_checks_against(provide
     client = TestClient(TestServer(app))
     await client.start_server()
     try:
-        await node.reserve("storyboard/falpay-c121", "s")
         assert node.prices()["storyboard/falpay-c121"] == 0.5
         resp = await _post(client, "s", {**VEO_8S, "capability": VEO})
         out = await resp.json()
@@ -385,10 +382,9 @@ def test_a_cancelled_job_keeps_its_model_slot_until_the_provider_cancel_resolves
     asyncio.run(run())
 
 
-@pytest.mark.parametrize("mode", ["log", "refuse"])
 @pytest.mark.asyncio
-async def test_an_unknown_app_route_is_rejected_after_one_lookup(provider, monkeypatch, mode):
-    monkeypatch.setenv("FAL_PRICE_GUARD", mode)
+async def test_an_unknown_app_route_is_rejected_after_one_lookup(provider, monkeypatch):
+    monkeypatch.setenv("FAL_PRICE_GUARD", "refuse")
     client, _ = await _client(_catalog(VEO), {})
     try:
         sessions = client.server.app[fal_app.SESSIONS_KEY]

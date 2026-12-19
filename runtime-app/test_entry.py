@@ -117,7 +117,7 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual((await self.client.post(path)).status, 404)
         self.assertEqual((await self.client.post(f"{self.paths['probe']}/heartbeat",
                                                  headers={"App-Job-Id": app_job_id("missing-route")})).status, 404)
-        for bad_values in (["not-a-key"], ["ab" * 32, "cd" * 32]):
+        for bad_values in ([], ["not-a-key"], ["ab" * 32, "cd" * 32]):
             response = await self.client.post(f"{self.paths['probe']}/heartbeat", headers=[
                 ("Livepeer-Runner-Route", "probe"),
                 *(("App-Job-Id", value) for value in bad_values),
@@ -257,6 +257,8 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
     async def test_tool_artifacts_are_scoped_and_expire(self):
         from livepeer_tool_adapter.config import ToolCapability
 
+        self.enterContext(patch.dict(os.environ, {"LR_APP_SESSION_COMPLETION": "1"}))
+        marker = "Livepeer-Session-Complete"
         from_dict = ToolCapability.from_dict
         with patch.object(ToolCapability, "from_dict",
                           side_effect=lambda row: from_dict({**row, "price_usd": 0.002381})):
@@ -269,15 +271,23 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
             output.write_bytes(content)
             return 0, json.dumps({"_output_abs_path": str(output), "output_prefix": "ingest/tool-edit"}).encode()
 
+        self.assertEqual((await self.call("GET", "/result")).status, 404)
+        self.assertEqual((await self.call("POST", "/heartbeat")).status, 200)
+        self.assertEqual((await self.call("GET", "/result")).status, 404)
         with patch.object(supervise, "run", side_effect=worker) as process:
             body = {"source_url": "test"}
             for _ in range(2):
-                self.assertEqual((await self.call("POST", "/ffprobe-info", json=body)).status, 202)
+                response = await self.call("POST", "/ffprobe-info", json=body)
+                self.assertEqual(response.status, 202)
+                self.assertNotIn(marker, response.headers)
+                self.assertNotEqual((await response.json())["session_id"], app_job_id("one"))
             self.assertEqual((await self.call("POST", "/ffprobe-info", json={})).status, 409)
             job = self.sessions.jobs[app_job_key("one")]
             await job.execution
             process.assert_awaited_once()
+        self.assertNotIn(marker, (await self.call("HEAD", "/result")).headers)
         response = await self.call("GET", "/result")
+        self.assertEqual(response.headers[marker], "idle")
         data = (await response.json())["data"]
         self.assertEqual(data["output_prefix"], "ingest/tool-edit")
         self.assertNotIn("configured_fixed_price_usd", data)
@@ -289,6 +299,8 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
         response = await self.call("GET", url)
         self.assertEqual(await response.read(), content)
         self.assertEqual(response.content_length, len(content))
+        self.assertEqual(response.headers["Cache-Control"], "no-store")
+        self.assertNotIn(marker, response.headers)
         self.assertEqual((await self.call("GET", url, sid="other")).status, 404)
         self.assertEqual((await self.call("GET", url, path="trim")).status, 404)
         directory = job.backend.artifacts.work_dir
@@ -296,61 +308,19 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
         output.unlink()
         output.symlink_to("/etc/passwd")
         self.assertEqual((await self.call("GET", url)).status, 404)
-        await self.expire("one")
-        self.assertFalse(directory.exists())
-        self.assertEqual((await self.call("GET", url)).status, 410)
-
-    async def test_keyed_artifact_survives_completion_and_cleans_up_without_requests(self):
-        self.enterContext(patch.dict(os.environ, {"LR_APP_SESSION_COMPLETION": "1"}))
-        await self.start()
-        key = "ab" * 32
-        headers = {"App-Job-Id": key, "Livepeer-Runner-Route": "probe"}
-        base = self.paths["probe"]
-        marker = "Livepeer-Session-Complete"
-
-        async def worker(command, payload, timeout, env):
-            output = Path(json.loads(payload)["work_dir"]) / "result.json"
-            output.write_bytes(b"artifact")
-            return 0, json.dumps({"_output_abs_path": str(output)}).encode()
-
-        self.assertEqual((await self.client.get(base + "/result", headers=headers)).status, 404)
-        self.assertEqual((await self.client.post(base + "/heartbeat", headers=headers)).status, 200)
-        self.assertEqual((await self.client.get(base + "/result", headers=headers)).status, 404)
-        with patch.object(supervise, "run", side_effect=worker) as run:
-            for _ in range(2):
-                response = await self.client.post(base + "/ffprobe-info", headers=headers, json={})
-                self.assertEqual(response.status, 202)
-                self.assertNotIn(marker, response.headers)
-                self.assertNotEqual((await response.json())["session_id"], key)
-            job, = self.sessions.jobs.values()
-            await job.execution
-            run.assert_awaited_once()
-
-        head = await self.client.head(base + "/result", headers=headers)
-        self.assertNotIn(marker, head.headers)
-        response = await self.client.get(base + "/result", headers=headers)
-        self.assertEqual(response.headers[marker], "idle")
-        artifact, = (await response.json())["data"]["artifacts"]
-        downloaded = await self.client.get(base + artifact["url"], headers=headers)
-        self.assertEqual(await downloaded.read(), b"artifact")
-        self.assertEqual(downloaded.headers["Cache-Control"], "no-store")
-        self.assertNotIn(marker, downloaded.headers)
-        self.assertEqual((await self.client.post(self.paths["trim"] + "/job/stop", headers=headers)).status, 404)
+        self.assertEqual((await self.call("POST", "/job/stop", path="trim", route="probe")).status, 404)
 
         old_deadline = job.deadline
-        self.sessions.lease_s = .05
-        missing_key = await self.client.post(
-            base + "/heartbeat", headers={"Livepeer-Runner-Route": "probe"},
-        )
-        self.assertEqual(missing_key.status, 400)
-        self.assertEqual((await self.client.post(base + "/heartbeat", headers=headers)).status, 200)
+        self.sessions.lease_s = .1
+        self.assertEqual((await self.call("POST", "/heartbeat")).status, 200)
         self.sessions._expire(job, old_deadline)
         self.assertNotEqual(job.state, "released")
         await asyncio.wait_for(job.changed.wait(), 1)
         await asyncio.gather(*self.sessions.cleanups)
-        self.assertFalse(job.backend.artifacts.work_dir.exists())
-        self.assertFalse(self.sessions.jobs)
-        expired = await self.client.post(base + "/job/stop", headers=headers)
+        self.assertFalse(directory.exists())
+        self.assertNotIn(job.key, self.sessions.jobs)
+        self.assertEqual((await self.call("GET", url)).status, 410)
+        expired = await self.call("POST", "/job/stop")
         self.assertEqual(expired.status, 410)
         self.assertNotIn(marker, expired.headers)
 

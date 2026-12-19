@@ -35,6 +35,7 @@ class Provider:
     def __init__(self):
         self.submitting = asyncio.Event()
         self.accept = asyncio.Event()
+        self.polling = asyncio.Event()
         self.finish = asyncio.Event()
         self.cancel = AsyncMock()
         self.calls = 0
@@ -53,6 +54,7 @@ class Provider:
 
     async def iter_events(self, **kwargs):
         self.poll_options = kwargs
+        self.polling.set()
         yield SimpleNamespace(position=2, logs=[{"message": "working", "binary": b"secret"}])
         await self.finish.wait()
         yield SimpleNamespace()
@@ -149,6 +151,8 @@ async def test_ack_duplicate_conflict_and_result_retention(setup, batch):
         assert await result.json() == expected
     assert provider.calls == 1
     assert JOB_KEY in sessions.jobs
+    await sessions.release(JOB_KEY)
+    provider.cancel.assert_not_called()
 
 
 @pytest.mark.parametrize("session_mode", ["standalone", "managed"])
@@ -327,31 +331,6 @@ async def test_release_wins_when_provider_result_is_ready(setup):
     assert b"event: released" in events and b"event: result-ready" not in events
 
 
-@pytest.mark.asyncio
-async def test_expiry_racing_release_and_cancellation_failure(setup):
-    sessions, provider, reg, client = setup
-    provider.cancel.side_effect = RuntimeError("provider unavailable")
-    provider.accept.set()
-    await client.post("/generate", json={"model_id": "m"})
-    await asyncio.sleep(0.01)
-    await asyncio.gather(sessions.release(JOB_KEY), sessions.release(JOB_KEY), sessions.release(JOB_KEY))
-    assert not sessions.jobs
-    provider.cancel.assert_awaited_once()
-
-
-@pytest.mark.asyncio
-async def test_release_after_the_provider_answered_does_not_cancel(setup):
-    # LPA-363: fal answers 400 ALREADY_COMPLETED to a cancel of a finished request.
-    sessions, provider, reg, client = setup
-    provider.accept.set()
-    provider.finish.set()
-    await client.post("/generate", json={"model_id": "m"})
-    await asyncio.sleep(0.01)
-    assert sessions.jobs[JOB_KEY].result.status == 200
-    await sessions.release(JOB_KEY)
-    provider.cancel.assert_not_called()
-
-
 class _HttpxStatusErr(Exception):
     """The shape of httpx.HTTPStatusError: the status is on `.response`."""
 
@@ -361,30 +340,24 @@ class _HttpxStatusErr(Exception):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("error", [_HttpxStatusErr(400), _FalHTTPErr(400, {})])
-async def test_cancel_racing_completion_is_not_a_failure(setup, caplog, error):
-    sessions, provider, reg, client = setup
+@pytest.mark.parametrize(("error", "warns"), [
+    (_HttpxStatusErr(400), False),
+    (_FalHTTPErr(400, {}), False),
+    (_HttpxStatusErr(404), True),
+    (_FalHTTPErr(500, {}), True),
+    (RuntimeError("provider unavailable"), True),
+])
+async def test_cancellation_logs_only_unexpected_failures(setup, caplog, error, warns):
+    sessions, provider, _, client = setup
     provider.cancel.side_effect = error
     provider.accept.set()
-    await client.post("/generate", json={"model_id": "m"})
-    await asyncio.sleep(0.01)
+    assert (await client.post("/generate", json={"model_id": "m"})).status == 202
+    await asyncio.wait_for(provider.polling.wait(), 1)
     with caplog.at_level(logging.WARNING, logger="fal-app"):
-        await sessions.release(JOB_KEY)
+        await asyncio.gather(sessions.release(JOB_KEY), sessions.release(JOB_KEY))
+    assert not sessions.jobs
     provider.cancel.assert_awaited_once()
-    assert not [r for r in caplog.records if "Fal cancellation failed" in r.getMessage()]
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize("error", [_HttpxStatusErr(404), _FalHTTPErr(500, {}), RuntimeError("down")])
-async def test_other_cancel_failures_still_warn(setup, caplog, error):
-    sessions, provider, reg, client = setup
-    provider.cancel.side_effect = error
-    provider.accept.set()
-    await client.post("/generate", json={"model_id": "m"})
-    await asyncio.sleep(0.01)
-    with caplog.at_level(logging.WARNING, logger="fal-app"):
-        await sessions.release(JOB_KEY)
-    assert [r for r in caplog.records if "Fal cancellation failed" in r.getMessage()]
+    assert any("Fal cancellation failed" in r.getMessage() for r in caplog.records) is warns
 
 
 @pytest.mark.parametrize("session_mode", ["standalone", "managed"])

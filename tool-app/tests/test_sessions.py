@@ -137,10 +137,6 @@ class Harness:
             except ValueError:
                 return r.status, text
 
-    async def submit_without_session(self, body: dict):
-        async with self.http.post(str(self.server.make_url("/ffmpeg-trim")), json=body) as r:
-            return r.status, await r.json()
-
     async def wait_result(self, timeout: float = 5.0):
         async with asyncio.timeout(timeout):
             while True:
@@ -160,7 +156,6 @@ async def test_submit_answers_202_before_a_slow_tool_finishes_and_retains_artifa
     if ext == "webp":
         monkeypatch.setattr(artifacts, "mimetypes", SimpleNamespace(guess_type=lambda _: (None, None)))
     async with Harness(tmp_path, Tool(delay=0.4, ext=ext)) as h:
-        h.reserve()
         loop = asyncio.get_running_loop()
         t0 = loop.time()
         status, state = await h.call("POST", "/ffmpeg-trim", json=BODY)
@@ -186,7 +181,6 @@ async def test_submit_answers_202_before_a_slow_tool_finishes_and_retains_artifa
 
 async def test_tool_errors_keep_their_status_and_body(tmp_path):
     async with Harness(tmp_path, Tool(error=(400, "missing required param 'start_sec'"))) as h:
-        h.reserve()
         assert (await h.call("POST", "/ffmpeg-trim", json=BODY))[0] == 202
         assert await h.wait_result() == (400, {"error": "missing required param 'start_sec'"})
         assert not h.sessions.jobs[app_job_key("s1")].backend.artifacts.work_dir.exists()
@@ -211,7 +205,6 @@ async def test_reachable_backend_with_unusable_body(tmp_path, status, content_ty
             return web.Response(status=status, text=body, content_type=content_type)
 
     async with Harness(tmp_path, UnusableBodyTool(), backend_timeout=1) as h:
-        h.reserve()
         assert (await h.call("POST", "/ffmpeg-trim", json=BODY))[0] == 202
         assert await h.wait_result() == expected
         assert not h.sessions.jobs[app_job_key("s1")].backend.artifacts.work_dir.exists()
@@ -228,7 +221,6 @@ async def test_worker_crash_discards_staged_files(tmp_path):
             return web.Response()
 
     async with Harness(tmp_path, CrashedTool()) as h:
-        h.reserve()
         assert (await h.call("POST", "/ffmpeg-trim", json=BODY))[0] == 202
         status, result = await h.wait_result()
         assert status == 502 and "unreachable" in result["error"]
@@ -237,9 +229,10 @@ async def test_worker_crash_discards_staged_files(tmp_path):
 
 async def test_a_repeat_submission_is_idempotent_and_a_different_one_conflicts(tmp_path):
     async with Harness(tmp_path, Tool(delay=0.2)) as h:
-        h.reserve()
         assert (await h.call("POST", "/ffmpeg-trim", json=BODY))[0] == 202
+        deadline = h.sessions.jobs[app_job_key("s1")].deadline
         assert (await h.call("POST", "/inference/ffmpeg-trim", json=BODY))[0] == 202
+        assert h.sessions.jobs[app_job_key("s1")].deadline == deadline
         other = {"params": {**BODY["params"], "end_sec": 5}}
         assert (await h.call("POST", "/ffmpeg-trim", json=other))[0] == 409
         await h.wait_result()
@@ -258,7 +251,6 @@ async def test_session_routes_require_the_registered_runner(tmp_path):
 
 async def test_heartbeats_keep_a_long_call_alive_past_the_lease(tmp_path):
     async with Harness(tmp_path, Tool(delay=0.5), lease_s=0.2) as h:
-        h.reserve()
         assert (await h.call("POST", "/ffmpeg-trim", json=BODY))[0] == 202
         async with asyncio.timeout(3):
             while True:
@@ -271,7 +263,6 @@ async def test_heartbeats_keep_a_long_call_alive_past_the_lease(tmp_path):
 
 async def test_a_lapsed_lease_stops_the_session_and_drops_the_call(tmp_path):
     async with Harness(tmp_path, Tool(delay=5), lease_s=0.15) as h:
-        h.reserve()
         assert (await h.call("POST", "/ffmpeg-trim", json=BODY))[0] == 202
         await asyncio.sleep(0.4)  # the SDK vanished: no heartbeat
         assert app_job_key("s1") not in h.sessions.jobs
@@ -299,21 +290,6 @@ async def test_app_stop_cancels_a_running_call(tmp_path, monkeypatch, signal):
             while not h.tool.cancelled:
                 await asyncio.sleep(0.01)
         assert h.tool.cancelled == 1 and h.sessions.jobs == {}
-
-
-async def test_a_repeated_submit_does_not_renew_the_lease(tmp_path):
-    async with Harness(tmp_path, Tool(), lease_s=1.0) as h:
-        assert (await h.call("POST", "/ffmpeg-trim", json=BODY))[0] == 202
-        deadline = h.sessions.jobs[app_job_key("s1")].deadline
-        assert (await h.call("POST", "/ffmpeg-trim", json=BODY))[0] == 202
-        assert h.sessions.jobs[app_job_key("s1")].deadline == deadline
-
-
-async def test_without_a_session_header_no_tool_is_started(tmp_path):
-    async with Harness(tmp_path, Tool()) as h:
-        status, result = await h.submit_without_session(BODY)
-        assert status == 400 and "persistent session" in result["error"]
-        assert h.tool.calls == 0
 
 
 async def test_shutdown_stops_every_live_session(tmp_path):
@@ -362,7 +338,6 @@ async def test_session_lease_comes_from_the_environment(monkeypatch):
 
 async def test_artifacts_are_isolated_and_cannot_follow_replaced_files(tmp_path):
     async with Harness(tmp_path, Tool()) as h:
-        h.reserve()
         await h.call("POST", "/ffmpeg-trim", json=BODY)
         _, result = await h.wait_result()
         url = result["data"]["artifacts"][0]["url"]
@@ -380,7 +355,6 @@ async def test_artifacts_are_isolated_and_cannot_follow_replaced_files(tmp_path)
 @pytest.mark.parametrize("output", ["/etc/passwd", "relative.mp4", "/tmp/../etc/passwd"])
 async def test_tool_cannot_advertise_an_output_outside_its_directory(tmp_path, output):
     async with Harness(tmp_path, Tool(extra={"_output_abs_path": output})) as h:
-        h.reserve()
         await h.call("POST", "/ffmpeg-trim", json=BODY)
         status, result = await h.wait_result()
         assert status == 502 and "invalid tool output" in result["error"]
@@ -391,7 +365,6 @@ async def test_tool_cannot_advertise_an_output_outside_its_directory(tmp_path, o
 async def test_output_prefix_and_pricing_survive_artifact_delivery(tmp_path, prefix, expected_prefix):
     tool = Tool(extra={"output_prefix": prefix, "metadata": {"units_metered": 3}})
     async with Harness(tmp_path, tool, price_usd=0.002381) as h:
-        h.reserve()
         await h.call("POST", "/ffmpeg-trim", json=BODY)
         status, result = await h.wait_result()
         assert status == 200
@@ -405,7 +378,6 @@ async def test_output_prefix_and_pricing_survive_artifact_delivery(tmp_path, pre
 async def test_passthrough_and_metering_do_not_create_artifacts(tmp_path):
     extra = {"passthrough_url": "https://cdn.test/result.mp4", "metadata": {"units_metered": 99_999_999}}
     async with Harness(tmp_path, Tool(extra=extra)) as h:
-        h.reserve()
         await h.call("POST", "/ffmpeg-trim", json=BODY)
         status, result = await h.wait_result()
         assert status == 200 and result["data"]["url"] == extra["passthrough_url"]
@@ -506,13 +478,11 @@ async def _render_pids(marker):
 
 async def test_real_worker_http_stays_responsive_and_dispatches_once(tmp_path, render_command, serve_ffmpeg):
     async with serve_ffmpeg() as (url, _), Harness(tmp_path, f"{url}/run/ffmpeg-trim") as h:
-        h.reserve()
         assert (await h.call("POST", "/ffmpeg-trim", json=BODY))[0] == 202
         await _render_pids(render_command)
         async with asyncio.timeout(3):
             async with h.http.get(url + "/health") as response:
                 assert (await response.json())["status"] == "ok"
-            h.reserve("unrelated")
             assert (await h.call("POST", "/ffmpeg-trim", sid="unrelated", json={}))[0] == 202
             await h.sessions.jobs[app_job_key("unrelated")].execution
             assert await h.call("GET", "/result", sid="unrelated") == (400, {"error": "missing input"})
@@ -539,7 +509,6 @@ async def test_real_worker_http_reaps_render_and_discards_files(tmp_path, render
         serve_ffmpeg() as (url, worker),
         Harness(tmp_path, f"{url}/run/ffmpeg-trim", backend_timeout=timeout) as h,
     ):
-        h.reserve()
         assert (await h.call("POST", "/ffmpeg-trim", json=BODY))[0] == 202
         pids = await _render_pids(render_command)
         if end == "release":

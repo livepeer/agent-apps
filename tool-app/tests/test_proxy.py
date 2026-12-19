@@ -12,7 +12,7 @@ from livepeer_tool_adapter.proxy import ProxyServer
 pytestmark = pytest.mark.asyncio
 
 
-async def test_public_routes_require_sessions(tmp_path):
+async def test_public_routes_require_sessions(tmp_path, monkeypatch):
     config = AdapterConfig(
         orch_url="http://orch", orch_secret="s", adapter_url="http://adapter",
         adapter_host="127.0.0.1", adapter_port=0, backend_timeout=10,
@@ -20,6 +20,8 @@ async def test_public_routes_require_sessions(tmp_path):
         shared_volume=str(tmp_path),
     )
     proxy = ProxyServer(config)
+    submit = AsyncMock()
+    monkeypatch.setattr("livepeer_tool_adapter.proxy.submit_tool", submit)
     async with TestServer(proxy.app) as server, ClientSession() as http:
         for path in ("/dummy", "/inference/dummy"):
             async with http.post(server.make_url(path), json={}) as response:
@@ -31,6 +33,8 @@ async def test_public_routes_require_sessions(tmp_path):
             assert (await response.json())["status"] == "healthy"
         async with http.get(server.make_url("/capabilities")) as response:
             assert (await response.json())["capabilities"][0]["name"] == "dummy"
+    submit.assert_not_called()
+    assert not proxy.sessions.jobs
     assert not list(Path(tmp_path).iterdir())
     await proxy.stop()
 
