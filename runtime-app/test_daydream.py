@@ -65,12 +65,13 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
         }))
         self.enterContext(patch.object(entry, "HERE", Path(os.environ.get("RUNTIME_APP_TEST_CONTEXT", "/app"))))
         self.enterContext(patch.multiple(daydream, POLL_S=poll_s, REQUEST_TIMEOUT_S=request_timeout))
+        self.path = entry.load_config(kind)["routes"][0]["path"]
         app = entry.create_app()
         self.sessions = app[entry.SESSIONS_KEY]
         self.client = await self.enterAsyncContext(TestClient(TestServer(app)))
 
     async def call(self, method, endpoint, *, sid="one", route="daydream-route", headers=None, **kwargs):
-        return await self.client.request(method, f"/apps/o0/{endpoint}", headers={
+        return await self.client.request(method, f"{self.path}/{endpoint}", headers={
             "Livepeer-Session-Id": sid, "Livepeer-Runner-Route": route, **(headers or {}),
         }, **kwargs)
 
@@ -543,16 +544,16 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
             queued, {**queued, "status": "done", "takes": [{**TAKES[0], "stems_ready": False}]},
             {**queued, "status": "done", "takes": TAKES},
         ], kind="daydream")
-        response = await self.client.post("/apps/o0/v1/songs", headers=headers, json={"prompt": "piano"})
+        response = await self.client.post(f"{self.path}/v1/songs", headers=headers, json={"prompt": "piano"})
         self.assertEqual(response.status, 202)
         self.assertNotIn(marker, response.headers)
         for status in (503, 200, 200):
-            response = await self.client.get("/apps/o0/v1/songs/song-1", headers=headers)
+            response = await self.client.get(f"{self.path}/v1/songs/song-1", headers=headers)
             self.assertEqual(response.status, status)
             self.assertNotIn(marker, response.headers)
-        response = await self.client.get("/apps/o0/v1/songs/song-1", headers=headers)
+        response = await self.client.get(f"{self.path}/v1/songs/song-1", headers=headers)
         self.assertEqual((response.status, response.headers[marker]), (200, "idle"))
-        response = await self.client.post("/apps/o0/job/stop", headers=headers)
+        response = await self.client.post(f"{self.path}/job/stop", headers=headers)
         self.assertEqual((response.status, response.headers[marker]), (204, "now"))
         self.assertFalse(self.sessions.jobs)
 
@@ -573,15 +574,15 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
                 await self.start([{"id": "song-1", "status": "queued"}], kind="daydream")
                 headers = {"App-Job-Id": "cb" * 32, "Livepeer-Runner-Route": "daydream-route"}
                 if polling:
-                    await self.client.post("/apps/o0/v1/songs", headers=headers, json={"prompt": "piano"})
-                    method, url, operation = "GET", "/apps/o0/v1/songs/song-1", "get_song"
+                    await self.client.post(f"{self.path}/v1/songs", headers=headers, json={"prompt": "piano"})
+                    method, url, operation = "GET", f"{self.path}/v1/songs/song-1", "get_song"
                 else:
-                    method, url, operation = "POST", "/apps/o0/v1/plan", "prepare"
+                    method, url, operation = "POST", f"{self.path}/v1/plan", "prepare"
                 with patch.object(daydream.Songs, operation, blocked):
                     pending = asyncio.create_task(self.client.request(method, url, headers=headers, json={"prompt": "piano"}))
                     try:
                         await asyncio.wait_for(started.wait(), 1)
-                        stopped = await self.client.post("/apps/o0/job/stop", headers=headers)
+                        stopped = await self.client.post(f"{self.path}/job/stop", headers=headers)
                         self.assertEqual(stopped.status, 204)
                         await asyncio.wait_for(cancelled.wait(), 1)
                         self.assertEqual((await asyncio.wait_for(pending, 1)).status, 410)

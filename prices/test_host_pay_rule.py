@@ -235,6 +235,37 @@ def test_the_app_count_is_at_most_960_with_the_29_shared_apps_and_the_retired_ru
     assert len(active) + sum(len((MODELS[c].get("size") or {}).get("variants") or []) for c in active) + 29 == 960
 
 
+@pytest.mark.parametrize("source", ["release", "previous"])
+def test_new_price_labels_respect_existing_jobs_and_survive_a_rerun(source):
+    cap = "ltx-q-i2v"
+    models, recs = {"models": {cap: MODELS[cap]}}, {cap: PRICED[cap]}
+    release = PRICED if source == "release" else {}
+    previous = RUNGS["models"] if source == "previous" else {}
+    placed, _ = pr.place(models, recs, [], release, {}, previous)
+    labels = {v["label"] for v in placed[cap]["variants"]}
+    # The no-traffic placement prices a different job at 12 cents. The original c12 belongs to a square HD job.
+    assert "c12r2" in labels and "c12" not in labels
+    assert "c7" in labels  # an older price label outside both pricing inputs is available again
+    assert pr.place(models, recs, [], release, {}, placed)[0] == placed
+
+
+def test_price_labels_skip_retired_and_already_allocated_names_for_this_model_only():
+    assert pr._price_label("ltx-q-a2v", 0.04, {"c4r2"}) == "c4r3"
+    assert pr._price_label("other", 0.04, set()) == "c4"
+
+
+def test_unsafe_phase1_name_uses_the_same_price_label_rules(monkeypatch):
+    cap = "grok-imagine-lite-i2v"
+    models, recs = {"models": {cap: MODELS[cap]}}, {cap: PRICED[cap]}
+    frozen = json.loads(br.PHASE1.read_text())
+    phase1 = {cap: frozen["models"][cap], "_rules": frozen["rules"]}
+    monkeypatch.setattr(br, "RETIRED", (*br.RETIRED, f"{cap}--c10"))
+    placed, _ = pr.place(models, recs, [], {}, phase1, {})
+    variant = next(v for v in placed[cap]["variants"] if v["price"] == 0.10)
+    assert variant["label"] == "c10r2" and "phase1_max" not in variant
+    assert pr.place(models, recs, [], {}, phase1, placed)[0] == placed
+
+
 def test_every_offered_model_may_run_on_the_shared_apps():
     assert sorted(sv.shared_models(SIZES)) == sorted(OFFERED)
     assert SIZES["shared"]["capability_field"] == sv.SHARED_CAPABILITY_FIELD == "capability"

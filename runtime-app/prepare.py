@@ -5,31 +5,36 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
 
 from generate import DAYDREAM_PRICES, load_catalogs
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / "route-table"))
-import route_table  # noqa: E402
-
 
 def app_config(context):
-    """Each kind's capacity and routes. A route number comes from route-table/routes.json (stable: an app keeps
-    its number, a new app is appended), so the same app is served at the same /apps/oN across releases."""
+    """Build the image routes in public name order within each backend."""
     fal, tools = load_catalogs(context)
-    table = route_table.load()
-    return {
-        kind: {
-            "capacity": capacity,
-            "routes": route_table.routes_for(table, kind, list(apps)),
-        }
-        for kind, apps, capacity in (
-            ("fal", fal, 2), ("tools", tools, 2),
-            *((kind, prices, 1) for kind, prices in DAYDREAM_PRICES.items()),
-        )
-    }
+    config = {}
+    seen = {}
+    for kind, apps, capacity in (
+        ("fal", fal, 2), ("tools", tools, 2),
+        *((kind, prices, 1) for kind, prices in DAYDREAM_PRICES.items()),
+    ):
+        routes = []
+        for name in sorted(apps):
+            slug = name.replace("/", "-")
+            if (not re.fullmatch(r"(?!o[0-9]+$)[a-z][a-z0-9._-]{0,127}", slug)
+                    or any(part in ("", ".", "..") for part in name.split("/"))):
+                raise ValueError(f"Invalid managed app name: {name!r}")
+            path = f"/apps/{slug}"
+            if path in seen:
+                raise ValueError(f"{path} is shared by {seen[path]} and {kind} {name!r}")
+            seen[path] = f"{kind} {name!r}"
+            routes.append({"name": name, "path": path})
+        config[kind] = {"capacity": capacity, "routes": routes}
+    return config
 
 
 def main():
