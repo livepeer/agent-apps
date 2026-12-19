@@ -56,7 +56,6 @@ of a 191-frame shot while retaining the base's original timeline and audio.
       "mask_url": "https://example.com/head-matte.mp4",
       "feather_px": 12,
       "easing": "ease_in_out",
-      "interpolation": "optical_flow",
       "time_map": [
         {"output_frame": 62, "source_frame": 53},
         {"output_frame": 89, "source_frame": 74},
@@ -89,10 +88,9 @@ must cover the whole output, from frame zero to `total_frames - 1`. Omit
 rate when it is within the supported range.
 
 Frame indices start at zero in display order. Output anchors increase strictly.
-Source anchors may advance or hold. `linear` is the default easing.
-`ease_in_out` smooths the rate across anchors. `optical_flow` is the default
-interpolation and estimates in-between motion from adjacent source frames.
-`nearest` selects the closest source frame.
+Source anchors may advance or hold. `ease_in_out` smooths the default `linear`
+timing. `optical_flow` estimates motion between frames by default. Use
+`nearest` to select the closest source frame.
 
 ## Render limits
 

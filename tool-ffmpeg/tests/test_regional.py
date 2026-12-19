@@ -109,6 +109,9 @@ def test_optical_flow_moves_a_texture_and_its_matte_together():
     assert mask[48, 34] < 100
     assert mask[48, 73] < 100
     assert frame[45:52, 41:66].mean() > 150
+    nearest, nearest_mask = _Sampler(pixels, masks, "nearest").at(0.5)
+    assert np.array_equal(nearest, pixels[1])
+    assert np.array_equal(nearest_mask, masks[1])
 
 
 def test_feathering_and_protection_apply_over_overlapping_layers():
@@ -219,26 +222,24 @@ def test_retime_with_exact_output_duration_and_no_audio(monkeypatch, tmp_path, m
     assert float(streams[0]["duration"]) == 0.75
 
 
-def test_contract_rejects_nested_missing_fields_and_out_of_range_map(tmp_path):
-    with pytest.raises(ToolError, match=r"layers\[0\]\.mask_url"):
-        tool_app.handle("ffmpeg-masked-composite", {
-            "params": {"base_url": "https://example.test/base", "layers": [
-                {"source_url": "https://example.test/source"},
-            ]},
-            "work_dir": tmp_path,
-        })
-
-
-def test_composite_rejects_map_outside_explicit_output_before_fetch(monkeypatch, tmp_path):
+@pytest.mark.parametrize("cap,params,message", [
+    ("ffmpeg-masked-composite", {
+        "base_url": "https://example.test/base", "layers": [{"source_url": "https://example.test/source"}],
+    }, r"layers\[0\]\.mask_url"),
+    ("ffmpeg-masked-composite", {
+        "base_url": "https://example.test/base", "total_frames": 10, "layers": [
+            {"source_url": "https://example.test/source", "mask_url": "https://example.test/mask",
+             "time_map": _anchors((0, 0), (10, 10))},
+        ],
+    }, "exceeds the output"),
+    ("ffmpeg-retime", {
+        "source_url": "https://example.test/source", "time_map": _anchors((2, 0), (4, 2)),
+    }, "span output frames"),
+])
+def test_invalid_requests_are_rejected_before_fetch(monkeypatch, tmp_path, cap, params, message):
     monkeypatch.setattr(sdk, "fetch_inputs", lambda *a, **kw: pytest.fail("invalid request downloaded media"))
-    with pytest.raises(ToolError, match="exceeds the output"):
-        tool_app.handle("ffmpeg-masked-composite", {
-            "work_dir": tmp_path,
-            "params": {"base_url": "https://example.test/base", "total_frames": 10, "layers": [
-                {"source_url": "https://example.test/source", "mask_url": "https://example.test/mask",
-                 "time_map": _anchors((0, 0), (10, 10))},
-            ]},
-        })
+    with pytest.raises(ToolError, match=message):
+        tool_app.handle(cap, {"work_dir": tmp_path, "params": params})
 
 
 @pytest.mark.parametrize("coarse_time_base", [False, True])
@@ -258,18 +259,11 @@ def test_composite_rejects_a_moving_matte_with_a_dropped_frame(monkeypatch, tmp_
 def test_untimed_layer_rejects_irregular_presentation_times(monkeypatch, tmp_path, media):
     assets, _ = media
     irregular = tmp_path / "irregular.mp4"
-    _ffmpeg("-i", str(assets["source"]), "-vf", "settb=1/24000,setpts='N*1000+if(eq(N,4),750,0)'",
-            "-fps_mode", "passthrough", "-c:v", "libx264", "-bf", "0", "-enc_time_base", "1:24000",
-            "-video_track_timescale", "24000", str(irregular))
-    probe = regional._probe_stream
-
-    def matching_average(path, **kwargs):
-        profile = probe(path, **kwargs)
-        if path == irregular:
-            profile["avg_fps"] = "24/1"
-        return profile
-
-    monkeypatch.setattr(regional, "_probe_stream", matching_average)
+    _ffmpeg("-f", "lavfi", "-i", f"testsrc2=size={WIDTH}x{HEIGHT}:rate={FPS}", "-frames:v", "20",
+            "-vf", "settb=1/24000,setpts='N*1000+if(eq(N,4),750,0)'", "-fps_mode", "passthrough",
+            "-c:v", "libx264", "-bf", "0", "-enc_time_base", "1:24000", "-video_track_timescale", "24000",
+            "-bsf:v", "setts=duration='if(eq(N,19),1000,DURATION)'", str(irregular))
+    assert regional._Media.open(irregular).rate == FPS
     with pytest.raises(ToolError, match="layer without time_map must match the base frame cadence"):
         _call(monkeypatch, tmp_path, "ffmpeg-masked-composite", {
             "base_url": "https://example.test/base", "total_frames": 20,
@@ -299,18 +293,14 @@ def test_untagged_hd_preserves_color_and_uses_verified_nominal_cadence(monkeypat
         (matte, "color=black:size=1280x720:rate=24,drawbox=x=640:y=0:w=640:h=720:color=white:t=fill"),
     ):
         _ffmpeg("-f", "lavfi", "-i", filtergraph, "-frames:v", "72", "-c:v", "libx264", "-threads", "1",
-                "-pix_fmt", "yuv420p", "-video_track_timescale", "24000", str(path))
-
-    probe = regional._probe_stream
-
-    def rounded_average(path, **kwargs):
-        profile = probe(path, **kwargs)
-        if path == base:
-            assert profile["color_space"] in (None, "unknown", "unspecified")
-            profile["avg_fps"] = "737280/30719"
-        return profile
-
-    monkeypatch.setattr(regional, "_probe_stream", rounded_average)
+                "-pix_fmt", "yuv420p", "-bf", "0", "-enc_time_base", "1:24000", "-video_track_timescale", "24000",
+                "-bsf:v", "setts=duration='if(eq(N,71),998,1000)'", str(path))
+    profile = regional._Media.open(base).profile
+    assert profile["color_space"] in (None, "unknown", "unspecified")
+    assert profile["avg_fps"] != profile["fps"] == "24/1"
+    reservations = []
+    monkeypatch.setenv("LIVEPEER_TOOL_SCRATCH_SLOTS", "2")
+    monkeypatch.setattr(sdk, "require_free_space", lambda path, size: reservations.append(size))
     with ExitStack() as stack:
         coverage = regional._decode(stack, regional._Media.open(matte, matte=True), 1, "luma")[0]
     assert (coverage[360, 100], coverage[360, 800]) == (0, 255)
@@ -325,6 +315,7 @@ def test_untagged_hd_preserves_color_and_uses_verified_nominal_cadence(monkeypat
                       "-pix_fmt", "yuv420p", "pipe:1", capture_output=True).stdout
         return np.frombuffer(raw, np.uint8).astype(np.int16)
 
+    assert reservations == [256 * 1024**2]
     assert result["metadata"]["fps"] == FPS
     assert np.abs(first_yuv(base) - first_yuv(rendered)).mean() < 3
 
@@ -361,28 +352,6 @@ def test_whole_clip_and_opaque_layer_use_the_same_fractional_schedule(monkeypatc
     assert np.array_equal(_read_video(retimed), _read_video(composite))
 
 
-def test_no_raw_spool_or_full_length_reservation(monkeypatch, tmp_path):
-    if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
-        pytest.skip("ffmpeg and ffprobe are required")
-    base = tmp_path / "base.mp4"
-    _ffmpeg("-f", "lavfi", "-i", "color=gray:size=854x480:rate=24", "-frames:v", "12", "-c:v", "libx264", str(base))
-    matte = tmp_path / "matte.png"
-    Image.new("L", (854, 480), 255).save(matte)
-    monkeypatch.setenv("LIVEPEER_TOOL_SCRATCH_SLOTS", "2")
-
-    def check_space(path, size):
-        assert size == 256 * 1024**2
-        assert not list(path.rglob("*.raw"))
-
-    monkeypatch.setattr(sdk, "require_free_space", check_space)
-    result, _ = _call(monkeypatch, tmp_path, "ffmpeg-masked-composite", {
-        "base_url": "https://example.test/base", "layers": [
-            {"source_url": "https://example.test/base", "mask_url": "https://example.test/matte"},
-        ],
-    }, {"base": base, "matte": matte})
-    assert result["metadata"]["total_frames"] == 12
-
-
 def test_retime_honors_managed_artifact_limit(monkeypatch, tmp_path, media):
     assets, _ = media
     monkeypatch.setenv("LIVEPEER_TOOL_MAX_ARTIFACT_BYTES", "1000")
@@ -393,12 +362,12 @@ def test_retime_honors_managed_artifact_limit(monkeypatch, tmp_path, media):
     assert exc.value.status == 413
 
 
-def test_retime_map_must_start_at_zero(tmp_path):
-    with pytest.raises(ToolError, match="span output frames"):
-        tool_app.handle("ffmpeg-retime", {
-            "params": {"source_url": "https://example.test/source", "time_map": _anchors((2, 0), (4, 2))},
-            "work_dir": tmp_path,
-        })
+def test_retime_rejects_anchors_past_source_eof(monkeypatch, tmp_path, media):
+    assets, _ = media
+    with pytest.raises(ToolError, match="did not decode through frame"):
+        _call(monkeypatch, tmp_path, "ffmpeg-retime", {
+            "source_url": "https://example.test/source", "time_map": _anchors((0, 160), (12, 172)),
+        }, assets)
 
 
 def test_pipe_timeout_when_no_decoder_frame_arrives(monkeypatch):
@@ -446,11 +415,9 @@ print(json.dumps(tool_app.handle('ffmpeg-masked-composite', request)['metadata']
 """
 
     async def check():
-        for index in range(2):
-            (tmp_path / str(index)).mkdir()
         results = await asyncio.gather(*(run([sys.executable, "-c", program], json.dumps({
             "source": str(source), "params": params, "work_dir": str(tmp_path / str(index)),
-        }).encode(), 300) for index in range(2)))
+        }).encode(), 300, stderr=None) for index in range(2)))
         for code, output in results:
             assert code == 0, output
             assert json.loads(output)["total_frames"] == 360

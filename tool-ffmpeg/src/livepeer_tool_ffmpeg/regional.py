@@ -17,7 +17,7 @@ from tempfile import TemporaryDirectory
 
 from livepeer_tool_sdk import ToolError, sdk, tool
 
-from .tools import _OVERLAY_BASE_KEYS, _VIDEO_KEYS, _artifact_limit, _output_metadata, _probe_stream, _require_output
+from .tools import _OVERLAY_BASE_KEYS, _VIDEO_KEYS, _artifact_limit, _output_metadata, _probe_stream
 
 MAX_FRAMES = 360
 MAX_SOURCE_FRAMES = 600
@@ -99,6 +99,8 @@ class _Media:
             raise ToolError("input must have a readable video or matte image stream", status=400)
         if max(width, height) > MAX_EDGE or width * height > MAX_PIXELS:
             raise ToolError("input must fit within 1920x1080 pixels in either orientation", status=400)
+        if width % 2 or height % 2:
+            raise ToolError("output canvas must have even dimensions for MP4", status=400)
         if profile["has_rotation"] or profile["sample_aspect_ratio"] not in (None, "N/A", "0:1", "1:1"):
             raise ToolError("input must use square pixels with rotation already applied", status=400)
         if profile["color_transfer"] in ("smpte2084", "arib-std-b67"):
@@ -126,7 +128,14 @@ def _off_timeline(error: Fraction, rounding: Fraction, spacing: Fraction) -> boo
     return error > rounding or 2 * error >= spacing
 
 
-def _timeline(media: _Media, limit: int) -> tuple[list[Fraction], Fraction]:
+_TimelineCache = dict[tuple[Path, int | str], tuple[list[Fraction], Fraction]]
+
+
+def _timeline(media: _Media, limit: int, cache: _TimelineCache) -> tuple[list[Fraction], Fraction]:
+    key = media.path, media.profile["video_index"]
+    if key in cache and len(cache[key][0]) >= limit:
+        timeline, tick = cache[key]
+        return timeline[:limit], tick
     try:
         result = subprocess.run(["ffprobe", *sdk.ffprobe_with_protocol_whitelist([
             "-v", "error", "-max_pixels", MAX_DECODE_PIXELS,
@@ -137,11 +146,13 @@ def _timeline(media: _Media, limit: int) -> tuple[list[Fraction], Fraction]:
         tick = Fraction(media.profile["time_base"])
     except (subprocess.SubprocessError, ValueError, TypeError, KeyError) as exc:
         raise ToolError("could not verify video presentation timestamps", status=400) from exc
-    return [(stamp - stamps[0]) * tick for stamp in stamps], tick
+    timeline = [(stamp - stamps[0]) * tick for stamp in stamps]
+    cache[key] = timeline, tick
+    return timeline, tick
 
 
-def _check_cadence(media: _Media, fps: Fraction, requested: int | None, label: str) -> int:
-    timeline, tick = _timeline(media, requested or MAX_FRAMES + 1)
+def _check_cadence(media: _Media, fps: Fraction, requested: int | None, label: str, cache: _TimelineCache) -> int:
+    timeline, tick = _timeline(media, requested or MAX_FRAMES + 1, cache)
     count = len(timeline)
     if not count or (requested is not None and count != requested):
         raise ToolError(f"{label} has fewer frames than the requested output", status=400)
@@ -344,8 +355,8 @@ def _render_layers(base, layers: list[_Layer], protection):
 
 
 def _encode(
-    frames, out: Path, size: tuple[int, int], fps: Fraction, count: int, base: _Media | None = None,
-) -> None:
+    frames, out: Path, size: tuple[int, int], fps: Fraction, count: int, base: _Media | None = None, **metadata,
+) -> dict:
     max_bytes = _artifact_limit()
     sdk.require_free_space(out.parent, _scratch_reserve())
     args = [
@@ -388,11 +399,8 @@ def _encode(
         raise ToolError(f"render exceeds the {max_bytes} byte output limit", status=413)
     if _probe_stream(out).get("video_frames") != count:
         raise ToolError("render ended before the requested frame count at the output limit", status=413)
-
-
-def _check_canvas(media: _Media) -> None:
-    if any(dim % 2 for dim in media.size):
-        raise ToolError("output canvas must have even dimensions for MP4", status=400)
+    return {"output": out.name, "metadata": _output_metadata(out, format="mp4", fps=float(fps),
+                                                           total_frames=count, **metadata)}
 
 
 def _png_palette_has_alpha(path: Path) -> bool:
@@ -409,13 +417,13 @@ def _png_palette_has_alpha(path: Path) -> bool:
     return False
 
 
-def _matte(stack: ExitStack, media: _Media, reference: _Media, count: int, channel: str):
+def _matte(stack: ExitStack, media: _Media, reference: _Media, count: int, channel: str, cache: _TimelineCache):
     if media.size != reference.size:
         raise ToolError("matte dimensions must match its video", status=400)
     still = media.profile["is_still"]
     if not still:
-        times, tick = _timeline(media, count)
-        expected, ref_tick = _timeline(reference, count)
+        times, tick = _timeline(media, count, cache)
+        expected, ref_tick = _timeline(reference, count, cache)
         if len(times) != count or len(expected) != count or any(
             actual <= previous or _off_timeline(abs(actual - target), tick + ref_tick, target - prior_target)
             for previous, actual, prior_target, target in zip(times, times[1:], expected, expected[1:])
@@ -484,16 +492,16 @@ def ffmpeg_masked_composite(params: dict, work_dir: Path, auth: dict) -> dict:
         urls.append(protection_url)
     out = work_dir / "out.mp4"
     flow_state = {}
+    timelines: _TimelineCache = {}
     with ExitStack() as stack:
         paths = _fetch(stack, urls, work_dir)
         base = _Media.open(paths[base_url])
-        _check_canvas(base)
         fps = _rate(base.profile["fps"]) or base.rate
         if fps is None:
             raise ToolError("base must use a constant frame rate from 1 to 60 fps", status=400)
         if "fps" in params and not _same_rate(fps, _rate(params["fps"])):
             raise ToolError("fps must match the base cadence", status=400)
-        count = _check_cadence(base, fps, requested, "base")
+        count = _check_cadence(base, fps, requested, "base", timelines)
         original = _decode(stack, base, count)
         renders = []
         for layer, mapping in zip(layers, maps):
@@ -504,24 +512,20 @@ def ffmpeg_masked_composite(params: dict, work_dir: Path, auth: dict) -> dict:
             if source.size != base.size:
                 raise ToolError("layer source dimensions must match the base canvas", status=400)
             if mapping is None:
-                _check_cadence(source, fps, count, "layer without time_map")
+                _check_cadence(source, fps, count, "layer without time_map", timelines)
             needed = math.ceil(samples[-1]) + 1
             pixels = _decode(stack, source, needed)
             mask = _Media.open(paths[layer["mask_url"]], matte=True)
-            matte = _matte(stack, mask, source, needed, layer.get("mask_channel", "luma"))
+            matte = _matte(stack, mask, source, needed, layer.get("mask_channel", "luma"), timelines)
             sampler = _Sampler(pixels, matte, layer.get("interpolation", "optical_flow"), flow_state)
             renders.append(_Layer(start, samples, sampler, layer.get("feather_px", 0)))
 
         protection = None
         if protection_url is not None:
             mask = _Media.open(paths[protection_url], matte=True)
-            protection = _matte(stack, mask, base, count, params.get("protection_mask_channel", "luma"))
-        _encode(_render_layers(original, renders, protection), out, base.size, fps, count, base)
-
-    _require_output(out, "ffmpeg-masked-composite")
-    return {"output": out.name, "metadata": _output_metadata(
-        out, format="mp4", fps=float(fps), total_frames=count, layer_count=len(layers),
-    )}
+            protection = _matte(stack, mask, base, count, params.get("protection_mask_channel", "luma"), timelines)
+        return _encode(_render_layers(original, renders, protection), out, base.size, fps, count, base,
+                       layer_count=len(layers))
 
 
 @tool(
@@ -544,15 +548,9 @@ def ffmpeg_retime(params: dict, work_dir: Path, auth: dict) -> dict:
     out = work_dir / "out.mp4"
     with ExitStack() as stack:
         source = _Media.open(_fetch(stack, [url], work_dir)[url])
-        _check_canvas(source)
         fps = _rate(params["fps"]) if "fps" in params else source.rate
         if fps is None:
             raise ToolError("set an output fps from 1 to 60", status=400)
         frames = _decode(stack, source, math.ceil(samples[-1]) + 1)
         sampler = _Sampler(frames, None, params.get("interpolation", "optical_flow"))
-        _encode((sampler.at(frame)[0] for frame in samples), out, source.size, fps, count)
-
-    _require_output(out, "ffmpeg-retime")
-    return {"output": out.name, "metadata": _output_metadata(
-        out, format="mp4", fps=float(fps), total_frames=count,
-    )}
+        return _encode((sampler.at(frame)[0] for frame in samples), out, source.size, fps, count)
