@@ -204,6 +204,7 @@ class Sessions:
         if values:
             if len(values) != 1 or not JOB_ID.fullmatch(values[0]):
                 raise web.HTTPBadRequest(text=f"invalid {JOB_HEADER}")
+            # This digest identifies an app job independently of Node session bindings.
             # Digest bytes and legacy ID strings occupy distinct key spaces.
             return hashlib.sha256(bytes.fromhex(values[0])).digest()
         if self.accept_legacy and not require_key:

@@ -54,7 +54,11 @@ def session_servers():
 def add_job_contract(spec):
     spec["components"]["securitySchemes"] = {"AppJobId": {
         "type": "apiKey", "in": "header", "name": "App-Job-Id",
-        "description": "Generate 32 random bytes in lowercase hex and reuse the ID for all app requests in this reservation.",
+        "description": (
+            "Client-generated key for one logical job in this app. Encode 32 random bytes as lowercase hex "
+            "and reuse the key on app requests for that job. Node forwards this header unchanged. "
+            "Node session IDs and bindings belong to the separate reservation protocol."
+        ),
     }}
     spec["security"] = [{"AppJobId": []}]
     spec["paths"]["/job/stop"] = {"post": {

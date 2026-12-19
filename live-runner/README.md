@@ -1,11 +1,14 @@
 # Live Runner adapter
 
-The adapter runs in the Fal, FFmpeg, and Daydream apps. After reserving through
-Node, generate an independent `App-Job-Id` with `secrets.token_hex(32)`. Send it
-on every request through that reservation's `app_url`. Keep the same ID for
-submission retries, heartbeat, status, events, results, and artifact downloads.
-Treat it as an app credential and keep it out of URLs, logs, and external
-requests. Each ID owns one backend job on its original app and runner route.
+The adapter runs in the Fal, FFmpeg, and Daydream apps. Generate an
+`App-Job-Id` with `secrets.token_hex(32)` for each logical job. Send it through
+the reserved `app_url` and reuse it for submission retries, heartbeat, status,
+events, results, artifact downloads, and app stop. Treat it as an app credential
+and keep it out of URLs, logs, and external requests.
+
+Node forwards `App-Job-Id` unchanged. The app uses it to identify one backend
+job on its original app and runner route. App job identity is independent of
+Node session IDs and reservation bindings.
 
 The app arms a local idle timer at admission. Heartbeats and Daydream's
 documented lease renewals keep it alive. On expiry, the app cancels local work
