@@ -165,6 +165,14 @@ class DefinitionTests(unittest.TestCase):
             self.assertIn("url", schemas[f"{tool}-params"]["properties"][field]["items"]["required"])
         for tool, field in (("ffmpeg-overlay", "track"), ("ffmpeg-burn-subtitles", "cues")):
             self.assertEqual(schemas[f"{tool}-params"]["properties"][field]["minItems"], 1)
+        layer = schemas["ffmpeg-masked-composite-params"]["properties"]["layers"]["items"]
+        self.assertEqual(layer["required"], ["source_url", "mask_url"])
+        anchors = layer["properties"]["time_map"]
+        self.assertEqual(anchors["minItems"], 2)
+        self.assertEqual(anchors["items"]["required"], ["output_frame", "source_frame"])
+        retime = schemas["ffmpeg-retime-params"]
+        self.assertIn("time_map", retime["required"])
+        self.assertEqual(retime["properties"]["time_map"]["items"], anchors["items"])
 
     def test_catalog_skew_rejects_unregistered_tools(self):
         with self.assertRaisesRegex(ValueError, "Missing FFmpeg registry entries: ffmpeg-unknown"):

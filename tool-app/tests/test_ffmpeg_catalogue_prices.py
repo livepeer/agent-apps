@@ -17,7 +17,9 @@ def test_managed_tools_use_priced_catalog(tmp_path):
     bundled = (context / "tools.json").read_bytes()
     assert bundled == (TOOL_APP / "capabilities.ffmpeg.json").read_bytes()
     tools = json.loads(bundled)
-    assert len({tool["name"] for tool in tools}) == len(tools) == 19
+    names = {tool["name"] for tool in tools}
+    assert len(names) == len(tools)
+    assert {"ffmpeg-masked-composite", "ffmpeg-retime"} <= names
     for tool in tools:
         assert tool.pop("price_usd") > 0
     assert tools == json.loads((TOOL_APP / "capabilities.example.json").read_text())

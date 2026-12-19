@@ -58,10 +58,10 @@ case $kind in
 esac
 
 deps=$(mktemp -d "$RUNNER_TEMP/media-test-deps.XXXXXX")
-python3 -m pip install --only-binary=:all: --target "$deps" pytest numpy Pillow httpx
+python3 -m pip install --only-binary=:all: --target "$deps" pytest Pillow httpx
 chmod -R a+rX "$deps"
 if [[ $kind == runtime ]]; then
-  suites=(/checks/tests/test_burn_real_render.py /checks/tests/test_output_contracts.py)
+  suites=(/checks/tests/test_burn_real_render.py /checks/tests/test_output_contracts.py /checks/tests/test_regional.py)
 else
   suites=(/checks/tests)
 fi
