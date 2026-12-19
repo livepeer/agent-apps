@@ -338,7 +338,8 @@ def _payload(line: str) -> dict | None:
 def check_jobs(card: Card, env: str, hours: float, change: dict, retired_all: set[str], token: str):
     want = expected_apps()
     models = json.loads(cq.MODELS.read_text())["models"]
-    want.update({FAL + cap: e["price"] for cap, e in models.items() if e.get("managed_only") and e.get("capacity") != 0})
+    want.update({FAL + cap: e["price"] for cap, e in models.items()
+                 if e.get("managed_only") and e.get("capacity") != 0 and e.get("price")})
     by_model_id: dict[str, list[str]] = {}
     for cap, e in models.items():
         by_model_id.setdefault(e.get("model_id"), []).append(cap)
