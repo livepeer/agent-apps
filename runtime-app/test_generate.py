@@ -35,6 +35,9 @@ class DefinitionTests(unittest.TestCase):
         self.assertEqual({path.name for path in self.root.glob("*.toml")}, {f"{kind}.toml" for kind in KINDS})
         definitions = {kind: tomllib.loads((self.root / f"{kind}.toml").read_text()) for kind in KINDS}
         fal, tools = definitions["fal"], definitions["tools"]
+        self.assertEqual(tools["resources"]["limits"]["cpu"], "2000m")
+        self.assertEqual(tools["resources"]["limits"]["memory"], "4096MiB")
+        self.assertEqual(tools["filesystem"]["scratch"], [{"path": "/tmp", "size": "640MiB"}])
         models = json.loads((self.context / "models.json").read_text(), parse_float=Decimal)["models"]
         shared = json.loads((self.context / "models.json").read_text(), parse_float=Decimal)["shared"]
         self.assertEqual(len(shared["apps"]), 29)
@@ -72,7 +75,9 @@ class DefinitionTests(unittest.TestCase):
             {"name": "FAL_KEY", "secret": "lp-app-fal", "key": "credential"},  # pragma: allowlist secret
         ])
         self.assertNotIn("secrets", tools["container"])
-        self.assertEqual(tools["container"]["environment"], {"BACKEND_KIND": "tools"})
+        self.assertEqual(tools["container"]["environment"], {
+            "BACKEND_KIND": "tools", "LIVEPEER_TOOL_SCRATCH_SLOTS": "2", "REGIONAL_BACKEND_TIMEOUT": "480",
+        })
         # the models the shared price-step apps may run: every model whose base app fal.toml lists (an operator who
         # removes a model's apps removes it here too; review 2026-12-17)
         bases = {a["name"][len("storyboard/fal-"):] for a in fal["apps"]
@@ -169,6 +174,14 @@ class DefinitionTests(unittest.TestCase):
             self.assertIn("url", schemas[f"{tool}-params"]["properties"][field]["items"]["required"])
         for tool, field in (("ffmpeg-overlay", "track"), ("ffmpeg-burn-subtitles", "cues")):
             self.assertEqual(schemas[f"{tool}-params"]["properties"][field]["minItems"], 1)
+        layer = schemas["ffmpeg-masked-composite-params"]["properties"]["layers"]["items"]
+        self.assertEqual(layer["required"], ["source_url", "mask_url"])
+        anchors = layer["properties"]["time_map"]
+        self.assertEqual(anchors["minItems"], 2)
+        self.assertEqual(anchors["items"]["required"], ["output_frame", "source_frame"])
+        retime = schemas["ffmpeg-retime-params"]
+        self.assertIn("time_map", retime["required"])
+        self.assertEqual(retime["properties"]["time_map"]["items"], anchors["items"])
 
     def test_catalog_skew_rejects_unregistered_tools(self):
         with self.assertRaisesRegex(ValueError, "Missing FFmpeg registry entries: ffmpeg-unknown"):

@@ -77,7 +77,7 @@ _X264_NORMALIZE = [
 ]
 
 
-def _probe_stream(path: Path, *, grid: bool = False) -> dict:
+def _probe_stream(path: Path, *, grid: bool = False, include_cover: bool = True) -> dict:
     """Probe a file's primary video + audio stream via ffprobe.
 
     Returns the fields that determine concat compatibility plus the
@@ -100,15 +100,16 @@ def _probe_stream(path: Path, *, grid: bool = False) -> dict:
         return {"vcodec": None, "has_audio": False, "duration": 0.0}
     streams = data.get("streams", [])
     fmt = data.get("format", {})
-    v = next((s for s in streams if s.get("codec_type") == "video"), {})
+    video = [s for s in streams if s.get("codec_type") == "video"
+             and (include_cover or not (s.get("disposition") or {}).get("attached_pic"))]
+    v = video[0] if video else {}
     tags = fmt.get("tags") or {}
     compatible = tags.get("compatible_brands") or ""
     brands = {tags.get("major_brand")}
     brands.update(compatible[i:i + 4] for i in range(0, len(compatible), 4))
     if grid and "avis" in brands:
         v = next(
-            (s for s in streams if s.get("codec_type") == "video"
-             and (_int_or_none(s.get("nb_frames")) or 0) > 1),
+            (s for s in video if (_int_or_none(s.get("nb_frames")) or 0) > 1),
             v,
         )
     a = next((s for s in streams if s.get("codec_type") == "audio"), None)
@@ -130,6 +131,11 @@ def _probe_stream(path: Path, *, grid: bool = False) -> dict:
         "width": v.get("width"),
         "height": v.get("height"),
         "pix_fmt": v.get("pix_fmt"),
+        "sample_aspect_ratio": v.get("sample_aspect_ratio"),
+        "has_rotation": any(side.get("rotation") for side in (v.get("side_data_list") or [])),
+        "color_space": v.get("color_space"),
+        "color_transfer": v.get("color_transfer"),
+        "alpha_mode": (v.get("tags") or {}).get("alpha_mode"),
         "fps": v.get("r_frame_rate"),
         "has_audio": a is not None,
         "acodec": (a or {}).get("codec_name"),
@@ -846,6 +852,14 @@ _X264_AAC_MP4 = [
 
 def _output_metadata(out: Path, **extra: object) -> dict:
     return {"size_bytes": out.stat().st_size, **extra}
+
+
+_MAX_ARTIFACT_BYTES = 128 * 1024**2
+
+
+def _artifact_limit() -> int:
+    return min(int(os.environ.get("LIVEPEER_TOOL_MAX_ARTIFACT_BYTES", "0")) or _MAX_ARTIFACT_BYTES,
+               _MAX_ARTIFACT_BYTES)
 
 
 def _require_output(out: Path, cap_name: str, *, min_bytes: int = 1024) -> None:
@@ -1926,7 +1940,6 @@ def ffmpeg_export(params: dict, work_dir: Path, auth: dict) -> dict:
 
 _WEBP_MAX_SIDE = 4096
 _WEBP_MAX_FRAME_PIXELS = _WEBP_MAX_SIDE * 2160
-_WEBP_MAX_ARTIFACT_BYTES = 128 * 1024 * 1024
 
 
 def _set_webp_frame_replacement(out: Path) -> None:
@@ -1967,8 +1980,7 @@ def ffmpeg_webp(params: dict, work_dir: Path, auth: dict) -> dict:
     video = _probe_real_video(inp)["video"]
     loop = params.get("loop", 0)
     out = work_dir / "out.webp"
-    managed_limit = int(os.environ.get("LIVEPEER_TOOL_MAX_ARTIFACT_BYTES", "0"))
-    max_bytes = min(managed_limit or _WEBP_MAX_ARTIFACT_BYTES, _WEBP_MAX_ARTIFACT_BYTES)
+    max_bytes = _artifact_limit()
     # The native VP8/VP9 decoders discard WebM's separate alpha plane.
     decoder = {"vp8": "libvpx", "vp9": "libvpx-vp9"}.get(video.get("codec_name"))
     decode = [f"-c:{video['index']}", decoder] if decoder and video.get("tags", {}).get("alpha_mode") == "1" else []

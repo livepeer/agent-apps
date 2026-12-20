@@ -137,6 +137,11 @@ def apply_guard(cap: str, guard: dict, props: dict) -> None:
 # agent reads it instead of guessing from the name. unit_kind is the billing unit of its cost row.
 # A tool's sdk-service row already says kind "tool" (its adapter), which the agent reads as a finishing step.
 TOOL_META = {"modality": "tool", "unit_kind": "call", "status": "active"}
+TOOL_MEDIA_ALIASES = {
+    "ffmpeg-masked-composite": ("base_url", "source_url", "video_url"),
+    "ffmpeg-retime": ("source_url", "video_url", "url"),
+    "ffmpeg-webp": ("source_url", "video_url", "url"),
+}
 # What each tool produces. capabilities.ffmpeg.json has no output type, so it is stated here; a new tool without an
 # entry stops the build. Consumers treat a cap with no output_kind as unavailable.
 TOOL_OUTPUT_KIND = {
@@ -151,9 +156,11 @@ TOOL_OUTPUT_KIND = {
     "ffmpeg-kenburns": "video",
     "ffmpeg-last-frame": "image",
     "ffmpeg-loop": "video",
+    "ffmpeg-masked-composite": "video",
     "ffmpeg-mux": "video",
     "ffmpeg-overlay": "video",
     "ffmpeg-reframe": "video",
+    "ffmpeg-retime": "video",
     "ffmpeg-silence-cut": "video",
     "ffmpeg-stabilize": "video",
     "ffmpeg-trim": "video",
@@ -420,9 +427,7 @@ def _build(models: dict, fal_input: dict, tool_input: dict, tools: list, custom:
         if name not in TOOL_OUTPUT_KIND:
             raise SystemExit(f"{name}: a tool with no output kind; add it to TOOL_OUTPUT_KIND in build_schemas.py")
         schema = to_json_schema(tool_input["caps"][name])
-        if name == "ffmpeg-webp":
-            # The worker accepts these URL aliases outside its snapshot fields.
-            aliases = ("source_url", "video_url", "url")
+        if aliases := TOOL_MEDIA_ALIASES.get(name):
             for alias in aliases:
                 schema["properties"].setdefault(alias, {"type": "string"})
             schema["allOf"] = [{"anyOf": [
