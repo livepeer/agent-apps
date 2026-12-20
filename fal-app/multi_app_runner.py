@@ -10,7 +10,7 @@ Node protocol (orchestrator/registry.go, http.go at v1.0.13):
 - An entry without an id gets a new id on every heartbeat (and the old app drains), so node's ids are sent back.
 - 401 means node forgot the runner (restart or TTL expiry): register again with the same ids.
 - Each O2R event carries app_id; a session stop goes to /runner/{app_id}/session/{session_id}/stop.
-- Each heartbeat replaces an existing app's fields in place (registry.go:537), capacity and status included, without
+- Each heartbeat replaces an existing app's fields in place (registry.go:534), capacity and status included, without
   a new registration. Node admits a reservation only while the app's status is "ready" and its own sessions are below
   its capacity (registry.go:655, 691, 730), before any payment (payment.go:25, 93, 124). Capacity 0 is read as 1 and
   anything outside 1..10000 fails the whole heartbeat (registry.go:365-374); an app left out of a heartbeat drains and
