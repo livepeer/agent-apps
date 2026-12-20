@@ -18,6 +18,7 @@ class FakeNode:
         self.readers = {}  # O2R url -> on_event
         self.opened = []  # (O2R url, start_seq) of each reader opened
         self.tokens = {}  # (app id, session id) -> token
+        self.sessions = {}  # app id -> its session ids (registry.go app.Sessions)
         self._n = 0
 
     def options(self):
@@ -70,17 +71,36 @@ class FakeNode:
             runner["confirmed"] = True
         apps = {}
         for entry in payload["apps"]:
+            # registry.go validateApp: capacity 0 is read as 1; outside 1..10000 fails the whole heartbeat.
+            entry = {**entry, "capacity": entry.get("capacity") or 1, "status": entry.get("status") or "ready"}
+            if not 1 <= entry["capacity"] <= 10000:
+                raise LivepeerHTTPError(400, url, '{"error":"app and capacity between 1 and 10000 are required"}')
             app_id = entry.get("id") or self.preset.get(entry["app"]) or self._next("app-")
             assert app_id not in apps, "duplicate app id"
             apps[app_id] = entry
         runner["apps"] = apps
-        response.update(runner_id=rid, apps=[{"id": i, "status": "ready", "session_ids": []} for i in apps],
+        response.update(runner_id=rid, apps=[{"id": i, "status": e["status"],
+                                              "session_ids": sorted(self.sessions.get(i, ()))}
+                                             for i, e in apps.items()],
                         o2r={"name": "o2r", "url": f"http://node/ai/trickle/{rid}-o2r"})
         return response
 
     def listed(self):
         """What discovery shows: the apps of confirmed runners, by app name."""
         return {e["app"]: i for r in self.runners.values() if r["confirmed"] for i, e in r["apps"].items()}
+
+    def entry(self, name):
+        """The app's registration as node holds it, by app name."""
+        return next(e for r in self.runners.values() for e in r["apps"].values() if e["app"] == name)
+
+    def admits(self, name):
+        """registry.go checkCapacity, which runs before any payment: a listed app whose status is "ready" and whose
+        own sessions are below its capacity."""
+        app_id = self.listed().get(name)
+        if app_id is None:
+            return False
+        entry = self.entry(name)
+        return entry["status"] == "ready" and len(self.sessions.get(app_id, ())) < entry["capacity"]
 
     def prices(self):
         return {e["app"]: e["price_info"]["price"] for r in self.runners.values() for e in r["apps"].values()}
@@ -108,5 +128,11 @@ class FakeNode:
 
     async def reserve(self, name, sid):
         app_id = self.listed()[name]
+        self.sessions.setdefault(app_id, set()).add(sid)
         self.tokens[(app_id, sid)] = token = f"token-{sid}"
         await self.emit({"event": "reserved", "app_id": app_id, "session": sid, "session_token": token})
+
+    async def release(self, name, sid):
+        app_id = self.listed()[name]
+        self.sessions.get(app_id, set()).discard(sid)
+        await self.emit({"event": "released", "app_id": app_id, "session": sid})
