@@ -6,9 +6,10 @@ from pathlib import Path
 
 import pytest
 
+from livepeer_live_runner.sessions import standalone_app_path
+
 from livepeer_tool_adapter.config import AdapterConfig, ToolCapability
 from livepeer_tool_adapter.lr_registrar import LrRegistrar
-from livepeer_tool_adapter.proxy import ProxyServer
 
 pytestmark = pytest.mark.asyncio
 
@@ -28,7 +29,7 @@ def _registrar(tmp_path: Path, caps: list[ToolCapability], register_runner) -> L
         capabilities=caps,
         shared_volume=str(tmp_path / "shared"),
     )
-    return LrRegistrar(config, sessions=ProxyServer(config).sessions, register_runner=register_runner)
+    return LrRegistrar(config, register_runner=register_runner)
 
 
 class _Handle:
@@ -54,7 +55,10 @@ async def test_registrar_registers_one_runner_app_per_tool_capability(tmp_path):
     by_app = {kw["app"]: (orch, kw) for orch, kw in calls}
     orch, kw = by_app["ffmpeg-trim"]
     assert orch == "https://orchestrator:8935"
-    assert kw["runner_url"] == "http://tool-adapter:9090"
+    assert {name: data["runner_url"] for name, (_, data) in by_app.items()} == {
+        name: "http://tool-adapter:9090" + standalone_app_path(name)
+        for name in ("ffmpeg-trim", "ffprobe-info")
+    }
     assert kw["mode"] == "persistent" and kw["capacity"] == 2
     # The catalogue price per call (LPA-279) in the unit Livepeer Node accepts; price_per_unit is ignored.
     assert kw["price"] == 0.002381 and kw["currency"] == "USD" and kw["unit"] == "fixed"

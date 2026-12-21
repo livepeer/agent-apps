@@ -6,6 +6,7 @@ import asyncio
 import json
 import pathlib
 import re
+from hashlib import sha256
 from types import SimpleNamespace
 
 import pytest
@@ -90,7 +91,9 @@ async def test_960_apps_register_on_one_runner_and_are_confirmed_at_once(host):
     assert len(node.listed()) == 960
     entry = next(e for e in confirm["apps"] if e["app"] == fal_app.APP_PREFIX + SIZE_APP)
     assert entry["price_info"] == {"price": 0.21, "currency": "usd", "unit": "fixed"}
-    assert entry["capacity"] == 2 and entry["mode"] == "persistent" and entry["runner_url"] == "http://fal-app:8990"
+    assert entry["capacity"] == 2 and entry["mode"] == "persistent"
+    assert entry["runner_url"] == "http://fal-app:8990" + fal_app.standalone_app_path(entry["app"])
+    assert len({app["runner_url"] for app in confirm["apps"]}) == 960
     assert len(json.dumps(confirm)) < 400_000  # well under node's 1 MiB body limit: one runner, no splitting
 
 
@@ -110,19 +113,19 @@ async def test_app_job_id_is_admitted_on_the_registered_route_without_o2r(host):
     node, runner, sessions, client, submitted = host
     sessions.signal_completion = True
     name = fal_app.APP_PREFIX + SIZE_APP
-    app_id = node.listed()[name]
+    path = node.app_path(name)
     key = "ab" * 32
-    headers = {"App-Job-Id": key, "Livepeer-Runner-Route": app_id}
-    assert (await client.get("/result", headers=headers)).status == 404
-    assert (await client.post("/heartbeat", headers=headers)).status == 200
-    assert (await client.get("/result", headers=headers)).status == 404
-    resp = await client.post("/generate", json={"model_id": MODEL_ID, "prompt": "p"}, headers=headers)
+    headers = {"App-Job-Id": key}
+    assert (await client.get(path + "/result", headers=headers)).status == 404
+    assert (await client.post(path + "/heartbeat", headers=headers)).status == 200
+    assert (await client.get(path + "/result", headers=headers)).status == 404
+    resp = await client.post(path + "/generate", json={"model_id": MODEL_ID, "prompt": "p"}, headers=headers)
     assert resp.status == 202
     job, = sessions.jobs.values()
     assert job.name == name and (await resp.json())["session_id"] != key
     await job.execution
     assert submitted == [MODEL_ID]
-    result = await client.get("/result", headers={"App-Job-Id": key, "Livepeer-Runner-Route": app_id})
+    result = await client.get(path + "/result", headers=headers)
     assert result.status >= 400 and result.headers["Livepeer-Session-Complete"] == "idle"
     await sessions.release(job.key)
     assert not node.readers and not node.stops
@@ -148,11 +151,12 @@ async def test_a_runner_node_forgot_registers_again_with_the_same_ids(host, capl
     assert "registering again" in caplog.text
     assert [auth for auth, _ in node.heartbeats[2:]] == [credential, BOOTSTRAP, node.runners[runner_id]["credential"]]
     assert node.listed() == listed and runner.runner_id == runner_id
-    response = await host[3].post("/heartbeat", headers={
-        "Livepeer-Session-Id": "after-restart", "Livepeer-Runner-Route": listed[fal_app.APP_PREFIX + SIZE_APP],
-    })
+    key = "01" * 32
+    response = await host[3].post(
+        node.app_path(fal_app.APP_PREFIX + SIZE_APP) + "/heartbeat", headers={"App-Job-Id": key},
+    )
     assert response.status == 200
-    assert "after-restart" in host[2].jobs
+    assert sha256(bytes.fromhex(key)).digest() in host[2].jobs
 
 
 @pytest.mark.asyncio

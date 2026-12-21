@@ -5,6 +5,7 @@ import os
 import sys
 import tempfile
 import unittest
+from hashlib import sha256
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -16,6 +17,14 @@ import supervise
 
 FAL_APPS = {"text": "storyboard/fal-gemini-text", "image": "storyboard/fal-flux-schnell"}
 TOOL_APPS = {"probe": "ffprobe-info", "trim": "ffmpeg-trim"}
+
+
+def app_job_id(name):
+    return sha256(name.encode()).hexdigest()
+
+
+def app_job_key(name):
+    return sha256(bytes.fromhex(app_job_id(name))).digest()
 
 
 class Provider:
@@ -81,16 +90,15 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
         self.sessions = app[entry.SESSIONS_KEY]
         self.client = await self.enterAsyncContext(TestClient(TestServer(app)))
 
-    async def call(self, method, suffix, *, sid="one", path=None, route=None, **kwargs):
+    async def call(self, method, suffix, *, sid="one", path=None, **kwargs):
         path = path or next(iter(self.paths))
         return await self.client.request(method, f"{self.paths[path]}{suffix}", headers={
-            "Livepeer-Session-Id": sid,
-            "Livepeer-Runner-Route": route or path,
+            "App-Job-Id": app_job_id(sid),
             "Livepeer-Session-Control": "http://unreachable.invalid/stop",
         }, **kwargs)
 
     async def expire(self, sid, *, path=None):
-        self.sessions.jobs[sid].deadline = asyncio.get_running_loop().time() - 1
+        self.sessions.jobs[app_job_key(sid)].deadline = asyncio.get_running_loop().time() - 1
         response = await self.call("GET", "/status", sid=sid, path=path)
         self.assertEqual(response.status, 410)
 
@@ -98,7 +106,7 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
         model = "fal-ai/any-llm" if path == "text" else "fal-ai/flux/schnell"
         response = await self.call("POST", "/generate", sid=sid, path=path, json={"model_id": model, "prompt": sid})
         self.assertEqual(response.status, 202, await response.text())
-        return self.sessions.jobs[sid]
+        return self.sessions.jobs[app_job_key(sid)]
 
     async def test_managed_admission_and_history(self):
         await self.start(history=2)
@@ -106,32 +114,27 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
         for path in ("/heartbeat", f"{self.paths['probe']}/admin", f"{self.paths['probe']}/ffmpeg-trim",
                      "/_livepeer/events", "/_livepeer/drained"):
             self.assertEqual((await self.client.post(path)).status, 404)
-        self.assertEqual((await self.call("POST", "/heartbeat", sid="../bad")).status, 404)
-        self.assertEqual((await self.client.post(f"{self.paths['probe']}/heartbeat",
-                                                 headers={"Livepeer-Session-Id": "missing-route"})).status, 404)
-        for bad_values in (["not-a-key"], ["ab" * 32, "cd" * 32]):
+        for bad_values in ([], ["not-a-key"], ["ab" * 32, "cd" * 32]):
             response = await self.client.post(f"{self.paths['probe']}/heartbeat", headers=[
-                ("Livepeer-Session-Id", "legacy"), ("Livepeer-Runner-Route", "probe"),
                 *(("App-Job-Id", value) for value in bad_values),
             ])
             self.assertEqual(response.status, 400)
         self.assertFalse(self.sessions.jobs)
 
         self.assertEqual((await self.call("POST", "/heartbeat", sid="old")).status, 200)
-        self.assertEqual((await self.call("POST", "/heartbeat", sid="old", path="trim", route="probe")).status, 404)
-        self.assertEqual((await self.call("POST", "/heartbeat", sid="old", route="trim")).status, 404)
+        self.assertEqual((await self.call("POST", "/heartbeat", sid="old", path="trim")).status, 404)
         self.assertEqual((await self.call("POST", "/heartbeat", sid="closed")).status, 200)
-        old = self.sessions.jobs["old"]
+        old = self.sessions.jobs[app_job_key("old")]
         await self.expire("closed")
         self.assertEqual((await self.call("GET", "/result", sid="closed")).status, 410)
-        self.assertEqual((await self.call("GET", "/result", sid="closed", path="trim", route="probe")).status, 404)
+        self.assertEqual((await self.call("GET", "/result", sid="closed", path="trim")).status, 404)
         self.assertEqual((await self.call("POST", "/heartbeat", sid="new")).status, 200)
         self.assertEqual((await self.call("GET", "/status", sid="old")).status, 200)
-        self.assertIs(self.sessions.jobs["old"], old)
+        self.assertIs(self.sessions.jobs[app_job_key("old")], old)
         self.assertEqual((await self.call("POST", "/heartbeat", sid="closed")).status, 410)
         await self.expire("old")
         self.assertEqual((await self.call("POST", "/heartbeat", sid="old")).status, 200)
-        self.assertIsNot(self.sessions.jobs["old"], old)
+        self.assertIsNot(self.sessions.jobs[app_job_key("old")], old)
 
     async def test_fal_execution_limit_across_aliases(self):
         await self.start("fal")
@@ -150,8 +153,8 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
             provider.finish.set()
             await asyncio.wait_for(asyncio.gather(*(job.execution for job in jobs)), 1)
             self.assertEqual(provider.calls, 3)
-            for job, path in zip(jobs, ("text", "text", "image")):
-                response = await self.call("GET", "/result", sid=job.session_id, path=path)
+            for sid, path in zip(("one", "two", "three"), ("text", "text", "image")):
+                response = await self.call("GET", "/result", sid=sid, path=path)
                 self.assertEqual(response.status, 200)
 
     async def test_a_shared_app_runs_only_the_models_this_host_lists(self):
@@ -228,7 +231,7 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
                         await self.expire(first_id)
                     else:
                         await asyncio.wait_for(first.polling.wait(), 1)
-                        self.sessions.release_soon(first_id)
+                        self.sessions.release_soon(app_job_key(first_id))
 
                     next_job = await self.generate(second_id, "image")
                     self.assertFalse(second.started.is_set())
@@ -249,6 +252,8 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
     async def test_tool_artifacts_are_scoped_and_expire(self):
         from livepeer_tool_adapter.config import ToolCapability
 
+        self.enterContext(patch.dict(os.environ, {"LR_APP_SESSION_COMPLETION": "1"}))
+        marker = "Livepeer-Session-Complete"
         from_dict = ToolCapability.from_dict
         with patch.object(ToolCapability, "from_dict",
                           side_effect=lambda row: from_dict({**row, "price_usd": 0.002381})):
@@ -261,15 +266,23 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
             output.write_bytes(content)
             return 0, json.dumps({"_output_abs_path": str(output), "output_prefix": "ingest/tool-edit"}).encode()
 
+        self.assertEqual((await self.call("GET", "/result")).status, 404)
+        self.assertEqual((await self.call("POST", "/heartbeat")).status, 200)
+        self.assertEqual((await self.call("GET", "/result")).status, 404)
         with patch.object(supervise, "run", side_effect=worker) as process:
             body = {"source_url": "test"}
             for _ in range(2):
-                self.assertEqual((await self.call("POST", "/ffprobe-info", json=body)).status, 202)
+                response = await self.call("POST", "/ffprobe-info", json=body)
+                self.assertEqual(response.status, 202)
+                self.assertNotIn(marker, response.headers)
+                self.assertNotEqual((await response.json())["session_id"], app_job_id("one"))
             self.assertEqual((await self.call("POST", "/ffprobe-info", json={})).status, 409)
-            job = self.sessions.jobs["one"]
+            job = self.sessions.jobs[app_job_key("one")]
             await job.execution
             process.assert_awaited_once()
+        self.assertNotIn(marker, (await self.call("HEAD", "/result")).headers)
         response = await self.call("GET", "/result")
+        self.assertEqual(response.headers[marker], "idle")
         data = (await response.json())["data"]
         self.assertEqual(data["output_prefix"], "ingest/tool-edit")
         self.assertNotIn("configured_fixed_price_usd", data)
@@ -281,6 +294,8 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
         response = await self.call("GET", url)
         self.assertEqual(await response.read(), content)
         self.assertEqual(response.content_length, len(content))
+        self.assertEqual(response.headers["Cache-Control"], "no-store")
+        self.assertNotIn(marker, response.headers)
         self.assertEqual((await self.call("GET", url, sid="other")).status, 404)
         self.assertEqual((await self.call("GET", url, path="trim")).status, 404)
         directory = job.backend.artifacts.work_dir
@@ -288,58 +303,19 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
         output.unlink()
         output.symlink_to("/etc/passwd")
         self.assertEqual((await self.call("GET", url)).status, 404)
-        await self.expire("one")
-        self.assertFalse(directory.exists())
-        self.assertEqual((await self.call("GET", url)).status, 410)
-
-    async def test_keyed_artifact_survives_completion_and_cleans_up_without_requests(self):
-        self.enterContext(patch.dict(os.environ, {"LR_APP_SESSION_COMPLETION": "1", "LR_ACCEPT_LEGACY_SESSION_ID": "0"}))
-        await self.start()
-        key = "ab" * 32
-        headers = {"App-Job-Id": key, "Livepeer-Runner-Route": "probe"}
-        base = self.paths["probe"]
-        marker = "Livepeer-Session-Complete"
-
-        async def worker(command, payload, timeout, env):
-            output = Path(json.loads(payload)["work_dir"]) / "result.json"
-            output.write_bytes(b"artifact")
-            return 0, json.dumps({"_output_abs_path": str(output)}).encode()
-
-        self.assertEqual((await self.client.get(base + "/result", headers=headers)).status, 404)
-        self.assertEqual((await self.client.post(base + "/heartbeat", headers=headers)).status, 200)
-        self.assertEqual((await self.client.get(base + "/result", headers=headers)).status, 404)
-        with patch.object(supervise, "run", side_effect=worker) as run:
-            for _ in range(2):
-                response = await self.client.post(base + "/ffprobe-info", headers=headers, json={})
-                self.assertEqual(response.status, 202)
-                self.assertNotIn(marker, response.headers)
-                self.assertNotEqual((await response.json())["session_id"], key)
-            job, = self.sessions.jobs.values()
-            await job.execution
-            run.assert_awaited_once()
-
-        head = await self.client.head(base + "/result", headers=headers)
-        self.assertNotIn(marker, head.headers)
-        response = await self.client.get(base + "/result", headers=headers)
-        self.assertEqual(response.headers[marker], "idle")
-        artifact, = (await response.json())["data"]["artifacts"]
-        downloaded = await self.client.get(base + artifact["url"], headers=headers)
-        self.assertEqual(await downloaded.read(), b"artifact")
-        self.assertEqual(downloaded.headers["Cache-Control"], "no-store")
-        self.assertNotIn(marker, downloaded.headers)
-        self.assertEqual((await self.client.post(self.paths["trim"] + "/job/stop", headers=headers)).status, 404)
-        self.assertEqual((await self.call("POST", "/heartbeat")).status, 400)
+        self.assertEqual((await self.call("POST", "/job/stop", path="trim")).status, 404)
 
         old_deadline = job.deadline
-        self.sessions.lease_s = .05
-        self.assertEqual((await self.client.post(base + "/heartbeat", headers=headers)).status, 200)
+        self.sessions.lease_s = .1
+        self.assertEqual((await self.call("POST", "/heartbeat")).status, 200)
         self.sessions._expire(job, old_deadline)
         self.assertNotEqual(job.state, "released")
         await asyncio.wait_for(job.changed.wait(), 1)
         await asyncio.gather(*self.sessions.cleanups)
-        self.assertFalse(job.backend.artifacts.work_dir.exists())
-        self.assertFalse(self.sessions.jobs)
-        expired = await self.client.post(base + "/job/stop", headers=headers)
+        self.assertFalse(directory.exists())
+        self.assertNotIn(job.key, self.sessions.jobs)
+        self.assertEqual((await self.call("GET", url)).status, 410)
+        expired = await self.call("POST", "/job/stop")
         self.assertEqual(expired.status, 410)
         self.assertNotIn(marker, expired.headers)
 
@@ -365,6 +341,7 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
             started.set()
             await asyncio.Event().wait()
 
+        diagnostic_ids = {}
         with (
             patch.object(supervise, "run", side_effect=worker),
             self.assertLogs("livepeer_tool_adapter.jobs", level="WARNING") as logs,
@@ -373,13 +350,16 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
                                  ("oversized", 502), ("cancel", None)):
                 response = await self.call("POST", "/ffprobe-info", sid=mode, json={"mode": mode})
                 self.assertEqual(response.status, 202)
-                job = self.sessions.jobs[mode]
+                job = self.sessions.jobs[app_job_key(mode)]
+                diagnostic_ids[mode] = job.session_id
                 if mode == "cancel":
                     await asyncio.wait_for(started.wait(), 1)
                     for _ in range(2):
                         reply = await self.call("POST", "/ffprobe-info", sid="invalid", json=[])
                         self.assertEqual(reply.status, 202)
-                    await asyncio.wait_for(self.sessions.jobs["invalid"].execution, 1)
+                    invalid = self.sessions.jobs[app_job_key("invalid")]
+                    diagnostic_ids["invalid"] = invalid.session_id
+                    await asyncio.wait_for(invalid.execution, 1)
                     self.assertEqual((await self.call("GET", "/result", sid="invalid")).status, 400)
                     await self.expire(mode)
                 else:
@@ -395,9 +375,9 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
         events = [json.loads(record.getMessage()) for record in logs.records]
         self.assertEqual(
             [(event["session_id"], event["error_category"], event["worker_exit_code"]) for event in events],
-            [("returned", "tool_error", None), ("error", "worker_exit", 1),
-             ("oversized_stdout", "invalid_worker_output", None), ("oversized", "invalid_worker_output", None),
-             ("invalid", "invalid_parameters", None)],
+            [(diagnostic_ids["returned"], "tool_error", None), (diagnostic_ids["error"], "worker_exit", 1),
+             (diagnostic_ids["oversized_stdout"], "invalid_worker_output", None), (diagnostic_ids["oversized"], "invalid_worker_output", None),
+             (diagnostic_ids["invalid"], "invalid_parameters", None)],
         )
 
     async def test_unknown_tool_app_fails_startup(self):

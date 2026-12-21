@@ -16,7 +16,7 @@ from jsonschema import Draft202012Validator
 
 from daydream_schema import PARTS, PLAN_FIELDS, UPLOAD_INPUT, edit_schema
 from livepeer_live_runner.routes import add_routes, add_stop_route, completion_headers
-from livepeer_live_runner.sessions import SAFE_ID, Result, Sessions
+from livepeer_live_runner.sessions import Result, Sessions
 
 MUSIC_APP = "daydream/music"
 LIVEPEER_APP = "daydream/livepeer"
@@ -26,6 +26,7 @@ REQUEST_TIMEOUT_S = 30
 SONG_INPUTS = {
     "prompt", "picture", "reference", "chords", "cue", "video", "duration", "bpm", "key", "loop", "seed", "variations",
 }
+SONG_ID = re.compile(r"[A-Za-z0-9_-]{1,128}")
 SONG_STATES = ("queued", "rendering", "done", "failed")
 RETRY_POLL = {200, 408, 429, 500, 502, 503, 504}
 SUBMISSION_REFUSALS = {400, 401, 402, 403, 429}
@@ -442,7 +443,7 @@ class Songs:
                 if song and status == expected:
                     returned_id = data.get("id")
                     if (data.get("status") not in SONG_STATES or not isinstance(returned_id, str)
-                            or not SAFE_ID.fullmatch(returned_id) or (song_id is not None and returned_id != song_id)
+                            or not SONG_ID.fullmatch(returned_id) or (song_id is not None and returned_id != song_id)
                             or (data["status"] == "done" and primary_mix(data) is None)):
                         return failure()
                 return Result(status, data, headers=headers)
@@ -581,7 +582,7 @@ def add_daydream_app(app, route, options, api_key):
             elif "id" in request.match_info:
                 source_id, version = request.match_info["id"], request.match_info["n"]
                 token, payload = edit_input(raw, backend.resolve_handle)
-                if not SAFE_ID.fullmatch(source_id) or version not in ("1", "2") or not backend.authorize_edit(source_id, token):
+                if not SONG_ID.fullmatch(source_id) or version not in ("1", "2") or not backend.authorize_edit(source_id, token):
                     raise web.HTTPNotFound(text="song not found")
                 path = f"/songs/{source_id}/{version}/edit"
             else:
@@ -601,7 +602,7 @@ def add_daydream_app(app, route, options, api_key):
             if not job.execution.cancelled():
                 raise
         require_live(job)
-        headers = completion_headers(sessions, job, job.result.status)
+        headers = completion_headers(sessions, job.result.status)
         return native_response(job.result, backend, headers=headers)
 
     async def prepare(job, path, payload):
@@ -632,7 +633,7 @@ def add_daydream_app(app, route, options, api_key):
             sessions.renew(job)
             state = reply.body["status"]
             if state == "failed" or (state == "done" and stems_ready(reply.body)):
-                headers = completion_headers(sessions, job, reply.status)
+                headers = completion_headers(sessions, reply.status)
         return native_response(reply, job.backend, headers=headers)
 
     async def heartbeat(request):

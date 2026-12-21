@@ -1,7 +1,7 @@
 """Register tool capabilities with Livepeer Node as fixed-price persistent runners.
 
-The SDK submits to ``POST /<capability>``. Node's app route identifies the
-registered capability when a job is admitted.
+Each capability registers a private backend path. The SDK still submits
+to ``POST /<capability>`` through the reserved app URL.
 
 Only standalone registration imports ``livepeer_gateway``.
 """
@@ -12,7 +12,7 @@ import logging
 from contextlib import suppress
 from typing import Any
 
-from livepeer_live_runner.sessions import Sessions
+from livepeer_live_runner.sessions import standalone_app_path
 
 from .config import AdapterConfig, ToolCapability
 
@@ -22,14 +22,10 @@ logger = logging.getLogger(__name__)
 class LrRegistrar:
     """Registers each tool capability as a Live Runner app and keeps the handles."""
 
-    def __init__(self, config: AdapterConfig, *, sessions: Sessions, register_runner=None) -> None:
+    def __init__(self, config: AdapterConfig, *, register_runner=None) -> None:
         self._config = config
         self._register_runner = register_runner
         self._handles: dict[str, Any] = {}
-        sessions.standalone_offering = self.offering
-
-    def offering(self, route_id: str) -> str | None:
-        return next((name for name, handle in self._handles.items() if handle.runner_id == route_id), None)
 
     def _caps(self) -> list[ToolCapability]:
         # MCP-bridged capabilities have no local tool container; they are not
@@ -46,7 +42,7 @@ class LrRegistrar:
             from livepeer_gateway.live_runner import register_runner
 
             self._register_runner = register_runner
-        runner_url = self._config.adapter_url
+        runner_url = self._config.adapter_url.rstrip("/")
         for cap in self._caps():
             if cap.name in self._handles:
                 continue
@@ -54,7 +50,7 @@ class LrRegistrar:
                 self._handles[cap.name] = await self._register_runner(
                     self._config.orch_url,
                     secret=self._config.orch_secret,
-                    runner_url=runner_url,
+                    runner_url=runner_url + standalone_app_path(cap.name),
                     app=cap.name,
                     mode="persistent",
                     # Livepeer Node accepts a price in USD with unit "hour" or "fixed" (a

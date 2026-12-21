@@ -1,6 +1,7 @@
 """Exercise the managed Daydream app against a local Songs API double."""
 
 import asyncio
+from hashlib import sha256
 from collections import deque
 import os
 from pathlib import Path
@@ -25,6 +26,14 @@ TAKES = [
         "sounds_waveform": [0.1],
     },
 ]
+
+
+def app_job_id(name):
+    return sha256(name.encode()).hexdigest()
+
+
+def app_job_key(name):
+    return sha256(bytes.fromhex(app_job_id(name))).digest()
 
 
 class DaydreamTests(unittest.IsolatedAsyncioTestCase):
@@ -69,9 +78,9 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
         self.sessions = app[entry.SESSIONS_KEY]
         self.client = await self.enterAsyncContext(TestClient(TestServer(app)))
 
-    async def call(self, method, endpoint, *, sid="one", route="daydream-route", headers=None, **kwargs):
+    async def call(self, method, endpoint, *, sid="one", headers=None, **kwargs):
         return await self.client.request(method, f"/apps/o0/{endpoint}", headers={
-            "Livepeer-Session-Id": sid, "Livepeer-Runner-Route": route, **(headers or {}),
+            "App-Job-Id": app_job_id(sid), **(headers or {}),
         }, **kwargs)
 
     async def generate(self, payload, status=202, **kwargs):
@@ -79,7 +88,7 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.status, status)
 
     async def result(self):
-        await asyncio.wait_for(self.sessions.jobs["one"].execution, 2)
+        await asyncio.wait_for(self.sessions.jobs[app_job_key("one")].execution, 2)
         return await self.call("GET", "result")
 
     async def post(self, endpoint, payload, *, sid="one", status=200):
@@ -137,7 +146,7 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
                 await self.post("v1/plan", {"prompt": "new"}, status=409)
                 await self.post(submit, {"cue": {"caption": "music"}, "video": video_key}, sid="two", status=202)
                 for sid in ("one", "two"):
-                    await self.sessions.jobs[sid].execution
+                    await self.sessions.jobs[app_job_key(sid)].execution
                 self.assertEqual([(path, body) for _method, path, _auth, body in self.calls], [
                     ("/v1/uploads", {"type": "audio/wav", "bytes": 128}),
                     ("/v1/uploads", {"type": "video/mp4", "bytes": 2048}),
@@ -168,13 +177,13 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
                 with patch.object(daydream.time, "time", return_value=expired_at):
                     await self.post(edit_path, edit, sid="two", status=404)
                 await self.post(edit_path, edit, status=409)
-                await self.sessions.release("one")
+                await self.sessions.release(app_job_key("one"))
                 upload = await self.post("v1/uploads", {"type": "audio/wav", "bytes": 128}, sid="two")
                 edit["parts"] = {"keys": {"audio": (await upload.json())["audio"]}}
                 await self.post(edit_path, edit, sid="three", status=400)
                 for _ in range(2):
                     response = await self.post(edit_path, edit, sid="two", status=202)
-                await self.sessions.jobs["two"].execution
+                await self.sessions.jobs[app_job_key("two")].execution
                 if kind == "daydream":
                     self.assertEqual((await response.json())["id"], "edit")
                 else:
@@ -202,7 +211,6 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
             {"id": "song-1", "status": "done", "takes": TAKES, "access_token": "private-key"},
         ])
         self.assertEqual((await self.client.get("/health")).status, 200)
-        await self.generate({"prompt": "piano"}, 404, route="")
         self.assertEqual((await self.client.post("/generate", json={"prompt": "piano"})).status, 404)
         self.assertFalse(self.sessions.jobs)
 
@@ -274,7 +282,7 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(payload=payload):
                 await self.generate(payload, 400)
         self.assertEqual((await self.call("POST", "generate", data="{")).status, 400)
-        self.assertIsNone(self.sessions.jobs["one"].execution)
+        self.assertIsNone(self.sessions.jobs[app_job_key("one")].execution)
         self.assertFalse(self.calls)
         corrected = {
             "cue": {**cue, "accents": [{"at": 4.02, "end": 34.02, "sound": "rain"}]},
@@ -301,7 +309,7 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
         })])
 
         await self.generate({"picture": image, "prompt": " warm strings "}, sid="guided")
-        await asyncio.wait_for(self.sessions.jobs["guided"].execution, 2)
+        await asyncio.wait_for(self.sessions.jobs[app_job_key("guided")].execution, 2)
         self.assertEqual(self.calls[-1][3], {"picture": {"download_url": image}, "prompt": "warm strings", "variations": 1})
 
     async def test_cue_sheet_returns_the_mix_and_separate_sounds(self):
@@ -370,7 +378,7 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
         await self.start([{"id": "song-1", "status": "queued"}], poll_s=3600, history=1)
         await self.generate({"prompt": "x"})
         await asyncio.wait_for(self.submitted.wait(), 2)
-        job = self.sessions.jobs["one"]
+        job = self.sessions.jobs[app_job_key("one")]
         deadline = job.deadline
         self.assertEqual((await self.call("GET", "status")).status, 200)
         self.assertEqual((await self.call("GET", "result")).status, 202)
@@ -384,7 +392,7 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self.call("GET", "result")).status, 410)
         self.assertEqual((await self.call("POST", "heartbeat")).status, 410)
         await self.generate({"prompt": "x"}, 410)
-        self.assertNotIn("one", self.sessions.jobs)
+        self.assertNotIn(app_job_key("one"), self.sessions.jobs)
         self.assertEqual([call[0] for call in self.calls], ["POST"])
 
         self.assertEqual((await self.call("GET", "status", sid="two")).status, 200)
@@ -520,7 +528,7 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self.call("GET", "v1/songs/other")).status, 404)
         self.assertEqual(self.calls, [("POST", "/v1/songs", "Bearer private-key", {"prompt": "x", "variations": 1})])
 
-        job = self.sessions.jobs["one"]
+        job = self.sessions.jobs[app_job_key("one")]
         deadline = job.deadline
         for _ in range(3):
             self.assertEqual((await self.call("GET", song_uri)).status, 503)
@@ -533,11 +541,9 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_native_daydream_signals_completion_only_for_terminal_work(self):
         marker = "Livepeer-Session-Complete"
-        headers = {"App-Job-Id": "ba" * 32, "Livepeer-Runner-Route": "daydream-route"}
+        headers = {"App-Job-Id": "ba" * 32}
         queued = {"id": "song-1", "status": "queued"}
-        self.enterContext(patch.dict(os.environ, {
-            "LR_APP_SESSION_COMPLETION": "1", "LR_ACCEPT_LEGACY_SESSION_ID": "0",
-        }))
+        self.enterContext(patch.dict(os.environ, {"LR_APP_SESSION_COMPLETION": "1"}))
         await self.start([
             queued, web.json_response({"error": "retry"}, status=503),
             queued, {**queued, "status": "done", "takes": [{**TAKES[0], "stems_ready": False}]},
@@ -571,7 +577,7 @@ class DaydreamTests(unittest.IsolatedAsyncioTestCase):
                         cancelled.set()
 
                 await self.start([{"id": "song-1", "status": "queued"}], kind="daydream")
-                headers = {"App-Job-Id": "cb" * 32, "Livepeer-Runner-Route": "daydream-route"}
+                headers = {"App-Job-Id": "cb" * 32}
                 if polling:
                     await self.client.post("/apps/o0/v1/songs", headers=headers, json={"prompt": "piano"})
                     method, url, operation = "GET", "/apps/o0/v1/songs/song-1", "get_song"

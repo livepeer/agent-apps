@@ -125,10 +125,9 @@ The image owns the app routes and local capacity. Use the TOML generated from th
 same image build. To stop offering a Fal model, remove its apps from `fal.toml`
 and its name from `LR_FAL_MODELS` under `[container.environment]`. Shared
 `storyboard/falpay-*` apps run only the listed models. Restrict pod
-ingress to Node and readiness probes. At job admission, the app scopes the
-client's `App-Job-Id` to its backend path and runner route. Later requests must
-match both. Node forwards the key independently of its session bindings.
-See the [app job contract and migration settings](../live-runner/README.md).
+ingress to Node and readiness probes. Each configured backend path selects an offering. The app
+uses the client's `App-Job-Id` to find its job on that path.
+See the [app job contract](../live-runner/README.md).
 
 Fal, FFmpeg, and `daydream/livepeer` clients renew the app lease with `/heartbeat`.
 Successful song polls renew the `daydream/music` lease. Clients should release

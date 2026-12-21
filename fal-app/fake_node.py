@@ -2,12 +2,22 @@
 multi_app_runner.py uses (orchestrator/registry.go Heartbeat, http.go heartbeat/runnerStop/unregister)."""
 import json
 from types import SimpleNamespace
+from urllib.parse import urlsplit
+
+from aiohttp.test_utils import TestClient
 
 from livepeer_gateway.errors import LivepeerHTTPError
 
 BOOTSTRAP = "orch-secret"
 MAX_APPS_PER_RUNNER = 1024  # registry.go maxAppsPerRunner
 MAX_BODY = 1 << 20  # http.go maxControlBody
+
+
+class SessionClient(TestClient):
+    prefix = ""
+
+    def make_url(self, path):
+        return super().make_url(self.prefix + str(path))
 
 
 class FakeNode:
@@ -81,6 +91,11 @@ class FakeNode:
     def listed(self):
         """What discovery shows: the apps of confirmed runners, by app name."""
         return {e["app"]: i for r in self.runners.values() if r["confirmed"] for i, e in r["apps"].items()}
+
+    def app_path(self, name):
+        return next(urlsplit(entry["runner_url"]).path
+                    for runner in self.runners.values() for entry in runner["apps"].values()
+                    if entry["app"] == name)
 
     def prices(self):
         return {e["app"]: e["price_info"]["price"] for r in self.runners.values() for e in r["apps"].values()}
