@@ -6,7 +6,7 @@
     "prices/phase1_payloads.py": "b89399aeedb54e08446b7f08194bb1d7429b0b3c8fa9ec2d242fdd9273e11cdd",
     "prices/schemas.json": "8a67c3db7a20adc3941fbfb82a01104b5c6fff3712830cc859142653092755c1",
     "prices/model_cards.json": "f421f97dfd655323b8ba5de60098dc010937bfae0b50ea973d5aef8698d3a15d",
-    "fal-app/models.json": "9a8725e8a450b831ea2c1aef622f575c431870905dd3bbe38be531557ee940f6",
+    "fal-app/models.json": "652613f74581a92efe3be8c0d964bc73408cfdf1ff6aaa993b1eb1f59217d9f5",
     "tool-app/capabilities.ffmpeg.json": "5170e5375ca6af2787b76a1b3b267fba2467ffcb7a68e89c5919b04a9f3a5a2c"
   }
 }

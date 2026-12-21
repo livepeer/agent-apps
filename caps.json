@@ -3823,7 +3823,7 @@
       "status": "active",
       "fal": {
         "model_id": "bytedance/seedance-2.5/image-to-video",
-        "capacity": 4
+        "capacity": 8
       },
       "cost": {
         "per_call_usd": 0.882019,
@@ -3859,7 +3859,7 @@
       "status": "active",
       "fal": {
         "model_id": "bytedance/seedance-2.5/reference-to-video",
-        "capacity": 4,
+        "capacity": 8,
         "guard": {
           "reject": [
             "video_urls"
@@ -3901,7 +3901,7 @@
       "status": "active",
       "fal": {
         "model_id": "bytedance/seedance-2.5/text-to-video",
-        "capacity": 4
+        "capacity": 8
       },
       "cost": {
         "per_call_usd": 0.882019,
@@ -5739,7 +5739,7 @@
       "status": "active",
       "fal": {
         "model_id": "bytedance/seedance-2.6/text-to-video",
-        "capacity": 4
+        "capacity": 8
       },
       "cost": {
         "per_call_usd": 1.964944,
@@ -5775,7 +5775,7 @@
       "status": "active",
       "fal": {
         "model_id": "bytedance/seedance-2.6/image-to-video",
-        "capacity": 4
+        "capacity": 8
       },
       "cost": {
         "per_call_usd": 1.964944,
@@ -5811,7 +5811,7 @@
       "status": "active",
       "fal": {
         "model_id": "bytedance/seedance-2.6/reference-to-video",
-        "capacity": 4,
+        "capacity": 8,
         "guard": {
           "reject": [
             "video_urls"

@@ -32,6 +32,15 @@ missing, unreadable, or has invalid model entries.
 Set bundled capacities under `fal.capacity` in [caps.json](../caps.json). Run
 `python3 prices/sync_prices.py` from the repository root to rebuild the catalog.
 
+A capacity is the number of jobs of one model a single host runs at once,
+counted across all of the model's apps (`ModelSlots`); the job after it is
+refused with 503 `model_at_capacity`. It is not a GPU limit: fal-app is a proxy,
+and fal queues, rather than refuses, requests above the fal account's own
+concurrency limit, which every host using the same `FAL_KEY` shares. The tiers
+were set by hand from measured demand (12 fast image, 4 video, 2 3D/audio/music,
+1 training); Seedance runs at 8. A stack can change one model's value per host
+without a rebuild with `LR_CAPACITY_OVERRIDES` (simple-infra `falCapacity`).
+
 `FAL_PRICE_GUARD` decides what an app does with a request whose fal cost is
 above the app's own price. `log` (the default) runs it and logs it, as before.
 `refuse` answers 413 before anything is sent to fal, on every app (the base app

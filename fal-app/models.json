@@ -5857,7 +5857,7 @@
     "seedance-25-i2v": {
       "model_id": "bytedance/seedance-2.5/image-to-video",
       "price": 1.074708,
-      "capacity": 4,
+      "capacity": 8,
       "size": {
         "rule": {
           "kind": "duration",
@@ -6029,7 +6029,7 @@
     "seedance-25-ref2v": {
       "model_id": "bytedance/seedance-2.5/reference-to-video",
       "price": 1.28965,
-      "capacity": 4,
+      "capacity": 8,
       "guard": {
         "reject": [
           "video_urls"
@@ -6164,7 +6164,7 @@
     "seedance-25-t2v": {
       "model_id": "bytedance/seedance-2.5/text-to-video",
       "price": 1.860613,
-      "capacity": 4,
+      "capacity": 8,
       "size": {
         "rule": {
           "kind": "duration",
@@ -9302,7 +9302,7 @@
     },
     "seedance-26-t2v": {
       "model_id": "bytedance/seedance-2.6/text-to-video",
-      "capacity": 4,
+      "capacity": 8,
       "price": 2.456183,
       "size": {
         "rule": {
@@ -9410,7 +9410,7 @@
     },
     "seedance-26-i2v": {
       "model_id": "bytedance/seedance-2.6/image-to-video",
-      "capacity": 4,
+      "capacity": 8,
       "price": 2.456183,
       "size": {
         "rule": {
@@ -9518,7 +9518,7 @@
     },
     "seedance-26-ref2v": {
       "model_id": "bytedance/seedance-2.6/reference-to-video",
-      "capacity": 4,
+      "capacity": 8,
       "guard": {
         "reject": [
           "video_urls"

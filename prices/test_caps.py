@@ -111,3 +111,13 @@ def test_an_active_cap_needs_a_display_name_and_provider():
         if display is not None:
             bad["display"] = display
         assert any(message in p for p in caps.problems({**caps_, "bad": bad})), message
+
+
+def test_active_seedance_caps_run_eight_per_host():
+    """Prod refused Seedance jobs at 4 per host on 2026-12-19 (model_at_capacity) while the fal account had 12
+    requests open across both hosts. fal queues, not refuses, above the account limit, so 8 per host stays a
+    spend and queue-wait ceiling, not an error source. Every active Seedance sibling carries the same value."""
+    models = caps.split(_doc())[0]["models"]
+    active = {c: m["capacity"] for c, m in models.items() if c.startswith("seedance-") and m["capacity"]}
+    assert set(active) == {f"seedance-{v}-{m}" for v in ("25", "26") for m in ("t2v", "i2v", "ref2v")}
+    assert set(active.values()) == {8}
