@@ -17,6 +17,7 @@ from typing import Any, Callable
 from .errors import ToolError
 
 ToolHandler = Callable[[dict[str, Any], Path, dict[str, Any]], dict[str, Any]]
+ParamValidator = Callable[[dict[str, Any]], None]
 
 
 @dataclass
@@ -35,12 +36,16 @@ class ToolDef:
     description: str = ""
     media_inputs: tuple[tuple[str, ...], ...] = ()
     exactly_one: tuple[str, ...] = ()
+    all_of: tuple[dict[str, Any], ...] = ()
+    validate_params: ParamValidator | None = None
 
     def validate(self, params: dict[str, Any]) -> None:
         """Best-effort param validation. Raises ``ToolError`` on
         mismatch with status=400 so the adapter returns a clean error.
         """
         self._validate_fields(params, self.schema)
+        if self.validate_params is not None:
+            self.validate_params(params)
 
     def _validate_fields(
         self, params: dict[str, Any], schema: dict[str, Any], prefix: str = "",
@@ -129,6 +134,8 @@ def tool(
     description: str = "",
     media_inputs: tuple[tuple[str, ...], ...] = (),
     exactly_one: tuple[str, ...] = (),
+    all_of: tuple[dict[str, Any], ...] = (),
+    validate_params: ParamValidator | None = None,
 ) -> Callable[[ToolHandler], ToolHandler]:
     """Decorator that registers a function as a tool capability.
 
@@ -137,13 +144,18 @@ def tool(
     ``ToolApp`` consumes.
 
     Request documentation can declare required media inputs as groups of URL
-    aliases and a set of parameters from which callers must choose exactly one.
+    aliases, parameters from which callers must choose exactly one, and
+    additional JSON Schema constraints.
+    The optional ``validate_params`` callback receives the parameters after
+    field validation. Raise ``ToolError`` with status 400 for invalid parameters.
     """
 
     def wrap(fn: ToolHandler) -> ToolHandler:
         td = ToolDef(
             name=name, handler=fn, schema=schema or {}, description=description,
             media_inputs=media_inputs, exactly_one=exactly_one,
+            all_of=all_of,
+            validate_params=validate_params,
         )
         if name in _REGISTRY:
             raise ValueError(
