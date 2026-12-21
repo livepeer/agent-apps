@@ -100,7 +100,8 @@ class Harness:
         self.sessions = self.proxy.sessions
         self.server = TestServer(self.proxy.app)
         await self.server.start_server()
-        self.reg = FakeRegistration("runner_trim")
+        routes = {"runner_trim": "ffmpeg-trim", "runner_loop": "ffmpeg-loop"}
+        self.sessions.standalone_offering = routes.get
         self.http = ClientSession()
         return self
 
@@ -113,7 +114,7 @@ class Harness:
             await self.tool_server.close()
 
     def reserve(self, sid: str = "s1", cap: str = "ffmpeg-trim") -> None:
-        self.sessions.standalone_callbacks(cap, lambda: self.reg)["on_session_reserve"](SimpleNamespace(session_id=sid))
+        self.sessions.reserve(sid, cap, "runner_loop" if cap == "ffmpeg-loop" else "runner_trim")
 
     def headers(self, sid: str = "s1", route: str = "runner_trim") -> dict:
         return {"Livepeer-Session-Id": sid, "Livepeer-Runner-Route": route}
@@ -236,11 +237,9 @@ async def test_a_repeat_submission_is_idempotent_and_a_different_one_conflicts(t
         assert h.tool.calls == 1
 
 
-async def test_session_routes_require_the_reserved_session_and_runner(tmp_path):
+async def test_session_routes_require_the_registered_runner(tmp_path):
     async with Harness(tmp_path, Tool()) as h:
         h.reserve()
-        h.sessions.reserve_wait_s = .05
-        assert (await h.call("POST", "/heartbeat", sid="unknown"))[0] == 404
         assert (await h.call("POST", "/heartbeat", route="runner_other"))[0] == 404
         # A session reserved for another capability cannot run this one.
         h.reserve("s2", cap="ffmpeg-loop")
@@ -259,7 +258,6 @@ async def test_heartbeats_keep_a_long_call_alive_past_the_lease(tmp_path):
                 if status == 200:
                     break
                 await asyncio.sleep(0.05)
-        assert h.reg.stopped == []
 
 
 async def test_a_lapsed_lease_stops_the_session_and_drops_the_call(tmp_path):
@@ -267,29 +265,38 @@ async def test_a_lapsed_lease_stops_the_session_and_drops_the_call(tmp_path):
         h.reserve()
         assert (await h.call("POST", "/ffmpeg-trim", json=BODY))[0] == 202
         await asyncio.sleep(0.4)  # the SDK vanished: no heartbeat
-        assert h.reg.stopped == ["s1"] and "s1" not in h.sessions.jobs
-        h.sessions.reserve_wait_s = .05
-        assert (await h.call("GET", "/result"))[0] == 404
+        assert "s1" not in h.sessions.jobs
+        assert (await h.call("GET", "/result"))[0] == 410
         assert h.tool.cancelled == 1, "the adapter dropped its request to the tool"
         assert not any((tmp_path / "shared" / ".tool-jobs").iterdir()), "the dropped call's work_dir is removed"
 
 
-async def test_node_release_cancels_a_running_call_without_a_second_stop(tmp_path):
+@pytest.mark.parametrize("signal", [False, True])
+async def test_app_stop_cancels_a_running_call(tmp_path, monkeypatch, signal):
+    monkeypatch.setenv("LR_APP_SESSION_COMPLETION", "1" if signal else "0")
     async with Harness(tmp_path, Tool(delay=5)) as h:
-        h.reserve()
-        assert (await h.call("POST", "/ffmpeg-trim", json=BODY))[0] == 202
-        await asyncio.sleep(0.05)
-        h.sessions.standalone_callbacks("ffmpeg-trim", lambda: h.reg)["on_session_release"](SimpleNamespace(session_id="s1"))
-        await asyncio.sleep(0.05)
-        assert h.tool.cancelled == 1 and h.reg.stopped == [] and h.sessions.jobs == {}
+        headers = {"App-Job-Id": "ab" * 32, "Livepeer-Runner-Route": "runner_trim"}
+        async with h.http.post(h.server.make_url("/job/stop"), headers=headers) as response:
+            assert response.status == 404 and "Livepeer-Session-Complete" not in response.headers
+        async with h.http.post(h.server.make_url("/ffmpeg-trim"), headers=headers, json=BODY) as response:
+            assert response.status == 202 and "Livepeer-Session-Complete" not in response.headers
+        async with asyncio.timeout(1):
+            while not h.tool.calls:
+                await asyncio.sleep(0.01)
+        async with h.http.post(h.server.make_url("/job/stop"), headers=headers) as response:
+            assert response.status == 204
+            assert response.headers.get("Livepeer-Session-Complete") == ("now" if signal else None)
+        async with asyncio.timeout(1):
+            while not h.tool.cancelled:
+                await asyncio.sleep(0.01)
+        assert h.tool.cancelled == 1 and h.sessions.jobs == {}
 
 
-async def test_a_repeated_reserve_does_not_renew_the_lease(tmp_path):
+async def test_a_repeated_submit_does_not_renew_the_lease(tmp_path):
     async with Harness(tmp_path, Tool(), lease_s=1.0) as h:
-        h.reserve()
+        assert (await h.call("POST", "/ffmpeg-trim", json=BODY))[0] == 202
         deadline = h.sessions.jobs["s1"].deadline
-        await asyncio.sleep(0.05)
-        h.reserve()
+        assert (await h.call("POST", "/ffmpeg-trim", json=BODY))[0] == 202
         assert h.sessions.jobs["s1"].deadline == deadline
 
 
@@ -305,10 +312,10 @@ async def test_shutdown_stops_every_live_session(tmp_path):
         h.reserve("a")
         h.reserve("b")
         await h.sessions.close()
-        assert sorted(h.reg.stopped) == ["a", "b"] and h.sessions.jobs == {}
+        assert h.sessions.jobs == {}
 
 
-async def test_registrar_registers_persistent_runners_with_session_callbacks(tmp_path):
+async def test_registrar_resolves_the_offering_by_registered_route(tmp_path):
     calls = []
 
     async def fake_register(orch, **kw):
@@ -324,11 +331,7 @@ async def test_registrar_registers_persistent_runners_with_session_callbacks(tmp
     assert all(kw["unit"] == "fixed" and kw["currency"] == "USD" for kw in calls)
     for registration in calls:
         app_name = registration["app"]
-        event = SimpleNamespace(session_id=app_name)
-        registration["on_session_reserve"](event)
-        job = sessions.jobs[event.session_id]
-        assert job.name == app_name and job.route_id() == f"runner_{app_name}"
-        registration["on_session_release"](event)
+        assert sessions.standalone_offering(f"runner_{app_name}") == app_name
     assert sessions.jobs == {}
     await sessions.close()
 

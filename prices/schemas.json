@@ -1488,18 +1488,75 @@
   },
   "ffmpeg-reframe": {
    "input_schema": {
+    "allOf": [
+     {
+      "if": {
+       "anyOf": [
+        {
+         "required": [
+          "width"
+         ]
+        },
+        {
+         "required": [
+          "height"
+         ]
+        }
+       ]
+      },
+      "then": {
+       "not": {
+        "required": [
+         "aspect"
+        ]
+       },
+       "properties": {
+        "fill": {
+         "const": "crop"
+        }
+       },
+       "required": [
+        "width",
+        "height"
+       ]
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "fill": {
+         "enum": [
+          "pad",
+          "blur"
+         ]
+        }
+       },
+       "required": [
+        "fill"
+       ]
+      },
+      "then": {
+       "properties": {
+        "aspect": {
+         "enum": [
+          "9:16",
+          "16:9",
+          "1:1",
+          "4:5",
+          "4:3",
+          "3:4",
+          "2:3"
+         ]
+        }
+       }
+      }
+     }
+    ],
     "properties": {
      "aspect": {
       "default": "9:16",
-      "enum": [
-       "9:16",
-       "16:9",
-       "1:1",
-       "4:5",
-       "4:3",
-       "3:4",
-       "2:3"
-      ],
+      "description": "W:H ratio with 1\u20139 digits per positive integer. Custom crops use the display ratio and round down to even pixels. Pad and blur support 9:16, 16:9, 1:1, 4:5, 4:3, 3:4, and 2:3.",
+      "pattern": "^[1-9][0-9]{0,8}:[1-9][0-9]{0,8}$",
       "type": "string"
      },
      "bias": {
@@ -1522,8 +1579,22 @@
       ],
       "type": "string"
      },
+     "height": {
+      "description": "Exact crop size in pixels. Send width and height together instead of aspect.",
+      "maximum": 16384,
+      "minimum": 2,
+      "multipleOf": 2,
+      "type": "integer"
+     },
      "source_url": {
       "type": "string"
+     },
+     "width": {
+      "description": "Exact crop size in pixels. Send width and height together instead of aspect.",
+      "maximum": 16384,
+      "minimum": 2,
+      "multipleOf": 2,
+      "type": "integer"
      }
     },
     "type": "object",

@@ -98,6 +98,7 @@ def main():
             "schema": tool.schema,
             "media_inputs": tool.media_inputs,
             "exactly_one": tool.exactly_one,
+            **({"allOf": tool.all_of} if tool.all_of else {}),
         }
         for tool in tool_app.tools
     ]

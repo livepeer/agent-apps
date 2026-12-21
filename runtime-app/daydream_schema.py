@@ -259,7 +259,7 @@ def add_daydream_operations(spec, submit_path):
 
 
 def daydream_spec():
-    from openapi_spec import SESSION_ERRORS, STRING, json_response, schema_ref, session_servers
+    from openapi_spec import SESSION_ERRORS, STRING, add_job_contract, json_response, schema_ref, session_servers
 
     error = schema_ref("DaydreamError")
     responses = {
@@ -299,7 +299,7 @@ def daydream_spec():
         },
         "components": {"schemas": daydream_schemas()},
     }
-    return add_daydream_operations(spec, "/v1/songs")
+    return add_daydream_operations(add_job_contract(spec), "/v1/songs")
 
 
 def daydream_livepeer_spec():

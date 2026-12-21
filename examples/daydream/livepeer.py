@@ -9,6 +9,7 @@
 
 import argparse
 import asyncio
+from secrets import token_hex
 
 import aiohttp
 from livepeer_gateway import reserve_session
@@ -21,17 +22,22 @@ async def run(args):
             app="daydream/livepeer",
             discovery_url="https://controlcenter-api.livepeer.live/discovery",
         ) as session,
-        aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=30)) as http,
+        aiohttp.ClientSession(
+            timeout=aiohttp.ClientTimeout(total=30), headers={"App-Job-Id": token_hex(32)},
+        ) as http,
         asyncio.timeout(args.timeout),
     ):
-        async with http.post(f"{session.app_url}/generate", json={"prompt": args.prompt, "duration": 10}) as response:
+        async with http.post(
+            f"{session.app_url}/generate", json={"prompt": args.prompt, "duration": 10}, allow_redirects=False,
+        ) as response:
             if response.status != 202:
                 raise RuntimeError(f"Song submission returned HTTP {response.status}: {(await response.text())[:500]}")
 
         while True:
-            async with http.post(f"{session.app_url}/heartbeat", json={}) as response:
-                response.raise_for_status()
-            async with http.get(f"{session.app_url}/result") as response:
+            async with http.post(f"{session.app_url}/heartbeat", json={}, allow_redirects=False) as response:
+                if response.status != 200:
+                    raise RuntimeError(f"Heartbeat returned HTTP {response.status}")
+            async with http.get(f"{session.app_url}/result", allow_redirects=False) as response:
                 if response.status == 200:
                     print((await response.json())["url"])
                     return

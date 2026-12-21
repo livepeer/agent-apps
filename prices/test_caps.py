@@ -1,4 +1,4 @@
-"""caps.json is the one edited file: the inputs it writes are what the repo holds (LPA-855 M1)."""
+"""Validation and model settings from caps.json."""
 from __future__ import annotations
 
 import json
@@ -10,10 +10,6 @@ import pytest
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import caps  # noqa: E402
-
-
-def test_inputs_are_written_from_caps_json():
-    assert caps.main(["--check"]) == 0
 
 
 def test_every_cap_has_a_fal_app():
@@ -33,7 +29,7 @@ def test_a_new_cap_reaches_the_app_list():
     doc = json.loads(caps.CAPS.read_text())
     doc["caps"]["new-cap"] = {"display": {"name": "New · Text to image", "provider": "P"}, "output_kind": "image", "modality": "t2i", "status": "active",
                               "fal": {"model_id": "fal-ai/new", "capacity": 1}}
-    models = json.loads(caps.split(doc)[caps.MODELS])["models"]
+    models = caps.split(doc)[0]["models"]
     assert models["new-cap"] == {"model_id": "fal-ai/new", "capacity": 1}
 
 
@@ -49,7 +45,7 @@ def test_a_retired_cap_gets_no_runner_and_names_an_active_replacement():
     doc = _doc()
     old, new = "flux-dev", "flux-schnell"
     doc["caps"][old].update(status="retired", replacement=new)
-    models = json.loads(caps.split(doc)[caps.MODELS])["models"]
+    models = caps.split(doc)[0]["models"]
     assert models[old]["capacity"] == 0
     assert models[new]["capacity"] == doc["caps"][new]["fal"]["capacity"]
 
@@ -63,6 +59,8 @@ def test_a_retired_cap_gets_no_runner_and_names_an_active_replacement():
         ({"status": "gone"}, "status must be one of"),
         ({"output_kind": "picture"}, "output_kind must be one of"),
         ({"modality": ""}, "modality must be a nonempty string"),
+        ({"fal": {"model_id": "fal-ai/flux/dev", "price": 1}}, "fal.price and fal.size are generated"),
+        ({"fal": {"model_id": "fal-ai/flux/dev", "size": {}}}, "fal.price and fal.size are generated"),
     ],
 )
 def test_a_bad_row_is_refused(change, message):

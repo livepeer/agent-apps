@@ -51,12 +51,34 @@ def session_servers():
     }]
 
 
+def add_job_contract(spec):
+    spec["components"]["securitySchemes"] = {"AppJobId": {
+        "type": "apiKey", "in": "header", "name": "App-Job-Id",
+        "description": (
+            "Client-generated key for one logical job in this app. Encode 32 random bytes as lowercase hex "
+            "and reuse the key on app requests for that job. Node forwards this header unchanged. "
+            "Node session IDs and bindings belong to the separate reservation protocol."
+        ),
+    }}
+    spec["security"] = [{"AppJobId": []}]
+    spec["paths"]["/job/stop"] = {"post": {
+        "summary": "Stop this app job",
+        "description": "When app completion is enabled, Node also releases the reservation.",
+        "responses": {
+            "204": {"description": "Job stopped"},
+            "400": {"description": "Missing or invalid App-Job-Id"},
+            **SESSION_ERRORS,
+        },
+    }}
+    return spec
+
+
 def session_spec(title, results, schemas):
     status_responses = {
         "200": json_response("Current job state", schema_ref("SessionStatus")),
         **SESSION_ERRORS,
     }
-    return {
+    return add_job_contract({
         "openapi": "3.1.0",
         "info": {
             "title": title,
@@ -88,7 +110,7 @@ def session_spec(title, results, schemas):
         },
         "components": {"schemas": {
             "SessionStatus": object_schema({
-                "session_id": STRING,
+                "session_id": {**STRING, "description": "App-generated diagnostic ID for this job."},
                 "state": {"enum": ["reserved", "submitting", "running", "completed", "failed", "released"]},
                 "progress": {"type": "object"},
                 "result_url": {
@@ -99,7 +121,7 @@ def session_spec(title, results, schemas):
             }, "session_id", "state"),
             **schemas,
         }},
-    }
+    })
 
 
 def events_spec():
@@ -193,7 +215,8 @@ def tool_params(fields):
     }
     for name, field in fields.items():
         kind = field["type"]
-        prop = {key: field[key] for key in ("type", "enum", "default", "description") if key in field}
+        keys = ("type", "enum", "default", "description", "pattern", "multipleOf")
+        prop = {key: field[key] for key in keys if key in field}
         if field.get("format") == "url":
             prop["format"] = "uri"
         for source, target in zip(("min", "max"), bounds.get(kind, ())):
@@ -214,6 +237,8 @@ def tool_params(fields):
 
 def tool_request_params(tool):
     params = tool_params(tool["schema"])
+    if tool.get("allOf"):
+        params["allOf"] = list(tool["allOf"])
     for aliases in tool["media_inputs"]:
         for name in aliases:
             params["properties"].setdefault(name, URI)

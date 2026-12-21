@@ -233,11 +233,8 @@ def test_catalog_loads_active_models(required):
     cat = app._load_models(app._MODELS_DEFAULT, required=required)
     assert len(cat) > 100, "the committed catalog should carry the full fal set"
     assert all(model.get("model_id") and model.get("capacity", 1) > 0 for model in cat.values())
-    # The fleet runs the catalogue's unpriced models (LoRA trainers, ASR) off-chain at $0, as simple-infra did
-    # (LPA-850 keeps one models.json for both). The Control Center definitions omit them (runtime-app/generate.py).
-    unpriced = json.loads((Path(__file__).resolve().parent.parent / "prices" / "inputs" / "catalogue-prices.json")
-                          .read_text())["unpriced"]
-    assert all(model.get("price", 0) > 0 for name, model in cat.items() if name not in unpriced)
+    rows = json.loads((Path(__file__).resolve().parent.parent / "caps.json").read_text())["caps"]
+    assert all(model.get("price", 0) > 0 for name, model in cat.items() if "unpriced" not in rows[name])
 
 
 def test_app_ids_match_what_the_sdk_builds():

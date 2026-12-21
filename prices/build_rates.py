@@ -1,12 +1,9 @@
 #!/usr/bin/env python3
 """Build rates.json, the fal rate table the fleet prices its fal apps from (LPA-819 phase 2, decision D6).
 
-    python prices/build_rates.py          # rewrite rates.json
-    python prices/build_rates.py --check  # exit 1 if rates.json differs from a fresh build
+    python prices/build_rates.py --output /tmp/rates.json
 
-Inputs (none is fetched): the model list in ../fal-app/models.json, and in inputs/:
-  catalogue-prices.json             the provider cost per unit of every model (exported from the retired Agent)
-  agent-tiers-and-pins.json         its per-tier rates, option add-ons, minimum units, fees and pins
+caps.json supplies model settings, provider costs, tier rates, option fees and pins. Other inputs:
   fal-input-schemas.json            fal's request schema: every parameter's default and allowed values (trimmed
                                     by build_schemas.trimmed; LPA-855 keeps no stored trimmed copy)
   phase1-variants.json              the phase-1 variant names (live since 2026-12-10), kept where a rung matches
@@ -39,15 +36,12 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+import caps  # noqa: E402
 import size_variants as sv  # noqa: E402
 
 INPUTS = HERE / "inputs"
-MODELS = HERE.parent / "fal-app" / "models.json"
-CATALOGUE = INPUTS / "catalogue-prices.json"
-AGENT = INPUTS / "agent-tiers-and-pins.json"
 SCHEMA = INPUTS / "fal-input-schemas.json"
 PHASE1 = INPUTS / "phase1-variants.json"
-RATES = HERE / "rates.json"
 
 # Every app's price stays at or under this, the most one paid call can carry: the signer pays up to $16 a call
 # (simple-infra agent-fleet/render/signer.py MAX_FIXED_PRICE), and on node v1.0.13 the ticket ceilings pay 0.015 ETH
@@ -1281,8 +1275,10 @@ def apply_rungs(models: dict, recs: dict, rungs: dict, phase1: dict) -> None:
         raise SystemExit(f"{count} apps per host, above {MAX_APPS_PER_HOST}")
 
 
-def build(models: dict, catalogue: dict, agent: dict, schema: dict, phase1: dict, rungs: dict) -> dict:
+def build(models: dict, catalogue: dict, agent: dict, schema: dict, phase1: dict, rungs: dict | None = None) -> dict:
     """rates.json from the inputs, at the list rates (BUILD_CLOCK: after every dated offer)."""
+    if rungs is None:
+        rungs = json.loads(RUNGS.read_text())
     with sv.clock_at(BUILD_CLOCK):
         return _build(models, catalogue, agent, schema, phase1, rungs)
 
@@ -1297,7 +1293,7 @@ def _build(models: dict, catalogue: dict, agent: dict, schema: dict, phase1: dic
         "prices and size blocks. Never edit a number here by hand: change an input and rebuild.",
         "_inputs": {
             "catalogue": catalogue["_source"],
-            "agent_tables": "prices/inputs/agent-tiers-and-pins.json",
+            "agent_tables": "caps.json",
             "fal_schema": schema["_source"],
             "rungs": "prices/inputs/rungs-v5.json",
         },
@@ -1334,23 +1330,27 @@ def load_schema() -> dict:
             "_source": {"path": "prices/inputs/fal-input-schemas.json", "source": full["source"]}}
 
 
+def load_inputs() -> tuple[dict, dict, dict, dict, dict]:
+    return (*caps.load(), load_schema(), json.loads(PHASE1.read_text()))
+
+
+def load_rates() -> dict:
+    return build(*load_inputs())
+
+
 def render(doc: dict) -> str:
     return json.dumps(doc, indent=1, sort_keys=False) + "\n"
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--check", action="store_true", help="fail instead of writing when rates.json differs")
+    parser.add_argument("--output", type=pathlib.Path, help="write the rate table to this file (default: stdout)")
     args = parser.parse_args(argv)
-    load = lambda p: json.loads(p.read_text())  # noqa: E731
-    want = render(build(load(MODELS), load(CATALOGUE), load(AGENT), load_schema(), load(PHASE1), load(RUNGS)))
-    current = RATES.read_text() if RATES.exists() else ""
-    if current == want:
-        return 0
-    if args.check:
-        print("rates.json differs from a fresh build; run build_rates.py", file=sys.stderr)
-        return 1
-    RATES.write_text(want)
+    want = render(load_rates())
+    if args.output is None:
+        sys.stdout.write(want)
+    else:
+        args.output.write_text(want)
     return 0
 
 

@@ -47,7 +47,7 @@ def go_duration_s(value: Any, default: float) -> float:
 
 
 class AppHandle:
-    """What Sessions.standalone_callbacks needs of a registration, for one app: its route id and session stop."""
+    """The registration route and optional session controls for one app."""
 
     def __init__(self, runner: MultiAppRunner, name: str):
         self._runner, self._name = runner, name
@@ -75,8 +75,11 @@ class MultiAppRunner:
         self._timeout, self._post_json, self._reader_factory = timeout, post, reader
         self._reader, self._o2r_url, self._task = None, None, None
 
-    def add(self, name: str, entry: dict, callbacks: dict) -> None:
-        self.apps[name], self.callbacks[name] = {**entry, "app": name}, callbacks
+    def add(self, name: str, entry: dict, callbacks: dict | None = None) -> None:
+        self.apps[name], self.callbacks[name] = {**entry, "app": name}, callbacks or {}
+
+    def offering(self, route_id: str) -> str | None:
+        return self._names.get(route_id)
 
     def handle(self, name: str) -> AppHandle:
         return AppHandle(self, name)
@@ -133,7 +136,7 @@ class MultiAppRunner:
             self.ids[name] = app["id"]
         self._names = {app_id: name for name, app_id in self.ids.items()}
         url = (data.get("o2r") or {}).get("url")
-        if url and (url != self._o2r_url or not self._reader_running()):
+        if url and any(self.callbacks.values()) and (url != self._o2r_url or not self._reader_running()):
             # The gateway's reader ends for good after a few failed reads (a node blip). Every app's sessions arrive
             # on this one channel, so a reader that stopped on the same channel reads it again from its latest
             # event (-2; replaying a reserve or release is harmless) instead of leaving every app deaf.

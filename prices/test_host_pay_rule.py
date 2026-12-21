@@ -22,7 +22,7 @@ import build_rates as br  # noqa: E402
 import place_rungs as pr  # noqa: E402
 import size_variants as sv  # noqa: E402
 
-RATES = json.loads((HERE / "rates.json").read_text())
+RATES = br.load_rates()
 MODELS = json.loads((HERE.parent / "fal-app" / "models.json").read_text())["models"]
 RUNGS = json.loads(br.RUNGS.read_text())
 PRICED = RATES["models"]

@@ -24,6 +24,8 @@ def media(tmp_path_factory):
     tone = ["-f", "lavfi", "-i", "sine=frequency=440:duration=2"]
     blue_image = ["-f", "lavfi", "-i", "color=blue:s=160x90", "-frames:v", "1"]
     av_codecs = ["-c:v", "libx264", "-c:a", "aac"]
+    crop_video = ["-f", "lavfi", "-i", "testsrc2=s=746x422:r=10:d=1"]
+    crop_preview = ["-f", "lavfi", "-i", "color=s=320x180:r=10:d=1"]
     fixtures = {
         "long.mp4": [*long_video, *tone, *av_codecs, "-f", "mp4"],
         "short.mp4": [*short_video, "-c:v", "libx264", "-f", "mp4"],
@@ -54,6 +56,20 @@ def media(tmp_path_factory):
         "high.mp4": [
             "-f", "lavfi", "-i", "testsrc2=s=160x90:r=240:d=1",
             "-c:v", "libx264", "-video_track_timescale", "240", "-f", "mp4",
+        ],
+        "multi-track.mp4": [
+            *crop_preview, *crop_video, *tone, "-map", "0:v", "-map", "1:v", "-map", "2:a",
+            "-disposition:v:0", "0", "-disposition:v:1", "default", *av_codecs, "-f", "mp4",
+        ],
+        "rotated.mp4": [
+            *crop_video, "-c:v", "libx264", "-bsf:v",
+            "h264_metadata=display_orientation=insert:rotate=90", "-f", "mp4",
+        ],
+        "anamorphic.mp4": [*crop_video, *tone, "-vf", "setsar=32/27", *av_codecs, "-f", "mp4"],
+        "empty.avi": [*crop_preview, *tone, "-frames:v", "0", "-c:v", "copy", "-c:a", "pcm_s16le", "-f", "avi"],
+        "cover.m4a": [
+            *crop_preview, *tone, "-frames:v", "1", "-c:v", "mjpeg", "-c:a", "aac",
+            "-disposition:v", "attached_pic", "-f", "mp4",
         ],
     }
     paths = {}
@@ -205,6 +221,45 @@ def test_twitter_export_dimensions(render, crop):
     video = streams["video"]
     assert (video["width"], video["height"]) == (1200, 674)
     assert (metadata["width"], metadata["height"]) == (video["width"], video["height"])
+
+
+@pytest.mark.parametrize("source,params,size,aspect,sar", [
+    ("multi-track.mp4", {"aspect": "7:5"}, (590, 422), "7:5", "1:1"),
+    ("multi-track.mp4", {"width": 704, "height": 400}, (704, 400), "704:400", "1:1"),
+    ("rotated.mp4", {"width": 400, "height": 704}, (400, 704), "400:704", "1:1"),
+    ("anamorphic.mp4", {"aspect": "7:5"}, (498, 422), "7:5", "32:27"),
+])
+def test_reframe_custom_crop_output(render, source, params, size, aspect, sar):
+    metadata, streams = render(
+        "ffmpeg-reframe", video_url=f"https://example.com/{source}", bias="right", **params,
+    )
+    assert {k: v for k, v in metadata.items() if k != "size_bytes"} == {
+        "format": "mp4", "aspect": aspect, "bias": "right", "fill": "crop",
+    }
+    video = streams["video"]
+    assert (video["width"], video["height"]) == size
+    assert (video["codec_name"], video["pix_fmt"], video["sample_aspect_ratio"]) == ("h264", "yuv420p", sar)
+    if source == "rotated.mp4":
+        assert "audio" not in streams
+    else:
+        assert streams["audio"]["codec_name"] == "aac"
+
+
+@pytest.mark.parametrize("source,params,error", [
+    ("multi-track.mp4", {"aspect": "1:1000"}, "aspect produces a 0x422 crop"),
+    ("multi-track.mp4", {"width": 748, "height": 400}, "exceeds the source frame 746x422"),
+    ("rotated.mp4", {"width": 704, "height": 400}, "exceeds the source frame 422x746"),
+    ("empty.avi", {"aspect": "7:5"}, "could not read a video frame"),
+    ("cover.m4a", {"aspect": "7:5"}, "could not read a video frame"),
+])
+def test_reframe_rejects_invalid_crop_geometry(tmp_path, client, local_worker, media, source, params, error):
+    local_worker(media)
+    response = client.post(
+        "/run/ffmpeg-reframe",
+        json={"params": {"source_url": f"https://example.com/{source}", **params}, "work_dir": str(tmp_path)},
+    )
+    assert response.status_code == 400, response.text
+    assert error in response.json()["error"]
 
 
 @pytest.mark.parametrize("name", ["two-frames.mp4", "two-frames.mkv"])

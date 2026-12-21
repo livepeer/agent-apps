@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Persistent Fal runner: one fixed-price capability per catalog entry.
 
-Reservations own in-memory jobs and SDK heartbeat leases. App endpoints submit
-one generation and expose progress/results; release or lease expiry tears it
-down using Fal cancellation and the gateway's cached session credentials.
+App requests admit in-memory jobs with SDK heartbeat leases. App endpoints
+submit one generation and expose progress and results. App stop and lease
+expiry tear down local work and cancel unfinished Fal requests.
 FAL_KEY/FAL_API_KEY authenticate Fal. LR_PRICE_OVERRIDE replaces catalog prices.
 """
 
@@ -1257,15 +1257,6 @@ def start_timeout_response(model_id: str, start_timeout: float | None = None) ->
 # The lease belongs to the SDK operation, including time before /generate.
 LEASE_S: float = _env_seconds("LR_FAL_LEASE_S", 60.0, 0.0)
 CLEANUP_TIMEOUT_S = 5.0
-# How long a request for a session waits for the session's O2R reserve event
-# (LPA-351): Node can proxy the first request before the event is read. It was a
-# fixed 5 s, which a short backlog on the event stream outlasted; it stays well
-# under the 60 s lease.
-RESERVE_WAIT_S: float = _env_seconds("LR_FAL_RESERVE_WAIT_S", 15.0, 0.0)  # type: ignore[assignment]
-# A request that had to wait for its reserve event logs reserve_wait_ms (LPA-359);
-# above this it is a warning: the lag is approaching the SDK's per-request timeout
-# (LR_SESSION_HTTP_TIMEOUT_S, which must stay above RESERVE_WAIT_S).
-RESERVE_WAIT_WARN_MS = 5000
 SSE_HEARTBEAT_S = 10.0
 
 
@@ -1501,7 +1492,7 @@ def fal_sessions(catalog, lease_s=None, capacities: dict | None = None, **option
     return Sessions(
         LEASE_S if lease_s is None else lease_s, lambda sid, name: FalJob(sid, models[name][0], slots, models[name][1]),
         initial_state="submitting",
-        reserve_wait_s=RESERVE_WAIT_S, reserve_warn_ms=RESERVE_WAIT_WARN_MS, logger=log,
+        logger=log,
         shutdown_timeout_s=5.0, **options,
     )
 
@@ -2073,6 +2064,7 @@ def create_app(args, catalog, override=None, *, lease_s=LEASE_S, runner_options=
 
     # One runner carries every app (node >= v1.0.13: 256 runners, 1,024 apps per runner; LPA-819).
     runner = MultiAppRunner(args.orchestrator, args.orchSecret, **(runner_options or {}))
+    sessions.standalone_offering = runner.offering
     for name, meta in (catalog or {None: {}}).items():
         app_id = app_id_for(name, meta)
         runner.add(app_id, {  # Livepeer: 1
@@ -2083,7 +2075,7 @@ def create_app(args, catalog, override=None, *, lease_s=LEASE_S, runner_options=
             else int(meta.get("capacity", args.capacity)),
             # per-call fixed price, matching echo-app/runners-offchain.json
             "price_info": {"price": effective_price(meta, args.price, override), "currency": "usd", "unit": "fixed"},
-        }, sessions.standalone_callbacks(app_id, lambda app_id=app_id: runner.handle(app_id)))
+        })
 
     async def _on_startup(app: web.Application) -> None:
         await runner.start()

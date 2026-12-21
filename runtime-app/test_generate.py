@@ -109,7 +109,7 @@ class DefinitionTests(unittest.TestCase):
         tool_spec = json.loads((self.root / "tools.openapi.json").read_text())
         daydream_spec = json.loads((self.root / "daydream.openapi.json").read_text())
         wrapper_spec = json.loads((self.root / "daydream-livepeer.openapi.json").read_text())
-        common = {"/heartbeat", "/v1/plan", "/v1/uploads", "/v1/songs/{id}/{n}/edit"}
+        common = {"/heartbeat", "/job/stop", "/v1/plan", "/v1/uploads", "/v1/songs/{id}/{n}/edit"}
         self.assertEqual(set(daydream_spec["paths"]), common | {"/v1/songs", "/v1/songs/{id}"})
         self.assertEqual(set(wrapper_spec["paths"]), common | {"/status", "/result", "/generate", "/events"})
         for spec in (daydream_spec, wrapper_spec):
@@ -145,11 +145,15 @@ class DefinitionTests(unittest.TestCase):
         self.assertIn("413", fal_spec["paths"]["/generate"]["post"]["responses"])
         self.assertEqual(offerings["storyboard/fal-flux-schnell"]["input_docs"],
                          "https://fal.ai/models/fal-ai/flux/schnell/api")
-        self.assertEqual(set(fal_spec["paths"]), {"/heartbeat", "/status", "/result", "/generate", "/events"})
+        self.assertEqual(set(fal_spec["paths"]), {"/heartbeat", "/status", "/result", "/generate", "/events", "/job/stop"})
         self.assertEqual(
             set(tool_spec["paths"]),
-            {"/heartbeat", "/status", "/result", "/artifacts/{id}"} | {f"/{app['name']}" for app in tools["apps"]},
+            {"/heartbeat", "/status", "/result", "/artifacts/{id}", "/job/stop"}
+            | {f"/{app['name']}" for app in tools["apps"]},
         )
+        for spec in (fal_spec, tool_spec, daydream_spec, wrapper_spec):
+            self.assertEqual(spec["security"], [{"AppJobId": []}])
+            self.assertEqual(spec["components"]["securitySchemes"]["AppJobId"]["name"], "App-Job-Id")
         schemas = tool_spec["components"]["schemas"]
         export = schemas["ffmpeg-export-params"]["properties"]
         self.assertIn("gif", export["preset"]["enum"])
@@ -161,6 +165,12 @@ class DefinitionTests(unittest.TestCase):
         self.assertEqual(params["required"], ["start_sec"])
         self.assertEqual(params["properties"]["duration_sec"]["minimum"], 0.05)
         self.assertEqual(params["oneOf"], [{"required": ["end_sec"]}, {"required": ["duration_sec"]}])
+        reframe_params = schemas["ffmpeg-reframe-params"]
+        reframe = reframe_params["properties"]
+        self.assertIsNotNone(re.fullmatch(reframe["aspect"]["pattern"], "7:5"))
+        self.assertIsNone(re.fullmatch(reframe["aspect"]["pattern"], "7:0"))
+        self.assertEqual([reframe[key]["multipleOf"] for key in ("width", "height")], [2, 2])
+        self.assertEqual(reframe_params["allOf"][0]["then"]["required"], ["width", "height"])
         for tool, aliases in (
             ("ffmpeg-trim", ("source_url", "video_url", "url")),
             ("ffprobe-info", ("source_url", "video_url", "audio_url", "url")),

@@ -123,18 +123,23 @@ The TOML links resolve when the `main-<source commit>` release is published.
 
 The image owns the app routes and local capacity. Use the TOML generated from the
 same image build. To stop offering a Fal model, remove its apps from `fal.toml`
-and its name from `LR_FAL_MODELS` under `[container.environment]`: the shared
-`storyboard/falpay-*` apps run only the models that list names. Restrict pod ingress to Node and readiness probes. On the first
-request, the app binds the session to its backend path and Node's route ID.
-Later requests must match both.
+and its name from `LR_FAL_MODELS` under `[container.environment]`. Shared
+`storyboard/falpay-*` apps run only the listed models. Restrict pod
+ingress to Node and readiness probes. At job admission, the app scopes the
+client's `App-Job-Id` to its backend path and runner route. Later requests must
+match both. Node forwards the key independently of its session bindings.
+See the [app job contract and migration settings](../live-runner/README.md).
 
 Fal, FFmpeg, and `daydream/livepeer` clients renew the app lease with `/heartbeat`.
 Successful song polls renew the `daydream/music` lease. Clients should release
 the Node reservation when done.
-The app cleans up on lease expiry or shutdown, with best-effort provider cancellation.
-Requests for expired sessions return HTTP 410 while their IDs remain in the runtime's
-recent history, which holds up to 100,000 IDs per instance by default (`LR_APP_SESSION_HISTORY_LIMIT`).
-Node release does not trigger immediate app cleanup.
+The app's idle timer cleans up even when no requests arrive, with best-effort
+provider cancellation. Requests for expired jobs return HTTP 410 while their
+IDs remain in the recent history, which holds up to 100,000 IDs per instance by
+default (`LR_APP_SESSION_HISTORY_LIMIT`). Set `LR_APP_SESSION_COMPLETION=1` under
+`[container.environment]` once Node supports it. Check that Node's
+`SessionIdleTimeout` is positive and allows time for artifact transfers and
+retries.
 
 The tools backend starts a worker process group per job. Results contain
 session-relative artifact URLs. Keep heartbeating while the client downloads

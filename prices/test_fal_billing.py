@@ -95,7 +95,7 @@ def test_the_apps_are_priced_at_the_list_rate_and_meet_the_rule_on_both_sides_of
     e = MODELS["happywan-t2v"]
     names = dict(sv.ladder("happywan-t2v", e))
     assert names["happywan-t2v"] == 1.0  # the base app: 1080p 5 s at the list rate
-    rates = json.loads((HERE / "rates.json").read_text())
+    rates = br.load_rates()
     recs = {c: rates["models"][c] for c in br.HAPPYWAN}
     for cap, rec in recs.items():
         own = [float(rec["base"]["price"])] + [br._job_cost(rec, a) for a in rec["apps"]]

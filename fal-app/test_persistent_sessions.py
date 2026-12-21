@@ -3,7 +3,6 @@ import asyncio
 import json
 import logging
 import sys
-from inspect import isawaitable
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -65,7 +64,7 @@ def session_mode():
 async def setup(monkeypatch, tmp_path, session_mode):
     provider = Provider()
     monkeypatch.setattr(fal_app.fal_client, "submit_async", provider.submit, raising=False)
-    reg = SimpleNamespace(runner_id="r", stop_session=AsyncMock(), close=AsyncMock())
+    reg = SimpleNamespace(runner_id="r")
     catalog = {"model": {"model_id": "m"}, "other": {"model_id": "other"}}
     if session_mode == "managed":
         monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "runtime-app"))
@@ -87,30 +86,19 @@ async def setup(monkeypatch, tmp_path, session_mode):
         node = FakeNode(ids={fal_app.APP_PREFIX + "model": reg.runner_id})
         args = SimpleNamespace(orchestrator="http://unused", orchSecret=BOOTSTRAP, runner_url="unused", price=0, capacity=1)
         app = fal_app.create_app(args, catalog, lease_s=.2, runner_options=node.options())
-        # The app's session callbacks, as the runner dispatches its O2R events, and its stop as a mock.
-        runner = app[fal_app.RUNNER_KEY]
-        callbacks = runner.callbacks[fal_app.APP_PREFIX + "model"]
-        reg.reserve, reg.release = callbacks["on_session_reserve"], callbacks["on_session_release"]
-        runner.stop_session = lambda name, sid: reg.stop_session(sid)
 
     sessions = app[fal_app.SESSIONS_KEY]
     client = SessionClient(TestServer(app), headers={"Livepeer-Session-Id": "s", "Livepeer-Runner-Route": reg.runner_id})
     await client.start_server()
     if session_mode == "managed":
         client.prefix = "/model"
-        assert (await client.post("/heartbeat")).status == 200
-    else:
-        reserve(reg, "s")
+    assert (await client.post("/heartbeat")).status == 200
     try:
         yield sessions, provider, reg, client
     finally:
         provider.accept.set()
         provider.finish.set()
         await client.close()
-
-
-def reserve(reg, sid):
-    reg.reserve(SimpleNamespace(session_id=sid))
 
 
 @pytest.mark.parametrize("session_mode", ["standalone", "managed"])
@@ -147,7 +135,6 @@ async def test_ack_duplicate_conflict_and_result_retention(setup, batch):
         assert result.status == 200
         assert await result.json() == expected
     assert provider.calls == 1
-    reg.stop_session.assert_not_called()
     assert "s" in sessions.jobs
 
 
@@ -161,7 +148,6 @@ async def test_renewal_does_not_depend_on_poll_or_viewer(setup, session_mode):
         await asyncio.sleep(0.08)
         assert (await client.post("/heartbeat")).status == 200
     assert "s" in sessions.jobs
-    reg.stop_session.assert_not_called()
     # SDK disappearance: no heartbeat, even though status is being read.
     deadline = sessions.jobs["s"].deadline
     for _ in range(3):
@@ -171,20 +157,13 @@ async def test_renewal_does_not_depend_on_poll_or_viewer(setup, session_mode):
     await asyncio.sleep(0.18)
     assert not sessions.jobs
     provider.cancel.assert_awaited_once()
-    if session_mode == "standalone":
-        reg.stop_session.assert_awaited_once_with("s")
-        sessions.reserve_wait_s = .01
-        assert (await client.get("/result")).status == 404
-    else:
-        reg.stop_session.assert_not_called()
-        assert (await client.get("/result")).status == 410
+    assert (await client.get("/result")).status == 410
 
 
 @pytest.mark.parametrize("session_mode", ["standalone", "managed"])
 @pytest.mark.asyncio
 async def test_session_and_route_isolation(setup, session_mode):
     sessions, provider, reg, client = setup
-    sessions.reserve_wait_s = .01
     assert (await client.get("/status", headers={"Livepeer-Runner-Route": "wrong"})).status == 404
     if session_mode == "managed":
         client.prefix = "/other"
@@ -192,21 +171,17 @@ async def test_session_and_route_isolation(setup, session_mode):
                                      json={"model_id": "other"})
         assert response.status == 404
         client.prefix = "/model"
-        expected = 202
-    else:
-        expected = 404
     response = await client.get("/result", headers={"Livepeer-Session-Id": "different"})
-    assert response.status == expected
+    assert response.status == 202
     assert not provider.calls
 
 
 @pytest.mark.asyncio
-async def test_zero_app_requests_expire_from_reservation(setup):
+async def test_admitted_job_expires_without_further_requests(setup):
     sessions, provider, reg, client = setup
     await asyncio.sleep(0.25)
     assert not sessions.jobs
     provider.cancel.assert_not_called()
-    reg.stop_session.assert_awaited_once_with("s")
 
 
 @pytest.mark.parametrize("session_mode", ["standalone", "managed"])
@@ -219,7 +194,7 @@ async def test_session_end_during_submission_cancels_late_handle_once(setup, end
     if end == "expiry":
         await asyncio.wait_for(sessions.jobs["s"].changed.wait(), 1)
     else:
-        await asyncio.gather(sessions.release("s"), sessions.release("s", stop=True))
+        await asyncio.gather(sessions.release("s"), sessions.release("s"))
     assert not sessions.jobs
     provider.accept.set()
     await asyncio.sleep(0.01)
@@ -267,7 +242,7 @@ async def test_shutdown_bounds_provider_cleanup(setup, monkeypatch, caplog, stag
     if stage == "inline_cancel":
         provider.accept.set()
         await job.backend.submission
-        pending = sessions.release_soon("s", stop=True)
+        pending = sessions.release_soon("s")
         await asyncio.wait_for(cancel_requested.wait(), 1)
     else:
         await sessions.release("s")
@@ -289,7 +264,6 @@ async def test_shutdown_bounds_provider_cleanup(setup, monkeypatch, caplog, stag
     assert not sessions.cleanups and not sessions._deferred
     assert job.backend.submission.cancelled() == (stage == "submitting")
     assert provider.cancel.await_count == (0 if stage == "submitting" else 1)
-    reg.stop_session.assert_not_called()
 
 
 @pytest.mark.asyncio
@@ -308,7 +282,7 @@ async def test_shutdown_keeps_draining_after_a_provider_submission_is_cancelled(
     sessions = session_module.Sessions(1, lambda sid, _: fal_app.FalJob(sid, {}), shutdown_timeout_s=.05)
     submissions = []
     for sid in ("cancelled", "pending"):
-        sessions.reserve(sid, "model", lambda: "r")
+        sessions.reserve(sid, "model", "r")
         submission = asyncio.create_task(asyncio.Event().wait())
         sessions.jobs[sid].backend.submission = submission
         submissions.append(submission)
@@ -346,10 +320,9 @@ async def test_expiry_racing_release_and_cancellation_failure(setup):
     provider.accept.set()
     await client.post("/generate", json={"model_id": "m"})
     await asyncio.sleep(0.01)
-    await asyncio.gather(sessions.release("s", stop=True), sessions.release("s"), sessions.release("s", stop=True))
+    await asyncio.gather(sessions.release("s"), sessions.release("s"), sessions.release("s"))
     assert not sessions.jobs
     provider.cancel.assert_awaited_once()
-    reg.stop_session.assert_awaited_once_with("s")
 
 
 @pytest.mark.asyncio
@@ -526,28 +499,18 @@ async def test_session_ending_during_body_read_cannot_start_generation(setup, mo
 
 
 @pytest.mark.asyncio
-async def test_registered_release_callback_does_not_delay_the_next_reserves(setup):
+async def test_local_cleanup_does_not_delay_new_app_requests(setup):
     sessions, _, reg, client = setup
     sessions.lease_s = 60
     sessions.renew(sessions.jobs["s"])
-    sessions.reserve_wait_s = .3
     unblock = asyncio.Event()
     cancel = AsyncMock(side_effect=unblock.wait)
     old = [f"old{i}" for i in range(10)]
     new = [f"new{i}" for i in range(5)]
     for sid in old:
-        reserve(reg, sid)
-        sessions.jobs[sid].backend.handle = SimpleNamespace(cancel=cancel)
-
-    async def read_events():
-        # The gateway awaits each callback before delivering the next event.
-        for callback, ids in ((reg.release, old), (reg.reserve, new)):
-            for sid in ids:
-                result = callback(SimpleNamespace(session_id=sid))
-                if isawaitable(result):
-                    await result
-
-    reader = asyncio.create_task(read_events())
+        job = sessions.reserve(sid, fal_app.APP_PREFIX + "model", reg.runner_id)
+        job.backend.handle = SimpleNamespace(cancel=cancel)
+        sessions.release_soon(sid)
     try:
         responses = await asyncio.gather(*(
             client.post("/heartbeat", headers={"Livepeer-Session-Id": sid}) for sid in new
@@ -555,63 +518,10 @@ async def test_registered_release_callback_does_not_delay_the_next_reserves(setu
         assert [response.status for response in responses] == [200] * len(new)
         assert not any(sid in sessions.jobs for sid in old)
         assert len(sessions.cleanups) == len(old)
-        reg.stop_session.assert_not_called()
     finally:
         unblock.set()
-        await reader
         await asyncio.gather(*sessions.cleanups)
     assert cancel.await_count == len(old)
-
-
-def _reserve_wait_records(caplog):
-    return [r for r in caplog.records if r.name == "fal-app" and "reserve_wait_ms=" in r.getMessage()]
-
-
-@pytest.mark.parametrize("warn_ms,level", [(5000, "INFO"), (20, "WARNING")])
-@pytest.mark.asyncio
-async def test_late_reserve_event_logs_reserve_wait_ms(setup, caplog, warn_ms, level):
-    sessions, _, reg, client = setup
-    sessions.lease_s = 60
-    sessions.reserve_wait_s = 1.0
-    sessions.reserve_warn_ms = warn_ms
-    caplog.set_level("INFO", logger="fal-app")
-
-    async def late_reserve():
-        await asyncio.sleep(.05)
-        reserve(reg, "late")
-
-    reserving = asyncio.create_task(late_reserve())
-    payload = {"model_id": "m", "prompt": "private-prompt"}
-    response = await client.post("/generate", json=payload, headers={"Livepeer-Session-Id": "late"})
-    await reserving
-    assert response.status == 202
-    [record] = _reserve_wait_records(caplog)
-    message = record.getMessage()
-    assert record.levelname == level and "session=late" in message
-    wait_ms = int(message.split("reserve_wait_ms=")[1].split()[0])
-    assert 40 <= wait_ms < 1000
-    assert "private-prompt" not in caplog.text
-
-
-@pytest.mark.asyncio
-async def test_reserve_wait_timeout_logs_and_still_404s(setup, monkeypatch, caplog):
-    sessions, provider, reg, client = setup
-    monkeypatch.setattr(sessions, "reserve_wait_s", 0.05)
-    caplog.set_level("INFO", logger="fal-app")
-    response = await client.post("/heartbeat", headers={"Livepeer-Session-Id": "never"})
-    assert response.status == 404
-    [record] = _reserve_wait_records(caplog)
-    assert record.levelname == "WARNING"
-    assert "session=never" in record.getMessage() and "not found" in record.getMessage()
-
-
-@pytest.mark.asyncio
-async def test_known_session_requests_do_not_log_a_reserve_wait(setup, caplog):
-    # Heartbeats and /result polls of a registered session do not wait, so they log nothing.
-    sessions, provider, reg, client = setup
-    caplog.set_level("INFO", logger="fal-app")
-    assert (await client.post("/heartbeat")).status == 200
-    assert _reserve_wait_records(caplog) == []
 
 
 class InProgress(SimpleNamespace):

@@ -67,39 +67,23 @@ jobs:
           bash .github/scripts/check-image.sh runtime agent-runtime-test
 
   prices:
-    # LPA-850: prices/ is the one home of the fal price table and cost function. Every generated file must be
-    # what its generator builds from the maintained inputs, and nothing is offered that the table does not rate.
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 2  # Include the base commit of the PR merge checkout.
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Rebuild every generated price file and fail on any difference
+      - name: Check generated prices and append-only routes
         run: |
-          python3 prices/caps.py  # LPA-855: caps.json is the one edited file; the inputs below are written from it
-          python3 prices/build_rates.py
-          python3 prices/sync_prices.py
-          python3 prices/build_schemas.py
-          python3 prices/build_manifest.py
-          python3 prices/check_quotes.py --generate-sample
-          python3 runtime-app/route-table/route_table.py
-          git status --porcelain -- caps.json prices fal-app/models.json runtime-app/route-table
-          git diff --exit-code -- caps.json prices fal-app/models.json runtime-app/route-table
-          test -z "$(git status --porcelain -- caps.json prices fal-app/models.json runtime-app/route-table)"
-      - name: Offered equals rated, caps.json writes the inputs, the sample and routes are fresh
-        run: |
-          python3 prices/caps.py --check
-          python3 prices/build_rates.py --check
           python3 prices/sync_prices.py --check
           python3 prices/build_schemas.py --check
           python3 prices/build_model_cards.py --check
           python3 prices/build_manifest.py --check
-          python3 prices/check_quotes.py --generate-sample --check
-          python3 runtime-app/route-table/route_table.py --check
+          python3 runtime-app/route-table/route_table.py --check --base HEAD^1
       - name: Price and route tests
         run: |
           python -m pip install pytest jsonschema

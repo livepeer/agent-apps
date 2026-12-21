@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Check sdk-service's POST /quote against the cost function of this release (LPA-850 staging scorecard).
 
-    python prices/check_quotes.py --sdk https://sdk.example --sample prices/inputs/scorecard-sample.json
-    python prices/check_quotes.py --offline --sample prices/inputs/scorecard-sample.json
-    python prices/check_quotes.py --generate-sample [--check]   # (re)write the sample from the table
+    python prices/check_quotes.py --sdk https://sdk.example
+    python prices/check_quotes.py --offline
+    python prices/check_quotes.py --generate-sample --sample /tmp/scorecard-sample.json
 
 For each sample item ({"capability", "params", optional "expect": "unoffered"}) the local cost is worked out the
 way sdk-service's `_size_cost` does it, on prices/size_variants.json with prices/size_variants.py:
@@ -69,7 +69,7 @@ sys.path.insert(0, str(HERE))
 import size_variants as sv  # noqa: E402
 
 TABLE = HERE / "size_variants.json"
-SAMPLE = HERE / "inputs" / "scorecard-sample.json"
+SAMPLE_EXPORT = HERE.parent / "build" / "scorecard-sample.json"
 FAL_INPUT = HERE / "inputs" / "fal-input-schemas.json"
 MODELS = HERE.parent / "fal-app" / "models.json"
 SCHEMAS = HERE / "schemas.json"
@@ -623,11 +623,11 @@ def with_media(sample: dict, tables: dict, media: dict) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--sample", type=pathlib.Path, default=SAMPLE)
+    parser.add_argument("--sample", type=pathlib.Path, help="read this sample or export to it with --generate-sample")
     parser.add_argument("--sdk", help="sdk-service base URL, e.g. https://sdk.staging.example")
     parser.add_argument("--offline", action="store_true", help="print the local costs only; no network")
     parser.add_argument("--strict-listed", action="store_true", help="fail, not warn, on a listed-price difference")
-    parser.add_argument("--generate-sample", action="store_true", help="write the sample from the table")
+    parser.add_argument("--generate-sample", action="store_true", help="export the generated sample (default: build/scorecard-sample.json)")
     parser.add_argument("--check", action="store_true", help="with --generate-sample: fail if the sample is stale")
     parser.add_argument("--size-variants", default="all", help="mirror the stack's LR_SIZE_VARIANTS: all (default), "
                         "a comma list of sized models, or @file; a model outside it charges its base app")
@@ -639,17 +639,20 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.generate_sample:
         want = render_sample(generate_sample())
-        current = args.sample.read_text() if args.sample.exists() else ""
+        path = args.sample or SAMPLE_EXPORT
+        current = path.read_text() if path.exists() else ""
         if current == want:
             return 0
         if args.check:
-            print(f"{args.sample} is stale; run prices/check_quotes.py --generate-sample", file=sys.stderr)
+            print(f"{path} is missing or stale. Rerun this command without --check.", file=sys.stderr)
             return 1
-        args.sample.write_text(want)
+        if args.sample is None:
+            path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(want)
         return 0
     if not args.offline and not args.sdk:
         parser.error("give --sdk <url>, or --offline")
-    sample = json.loads(args.sample.read_text())
+    sample = json.loads(args.sample.read_text()) if args.sample is not None else generate_sample()
     tables = load_tables(size_variants=parse_size_variants(args.size_variants))
     if args.media:
         sample = with_media(sample, tables, parse_media(args.media))
