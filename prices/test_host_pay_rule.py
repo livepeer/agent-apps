@@ -245,8 +245,24 @@ def test_new_price_labels_respect_existing_jobs_and_survive_a_rerun(source):
     labels = {v["label"] for v in placed[cap]["variants"]}
     # The no-traffic placement prices a different job at 12 cents. The original c12 belongs to a square HD job.
     assert "c12r2" in labels and "c12" not in labels
-    assert "c7" in labels  # an older price label outside both pricing inputs is available again
+    assert "c7" in labels
     assert pr.place(models, recs, [], release, {}, placed)[0] == placed
+
+
+def test_removed_placement_variant_is_retired_and_cannot_be_reassigned():
+    cap = "ltx-q-i2v"
+    previous = {cap: {"variants": [{"label": "c7"}]}}
+    retired = pr.retired_variants(previous, {}, set())
+    assert retired == {sv.variant_name(cap, "c7")}
+
+    models, recs = {"models": {cap: MODELS[cap]}}, {cap: PRICED[cap]}
+    placed, _ = pr.place(models, recs, [], {}, {}, {}, retired)
+    labels = {v["label"] for v in placed[cap]["variants"]}
+    assert "c7r2" in labels and "c7" not in labels
+    assert pr.retired_variants({}, placed, retired) == retired
+    assert '"_retired_variants": ["ltx-q-i2v--c7"]' in pr.render({
+        "_what": "test", "_placement": {}, "_retired_variants": sorted(retired), "models": placed,
+    })
 
 
 def test_price_labels_skip_retired_and_already_allocated_names_for_this_model_only():

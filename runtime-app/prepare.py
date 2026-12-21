@@ -25,6 +25,7 @@ def app_config(context):
         routes = []
         for name in sorted(apps):
             slug = name.replace("/", "-")
+            # Keep legacy numbered paths distinct while both runtime revisions are serving.
             if (not re.fullmatch(r"(?!o[0-9]+$)[a-z][a-z0-9._-]{0,127}", slug)
                     or any(part in ("", ".", "..") for part in name.split("/"))):
                 raise ValueError(f"Invalid managed app name: {name!r}")
