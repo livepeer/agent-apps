@@ -36,7 +36,7 @@ python -m pytest -q
     - Any cache failure falls back to a plain download. `TOOL_FETCH_CACHE_DIR=""` turns the cache off.
     - Inputs are hard-linked from the cache, so a tool must never modify an input file in place. A signed URL can be served for up to the TTL after its own expiry.
     - A `403` carrying `x-vercel-mitigated` is reported as the CDN rate-limiting the host, not as a dead URL.
-- `run_ffmpeg(args, *, timeout_s, max_file_bytes=None)` — runs FFmpeg and raises `ToolError` on failure, including stderr when available. On Linux and macOS, `max_file_bytes` optionally sets a per-file size limit on FFmpeg writes.
+- `run_ffmpeg(args, *, timeout_s, max_file_bytes=None)` — returns FFmpeg stderr on success and raises `ToolError` on failure. On Linux and macOS, `max_file_bytes` optionally sets a per-file size limit on FFmpeg writes.
 - `flat_concat_args(inputs, transition)` — convenience builder for the most common ffmpeg-concat invocation. Supports `cut`, `crossfade-300`, `fade-black`.
 
 ## Errors

@@ -276,6 +276,18 @@ def test_gif_export_preserves_two_frames(render, name):
     assert metadata["fps"] == 15
 
 
+def test_gif_export_uses_automatically_selected_video(render, tmp_path):
+    from PIL import Image
+
+    render(
+        "ffmpeg-export", source_url="https://example.com/multi-track.mp4", preset="gif",
+        gif_max_side=800, filename="out.gif",
+    )
+    with Image.open(tmp_path / "out.gif") as gif:
+        assert gif.size == (746, 422)
+        assert gif.convert("RGB").getbbox() == (0, 0, *gif.size)
+
+
 @pytest.mark.parametrize(("name", "options", "error"), [
     ("still.gif", {}, "GIF export requires an animated source"),
     ("one-frame.mp4", {"gif_fps": 50}, "GIF export requires an animated source"),
@@ -321,7 +333,7 @@ def test_gif_export_enforces_render_limits(tmp_path, media, monkeypatch, setting
 
     def measure(args, **kwargs):
         try:
-            run_ffmpeg(args, **kwargs)
+            return run_ffmpeg(args, **kwargs)
         finally:
             if "max_file_bytes" in kwargs:
                 written.append(Path(args[-1]).stat().st_size)

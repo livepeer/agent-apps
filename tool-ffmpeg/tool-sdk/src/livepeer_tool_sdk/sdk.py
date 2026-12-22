@@ -974,8 +974,8 @@ def assert_safe_container(path: Path) -> None:
 
 def run_ffmpeg(
     args: list[str], *, timeout_s: float = 300.0, max_file_bytes: int | None = None,
-) -> None:
-    """Run ffmpeg with the given args. Raises ``ToolError`` on non-zero exit.
+) -> str:
+    """Return FFmpeg stderr on success. Raise ``ToolError`` on non-zero exit.
 
     The first elements of ``args`` are typically input flags (``-i path``);
     the SDK doesn't parse them. ffmpeg binary is resolved from PATH —
@@ -1028,6 +1028,7 @@ os.execv(sys.argv[2], sys.argv[2:])
             f"ffmpeg exited {proc.returncode}: {msg}",
             status=502,
         )
+    return proc.stderr
 
 
 def flat_concat_args(inputs: list[Path], transition: str) -> list[str]:

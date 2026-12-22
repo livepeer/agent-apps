@@ -79,7 +79,9 @@ _X264_NORMALIZE = [
 ]
 
 
-def _probe_stream(path: Path, *, grid: bool = False, skip_cover_art: bool = False) -> dict:
+def _probe_stream(
+    path: Path, *, grid: bool = False, skip_cover_art: bool = False, video_index: int | None = None,
+) -> dict:
     """Probe a file's primary video + audio stream via ffprobe.
 
     Returns the fields that determine concat compatibility plus the
@@ -104,12 +106,13 @@ def _probe_stream(path: Path, *, grid: bool = False, skip_cover_art: bool = Fals
     if skip_cover_art:
         streams = [s for s in streams if not (s.get("disposition") or {}).get("attached_pic")]
     fmt = data.get("format", {})
-    v = next((s for s in streams if s.get("codec_type") == "video"), {})
+    v = next((s for s in streams if s.get("codec_type") == "video"
+              and (video_index is None or s.get("index") == video_index)), {})
     tags = fmt.get("tags") or {}
     compatible = tags.get("compatible_brands") or ""
     brands = {tags.get("major_brand")}
     brands.update(compatible[i:i + 4] for i in range(0, len(compatible), 4))
-    if grid and "avis" in brands:
+    if grid and video_index is None and "avis" in brands:
         v = next(
             (s for s in streams if s.get("codec_type") == "video"
              and (_int_or_none(s.get("nb_frames")) or 0) > 1),
@@ -1205,7 +1208,7 @@ def ffmpeg_stabilize(params: dict, work_dir: Path, auth: dict) -> dict:
 
 _REFRAME_PRESETS = ("9:16", "16:9", "1:1", "4:5", "4:3", "3:4", "2:3")
 _REFRAME_ASPECT_PATTERN = r"^[1-9][0-9]{0,8}:[1-9][0-9]{0,8}$"
-_REFRAME_VIDEO_INPUT = ["-discard:v", "all", "-discard:V", "none"]
+_DISCARD_COVER_ART = ["-discard:v", "all", "-discard:V", "none"]
 _X264_MAX_DIMENSION = 16384
 _REFRAME_DIMENSION = {
     "type": "integer", "optional": True, "min": 2, "max": _X264_MAX_DIMENSION,
@@ -1219,7 +1222,7 @@ def _reframe_crop_geometry(
 ) -> tuple[int, int]:
     # Read one decoded frame using the same automatic video selection and
     # autorotation as the render. Stream headers can miss frame-level rotation.
-    args = ["-v", "error", "-abort_on", "empty_output", *_REFRAME_VIDEO_INPUT,
+    args = ["-v", "error", "-abort_on", "empty_output", *_DISCARD_COVER_ART,
             "-i", str(inp), "-an", "-sn", "-dn",
             "-frames:v", "1", "-c:v", "wrapped_avframe", "-f", "framecrc", "-"]
     try:
@@ -1360,7 +1363,7 @@ def ffmpeg_reframe(params: dict, work_dir: Path, auth: dict) -> dict:
         if custom or size:
             cw, ch = _reframe_crop_geometry(inp, (aw, ah), size)
             crop = f"crop={cw}:{ch}:{x}:{y}:exact=1"
-            input_args = _REFRAME_VIDEO_INPUT + input_args
+            input_args = _DISCARD_COVER_ART + input_args
             if size:
                 aspect = f"{cw}:{ch}"
         else:
@@ -1940,25 +1943,30 @@ _GIF_MAX_ARTIFACT_BYTES = 128 * 1024**2
 
 
 def _export_gif(inp: Path, work_dir: Path, *, fps: int, max_side: int) -> dict:
-    source = _probe_stream(inp, grid=True, skip_cover_art=True)
-    if not source["vcodec"]:
+    source = _probe_stream(inp, skip_cover_art=True)
+    if not isinstance(source.get("video_index"), int):
         raise ToolError("the source has no video stream", status=400)
-    if source["is_still"] or source["video_frames"] == 1:
-        raise ToolError("GIF export requires an animated source", status=400)
-    stream = f"0:{source['video_index']}"
     # Keep the output canvas stable if the source changes resolution.
-    input_args = ["-reinit_filter", "0", "-i", str(inp)]
+    input_args = ["-reinit_filter", "0", *_DISCARD_COVER_ART, "-i", str(inp)]
     out = work_dir / "out.gif"
     with TemporaryDirectory(dir=work_dir) as scratch:
-        # Read the first frame's geometry after autorotation and check for motion before resampling.
+        # Let FFmpeg select the video as it does for MP4 exports. Use that same stream in both GIF passes.
         frame_checks = Path(scratch) / "frames.crc"
-        sdk.run_ffmpeg([
-            *input_args, "-map", stream, "-filter_threads", "1", "-c:v", "wrapped_avframe", "-frames:v", "2",
-            "-fps_mode", "passthrough", "-f", "framecrc", "-y", str(frame_checks),
+        log = sdk.run_ffmpeg([
+            "-hide_banner", "-nostats", "-loglevel", "info", *input_args, "-an", "-sn", "-dn",
+            "-filter_threads", "1", "-c:v", "wrapped_avframe", "-frames:v", "2", "-fps_mode", "passthrough",
+            "-map_metadata", "-1", "-map_metadata:s", "-1", "-map_chapters", "-1",
+            "-f", "framecrc", "-y", str(frame_checks),
         ])
         lines = frame_checks.read_text().splitlines()
         if sum(bool(line) and not line.startswith("#") for line in lines) < 2:
             raise ToolError("GIF export requires an animated source", status=400)
+        mapping = re.match(r" +Stream #(0:([0-9]+)) -> #0:0\b", log.rpartition("Stream mapping:\n")[2])
+        if mapping is None:
+            raise ToolError("could not identify the video stream selected for GIF export", status=502)
+        stream = mapping[1]
+        if (video_index := int(mapping[2])) != source["video_index"]:
+            source = _probe_stream(inp, video_index=video_index)
         headers = dict(line.split(": ", 1) for line in lines if line.startswith(("#dimensions 0: ", "#sar 0: ")))
         width, height = map(int, headers.get("#dimensions 0", "0x0").split("x"))
         if not width or not height:
