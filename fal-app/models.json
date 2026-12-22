@@ -1391,8 +1391,8 @@
     },
     "gemini-tts": {
       "model_id": "fal-ai/gemini-3.1-flash-tts",
-      "price": 0.02,
-      "capacity": 4,
+      "price": 5e-05,
+      "capacity": 0,
       "size": {
         "rule": {
           "kind": "characters",
@@ -1403,81 +1403,8 @@
         },
         "defaults": {},
         "max": 50.0,
-        "base_max": 0.4,
-        "variants": [
-          {
-            "label": "1202c",
-            "price": 0.0601
-          },
-          {
-            "label": "1603c",
-            "price": 0.08015
-          },
-          {
-            "label": "2005c",
-            "price": 0.10025
-          },
-          {
-            "label": "2507c",
-            "price": 0.12535
-          },
-          {
-            "label": "2747c",
-            "price": 0.13735
-          },
-          {
-            "label": "3435c",
-            "price": 0.17175
-          },
-          {
-            "label": "4295c",
-            "price": 0.21475
-          },
-          {
-            "label": "5370c",
-            "price": 0.2685
-          },
-          {
-            "label": "6713c",
-            "price": 0.33565
-          },
-          {
-            "label": "8392c",
-            "price": 0.4196
-          },
-          {
-            "label": "10491c",
-            "price": 0.52455
-          },
-          {
-            "label": "13115c",
-            "price": 0.65575
-          },
-          {
-            "label": "16395c",
-            "price": 0.81975
-          },
-          {
-            "label": "20495c",
-            "price": 1.02475
-          },
-          {
-            "label": "25620c",
-            "price": 1.281
-          },
-          {
-            "label": "32026c",
-            "price": 1.6013
-          },
-          {
-            "label": "40033c",
-            "price": 2.00165
-          },
-          {
-            "label": "50000c",
-            "price": 2.5
-          }
-        ]
+        "base_max": 0.001,
+        "variants": []
       }
     },
     "gpt-image": {
@@ -9774,7 +9701,6 @@
       "flux-fill",
       "flux-schnell",
       "gemini-38-flash-tts",
-      "gemini-tts",
       "gpt-image",
       "gpt-image-edit",
       "grok-image-2",

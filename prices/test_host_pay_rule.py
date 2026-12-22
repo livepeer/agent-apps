@@ -58,7 +58,7 @@ def test_every_size_priced_offered_model_is_held_to_the_rule():
     """95 models: every offered model whose cost depends on the job size or its options; none is left over, and the
     placement gives each its rule rungs (Nano Banana 3's 1K rungs are retired as unreachable: the shared apps cover it)."""
     assert RUNGS["_placement"]["rule"]["met"] == 95
-    assert len(RULED) == 95 and {"nano-banana-3", "nano-banana-3-edit"} <= set(RULED)
+    assert len(RULED) == 94 and {"nano-banana-3", "nano-banana-3-edit"} <= set(RULED)
     assert "left_over" not in RUNGS["_placement"]["rule"]
     for cap in ("happywan-prime-t2v", "pixverse-v7-t2v", "muse-video-2-v2v", "pixverse-i2v", "pixverse-transition", "seed3d-3-i3d",
                 "happywan-t2v", "happywan-i2v", "happywan-edit", "happywan-extend",
@@ -156,7 +156,6 @@ def test_happywan_edit_480p_with_a_6_second_input_runs_near_its_cost():
 # it on f760787; the brute-force walk that found them recomputes the cost from the cost block, not from rule_jobs.
 @pytest.mark.parametrize("cap,args,measured", [
     ("chatterbox-tts", {"text": "x" * 1201}, None),          # paid $0.0525 for $0.030025
-    ("gemini-tts", {"prompt": "x" * 401}, None),
     ("ltx-q-t2v", {"num_frames": 25}, None),                  # 25 frames (fal allows 9+): paid the 2 s app
     ("wan-22-t2v-lora", {"num_frames": 17}, None),            # fal's minimum
     ("wan-22-t2v-lora", {"num_frames": 18}, None),
@@ -224,15 +223,16 @@ def test_the_app_count_is_at_most_960_with_the_29_shared_apps_and_the_retired_ru
     """A host registers at most 960 apps: the 29 shared apps, and every placed rung but those build_rates.RETIRED drops
     (LPA-819 d2). place_rungs.placement_budget() lets it place 960 - 29 + len(RETIRED), which fills the host
     (2026-12-17; it may stop short when no further rung cuts the 30-day overpay)."""
-    assert br.MAX_APPS_PER_HOST == 960 and RATES["_policy"]["apps_per_host"] == 960
-    assert len(br.RETIRED) == len(set(br.RETIRED)) == 19 and len(br.RETIRED_UNREACHABLE) == 2
-    assert RUNGS["_placement"]["apps_per_host"] == 950 == pr.placement_budget() == 960 - 29 + 19
+    assert br.MAX_APPS_PER_HOST == 960 and RATES["_policy"]["apps_per_host"] == 941  # gemini-tts retired 2026-12-22 (fal shut the model down): its 19 apps stay empty until place_rungs.py runs again
+    assert len(br.RETIRED) == len(set(br.RETIRED)) == 18 and len(br.RETIRED_UNREACHABLE) == 2
+    assert RUNGS["_placement"]["apps_per_host"] == 950  # recorded by the 2026-12-17 placement
+    assert pr.placement_budget() == 960 - 29 + 18  # gemini-tts retired 2026-12-22 (fal shut the model down): its 19 apps are not refilled until place_rungs.py runs again
     assert sorted(RATES["_policy"]["retired"]) == sorted(br.RETIRED)
     registered = {sv.variant_name(cap, v["label"]) for cap, e in MODELS.items()
                   for v in (e.get("size") or {}).get("variants") or []}
     assert not registered & set(br.RETIRED)
     active = [c for c, e in MODELS.items() if e.get("capacity") != 0]
-    assert len(active) + sum(len((MODELS[c].get("size") or {}).get("variants") or []) for c in active) + 29 == 960
+    assert len(active) + sum(len((MODELS[c].get("size") or {}).get("variants") or []) for c in active) + 29 == 941
 
 
 def test_every_offered_model_may_run_on_the_shared_apps():

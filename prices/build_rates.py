@@ -764,7 +764,7 @@ def shared_apps() -> list[dict]:
 # every other app keeps its name (no LCC churn) and the total stays at MAX_APPS_PER_HOST.
 RETIRED_WHY = "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)"
 RETIRED = (
-    "gemini-tts--801c", "sonilo-t2m--158s", "happywan-edit--480p1s", "sonilo-v2m--4s",
+    "sonilo-t2m--158s", "happywan-edit--480p1s", "sonilo-v2m--4s",
     "h3-max-extend--480p1s", "veed-clean-audio--97s", "ltx-q-a2v--c4", "bria-video-bg-remove--1s",
     "heygen-translate-speed--2s", "heygen-twin--1s", "lipsync--1s", "talking-head--1s",
     "grok-imagine-lite-i2v--720p1s",

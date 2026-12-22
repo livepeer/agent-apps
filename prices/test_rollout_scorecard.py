@@ -26,7 +26,7 @@ def _fleet(apps: dict, external: dict | None = None) -> dict:
 
 def test_a_host_registers_960_apps_the_29_shared_ones_included():
     want = rs.expected_apps()
-    assert len(want) == 960
+    assert len(want) == 941  # gemini-tts retired 2026-12-22 (fal shut the model down): its 19 apps stay empty until place_rungs.py runs again
     assert sum(a.startswith("storyboard/falpay-c") for a in want) == 29
     assert not any(a.startswith("storyboard/falpay-falpay") for a in want)
 
