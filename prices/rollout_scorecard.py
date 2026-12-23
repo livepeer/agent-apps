@@ -88,7 +88,7 @@ def changes(before: dict, now: dict) -> dict:
     """{"added", "retired", "repriced"}: caps active now and not before; retired now and active before; active in
     both with a different cost or price guard."""
     def active(rows, c):
-        return c in rows and rows[c].get("status", "active") == "active"
+        return c in rows and rows[c].get("status", "active") == "active" and not rows[c].get("fal", {}).get("managed_only")
     added = sorted(c for c in now if active(now, c) and not active(before, c))
     retired = sorted(c for c in now if now[c].get("status") == "retired" and active(before, c))
     repriced = sorted(c for c in now if active(now, c) and active(before, c)
@@ -104,7 +104,7 @@ def expected_apps(models: dict | None = None) -> dict[str, float | None]:
     doc = models or json.loads(cq.MODELS.read_text())
     out = {}
     for cap, e in doc["models"].items():
-        if e.get("capacity") == 0:
+        if e.get("capacity") == 0 or e.get("managed_only"):
             continue
         out[FAL + cap] = float(e["price"]) if "price" in e else None
         for v in (e.get("size") or {}).get("variants") or []:
@@ -158,14 +158,19 @@ def check_listing(card: Card, rows: dict, change: dict):
 def check_routing(card: Card, offerings: dict):
     models = json.loads(cq.MODELS.read_text())["models"]
     got = offerings.get("offerings") or {}
-    active = [c for c, e in models.items() if e.get("capacity") != 0]
-    for cap in active:
+    wanted = {c: FAL + c for c, e in models.items() if e.get("capacity") != 0 and not e.get("managed_only")}
+    if models.get("gemini-text-openrouter", {}).get("managed_only"):
+        # SDK #1642 preserves gemini-text across the runner cutover.
+        openrouter = FAL + "gemini-text-openrouter"
+        if (got.get("gemini-text") or {}).get("app") == openrouter:
+            wanted["gemini-text"] = openrouter
+    for cap, expected_app in wanted.items():
         app = (got.get(cap) or {}).get("app")
         card.fact("routing", cap, app=app)
-        if app != FAL + cap:
-            card.add("routing", "FAIL", f"{cap}: /lr/offerings routes it to {app!r}, not {FAL + cap!r}"
+        if app != expected_app:
+            card.add("routing", "FAIL", f"{cap}: /lr/offerings routes it to {app!r}, not {expected_app!r}"
                                         " (refresh sdk-service's offerings: fleet-v2-infra refresh-config, vm sdk)")
-    card.add("routing", "INFO", f"{len(active)} active fal models; {sum(1 for c in active if c in got)} routed")
+    card.add("routing", "INFO", f"{len(wanted)} active fal models; {sum(1 for c in wanted if c in got)} routed")
 
 
 def check_quotes(card: Card, sdk: str, change: dict, bearer: str | None, markup: float) -> dict:
@@ -333,6 +338,8 @@ def _payload(line: str) -> dict | None:
 def check_jobs(card: Card, env: str, hours: float, change: dict, retired_all: set[str], token: str):
     want = expected_apps()
     models = json.loads(cq.MODELS.read_text())["models"]
+    want.update({FAL + cap: e["price"] for cap, e in models.items()
+                 if e.get("managed_only") and e.get("capacity") != 0 and e.get("price")})
     by_model_id: dict[str, list[str]] = {}
     for cap, e in models.items():
         by_model_id.setdefault(e.get("model_id"), []).append(cap)

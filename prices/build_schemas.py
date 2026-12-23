@@ -361,6 +361,8 @@ def _build(models: dict, fal_input: dict, tool_input: dict, tools: list, custom:
     custom = (custom or {}).get("caps") or {}
     fal_schemas = fal_input["caps"]
     for cap, entry in sorted(models["models"].items()):
+        if entry.get("managed_only"):
+            continue
         schema = fal_schemas.get(cap)
         size = entry.get("size")
         sized = isinstance(size, dict) and not size.get("exception")

@@ -228,7 +228,7 @@ def test_the_app_count_is_at_most_960_with_the_29_shared_apps_and_the_retired_ru
     registered = {sv.variant_name(cap, v["label"]) for cap, e in MODELS.items()
                   for v in (e.get("size") or {}).get("variants") or []}
     assert not registered & set(br.RETIRED)
-    active = [c for c, e in MODELS.items() if e.get("capacity") != 0]
+    active = [c for c, e in MODELS.items() if e.get("capacity") != 0 and not e.get("managed_only")]
     assert len(active) + sum(len((MODELS[c].get("size") or {}).get("variants") or []) for c in active) + 29 == 941
 
 

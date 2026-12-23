@@ -161,7 +161,8 @@ def build(caps: dict, schemas: dict) -> dict:
         if row.get("status") == "retired" and row.get("replacement"):
             replaces.setdefault(row["replacement"], []).append(cap)
     cards = {cap: card(cap, row, schemas.get(cap, {}), sorted(replaces.get(cap, [])))
-             for cap, row in sorted(caps.items()) if row.get("status") == "active" and "cost" in row}
+             for cap, row in sorted(caps.items())
+             if row.get("status") == "active" and "cost" in row and not row["fal"].get("managed_only")}
     return {"schema": SCHEMA_ID, "cards": cards}
 
 

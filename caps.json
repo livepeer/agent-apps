@@ -1006,6 +1006,32 @@
         "default_per_call_usd": 7.9e-05
       }
     },
+    "gemini-text-openrouter": {
+      "display": {
+        "name": "Gemini 3.8 Flash (OpenRouter) · Text",
+        "provider": "Google",
+        "version": "3.8 Flash"
+      },
+      "output_kind": "text",
+      "modality": "text",
+      "status": "active",
+      "fal": {
+        "model_id": "openrouter/router",
+        "capacity": 12,
+        "managed_only": true,
+        "extra_args": {
+          "model": "google/gemini-3.8-flash"
+        }
+      },
+      "cost": {
+        "per_call_usd": 1e-06,
+        "cost_basis": "none",
+        "unit": "call",
+        "min_quantity": 1,
+        "default_quantity": 1,
+        "default_per_call_usd": 1e-06
+      }
+    },
     "gemini-tts": {
       "display": {
         "name": "Gemini 3.1 Flash TTS · Text to speech",

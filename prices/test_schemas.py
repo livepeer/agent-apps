@@ -23,6 +23,7 @@ BUNDLE_REPOSITORY = "livepeer/agent-apps"
 BUNDLE_COMMIT = "a" * 40
 SCHEMAS = json.loads((HERE / "schemas.json").read_text())["caps"]
 MODELS = json.loads((REPO / "fal-app" / "models.json").read_text())["models"]
+SDK_MODELS = {cap: entry for cap, entry in MODELS.items() if not entry.get("managed_only")}
 TOOLS = json.loads((REPO / "tool-app" / "capabilities.ffmpeg.json").read_text())
 FAL_INPUT = json.loads((HERE / "inputs" / "fal-input-schemas.json").read_text())
 
@@ -80,14 +81,14 @@ def test_bundle_refuses_stale_manifest_before_writing(tmp_path):
 
 def test_every_fal_model_and_every_ffmpeg_tool_has_an_entry():
     tools = {t["name"] for t in TOOLS if t.get("kind", "tool") == "tool"}
-    assert set(SCHEMAS) == set(MODELS) | tools
+    assert set(SCHEMAS) == set(SDK_MODELS) | tools
     assert all("input_schema" in SCHEMAS[t] for t in tools)
-    unschematized = sorted(c for c in MODELS if "input_schema" not in SCHEMAS[c])
-    assert unschematized == sorted(set(MODELS) - set(FAL_INPUT["caps"]))
+    unschematized = sorted(c for c in SDK_MODELS if "input_schema" not in SCHEMAS[c])
+    assert unschematized == sorted(set(SDK_MODELS) - set(FAL_INPUT["caps"]))
 
 
 def test_every_sized_model_lists_its_size_and_exceptions_do_not():
-    for cap, e in MODELS.items():
+    for cap, e in SDK_MODELS.items():
         size = e.get("size") or {}
         if size and not size.get("exception"):
             got = SCHEMAS[cap]["size"]
@@ -380,7 +381,7 @@ def test_unit_kind_is_the_unit_quote_bills_in():
     publishes its cost row's unit."""
     tables = cq.load_tables()
     listed = 0
-    for cap, entry in MODELS.items():
+    for cap in SDK_MODELS:
         row = ROWS[cap]
         if "cost" not in row or row.get("status") == "retired":
             continue  # a retired cap is not quoted
