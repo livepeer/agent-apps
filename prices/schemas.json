@@ -4052,13 +4052,14 @@
    },
    "modality": "tts",
    "output_kind": "audio",
+   "replacement": "gemini-38-flash-tts",
    "size": {
     "defaults": {},
     "max": 50.0,
     "offered_tiers": null,
     "tier_param": null
    },
-   "status": "active",
+   "status": "retired",
    "unit_kind": "1000_characters"
   },
   "gpt-image": {

@@ -106,7 +106,7 @@ NEVER_ON_LCC = {v["name"] for c, e in MODELS.items() if isinstance(e.get("size")
 
 def test_new_input_length_variants_are_not_served_on_lcc():
     """fal-app cannot measure an input file, so main's check would refuse every request on these new apps: an LCC
-    host does not register or list them (none existed on main). Their route numbers stay reserved."""
+    host does not register or list them (none existed on main)."""
     every = {v["name"] for c, e in MODELS.items() for v in sv.variants_of(c, e)}
     # 204, less 12 input-sized rungs retired (LPA-819 d2); 203 after 2026-12-17 (Muse v2v/extend rungs in; the
     # retired caps' input-sized rungs out)

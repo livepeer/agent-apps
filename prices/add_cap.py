@@ -14,7 +14,6 @@ Then run these commands from the repository root.
     python3 prices/build_schemas.py
     python3 prices/build_model_cards.py
     python3 prices/build_manifest.py
-    python3 runtime-app/route-table/route_table.py
     python3 prices/check_quotes.py --offline
 
 The schema comes from fal's public OpenAPI for the endpoint and is written to inputs/fal-input-schemas.json in the

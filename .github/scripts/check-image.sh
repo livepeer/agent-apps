@@ -46,7 +46,7 @@ case $kind in
     ;;
   runtime)
     checks=$(mktemp -d "$RUNNER_TEMP/managed-tests.XXXXXX")
-    cp runtime-app/test_*.py runtime-app/{generate,openapi_spec}.py "$checks"
+    cp runtime-app/test_*.py runtime-app/{prepare,generate,openapi_spec}.py "$checks"
     chmod -R a+rX "$checks"
     docker run --rm --network=none -e PYTHONPATH=/app --entrypoint python \
       -v "$checks:/checks:ro" "$image" -m unittest discover -s /checks -p 'test_*.py'

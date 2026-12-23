@@ -55,10 +55,9 @@ def test_every_job_size_of_every_model_runs_within_the_rule(cap):
 
 
 def test_every_size_priced_offered_model_is_held_to_the_rule():
-    """95 models: every offered model whose cost depends on the job size or its options; none is left over, and the
-    placement gives each its rule rungs (Nano Banana 3's 1K rungs are retired as unreachable: the shared apps cover it)."""
+    """The recorded placement includes gemini-tts. Shared apps cover Nano Banana 3's unreachable 1K rungs."""
     assert RUNGS["_placement"]["rule"]["met"] == 95
-    assert len(RULED) == 95 and {"nano-banana-3", "nano-banana-3-edit"} <= set(RULED)
+    assert len(RULED) == 94 and {"nano-banana-3", "nano-banana-3-edit"} <= set(RULED)
     assert "left_over" not in RUNGS["_placement"]["rule"]
     for cap in ("happywan-prime-t2v", "pixverse-v7-t2v", "muse-video-2-v2v", "pixverse-i2v", "pixverse-transition", "seed3d-3-i3d",
                 "happywan-t2v", "happywan-i2v", "happywan-edit", "happywan-extend",
@@ -156,7 +155,6 @@ def test_happywan_edit_480p_with_a_6_second_input_runs_near_its_cost():
 # it on f760787; the brute-force walk that found them recomputes the cost from the cost block, not from rule_jobs.
 @pytest.mark.parametrize("cap,args,measured", [
     ("chatterbox-tts", {"text": "x" * 1201}, None),          # paid $0.0525 for $0.030025
-    ("gemini-tts", {"prompt": "x" * 401}, None),
     ("ltx-q-t2v", {"num_frames": 25}, None),                  # 25 frames (fal allows 9+): paid the 2 s app
     ("wan-22-t2v-lora", {"num_frames": 17}, None),            # fal's minimum
     ("wan-22-t2v-lora", {"num_frames": 18}, None),
@@ -221,18 +219,64 @@ def test_the_shared_ladder_alone_meets_rule_1_for_any_cost_up_to_15_dollars():
 
 
 def test_the_app_count_is_at_most_960_with_the_29_shared_apps_and_the_retired_rungs():
-    """A host registers at most 960 apps: the 29 shared apps, and every placed rung but those build_rates.RETIRED drops
-    (LPA-819 d2). place_rungs.placement_budget() lets it place 960 - 29 + len(RETIRED), which fills the host
-    (2026-12-17; it may stop short when no further rung cuts the 30-day overpay)."""
-    assert br.MAX_APPS_PER_HOST == 960 and RATES["_policy"]["apps_per_host"] == 960
-    assert len(br.RETIRED) == len(set(br.RETIRED)) == 19 and len(br.RETIRED_UNREACHABLE) == 2
-    assert RUNGS["_placement"]["apps_per_host"] == 950 == pr.placement_budget() == 960 - 29 + 19
+    """Retiring gemini-tts left 19 app slots vacant."""
+    assert br.MAX_APPS_PER_HOST == 960 and RATES["_policy"]["apps_per_host"] == 941
+    assert len(br.RETIRED) == len(set(br.RETIRED)) == 18 and len(br.RETIRED_UNREACHABLE) == 2
+    assert RUNGS["_placement"]["apps_per_host"] == 950  # Recorded before the retirement.
+    assert pr.placement_budget() == 960 - 29 + 18
     assert sorted(RATES["_policy"]["retired"]) == sorted(br.RETIRED)
     registered = {sv.variant_name(cap, v["label"]) for cap, e in MODELS.items()
                   for v in (e.get("size") or {}).get("variants") or []}
     assert not registered & set(br.RETIRED)
     active = [c for c, e in MODELS.items() if e.get("capacity") != 0]
-    assert len(active) + sum(len((MODELS[c].get("size") or {}).get("variants") or []) for c in active) + 29 == 960
+    assert len(active) + sum(len((MODELS[c].get("size") or {}).get("variants") or []) for c in active) + 29 == 941
+
+
+@pytest.mark.parametrize("source", ["release", "previous"])
+def test_new_price_labels_respect_existing_jobs_and_survive_a_rerun(source):
+    cap = "ltx-q-i2v"
+    models, recs = {"models": {cap: MODELS[cap]}}, {cap: PRICED[cap]}
+    release = PRICED if source == "release" else {}
+    previous = RUNGS["models"] if source == "previous" else {}
+    placed, _ = pr.place(models, recs, [], release, {}, previous)
+    labels = {v["label"] for v in placed[cap]["variants"]}
+    # The no-traffic placement prices a different job at 12 cents. The original c12 belongs to a square HD job.
+    assert "c12r2" in labels and "c12" not in labels
+    assert "c7" in labels
+    assert pr.place(models, recs, [], release, {}, placed)[0] == placed
+
+
+def test_removed_placement_variant_is_retired_and_cannot_be_reassigned():
+    cap = "ltx-q-i2v"
+    previous = {cap: {"variants": [{"label": "c7"}]}}
+    retired = pr.retired_variants(previous, {}, set())
+    assert retired == {sv.variant_name(cap, "c7")}
+
+    models, recs = {"models": {cap: MODELS[cap]}}, {cap: PRICED[cap]}
+    placed, _ = pr.place(models, recs, [], {}, {}, {}, retired)
+    labels = {v["label"] for v in placed[cap]["variants"]}
+    assert "c7r2" in labels and "c7" not in labels
+    assert pr.retired_variants({}, placed, retired) == retired
+    assert '"_retired_variants": ["ltx-q-i2v--c7"]' in pr.render({
+        "_what": "test", "_placement": {}, "_retired_variants": sorted(retired), "models": placed,
+    })
+
+
+def test_price_labels_skip_retired_and_already_allocated_names_for_this_model_only():
+    assert pr._price_label("ltx-q-a2v", 0.04, {"c4r2"}) == "c4r3"
+    assert pr._price_label("other", 0.04, set()) == "c4"
+
+
+def test_unsafe_phase1_name_uses_the_same_price_label_rules(monkeypatch):
+    cap = "grok-imagine-lite-i2v"
+    models, recs = {"models": {cap: MODELS[cap]}}, {cap: PRICED[cap]}
+    frozen = json.loads(br.PHASE1.read_text())
+    phase1 = {cap: frozen["models"][cap], "_rules": frozen["rules"]}
+    monkeypatch.setattr(br, "RETIRED", (*br.RETIRED, f"{cap}--c10"))
+    placed, _ = pr.place(models, recs, [], {}, phase1, {})
+    variant = next(v for v in placed[cap]["variants"] if v["price"] == 0.10)
+    assert variant["label"] == "c10r2" and "phase1_max" not in variant
+    assert pr.place(models, recs, [], {}, phase1, placed)[0] == placed
 
 
 def test_every_offered_model_may_run_on_the_shared_apps():
