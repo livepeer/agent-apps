@@ -93,11 +93,8 @@ def fal_apps(catalog):
         for variant in size.get("variants") or []:
             if base_paused and "phase1_max" in variant:
                 continue  # Legacy variants check size rather than provider cost.
-            rule = size.get("rule") or {}
-            if (rule.get("kind") in ("input", "sum") or rule.get("inputs")) and "phase1_max" not in variant:
-                # A new variant sized by an input file's length always fails on a managed host (fal-app cannot
-                # measure inputs): not listed (fal_app.never_runs_on_lcc).
-                continue
+            # A variant sized by an input file's length is listed too: the definition sets FAL_PRICE_GUARD=refuse, so
+            # the host reads each input's length and prices the job by it (fal_app.never_runs_on_lcc).
             # LPA-819 phase 2: a variant has no size limit of its own. The runner refuses a request whose fal cost
             # (prices/size_variants.request_cost) its price does not cover.
             yield f"{app}--{variant['label']}", {"model_id": model["model_id"], "price": variant["price"]}

@@ -303,12 +303,20 @@ def size_checked(meta: dict) -> bool:
 MAIN_SIZES_FILE = pathlib.Path(__file__).with_name("lcc-main-sizes.json")
 
 
-def never_runs_on_lcc(size: dict, variant: dict) -> bool:
+def sized_by_input(size: dict, variant: dict) -> bool:
     """A variant new in phase 2 whose size is an input file's length (rule `input` or `sum`, or a length read from
-    an input, as sonilo-v2m's `inputs`): an LCC host cannot measure it, so main's check refuses every request. It is
-    not listed or registered there (runtime-app/generate.py applies the same rule)."""
+    an input, as sonilo-v2m's `inputs`)."""
     rule = size.get("rule") or {}
     return (rule.get("kind") in ("input", "sum") or bool(rule.get("inputs"))) and "phase1_max" not in variant
+
+
+def never_runs_on_lcc(size: dict, variant: dict) -> bool:
+    """A variant sized by an input file's length (sized_by_input) on an LCC host without FAL_PRICE_GUARD=refuse:
+    main's check cannot measure the input, so it refuses every request, and the variant is not registered. With
+    refuse the host reads each input's length from the file header (guard_measure) and the price guard alone decides
+    (size_check), so the variant runs. runtime-app/generate.py lists these variants: the Control Center definition
+    sets FAL_PRICE_GUARD=refuse."""
+    return sized_by_input(size, variant) and price_guard_mode() != "refuse"
 
 
 def legacy_maxes(size: dict) -> dict[str, float]:
@@ -1931,6 +1939,10 @@ def size_check(meta: dict, payload: dict, measured: dict | None = None) -> dict 
     if price_guard_mode() == "refuse" and (
             refusal := price_guard_refusal(meta, payload, measured, refuse_unknown=True)) is not None:
         return refusal
+    if (price_guard_mode() == "refuse" and meta.get("managed_variant")
+            and sized_by_input(meta.get("size") or {}, meta["variant"])):
+        # Priced above at the input lengths this host read (guard_measure); main's check cannot measure an input.
+        return None
     if meta.get("managed_base_paused") and meta.get("variant"):
         # These managed variants require cost coverage even in phase-2 mode.
         return managed_size_refusal(meta, payload)
