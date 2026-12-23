@@ -11,9 +11,8 @@ Open the repository's **Releases** page and select `main-<commit>` for the
 commit you want. Choose `fal.toml`, `tools.toml`, `daydream.toml`, or
 `daydream-livepeer.toml`. Each definition links its own OpenAPI spec on the same release.
 The specs describe endpoints under the `app_url` returned when Node reserves a session.
-In a Control Center build with [OpenAPI URL support](https://github.com/livepeer/control-center/pull/157),
-open **Administration → App catalog**, paste each chosen TOML, validate it, and
-publish it.
+In Control Center, open **Administration → App catalog**, paste each chosen
+TOML, validate it, and publish it.
 
 Off-chain nodes ignore app prices for payment. On-chain nodes require a
 positive price for every app in the definition.
@@ -136,10 +135,14 @@ same image build. `paused-fal-base-models.json` omits the listed models' base
 apps and legacy variants from generated definitions. Their cost-checked variants
 can still run. To stop offering a Fal model, remove its apps from `fal.toml`
 and its name from `LR_FAL_MODELS` under `[container.environment]`. Shared
-`storyboard/falpay-*` apps run only the listed models. Restrict pod
-ingress to Node and readiness probes. At job admission, the app scopes the
-client's `App-Job-Id` to its backend path and runner route. Later requests must
-match both. Node forwards the key independently of its session bindings.
+`storyboard/falpay-*` apps run only the listed models. The Fal definition sets
+`FAL_PRICE_GUARD = "refuse"` in the same section. For models with a priced
+size rule, both base apps and variants refuse jobs whose estimated Fal cost
+exceeds the registration price before dispatch. The guard skips models with no
+size block or a size exception. Restrict pod ingress to Node and readiness
+probes. At job admission, the app scopes the client's `App-Job-Id` to its backend
+path and runner route. Later requests must match both. Node forwards the key
+independently of its session bindings.
 See the [app job contract and migration settings](../live-runner/README.md).
 
 Fal, FFmpeg, and `daydream/livepeer` clients renew the app lease with `/heartbeat`.
@@ -149,7 +152,7 @@ The app's idle timer cleans up even when no requests arrive, with best-effort
 provider cancellation. Requests for expired jobs return HTTP 410 while their
 IDs remain in the recent history, which holds up to 100,000 IDs per instance by
 default (`LR_APP_SESSION_HISTORY_LIMIT`). Set `LR_APP_SESSION_COMPLETION=1` under
-`[container.environment]` once Node supports it. Check that Node's
+`[container.environment]` when using a Node that supports it. Check that Node's
 `SessionIdleTimeout` is positive and allows time for artifact transfers and
 retries.
 
@@ -169,47 +172,10 @@ that orphaned FFmpeg children are reaped.
   cp runtime-app/test_*.py runtime-app/prepare.py runtime-app/generate.py runtime-app/openapi_spec.py \
     runtime-app/paused-fal-base-models.json "$checks" &&
     chmod -R a+rX "$checks" &&
-  docker run --rm --network=none -e PYTHONPATH=/app --entrypoint python \
+  docker run --rm --network=none -e PYTHONPATH=/app -e FAL_PRICE_GUARD=refuse --entrypoint python \
       -v "$checks:/checks:ro" \
       "$image" -m unittest discover -s /checks -p 'test_*.py'
 )
 ```
 
 The image tests use provider doubles.
-
-## Rollout
-
-For custom builds, build the images from a clean checkout and validate the
-generated TOMLs in Control Center. Run a Fal job and an FFmpeg job through Node
-for each deployment mode you plan to use.
-For the smoke client at `runtime-app/client.py`, set `NODE_URL` to the Node URL
-and `SOURCE_URL` to a test video URL. Verify one reservation per job, result and
-artifact collection, and reservation release. Confirm the standalone adapter
-cleans up on release and the managed adapter cleans up when its app lease expires.
-
-Before staging, exercise both Daydream workflows through a local Node with an
-upstream double. In staging, reserve `daydream/music` and `daydream/livepeer`
-through a real Node and submit the same cue sheet with a timed sound and an
-HTTPS guide video to each.
-Verify the previews and media links through each offering's normal workflow,
-then release each reservation. Use a Daydream upstream double to check that
-timeouts and upstream 502 and 504 responses reach clients as JSON 503 through
-the deployed Cloudflare tunnel.
-
-Before migrating backend paths, check direct pod consumers and Fal or FFmpeg
-templates for numbered paths. Deploy a matched image, TOMLs, and OpenAPI specs
-from one release. For restricted definitions, preserve the approved offerings
-and the `LR_FAL_MODELS` allowlist.
-
-In private staging, verify discovery, reservation, and a completed job for Fal,
-FFmpeg, and both Daydream offerings on the new revision while an old session
-continues at its original path. The 1,024-registration limit includes draining
-registrations, so use separate runtimes or reduce the Fal staging catalog to
-fit both revisions. Keep old pods and their matching definitions until sessions
-drain. Restore the previous matched release if discovery, dispatch, or a session
-fails.
-
-Canary the standalone and managed deployments independently. Before replacing
-containers, drain active sessions and record the previous image digests and
-matching configuration. Rehearse restoring those digests and configuration,
-then widen each rollout after its own smoke checks pass.

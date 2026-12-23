@@ -48,10 +48,9 @@ class DefinitionTests(unittest.TestCase):
             {f"storyboard/fal-{name}": row.get("price", 0) for name, row in enabled.items() if name not in paused}
             | {f"storyboard/fal-{name}--{variant['label']}": variant["price"]
                for name, row in enabled.items() for variant in row.get("size", {}).get("variants", [])
-               if name not in paused or "phase1_max" not in variant
-               # A new input-length variant never runs on a managed host, so it is not listed (LPA-850).
-               if (row["size"].get("rule", {}).get("kind") not in ("input", "sum")
-                   and not row["size"].get("rule", {}).get("inputs")) or "phase1_max" in variant}
+               # Input-length variants are listed too: the definition sets FAL_PRICE_GUARD=refuse, so the host reads
+               # each input's length and prices the job by it (PR 54).
+               if name not in paused or "phase1_max" not in variant}
             # The shared price-step apps (LPA-819 d2): listed for the models.json "shared" block.
             | {f"storyboard/{app['name']}": app["price"] for app in shared["apps"]},
         )
@@ -87,6 +86,8 @@ class DefinitionTests(unittest.TestCase):
                  if a["name"].startswith("storyboard/fal-") and "--" not in a["name"]}
         self.assertEqual(fal["container"]["environment"]["BACKEND_KIND"], "fal")
         self.assertEqual(set(fal["container"]["environment"]["LR_FAL_MODELS"].split(",")), bases)
+        # every fal app on a Control Center host, the base app included, refuses a job its price does not cover
+        self.assertEqual(fal["container"]["environment"]["FAL_PRICE_GUARD"], "refuse")
         for kind, name in (("daydream", "daydream/music"), ("daydream-livepeer", "daydream/livepeer")):
             daydream = definitions[kind]
             self.assertEqual(daydream["name"], f"agent-{kind}")

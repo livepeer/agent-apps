@@ -750,3 +750,48 @@ async def test_a_retried_submit_reuses_the_lengths_it_was_admitted_with(monkeypa
         assert provider.calls == 1
     finally:
         await client.close()
+
+
+# --- LCC hosts: variants sized by an input file's length (PR 54) -------------------------------------------------
+
+
+def _lcc_input_variants(cap: str, *, paused: bool = False) -> dict:
+    base = {**MODELS[cap], "managed_base_paused": True} if paused else MODELS[cap]
+    return {n: m for n, m in fal_app.managed_variants({cap: base}).items() if m.get("variant_of") == cap}
+
+
+@pytest.mark.parametrize("cap", ["happywan-edit", "happywan-extend", "lipsync", "sync-lipsync-v3", "sonilo-v2m"])
+def test_an_lcc_host_registers_input_length_variants_only_with_refuse(monkeypatch, cap):
+    """Without refuse an LCC host cannot measure the input, so these variants are not registered (main's check would
+    refuse every job). With refuse the host reads each input's length, so every variant runs."""
+    monkeypatch.delenv("FAL_PRICE_GUARD", raising=False)
+    assert _lcc_input_variants(cap) == {}
+    monkeypatch.setenv("FAL_PRICE_GUARD", "refuse")
+    assert len(_lcc_input_variants(cap)) == len(MODELS[cap]["size"]["variants"])
+
+
+@pytest.mark.parametrize("paused", [False, True])
+def test_an_lcc_input_length_variant_is_priced_at_the_measured_length(refuse, paused):
+    """An LCC variant runs a job its price covers at the length this host read, and refuses a longer input, an input
+    it could not read, and a length read from another URL. Main's check, which cannot measure, is not run."""
+    variants = _lcc_input_variants(EDIT, paused=paused)
+    meta = {**next(iter(variants.values())), "price": 0.40}
+    assert meta["managed_variant"]
+    assert fal_app.size_check(meta, _edit(), {"video_url": (SOURCE, SOURCE_S)}) is None  # 6.08 s billed: $0.304
+    assert fal_app.size_check(meta, _edit(), {"video_url": (SOURCE, 5.0)})["code"] == "size_above_price"
+    assert fal_app.size_check(meta, _edit())["code"] == "size_unknown"
+    other = {"video_url": ("https://storage.googleapis.com/b/short.mp4", 1.0)}
+    assert fal_app.size_check(meta, _edit(), other)["code"] == "size_unknown"
+
+
+def test_the_control_center_definition_lists_what_a_refuse_host_registers(refuse):
+    """generate.py lists every variant an LCC host registers with refuse (the definition sets it), so the runtime's
+    catalog matches its apps."""
+    import sys
+    sys.path.insert(0, str(HERE.parent / "runtime-app"))
+    import generate
+    catalog = {"models": {cap: MODELS[cap] for cap in ("happywan-edit", "lipsync", "kling-o3-i2v")},
+               "shared": {}}
+    listed = {name for name, _ in generate.fal_apps(catalog)}
+    registered = {fal_app.app_id_for(n, m) for n, m in fal_app.managed_variants(catalog["models"]).items()}
+    assert listed == registered
