@@ -132,7 +132,9 @@ change without affecting existing instances.
 ## Sessions and artifacts
 
 The image owns the app routes and local capacity. Use the TOML generated from the
-same image build. To stop offering a Fal model, remove its apps from `fal.toml`
+same image build. `paused-fal-base-models.json` omits the listed models' base
+apps and legacy variants from generated definitions. Their cost-checked variants
+can still run. To stop offering a Fal model, remove its apps from `fal.toml`
 and its name from `LR_FAL_MODELS` under `[container.environment]`. Shared
 `storyboard/falpay-*` apps run only the listed models. Restrict pod
 ingress to Node and readiness probes. At job admission, the app scopes the
@@ -164,7 +166,8 @@ that orphaned FFmpeg children are reaped.
 (
   checks=$(mktemp -d) || exit
   trap 'rm -rf "$checks"' EXIT
-  cp runtime-app/test_*.py runtime-app/prepare.py runtime-app/generate.py runtime-app/openapi_spec.py "$checks" &&
+  cp runtime-app/test_*.py runtime-app/prepare.py runtime-app/generate.py runtime-app/openapi_spec.py \
+    runtime-app/paused-fal-base-models.json "$checks" &&
     chmod -R a+rX "$checks" &&
   docker run --rm --network=none -e PYTHONPATH=/app --entrypoint python \
       -v "$checks:/checks:ro" \
