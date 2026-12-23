@@ -57,56 +57,57 @@ def main():
         print(f"{output}: {len(content.encode())} bytes")
 
 
+def _unique(pairs):
+    rows = {}
+    for name, row in pairs:
+        if name in rows:
+            raise ValueError(f"Duplicate catalog entry: {name!r}")
+        rows[name] = row
+    return rows
+
+
 def load_catalogs(context):
-    return load_catalog_files(context / "models.json", context / "tools.json")
+    catalog = json.loads((context / "models.json").read_text(), parse_float=Decimal, object_pairs_hook=_unique)
+    tools = json.loads((context / "tools.json").read_text(), parse_float=Decimal, object_pairs_hook=_unique)
+    fal = _unique(fal_apps(catalog))
+    tool_rows = _unique((row["name"], row.get("price_usd", 0)) for row in tools if row.get("kind", "tool") == "tool")
+    return fal, tool_rows
 
 
-def load_catalog_files(models_path, tools_path):
-    models = json.loads(Path(models_path).read_text(), parse_float=Decimal)["models"]
-    tools = json.loads(Path(tools_path).read_text(), parse_float=Decimal)
-    fal_models = {}
-    for name, model in sorted(models.items()):
+def fal_apps(catalog):
+    shared = catalog.get("shared") or {}
+    shared_models = set(shared.get("models") or [])
+    offer_shared = False
+    for name, model in sorted(catalog["models"].items()):
         # A definition needs a price for every app: a zero-capacity model, or one the catalogue does not price
         # (caps.json marks them `unpriced`; the fleet runs those off-chain at $0), is left out.
         if model.get("capacity") == 0 or not model.get("price"):
             continue
         app = f"storyboard/fal-{name}"
-        fal_models[app] = model
+        yield app, model
+        if name in shared_models:
+            offer_shared = True
         size = model.get("size") or {}
         for variant in size.get("variants") or []:
             rule = size.get("rule") or {}
             if (rule.get("kind") in ("input", "sum") or rule.get("inputs")) and "phase1_max" not in variant:
                 # A new variant sized by an input file's length always fails on a managed host (fal-app cannot
-                # measure inputs): not listed (fal_app.never_runs_on_lcc). Its route number stays reserved.
+                # measure inputs): not listed (fal_app.never_runs_on_lcc).
                 continue
             # LPA-819 phase 2: a variant has no size limit of its own. The runner refuses a request whose fal cost
             # (prices/size_variants.request_cost) its price does not cover.
-            fal_models[f"{app}--{variant['label']}"] = {"model_id": model["model_id"], "price": variant["price"]}
-    for name, price in shared_apps(models_path, fal_models):
-        fal_models[name] = {"shared": True, "price": price}
-    tool_rows = {
-        row["name"]: row.get("price_usd", 0)
-        for row in tools
-        if row.get("kind", "tool") == "tool"
-    }
-    return fal_models, tool_rows
-
-
-def shared_apps(models_path, fal_models):
-    """[(app id, price)] of the shared price-step apps (LPA-819 d2) the models.json "shared" block lists, when any of
-    its models is listed here (fal_app.with_shared registers the same): a job names its model in `capability`."""
-    shared = json.loads(Path(models_path).read_text(), parse_float=Decimal).get("shared") or {}
-    if not any(f"storyboard/fal-{cap}" in fal_models for cap in shared.get("models") or []):
-        return []
-    prefix = shared.get("app_prefix", "storyboard/")
-    return [(f"{prefix}{app['name']}", app["price"]) for app in shared.get("apps") or []]
+            yield f"{app}--{variant['label']}", {"model_id": model["model_id"], "price": variant["price"]}
+    if offer_shared:
+        prefix = shared.get("app_prefix", "storyboard/")
+        for app in shared.get("apps") or []:
+            yield f"{prefix}{app['name']}", {"shared": True, "price": app["price"]}
 
 
 def definition(kind, rows, config, image, openapi_url):
     quote = json.dumps
     capacity = config["capacity"]
     routes = config["routes"]
-    if {route["name"] for route in routes} != rows.keys():
+    if len(routes) != len(rows) or {route["name"] for route in routes} != rows.keys():
         raise ValueError(f"{kind} routes do not match the bundled catalog")
     lines = [f'name = "agent-{kind}"', "schema_version = 1", f"openapi_url = {quote(openapi_url)}"]
     for route in routes:

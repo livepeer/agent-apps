@@ -119,6 +119,16 @@ python3 runtime-app/generate.py --context "$work/context" \
 This writes one TOML and one OpenAPI spec for each app in the output directory.
 The TOML links resolve when the `main-<source commit>` release is published.
 
+## Managed backend paths
+
+Managed backend paths use public app names with slashes replaced by hyphens,
+as in `/apps/storyboard-fal-gemini-text`. Reserve using the discovery URL and
+append operation suffixes to the returned `app_url`. The image build sorts
+active offerings by name within each backend and rejects duplicate names or
+paths. The TOML generator uses the routes in the image context. Control Center
+assigns new instance IDs to a replacement revision, so TOML positions can
+change without affecting existing instances.
+
 ## Sessions and artifacts
 
 The image owns the app routes and local capacity. Use the TOML generated from the
@@ -154,7 +164,7 @@ that orphaned FFmpeg children are reaped.
 (
   checks=$(mktemp -d) || exit
   trap 'rm -rf "$checks"' EXIT
-  cp runtime-app/test_*.py runtime-app/generate.py runtime-app/openapi_spec.py "$checks" &&
+  cp runtime-app/test_*.py runtime-app/prepare.py runtime-app/generate.py runtime-app/openapi_spec.py "$checks" &&
     chmod -R a+rX "$checks" &&
   docker run --rm --network=none -e PYTHONPATH=/app --entrypoint python \
       -v "$checks:/checks:ro" \
@@ -182,6 +192,19 @@ Verify the previews and media links through each offering's normal workflow,
 then release each reservation. Use a Daydream upstream double to check that
 timeouts and upstream 502 and 504 responses reach clients as JSON 503 through
 the deployed Cloudflare tunnel.
+
+Before migrating backend paths, check direct pod consumers and Fal or FFmpeg
+templates for numbered paths. Deploy a matched image, TOMLs, and OpenAPI specs
+from one release. For restricted definitions, preserve the approved offerings
+and the `LR_FAL_MODELS` allowlist.
+
+In private staging, verify discovery, reservation, and a completed job for Fal,
+FFmpeg, and both Daydream offerings on the new revision while an old session
+continues at its original path. The 1,024-registration limit includes draining
+registrations, so use separate runtimes or reduce the Fal staging catalog to
+fit both revisions. Keep old pods and their matching definitions until sessions
+drain. Restore the previous matched release if discovery, dispatch, or a session
+fails.
 
 Canary the standalone and managed deployments independently. Before replacing
 containers, drain active sessions and record the previous image digests and

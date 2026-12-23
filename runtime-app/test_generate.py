@@ -58,10 +58,15 @@ class DefinitionTests(unittest.TestCase):
              for row in capabilities if row.get("kind", "tool") == "tool"},
         )
         config = json.loads((self.context / "app-config.json").read_text())
+        all_paths = [app["path"] for definition in definitions.values() for app in definition["apps"]]
+        self.assertEqual(len(set(all_paths)), len(all_paths))
         for kind, definition in definitions.items():
             self.assertEqual(definition["runner"]["mode"], "persistent")
             self.assertEqual(definition["container"]["image"], self.image)
-            self.assertEqual(len({app["path"] for app in definition["apps"]}), len(definition["apps"]))
+            names = [app["name"] for app in definition["apps"]]
+            self.assertEqual(names, sorted(set(names)))
+            self.assertEqual([app["path"] for app in definition["apps"]],
+                             ["/apps/" + name.replace("/", "-") for name in names])
             self.assertEqual(
                 [{"name": app["name"], "path": app["path"]} for app in definition["apps"]],
                 config[kind]["routes"],
@@ -87,7 +92,7 @@ class DefinitionTests(unittest.TestCase):
                 {"name": "DAYDREAM_API_KEY", "secret": "lp-app-daydream", "key": "credential"},  # pragma: allowlist secret
             ])
             self.assertEqual(daydream["apps"], [{
-                "name": name, "path": "/apps/o0", "capacity": 1,
+                "name": name, "path": f"/apps/{name.replace('/', '-')}", "capacity": 1,
                 "price": {"amount": "0.1050", "currency": "usd", "unit": "fixed"},
             }])
             self.assertEqual(daydream["instances"]["capacity_per_instance"], 1)
