@@ -14,7 +14,7 @@ from aiohttp.test_utils import TestClient, TestServer
 import entry
 import supervise
 
-FAL_APPS = {"text": "storyboard/fal-gemini-text", "image": "storyboard/fal-flux-schnell"}
+FAL_APPS = {"text": "storyboard/fal-gemini-text", "image": "storyboard/fal-flux-3-image-t2i"}
 TOOL_APPS = {"probe": "ffprobe-info", "trim": "ffmpeg-trim"}
 
 
@@ -95,7 +95,7 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.status, 410)
 
     async def generate(self, sid, path="text"):
-        model = "fal-ai/any-llm" if path == "text" else "fal-ai/flux/schnell"
+        model = "fal-ai/any-llm" if path == "text" else "blackforestlabs/flux-3/text-to-image"
         response = await self.call("POST", "/generate", sid=sid, path=path, json={"model_id": model, "prompt": sid})
         self.assertEqual(response.status, 202, await response.text())
         return self.sessions.jobs[sid]
@@ -157,10 +157,10 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
     async def test_a_shared_app_runs_only_the_models_this_host_lists(self):
         """LPA-819 d2: a shared price-step app on a Control Center host runs a model this host serves (LR_FAL_MODELS,
         which fal.toml sets to the models it lists), at the shared price, and refuses any other capability before
-        fal. The image's routes list flux-schnell's own app too: the operator removed it from LR_FAL_MODELS (and
+        fal. The image's routes list Flux 3's app too: the operator removed it from LR_FAL_MODELS (and
         from fal.toml), so a shared app must not run it (review 2026-12-17: the routes cannot tell)."""
-        self.enterContext(patch.dict(os.environ, {"LR_FAL_MODELS": "veo-t2v"}))
-        await self.start("fal", apps={"veo": "storyboard/fal-veo-t2v", "flux": "storyboard/fal-flux-schnell",
+        self.enterContext(patch.dict(os.environ, {"LR_FAL_MODELS": "gpt-image"}))
+        await self.start("fal", apps={"gpt": "storyboard/fal-gpt-image", "flux": FAL_APPS["image"],
                                       "shared": "storyboard/falpay-c121"})
         import fal_app
 
@@ -171,26 +171,25 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
             raise RuntimeError("provider not reachable in this test")
 
         models = json.loads((entry.HERE / "models.json").read_text())["models"]
-        veo = {"model_id": models["veo-t2v"]["model_id"], "prompt": "p", "resolution": "720p", "duration": 8}
+        gpt = {"model_id": models["gpt-image"]["model_id"], "prompt": "p", "capability": "gpt-image"}
         with patch.object(fal_app.fal_client, "submit_async", submit):
             response = await self.call("POST", "/generate", sid="a", path="shared",
-                                       json={"model_id": models["flux-schnell"]["model_id"], "prompt": "p",
-                                             "capability": "flux-schnell"})
+                                       json={"model_id": models["flux-3-image-t2i"]["model_id"], "prompt": "p",
+                                             "capability": "flux-3-image-t2i"})
             self.assertEqual(response.status, 422, await response.text())
             self.assertEqual((await response.json())["code"], "shared_refused")
-            response = await self.call("POST", "/generate", sid="b", path="shared",
-                                       json={**veo, "capability": "veo-t2v"})
+            response = await self.call("POST", "/generate", sid="b", path="shared", json=gpt)
             self.assertEqual(response.status, 202, await response.text())
             await asyncio.sleep(0.05)
-        self.assertEqual([m for m, _ in calls], [models["veo-t2v"]["model_id"]])
+        self.assertEqual([m for m, _ in calls], [models["gpt-image"]["model_id"]])
         self.assertNotIn("capability", calls[0][1])
 
     async def test_shared_apps_run_no_model_when_the_host_does_not_say_which_it_serves(self):
         os.environ.pop("LR_FAL_MODELS", None)
-        await self.start("fal", apps={"veo": "storyboard/fal-veo-t2v", "shared": "storyboard/falpay-c121"})
+        await self.start("fal", apps={"gpt": "storyboard/fal-gpt-image", "shared": "storyboard/falpay-c121"})
         models = json.loads((entry.HERE / "models.json").read_text())["models"]
-        veo = {"model_id": models["veo-t2v"]["model_id"], "prompt": "p", "resolution": "720p", "duration": 8}
-        response = await self.call("POST", "/generate", sid="a", path="shared", json={**veo, "capability": "veo-t2v"})
+        gpt = {"model_id": models["gpt-image"]["model_id"], "prompt": "p", "capability": "gpt-image"}
+        response = await self.call("POST", "/generate", sid="a", path="shared", json=gpt)
         self.assertEqual(response.status, 422, await response.text())
         self.assertEqual((await response.json())["code"], "shared_refused")
 

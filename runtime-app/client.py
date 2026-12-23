@@ -60,7 +60,7 @@ if __name__=='__main__':
     # Cheap text call and a small real image call; no provider doubles.
     text,elapsed=run(runners['storyboard/fal-gemini-text'],'/generate',{'model_id':'fal-ai/any-llm','prompt':'Reply with exactly runtime-poc-ok.','max_tokens':20,'temperature':0})
     print(json.dumps({'check':'live-fal-text','elapsed_s':elapsed,'text':text.get('text'),'model_id':text.get('model_id')}),flush=True)
-    image,elapsed=run(runners['storyboard/fal-flux-schnell'],'/generate',{'model_id':'fal-ai/flux/schnell','prompt':'A blue cube on a white background.','image_size':{'width':256,'height':256},'num_inference_steps':1,'num_images':1})
+    image,elapsed=run(runners['storyboard/fal-flux-3-image-t2i'],'/generate',{'model_id':'blackforestlabs/flux-3/text-to-image','prompt':'A blue cube on a white background.'})
     status,data,content=request(image['url'])
     assert status==200 and len(data)>100
     print(json.dumps({'check':'live-fal-image','elapsed_s':elapsed,'bytes':len(data),'content_type':content,'sha256':hashlib.sha256(data).hexdigest()}),flush=True)

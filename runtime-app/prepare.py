@@ -91,7 +91,14 @@ def main():
     for name, source in files.items():
         dest = args.output / name
         dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, dest)
+        if name == "models.json":
+            # Pause these models in Control Center's bundled catalog only.
+            catalog = json.loads(source.read_text())
+            for model in json.loads((runtime / "paused-fal-models.json").read_text()):
+                catalog["models"][model]["capacity"] = 0
+            dest.write_text(json.dumps(catalog, indent=2, allow_nan=False) + "\n")
+        else:
+            shutil.copyfile(source, dest)
         manifest[name] = hashlib.sha256(dest.read_bytes()).hexdigest()
     sys.dont_write_bytecode = True
     sys.path[:0] = [str(args.output / package / "src") for package in ("tool-sdk", "tool-ffmpeg")]

@@ -148,8 +148,8 @@ class DefinitionTests(unittest.TestCase):
         # LPA-819 phase 2: variants are priced by cost, so no offering carries a size limit.
         self.assertFalse([name for name, row in offerings.items() if "size_limit" in row])
         self.assertIn("413", fal_spec["paths"]["/generate"]["post"]["responses"])
-        self.assertEqual(offerings["storyboard/fal-flux-schnell"]["input_docs"],
-                         "https://fal.ai/models/fal-ai/flux/schnell/api")
+        self.assertEqual(offerings["storyboard/fal-flux-3-image-t2i"]["input_docs"],
+                         "https://fal.ai/models/blackforestlabs/flux-3/text-to-image/api")
         self.assertEqual(set(fal_spec["paths"]), {"/heartbeat", "/status", "/result", "/generate", "/events", "/job/stop"})
         self.assertEqual(
             set(tool_spec["paths"]),
