@@ -184,6 +184,47 @@ class EntrypointTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([m for m, _ in calls], [models["gpt-image"]["model_id"]])
         self.assertNotIn("capability", calls[0][1])
 
+    async def test_variant_of_paused_base_checks_cost_in_phase_two(self):
+        self.enterContext(patch.dict(os.environ, {"FAL_SIZE_VARIANTS": "1", "FAL_PRICE_GUARD": "log"}))
+        await self.start("fal", apps={"variant": "storyboard/fal-flux-2-lora--4mp"})
+        import fal_app
+
+        provider = Provider()
+        provider.accept.set()
+        provider.finish.set()
+        payload = {"model_id": "fal-ai/flux-2/lora", "prompt": "p"}
+        with patch.object(fal_app.fal_client, "submit_async", return_value=provider) as submit:
+            response = await self.call("POST", "/generate", sid="oversize", json={
+                **payload, "image_size": {"width": 2304, "height": 2304},
+            })
+            self.assertEqual(response.status, 413, await response.text())
+            submit.assert_not_called()
+            response = await self.call("POST", "/generate", sid="fits", json={
+                **payload, "image_size": {"width": 1024, "height": 1024},
+            })
+            self.assertEqual(response.status, 202, await response.text())
+            await asyncio.wait_for(self.sessions.jobs["fits"].execution, 1)
+            submit.assert_awaited_once()
+
+    async def test_variant_of_paused_base_sends_priced_defaults(self):
+        self.enterContext(patch.dict(os.environ, {"FAL_SIZE_VARIANTS": "0", "FAL_PRICE_GUARD": "log"}))
+        await self.start("fal", apps={"variant": "storyboard/fal-seedance-25-t2v--480p12s"})
+        import fal_app
+
+        provider = Provider()
+        provider.accept.set()
+        provider.finish.set()
+        with patch.object(fal_app.fal_client, "submit_async", return_value=provider) as submit:
+            response = await self.call("POST", "/generate", json={
+                "model_id": "bytedance/seedance-2.5/text-to-video", "prompt": "p",
+            })
+            self.assertEqual(response.status, 202, await response.text())
+            job = self.sessions.jobs["one"]
+            await asyncio.wait_for(job.execution, 1)
+            submit.assert_awaited_once()
+            self.assertEqual(submit.await_args.kwargs["arguments"]["duration"], "5")
+            self.assertEqual(job.backend.slots.limits["seedance-25-t2v"], 4)
+
     async def test_shared_apps_run_no_model_when_the_host_does_not_say_which_it_serves(self):
         os.environ.pop("LR_FAL_MODELS", None)
         await self.start("fal", apps={"gpt": "storyboard/fal-gpt-image", "shared": "storyboard/falpay-c121"})

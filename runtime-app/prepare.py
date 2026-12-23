@@ -92,10 +92,10 @@ def main():
         dest = args.output / name
         dest.parent.mkdir(parents=True, exist_ok=True)
         if name == "models.json":
-            # Pause these models in Control Center's bundled catalog only.
+            # Keep the underlying model capacity available to its cost-checked variants.
             catalog = json.loads(source.read_text(), object_pairs_hook=_unique)
-            for model in json.loads((runtime / "paused-fal-models.json").read_text()):
-                catalog["models"][model]["capacity"] = 0
+            for model in json.loads((runtime / "paused-fal-base-models.json").read_text()):
+                catalog["models"][model]["managed_base_paused"] = True
             dest.write_text(json.dumps(catalog, indent=2, allow_nan=False) + "\n")
         else:
             shutil.copyfile(source, dest)

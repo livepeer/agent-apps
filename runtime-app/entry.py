@@ -35,7 +35,7 @@ def _fal_app(app, routes, options):
     catalog = {name: meta for name, meta in full.items() if fal_app.app_id_for(name, meta) in names}
     if len(catalog) != len(names):
         raise RuntimeError("Fal catalog does not match Runtime apps")
-    sessions = fal_app.fal_sessions(catalog, **options)
+    sessions = fal_app.fal_sessions(catalog, capacities=fal_app.model_capacities(models), **options)
     for route in routes:
         fal_app.add_fal_routes(app, sessions, route)
     return sessions
