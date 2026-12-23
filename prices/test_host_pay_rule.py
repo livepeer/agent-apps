@@ -55,8 +55,7 @@ def test_every_job_size_of_every_model_runs_within_the_rule(cap):
 
 
 def test_every_size_priced_offered_model_is_held_to_the_rule():
-    """95 models: every offered model whose cost depends on the job size or its options; none is left over, and the
-    placement gives each its rule rungs (Nano Banana 3's 1K rungs are retired as unreachable: the shared apps cover it)."""
+    """The recorded placement includes gemini-tts. Shared apps cover Nano Banana 3's unreachable 1K rungs."""
     assert RUNGS["_placement"]["rule"]["met"] == 95
     assert len(RULED) == 94 and {"nano-banana-3", "nano-banana-3-edit"} <= set(RULED)
     assert "left_over" not in RUNGS["_placement"]["rule"]
@@ -220,13 +219,11 @@ def test_the_shared_ladder_alone_meets_rule_1_for_any_cost_up_to_15_dollars():
 
 
 def test_the_app_count_is_at_most_960_with_the_29_shared_apps_and_the_retired_rungs():
-    """A host registers at most 960 apps: the 29 shared apps, and every placed rung but those build_rates.RETIRED drops
-    (LPA-819 d2). place_rungs.placement_budget() lets it place 960 - 29 + len(RETIRED), which fills the host
-    (2026-12-17; it may stop short when no further rung cuts the 30-day overpay)."""
-    assert br.MAX_APPS_PER_HOST == 960 and RATES["_policy"]["apps_per_host"] == 941  # gemini-tts retired 2026-12-22 (fal shut the model down): its 19 apps stay empty until place_rungs.py runs again
+    """Retiring gemini-tts left 19 app slots vacant."""
+    assert br.MAX_APPS_PER_HOST == 960 and RATES["_policy"]["apps_per_host"] == 941
     assert len(br.RETIRED) == len(set(br.RETIRED)) == 18 and len(br.RETIRED_UNREACHABLE) == 2
-    assert RUNGS["_placement"]["apps_per_host"] == 950  # recorded by the 2026-12-17 placement
-    assert pr.placement_budget() == 960 - 29 + 18  # gemini-tts retired 2026-12-22 (fal shut the model down): its 19 apps are not refilled until place_rungs.py runs again
+    assert RUNGS["_placement"]["apps_per_host"] == 950  # Recorded before the retirement.
+    assert pr.placement_budget() == 960 - 29 + 18
     assert sorted(RATES["_policy"]["retired"]) == sorted(br.RETIRED)
     registered = {sv.variant_name(cap, v["label"]) for cap, e in MODELS.items()
                   for v in (e.get("size") or {}).get("variants") or []}

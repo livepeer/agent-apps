@@ -353,17 +353,7 @@ def test_a_bad_quantity_is_unknown(value):
 # --- fewer apps: fit under livepeer/node's 256 runners per orchestrator (owner, 2026-12-11) ----------------------
 
 
-def test_the_placement_fills_the_host_and_covers_every_offered_model():
-    """LPA-819 v5: every offered, priced model is placed (build_rates.py refuses a rungs file that misses one); the
-    host-pay rule's rungs (2026-12-16) come first, then place_rungs.py adds overpay rungs until the host registers
-    960 apps (node >= v1.0.13: 1,024 apps per orchestrator, less the 0 other apps there and 64 headroom). The
-    30-day overpay fell from main's $217.35 (3.5% of fal's bill) to $13.01 (0.21%) on a coarse rule grid; holding the
-    rule for every character, frame (from fal's minimum), second and option (review, 2026-12-16) takes all but one of
-    those overpay slots: $86.90 (1.4%), still well under main's."""
-    # placed: the host's 960 less the 29 shared apps plus the RETIRED rungs the build drops (place_rungs.placement_budget)
-    # placed: the host's 960 less the 29 shared apps plus the RETIRED rungs the build drops (place_rungs.placement_budget)
-    # gemini-tts retired 2026-12-22 (fal shut the model down): its 19 apps stay empty until place_rungs.py runs again
-    assert RUNGS["_placement"]["apps_per_host"] == 950 == br.MAX_APPS_PER_HOST - len(br.shared_apps()) + len(br.RETIRED) + 1  # +1: gemini-tts--801c, dropped from RETIRED with its model
+def test_the_placement_covers_every_offered_model_within_the_host_limit():
     assert br.MAX_APPS_PER_HOST == 960 and RATES["_policy"]["apps_per_host"] == 941
     assert br.MAX_APPS_PER_HOST == br.NODE_MAX_APPS - br.NON_FAL_APPS_ON_ORCHESTRATOR - br.APP_HEADROOM
     assert set(RUNGS["models"]) == set(OFFERED)

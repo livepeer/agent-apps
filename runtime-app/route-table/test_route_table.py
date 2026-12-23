@@ -30,7 +30,7 @@ def test_prepared_routes_match_the_catalog_and_ledger(tmp_path):
         assert paths == {name: f"/apps/o{TABLE[kind][name]}" for name in NAMES[kind]}
         assert len(set(paths.values())) == len(paths)
     fal = {r["name"] for r in config["fal"]["routes"]}
-    assert len(fal) == 737  # gemini-tts retired 2026-12-22 (fal shut the model down): its 19 apps stay empty until place_rungs.py runs again
+    assert len(fal) == 737
     assert {n for n in fal if n.startswith("storyboard/falpay-")} == {
         n for n, v in TABLE["fal"].items() if 1049 <= v < 1078}
     reserved = set(TABLE["fal"]) - fal

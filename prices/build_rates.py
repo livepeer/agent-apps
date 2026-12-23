@@ -761,7 +761,7 @@ def shared_apps() -> list[dict]:
 
 # Rungs retired by the shared ladder (owner 2026-12-17, decision D6): no 30-day job is paid less with any of them once
 # the shared ladder exists (at most one per model; ladder-design.md section 5). Retired here, not in rungs-v5.json, so
-# every other app keeps its name (no LCC churn) and the total stays at MAX_APPS_PER_HOST.
+# every other app keeps its name (no LCC churn) and the total stays within MAX_APPS_PER_HOST.
 RETIRED_WHY = "no 30-day job is paid less with it once the shared ladder exists (LPA-819 d2, owner 2026-12-17)"
 RETIRED = (
     "sonilo-t2m--158s", "happywan-edit--480p1s", "sonilo-v2m--4s",
