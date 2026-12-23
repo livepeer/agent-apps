@@ -36,6 +36,8 @@ class DefinitionTests(unittest.TestCase):
         definitions = {kind: tomllib.loads((self.root / f"{kind}.toml").read_text()) for kind in KINDS}
         fal, tools = definitions["fal"], definitions["tools"]
         models = json.loads((self.context / "models.json").read_text(), parse_float=Decimal)["models"]
+        paused = json.loads(Path(__file__).with_name("paused-fal-models.json").read_text())
+        self.assertEqual({name: models[name]["capacity"] for name in paused}, dict.fromkeys(paused, 0))
         shared = json.loads((self.context / "models.json").read_text(), parse_float=Decimal)["shared"]
         self.assertEqual(len(shared["apps"]), 29)
         capabilities = json.loads((self.context / "tools.json").read_text(), parse_float=Decimal)
