@@ -1283,6 +1283,36 @@ class ModelSlots:
         if key in self.limits and self.busy.get(key, 0) > 0:
             self.busy[key] -= 1
 
+    def free(self, key: str | None) -> int | None:
+        """The model's free slots on this host; None: not limited here."""
+        limit = self.limits.get(key)
+        return None if limit is None else max(0, limit - self.busy.get(key, 0))
+
+
+def live_admission(slots: ModelSlots, models: dict, static: dict, sessions: dict):
+    """The heartbeat fields that make node admit a reservation only while the app's model has a free slot here, so
+    an over-limit reservation is refused by node, unpaid, instead of paid and then refused by ModelSlots with 503
+    model_at_capacity (prod 2026-12-19: 5 Seedance sessions on one host at capacity 4).
+
+    `models`: app id -> the model keys its jobs count against (a shared app: all of its models); `static`: app id ->
+    its catalog capacity; `sessions`: app id -> node's sessions on the app (MultiAppRunner.sessions).
+
+    A model with free slots: status "ready", capacity = the app's sessions + the free slots (node admits at most that
+    many more on it), within 1..its catalog capacity. No free slot: status "busy", which node does not admit
+    (registry.go usable) while the app, its sessions and its registration stay. Never capacity 0 (node reads it as 1)
+    and never an app left out (node drains it). An app with a model not limited here keeps its static entry."""
+    def live(app_id: str) -> dict:
+        keys = models.get(app_id)
+        if keys is None:
+            return {}
+        frees = [slots.free(k) for k in keys]
+        if any(f is None for f in frees):
+            return {}
+        free = max(frees, default=0)
+        cap = max(1, min(int(static.get(app_id) or 0), sessions.get(app_id, 0) + free))
+        return {"status": "ready" if free > 0 else "busy", "capacity": cap}
+    return live
+
 
 class ModelAtCapacity(web.HTTPServiceUnavailable):
     pass
@@ -1490,12 +1520,14 @@ def fal_sessions(catalog, lease_s=None, capacities: dict | None = None, **option
     models = {app_id_for(name, meta): (meta, model_key(name, meta)) for name, meta in catalog.items()} if catalog \
         else {APP_ID: ({}, None)}
     slots = ModelSlots(model_capacities(catalog) if capacities is None else capacities)
-    return Sessions(
+    sessions = Sessions(
         LEASE_S if lease_s is None else lease_s, lambda sid, name: FalJob(sid, models[name][0], slots, models[name][1]),
         initial_state="submitting",
         logger=log,
         shutdown_timeout_s=5.0, **options,
     )
+    sessions.slots = slots  # create_app advertises each app's admission from these (live_admission)
+    return sessions
 
 
 PRICE_GUARD_MODES = ("log", "refuse")
@@ -2060,6 +2092,7 @@ def create_app(args, catalog, override=None, *, lease_s=LEASE_S, runner_options=
     limits = {name: int(meta.get("capacity", args.capacity)) for name, meta in (catalog or {}).items()
               if model_key(name, meta) == name}
     sessions = fal_sessions(catalog, lease_s, capacities=limits)
+    slots = sessions.slots
     unknown = sorted(set(capacity) - set(catalog))
     if unknown:
         log.warning("LR_CAPACITY_OVERRIDES names capabilities not in the catalog: %s", unknown)
@@ -2069,8 +2102,13 @@ def create_app(args, catalog, override=None, *, lease_s=LEASE_S, runner_options=
     # One runner carries every app (node >= v1.0.13: 256 runners, 1,024 apps per runner; LPA-819).
     runner = MultiAppRunner(args.orchestrator, args.orchSecret, **(runner_options or {}))
     sessions.standalone_offering = runner.offering
+    app_models, static = {}, {}
     for name, meta in (catalog or {None: {}}).items():
         app_id = app_id_for(name, meta)
+        if catalog:
+            key = model_key(name, meta)
+            app_models[app_id] = list(meta.get("shared_models") or {}) if meta.get("shared_tier") else [key]
+            static[app_id] = int(meta.get("capacity", args.capacity))
         runner.add(app_id, {  # Livepeer: 1
             "runner_url": args.runner_url,
             "mode": "persistent",
@@ -2080,6 +2118,9 @@ def create_app(args, catalog, override=None, *, lease_s=LEASE_S, runner_options=
             # per-call fixed price, matching echo-app/runners-offchain.json
             "price_info": {"price": effective_price(meta, args.price, override), "currency": "usd", "unit": "fixed"},
         })
+
+    # Each heartbeat advertises the model's free slots, so node refuses (unpaid) what ModelSlots would refuse (paid).
+    runner.live = live_admission(slots, app_models, static, runner.sessions)
 
     async def _on_startup(app: web.Application) -> None:
         await runner.start()

@@ -320,7 +320,10 @@ async def test_a_capacity_override_is_what_a_shared_app_advertises_and_enforces(
     client, node = await _client(_catalog(VEO, BRIA), {"s": "storyboard/falpay-c121"})
     try:
         caps = {e["app"]: e["capacity"] for r in node.runners.values() for e in r["apps"].values()}
-        assert caps[f"storyboard/fal-{VEO}"] == 0
+        # node reads capacity 0 as 1 (registry.go validateApp): a model turned off is advertised "busy" instead, which
+        # node does not admit, and stays registered
+        assert node.entry(f"storyboard/fal-{VEO}")["status"] == "busy" and not node.admits(f"storyboard/fal-{VEO}")
+        assert caps[f"storyboard/fal-{VEO}"] == 1
         assert caps["storyboard/falpay-c121"] == MODELS[BRIA]["capacity"]
         resp = await _post(client, "s", {**VEO_8S, "capability": VEO})
         assert resp.status == 422 and (await resp.json())["code"] == "shared_refused"
@@ -478,3 +481,107 @@ def test_a_happywan_job_is_admitted_at_the_offer_rate_only_while_it_cannot_outli
         assert body is None
     else:
         assert body["code"] == "size_above_price" and body["cost"] == pytest.approx(0.608), body
+
+
+# --- node refuses what ModelSlots would refuse, before payment (prod 2026-12-19) ---------------------------------------
+# Node v1.0.13 counts capacity per app (registry.go checkCapacity, before any payment); ModelSlots counts it per model
+# across all of the model's apps. Each heartbeat therefore advertises the model's free slots (live_admission).
+
+SEED = "seedance-26-ref2v"  # capacity 4: the model of the 2026-12-19 incident (5 sessions reserved and paid on a host)
+
+
+def _seed_apps(node):
+    """Every app whose jobs count against SEED: its base app, its size variants and the shared apps."""
+    return sorted(e["app"] for r in node.runners.values() for e in r["apps"].values()
+                  if e["app"].startswith(f"storyboard/fal-{SEED}") or e["app"].startswith("storyboard/falpay-"))
+
+
+@pytest.mark.asyncio
+async def test_a_full_model_is_advertised_busy_on_every_app_and_no_app_is_removed(provider):
+    """4 Seedance jobs hold the model's 4 slots: the next heartbeat marks every one of its apps "busy", so node refuses
+    a 5th reservation itself (unpaid); every app keeps its id and its sessions. A freed slot opens them again."""
+    assert MODELS[SEED]["capacity"] == 4 and SEED in SHARED["models"]
+    client, node = await _client(_catalog(SEED), {})
+    runner, slots = client.app[fal_app.RUNNER_KEY], client.app[fal_app.SESSIONS_KEY].slots
+    try:
+        apps, listed = _seed_apps(node), node.listed()
+        assert len(apps) > 2 and all(node.admits(a) for a in apps)
+        assert all(node.entry(a)["capacity"] == 4 for a in apps)
+        for _ in range(4):
+            assert slots.acquire(SEED)
+        await runner.heartbeat()
+        assert all(node.entry(a)["status"] == "busy" and not node.admits(a) for a in apps)
+        assert all(1 <= node.entry(a)["capacity"] <= 10000 for a in apps)  # never 0: node would read it as 1
+        assert node.listed() == listed and not node.unregistered  # no app drained, removed or re-registered
+        slots.release(SEED)
+        await runner.heartbeat()
+        assert all(node.entry(a)["status"] == "ready" and node.admits(a) for a in apps)
+        assert node.listed() == listed
+    finally:
+        await client.close()
+
+
+@pytest.mark.asyncio
+async def test_each_app_admits_its_own_sessions_plus_the_models_free_slots(provider):
+    """Node admits on an app while its own sessions are below its capacity: an app with 2 sessions of a model with 1
+    free slot is advertised at 3; an app with none at 1; never above the catalog capacity."""
+    base = f"storyboard/fal-{SEED}"
+    client, node = await _client(_catalog(SEED), {"a": base, "b": base})
+    runner, slots = client.app[fal_app.RUNNER_KEY], client.app[fal_app.SESSIONS_KEY].slots
+    try:
+        for _ in range(3):  # a, b and one job on another app
+            assert slots.acquire(SEED)
+        await runner.heartbeat()  # node's answer carries each app's sessions
+        await runner.heartbeat()
+        other = next(a for a in _seed_apps(node) if a != base)
+        assert node.entry(base)["capacity"] == 3 and node.entry(other)["capacity"] == 1
+        assert node.admits(base) and node.admits(other)
+        await node.reserve(other, "c")  # the free slot is taken on the other app: node refuses a 2nd there
+        assert not node.admits(other)
+        assert len(node.sessions[node.listed()[base]]) == 2
+        slots.busy[SEED] = 0  # every job ended
+        await runner.heartbeat()
+        await runner.heartbeat()
+        assert node.entry(base)["capacity"] == 4 and node.entry(other)["capacity"] == 4  # the catalog capacity
+    finally:
+        await client.close()
+
+
+@pytest.mark.asyncio
+async def test_a_job_holding_the_last_slot_closes_every_app_of_its_model_on_the_next_heartbeat(monkeypatch):
+    """End to end: a real job on veo's base app holds its one slot; the next heartbeat makes node refuse veo on every
+    app (the shared ones too, which run only veo here) instead of selling a session the runner answers with 503."""
+    monkeypatch.setenv("FAL_SIZE_VARIANTS", "1")
+    hold = asyncio.Event()
+    monkeypatch.setattr(fal_app.fal_client, "submit_async", Provider(hold).submit, raising=False)
+    base = f"storyboard/fal-{VEO}--4k8s"
+    client, node = await _client(_catalog(VEO, capacity=1), {"a": base})
+    runner = client.app[fal_app.RUNNER_KEY]
+    try:
+        assert node.admits("storyboard/falpay-c121")
+        assert (await _post(client, "a", {**VEO_8S})).status == 202
+        await asyncio.sleep(0.05)
+        await runner.heartbeat()
+        assert not node.admits("storyboard/falpay-c121") and not node.admits(f"storyboard/fal-{VEO}")
+        assert not node.admits(base)
+        hold.set()  # the job ends: its slot is free again
+        await asyncio.sleep(0.05)
+        await runner.heartbeat()
+        assert node.admits("storyboard/falpay-c121") and node.admits(f"storyboard/fal-{VEO}")
+    finally:
+        hold.set()
+        await client.close()
+
+
+def test_live_admission_leaves_models_without_a_limit_and_never_advertises_zero():
+    slots = fal_app.ModelSlots({"m": 2, "off": 0})
+    live = fal_app.live_admission(slots, {"a": ["m"], "s": ["m", "n"], "o": ["off"], "e": []},
+                                  {"a": 2, "s": 2, "o": 0, "e": 0}, {"a": 1})
+    assert live("unknown") == {} and live("s") == {}  # a model with no limit here: the static entry
+    assert live("a") == {"status": "ready", "capacity": 2}
+    assert live("o") == {"status": "busy", "capacity": 1} and live("e") == {"status": "busy", "capacity": 1}
+    slots.acquire("m")
+    assert live("a") == {"status": "ready", "capacity": 2}  # 1 session + 1 free
+    slots.acquire("m")
+    assert live("a") == {"status": "busy", "capacity": 1}
+    assert slots.free("m") == 0 and slots.free("n") is None

@@ -10,6 +10,12 @@ Node protocol (orchestrator/registry.go, http.go at v1.0.13):
 - An entry without an id gets a new id on every heartbeat (and the old app drains), so node's ids are sent back.
 - 401 means node forgot the runner (restart or TTL expiry): register again with the same ids.
 - Each O2R event carries app_id; a session stop goes to /runner/{app_id}/session/{session_id}/stop.
+- Each heartbeat replaces an existing app's fields in place (registry.go:534), capacity and status included, without
+  a new registration. Node admits a reservation only while the app's status is "ready" and its own sessions are below
+  its capacity (registry.go:655, 691, 730), before any payment (payment.go:25, 93, 124). Capacity 0 is read as 1 and
+  anything outside 1..10000 fails the whole heartbeat (registry.go:365-374); an app left out of a heartbeat drains and
+  is removed (registry.go:541-547). So `live` turns admission off with a status other than "ready", never with
+  capacity 0 or by leaving an app out.
 
 Only public livepeer_gateway names are used (test_multi_app_runner.py imports each one).
 """
@@ -67,6 +73,9 @@ class MultiAppRunner:
         self.apps: dict[str, dict] = {}  # app name -> heartbeat entry without its id
         self.callbacks: dict[str, dict] = {}  # app name -> on_session_reserve / on_session_release
         self.ids: dict[str, str] = {}  # app name -> node's app id
+        self.sessions: dict[str, int] = {}  # app name -> node's sessions on it, from the last heartbeat response
+        # app name -> the fields (status, capacity) that replace the app's static ones on each heartbeat; {} keeps them
+        self.live = None
         self.runner_id = ""
         self.interval = DEFAULT_INTERVAL_S
         self._names: dict[str, str] = {}
@@ -115,8 +124,16 @@ class MultiAppRunner:
         # Node lists a new runner's apps only after it confirms them with its own credential.
         await self._apply(await self._post("/runners/heartbeat", self._payload(), self._credential))
 
+    def _entry(self, name: str, entry: dict) -> dict:
+        if self.live is not None:
+            try:
+                entry = {**entry, **self.live(name)}
+            except Exception:  # noqa: BLE001 - a broken estimate must not stop the heartbeat that keeps every app
+                log.exception("live admission failed for %s; sending its static entry", name)
+        return {**entry, "id": self.ids[name]} if name in self.ids else entry
+
     def _payload(self) -> dict:
-        apps = [{**entry, "id": self.ids[name]} if name in self.ids else entry for name, entry in self.apps.items()]
+        apps = [self._entry(name, entry) for name, entry in self.apps.items()]
         return {"runner_id": self.runner_id, "apps": apps} if self.runner_id else {"apps": apps}
 
     async def _post(self, path: str, payload: dict, auth: str, header: str = "Authorization") -> dict:
@@ -134,6 +151,7 @@ class MultiAppRunner:
         # Node answers the entries in the order they were sent (then any draining ones).
         for name, app in zip(self.apps, data.get("apps") or []):
             self.ids[name] = app["id"]
+            self.sessions[name] = len(app.get("session_ids") or [])
         self._names = {app_id: name for name, app_id in self.ids.items()}
         url = (data.get("o2r") or {}).get("url")
         if url and any(self.callbacks.values()) and (url != self._o2r_url or not self._reader_running()):

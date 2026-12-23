@@ -227,3 +227,30 @@ async def test_a_stopped_o2r_reader_is_read_again_when_callbacks_are_configured(
         assert events[0].session_id == "after-blip"
     finally:
         await runner.close()
+
+
+@pytest.mark.asyncio
+async def test_a_failing_live_estimate_sends_the_static_entry_and_keeps_every_app(host):
+    node, runner, *_ = host
+    listed = node.listed()
+
+    def broken(_name):
+        raise RuntimeError("estimate failed")
+
+    runner.live = broken
+    await runner.heartbeat()
+    assert node.listed() == listed
+    entry = node.entry(fal_app.APP_PREFIX + SIZE_APP)
+    assert entry["capacity"] == 2 and entry["status"] == "ready"
+
+
+@pytest.mark.asyncio
+async def test_node_session_counts_are_read_from_each_heartbeat(host):
+    node, runner, *_ = host
+    name = fal_app.APP_PREFIX + SIZE_APP
+    await node.reserve(name, "s1")
+    await runner.heartbeat()
+    assert runner.sessions[name] == 1
+    await node.release(name, "s1")
+    await runner.heartbeat()
+    assert runner.sessions[name] == 0
