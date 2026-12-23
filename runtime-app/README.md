@@ -15,6 +15,11 @@ In a Control Center build with [OpenAPI URL support](https://github.com/livepeer
 open **Administration → App catalog**, paste each chosen TOML, validate it, and
 publish it.
 
+Before republishing the expanded Fal catalog, deploy Control Center and Runtime
+builds that include [Control Center #177](https://github.com/livepeer/control-center/pull/177).
+The catalog exceeds the 128 KiB limit for the app-list environment entry used by
+older builds.
+
 Off-chain nodes ignore app prices for payment. On-chain nodes require a
 positive price for every app in the definition.
 
@@ -136,13 +141,15 @@ same image build. `paused-fal-base-models.json` omits the listed models' base
 apps and legacy variants from generated definitions. Their cost-checked variants
 can still run. To stop offering a Fal model, remove its apps from `fal.toml`
 and its name from `LR_FAL_MODELS` under `[container.environment]`. Shared
-`storyboard/falpay-*` apps run only the listed models. `FAL_PRICE_GUARD =
-"refuse"` in the same section makes every Fal app, the base app included,
-refuse a job whose Fal cost its price does not cover, before anything is sent
-to Fal. Keep it: without it a base app runs such a job and only logs it. Restrict pod
-ingress to Node and readiness probes. At job admission, the app scopes the
-client's `App-Job-Id` to its backend path and runner route. Later requests must
-match both. Node forwards the key independently of its session bindings.
+`storyboard/falpay-*` apps run only the listed models. Keep
+`FAL_PRICE_GUARD = "refuse"` in the same section. For models with a priced
+size rule, both base apps and variants refuse jobs whose estimated Fal cost
+exceeds the registration price before dispatch. The guard skips models with no
+size block or a size exception. Keep models whose costs cannot be established
+paused. Restrict pod ingress to Node and readiness probes. At job admission,
+the app scopes the client's `App-Job-Id` to its backend path and runner route.
+Later requests must match both. Node forwards the key independently of its
+session bindings.
 See the [app job contract and migration settings](../live-runner/README.md).
 
 Fal, FFmpeg, and `daydream/livepeer` clients renew the app lease with `/heartbeat`.
