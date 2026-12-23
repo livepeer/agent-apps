@@ -36,6 +36,8 @@ class DefinitionTests(unittest.TestCase):
         definitions = {kind: tomllib.loads((self.root / f"{kind}.toml").read_text()) for kind in KINDS}
         fal, tools = definitions["fal"], definitions["tools"]
         models = json.loads((self.context / "models.json").read_text(), parse_float=Decimal)["models"]
+        paused = set(json.loads(Path(__file__).with_name("paused-fal-base-models.json").read_text()))
+        self.assertEqual({name for name, row in models.items() if row.get("managed_base_paused")}, paused)
         shared = json.loads((self.context / "models.json").read_text(), parse_float=Decimal)["shared"]
         self.assertEqual(len(shared["apps"]), 29)
         capabilities = json.loads((self.context / "tools.json").read_text(), parse_float=Decimal)
@@ -43,9 +45,10 @@ class DefinitionTests(unittest.TestCase):
         enabled = {name: row for name, row in models.items() if row.get("capacity") != 0 and row.get("price")}
         self.assertEqual(
             {app["name"]: Decimal(app["price"]["amount"]) for app in fal["apps"]},
-            {f"storyboard/fal-{name}": row.get("price", 0) for name, row in enabled.items()}
+            {f"storyboard/fal-{name}": row.get("price", 0) for name, row in enabled.items() if name not in paused}
             | {f"storyboard/fal-{name}--{variant['label']}": variant["price"]
                for name, row in enabled.items() for variant in row.get("size", {}).get("variants", [])
+               if name not in paused or "phase1_max" not in variant
                # A new input-length variant never runs on a managed host, so it is not listed (LPA-850).
                if (row["size"].get("rule", {}).get("kind") not in ("input", "sum")
                    and not row["size"].get("rule", {}).get("inputs")) or "phase1_max" in variant}
@@ -150,8 +153,8 @@ class DefinitionTests(unittest.TestCase):
         # LPA-819 phase 2: variants are priced by cost, so no offering carries a size limit.
         self.assertFalse([name for name, row in offerings.items() if "size_limit" in row])
         self.assertIn("413", fal_spec["paths"]["/generate"]["post"]["responses"])
-        self.assertEqual(offerings["storyboard/fal-flux-schnell"]["input_docs"],
-                         "https://fal.ai/models/fal-ai/flux/schnell/api")
+        self.assertEqual(offerings["storyboard/fal-flux-3-image-t2i"]["input_docs"],
+                         "https://fal.ai/models/blackforestlabs/flux-3/text-to-image/api")
         self.assertEqual(set(fal_spec["paths"]), {"/heartbeat", "/status", "/result", "/generate", "/events", "/job/stop"})
         self.assertEqual(
             set(tool_spec["paths"]),

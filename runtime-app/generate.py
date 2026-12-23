@@ -84,11 +84,15 @@ def fal_apps(catalog):
         if model.get("capacity") == 0 or not model.get("price"):
             continue
         app = f"storyboard/fal-{name}"
-        yield app, model
-        if name in shared_models:
-            offer_shared = True
+        base_paused = model.get("managed_base_paused")
+        if not base_paused:
+            yield app, model
+            if name in shared_models:
+                offer_shared = True
         size = model.get("size") or {}
         for variant in size.get("variants") or []:
+            if base_paused and "phase1_max" in variant:
+                continue  # Legacy variants check size rather than provider cost.
             rule = size.get("rule") or {}
             if (rule.get("kind") in ("input", "sum") or rule.get("inputs")) and "phase1_max" not in variant:
                 # A new variant sized by an input file's length always fails on a managed host (fal-app cannot
