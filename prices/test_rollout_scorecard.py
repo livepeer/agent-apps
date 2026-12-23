@@ -24,9 +24,9 @@ def _fleet(apps: dict, external: dict | None = None) -> dict:
     return {"orchestrators": orchs}
 
 
-def test_a_host_registers_960_apps_the_29_shared_ones_included():
+def test_expected_host_apps_include_the_29_shared_apps():
     want = rs.expected_apps()
-    assert len(want) == 960
+    assert len(want) == 941
     assert sum(a.startswith("storyboard/falpay-c") for a in want) == 29
     assert not any(a.startswith("storyboard/falpay-falpay") for a in want)
 

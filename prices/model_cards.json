@@ -558,7 +558,8 @@
         "min_job_usd": 4.5e-05
       },
       "replaces": [
-        "gemini-38-flash-lite-tts"
+        "gemini-38-flash-lite-tts",
+        "gemini-tts"
       ]
     },
     "gemini-text": {
@@ -575,37 +576,6 @@
           "default": 7.88e-05
         },
         "min_job_usd": 1e-06
-      },
-      "replaces": []
-    },
-    "gemini-tts": {
-      "id": "gemini-tts",
-      "name": "Gemini 3.1 Flash TTS · Text to speech",
-      "provider": "Google",
-      "version": "3.1",
-      "kind": "audio",
-      "fal_url": "https://fal.ai/models/fal-ai/gemini-3.1-flash-tts",
-      "max_chars": 50000,
-      "voices": 30,
-      "required_inputs": [
-        "prompt"
-      ],
-      "references": [
-        {
-          "field": "speakers",
-          "item_fields": [
-            "speaker_id*",
-            "voice*"
-          ],
-          "max_items": 10
-        }
-      ],
-      "cost": {
-        "unit": "1000_characters",
-        "usd_per_unit": {
-          "default": 0.05
-        },
-        "min_job_usd": 5e-05
       },
       "replaces": []
     },

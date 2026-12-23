@@ -215,7 +215,8 @@ def tool_params(fields):
     }
     for name, field in fields.items():
         kind = field["type"]
-        prop = {key: field[key] for key in ("type", "enum", "default", "description") if key in field}
+        keys = ("type", "enum", "default", "description", "pattern", "multipleOf")
+        prop = {key: field[key] for key in keys if key in field}
         if field.get("format") == "url":
             prop["format"] = "uri"
         for source, target in zip(("min", "max"), bounds.get(kind, ())):
@@ -236,6 +237,8 @@ def tool_params(fields):
 
 def tool_request_params(tool):
     params = tool_params(tool["schema"])
+    if tool.get("allOf"):
+        params["allOf"] = list(tool["allOf"])
     for aliases in tool["media_inputs"]:
         for name in aliases:
             params["properties"].setdefault(name, URI)
