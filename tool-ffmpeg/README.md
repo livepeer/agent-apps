@@ -11,6 +11,14 @@ From the repository root, build using this directory and its nested tool SDK:
 docker build -t tool-ffmpeg tool-ffmpeg
 ```
 
+For a local install, put `ffmpeg` and `ffprobe` on your PATH and run this from
+the repository root. The worker requires `livepeer-tool-sdk>=0.1.3`, which
+is bundled in this checkout.
+
+```bash
+python -m pip install ./tool-ffmpeg/tool-sdk ./tool-ffmpeg
+```
+
 For local tests, from this directory:
 
 ```bash
@@ -28,8 +36,7 @@ returns a `data.artifacts` manifest. The client SDK downloads and uploads it to 
 private bucket. Neither ffmpeg nor the adapter needs GCP credentials. See the
 [adapter contract and public-orchestrator setup](../tool-app/README.md).
 
-Install `ffmpeg` and `ffprobe` on your PATH for local rendering tests. Subtitle rendering also
-uses Noto Sans CJK fonts. The Dockerfile installs these dependencies.
+Subtitle rendering also uses Noto Sans CJK fonts. The Dockerfile installs these dependencies.
 
 The worker runs up to four jobs at a time. Set `FFMPEG_MAX_CONCURRENT_JOBS` to
 change the limit. Jobs time out after 1200 seconds, including time waiting for a
@@ -39,6 +46,25 @@ worker cancels the job and its child processes.
 Keep the worker on the adapter's private container network. The worker trusts the adapter
 to set the job directory. Mount only a dedicated work volume at `/shared`.
 
+## Export an animated GIF
+
+In async Python code with a reserved `ffmpeg-export` session, pass an HTTPS
+video URL as `source_url` and submit the options with the Python Gateway SDK:
+
+```python
+from livepeer_gateway import call_runner
+
+await call_runner(
+    f"{session.app_url.rstrip('/')}/ffmpeg-export",
+    payload={"video_url": source_url, "preset": "gif", "gif_fps": 10, "gif_max_side": 640},
+)
+```
+
+`gif_fps` accepts integers from 1 to 50 (default 15). `gif_max_side` caps the
+longer output side in pixels and accepts integers from 1 to 1920 (default 480).
+Send `/heartbeat` while polling `/result` and downloading the `image/gif`
+artifact, then release the session. See [Sessions and artifacts](../runtime-app/README.md#sessions-and-artifacts).
+
 ## Render limits
 
 The worker checks numeric types and bounds before fetching media. Send integer
@@ -47,6 +73,9 @@ returns HTTP 400. Omit optional numeric fields when unused.
 
 - Ken Burns requires even dimensions. Width × height × frame count must be at
   most 3840 × 2160 × 900. The frame count is duration × fps, rounded to an integer.
+- GIF export stops at 128 MiB. The two passes share a budget of 3840 × 2160 ×
+  900 pixels across all frames. For longer clips, lower `gif_fps` or
+  `gif_max_side` to fit the render budget.
 - A grid canvas, including gaps and blank tiles, may contain at most
   4096 × 2160 pixels. Backgrounds accept FFmpeg color names or RGB/RGBA hex
   values, with optional `@alpha` as a decimal from 0 to 1 or a hex byte from

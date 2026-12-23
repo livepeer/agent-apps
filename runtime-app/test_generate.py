@@ -160,6 +160,12 @@ class DefinitionTests(unittest.TestCase):
             self.assertEqual(spec["security"], [{"AppJobId": []}])
             self.assertEqual(spec["components"]["securitySchemes"]["AppJobId"]["name"], "App-Job-Id")
         schemas = tool_spec["components"]["schemas"]
+        export = schemas["ffmpeg-export-params"]["properties"]
+        self.assertIn("gif", export["preset"]["enum"])
+        for field, maximum, default in (("gif_fps", 50, 15), ("gif_max_side", 1920, 480)):
+            prop = export[field]
+            self.assertEqual((prop["type"], prop["minimum"], prop["maximum"], prop["default"]),
+                             ("integer", 1, maximum, default))
         params = schemas["ffmpeg-trim-params"]
         self.assertEqual(params["required"], ["start_sec"])
         self.assertEqual(params["properties"]["duration_sec"]["minimum"], 0.05)

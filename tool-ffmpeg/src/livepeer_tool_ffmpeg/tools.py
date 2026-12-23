@@ -28,6 +28,7 @@ import shutil
 import struct
 import subprocess
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from livepeer_tool_sdk import ToolError, sdk, tool
 
@@ -78,7 +79,9 @@ _X264_NORMALIZE = [
 ]
 
 
-def _probe_stream(path: Path, *, grid: bool = False) -> dict:
+def _probe_stream(
+    path: Path, *, grid: bool = False, skip_cover_art: bool = False, video_index: int | None = None,
+) -> dict:
     """Probe a file's primary video + audio stream via ffprobe.
 
     Returns the fields that determine concat compatibility plus the
@@ -100,13 +103,16 @@ def _probe_stream(path: Path, *, grid: bool = False) -> dict:
     except Exception:  # noqa: BLE001 — probe is best-effort
         return {"vcodec": None, "has_audio": False, "duration": 0.0}
     streams = data.get("streams", [])
+    if skip_cover_art:
+        streams = [s for s in streams if not (s.get("disposition") or {}).get("attached_pic")]
     fmt = data.get("format", {})
-    v = next((s for s in streams if s.get("codec_type") == "video"), {})
+    v = next((s for s in streams if s.get("codec_type") == "video"
+              and (video_index is None or s.get("index") == video_index)), {})
     tags = fmt.get("tags") or {}
     compatible = tags.get("compatible_brands") or ""
     brands = {tags.get("major_brand")}
     brands.update(compatible[i:i + 4] for i in range(0, len(compatible), 4))
-    if grid and "avis" in brands:
+    if grid and video_index is None and "avis" in brands:
         v = next(
             (s for s in streams if s.get("codec_type") == "video"
              and (_int_or_none(s.get("nb_frames")) or 0) > 1),
@@ -130,6 +136,10 @@ def _probe_stream(path: Path, *, grid: bool = False) -> dict:
         "is_still": image_container and (video_frames or _int_or_none(v.get("nb_read_packets"))) == 1,
         "width": v.get("width"),
         "height": v.get("height"),
+        "sar": v.get("sample_aspect_ratio"),
+        "rotation": next(
+            (side["rotation"] for side in v.get("side_data_list", []) if "rotation" in side), 0,
+        ),
         "pix_fmt": v.get("pix_fmt"),
         "fps": v.get("r_frame_rate"),
         "has_audio": a is not None,
@@ -1039,7 +1049,7 @@ def ffmpeg_colorgrade(params: dict, work_dir: Path, auth: dict) -> dict:
     }
 
 
-_KENBURNS_MAX_PIXEL_FRAMES = 3840 * 2160 * 30 * 30
+_MAX_RENDER_PIXEL_FRAMES = 3840 * 2160 * 30 * 30
 
 
 @tool(
@@ -1075,7 +1085,7 @@ def ffmpeg_kenburns(params: dict, work_dir: Path, auth: dict) -> dict:
     total = max(2, int(round(dur * fps)))
     if w % 2 or h % 2:
         raise ToolError("Ken Burns width and height must be even", status=400)
-    if w * h * total > _KENBURNS_MAX_PIXEL_FRAMES:
+    if w * h * total > _MAX_RENDER_PIXEL_FRAMES:
         raise ToolError(
             "Ken Burns render is too large. Reduce width, height, duration or fps.",
             status=400,
@@ -1198,7 +1208,7 @@ def ffmpeg_stabilize(params: dict, work_dir: Path, auth: dict) -> dict:
 
 _REFRAME_PRESETS = ("9:16", "16:9", "1:1", "4:5", "4:3", "3:4", "2:3")
 _REFRAME_ASPECT_PATTERN = r"^[1-9][0-9]{0,8}:[1-9][0-9]{0,8}$"
-_REFRAME_VIDEO_INPUT = ["-discard:v", "all", "-discard:V", "none"]
+_DISCARD_COVER_ART = ["-discard:v", "all", "-discard:V", "none"]
 _X264_MAX_DIMENSION = 16384
 _REFRAME_DIMENSION = {
     "type": "integer", "optional": True, "min": 2, "max": _X264_MAX_DIMENSION,
@@ -1212,7 +1222,7 @@ def _reframe_crop_geometry(
 ) -> tuple[int, int]:
     # Read one decoded frame using the same automatic video selection and
     # autorotation as the render. Stream headers can miss frame-level rotation.
-    args = ["-v", "error", "-abort_on", "empty_output", *_REFRAME_VIDEO_INPUT,
+    args = ["-v", "error", "-abort_on", "empty_output", *_DISCARD_COVER_ART,
             "-i", str(inp), "-an", "-sn", "-dn",
             "-frames:v", "1", "-c:v", "wrapped_avframe", "-f", "framecrc", "-"]
     try:
@@ -1353,7 +1363,7 @@ def ffmpeg_reframe(params: dict, work_dir: Path, auth: dict) -> dict:
         if custom or size:
             cw, ch = _reframe_crop_geometry(inp, (aw, ah), size)
             crop = f"crop={cw}:{ch}:{x}:{y}:exact=1"
-            input_args = _REFRAME_VIDEO_INPUT + input_args
+            input_args = _DISCARD_COVER_ART + input_args
             if size:
                 aspect = f"{cw}:{ch}"
         else:
@@ -1924,7 +1934,98 @@ _EXPORT_PRESETS: dict[str, dict] = {
     "mp3":                 {"audio_only": "mp3"},
     "aac":                 {"audio_only": "aac"},
     "wav":                 {"audio_only": "wav"},
+    "gif":                 {},
 }
+_GIF_DEFAULT_FPS = 15
+_GIF_DEFAULT_MAX_SIDE = 480
+# Match the managed runtime's artifact size limit.
+_GIF_MAX_ARTIFACT_BYTES = 128 * 1024**2
+
+
+def _export_gif(inp: Path, work_dir: Path, *, fps: int, max_side: int) -> dict:
+    source = _probe_stream(inp, skip_cover_art=True)
+    if not isinstance(source.get("video_index"), int):
+        raise ToolError("the source has no video stream", status=400)
+    # Keep the output canvas stable if the source changes resolution.
+    input_args = ["-reinit_filter", "0", *_DISCARD_COVER_ART, "-i", str(inp)]
+    out = work_dir / "out.gif"
+    with TemporaryDirectory(dir=work_dir) as scratch:
+        # Let FFmpeg select the video as it does for MP4 exports. Use that same stream in both GIF passes.
+        frame_checks = Path(scratch) / "frames.crc"
+        log = sdk.run_ffmpeg([
+            "-hide_banner", "-nostats", "-loglevel", "info", *input_args, "-an", "-sn", "-dn",
+            "-filter_threads", "1", "-c:v", "wrapped_avframe", "-frames:v", "2", "-fps_mode", "passthrough",
+            "-map_metadata", "-1", "-map_metadata:s", "-1", "-map_chapters", "-1",
+            "-f", "framecrc", "-y", str(frame_checks),
+        ])
+        lines = frame_checks.read_text().splitlines()
+        if sum(bool(line) and not line.startswith("#") for line in lines) < 2:
+            raise ToolError("GIF export requires an animated source", status=400)
+        mapping = re.match(r" +Stream #(0:([0-9]+)) -> #0:0\b", log.rpartition("Stream mapping:\n")[2])
+        if mapping is None:
+            raise ToolError("could not identify the video stream selected for GIF export", status=502)
+        stream = mapping[1]
+        if (video_index := int(mapping[2])) != source["video_index"]:
+            source = _probe_stream(inp, video_index=video_index)
+        headers = dict(line.split(": ", 1) for line in lines if line.startswith(("#dimensions 0: ", "#sar 0: ")))
+        width, height = map(int, headers.get("#dimensions 0", "0x0").split("x"))
+        if not width or not height:
+            raise ToolError("the source video has no dimensions", status=400)
+        sar_num, sar_den = _ratio(headers.get("#sar 0")) or (1, 1)
+        # A quarter-turn inverts SAR. For square pixels, the dimensions can reveal the swap.
+        if sar_num == sar_den:
+            transposed = round(source["rotation"]) % 180 == 90 or (
+                width != height and (width, height) == (source["height"], source["width"])
+            )
+        else:
+            source_num, source_den = _ratio(source["sar"]) or (1, 1)
+            transposed = sar_num * source_num == sar_den * source_den
+        width, height = (width, height * sar_den / sar_num) if transposed else (width * sar_num / sar_den, height)
+        scale = min(1, max_side / max(width, height))
+        scaled_w, scaled_h = width * scale, height * scale
+        w, h = max(1, round(scaled_w)), max(1, round(scaled_h))
+        frame_limit = _MAX_RENDER_PIXEL_FRAMES // (2 * w * h)
+        display_h = "iw/dar" if transposed else "ih"
+        filters = (
+            # Keep one extra frame to detect when either pass reaches the render limit.
+            f"setpts=PTS-STARTPTS,fps={fps}:eof_action=pass,trim=end_frame={frame_limit + 1},"
+            f"scale=w='max(1,min({w},round(min({scaled_h},{display_h})*dar)))'"
+            f":h='max(1,min({h},round(min({display_h},{scaled_w}/dar))))'"
+            f":flags=lanczos:eval=frame,setsar=1,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:eval=frame"
+        )
+        # Generate the palette separately to keep encoding memory bounded.
+        palette = Path(scratch) / "palette.png"
+        encoded = Path(scratch) / out.name
+        sdk.run_ffmpeg([
+            *input_args, "-map", stream, "-filter_threads", "1",
+            "-vf", f"{filters},palettegen", "-frames:v", "1", "-update", "1",
+            "-y", str(palette),
+        ])
+        try:
+            sdk.run_ffmpeg([
+                *input_args, "-i", str(palette), "-filter_complex_threads", "1",
+                "-filter_complex", f"[{stream}]{filters}[gif];[gif][1:v]paletteuse[out]",
+                "-map", "[out]", "-loop", "0", "-y", str(encoded),
+            ], max_file_bytes=_GIF_MAX_ARTIFACT_BYTES)
+        finally:
+            if encoded.exists() and encoded.stat().st_size >= _GIF_MAX_ARTIFACT_BYTES:
+                raise ToolError("GIF export reached the artifact size limit", status=413)
+        _require_output(encoded, "ffmpeg-export", min_bytes=1)
+        probe = _probe_stream(encoded)
+        if probe["vcodec"] != "gif":
+            raise ToolError("ffmpeg-export could not read the GIF output", status=502)
+        frames = probe["video_frames"] or 0
+        if frames > frame_limit:
+            raise ToolError("GIF render is too large. Reduce video length, gif_fps or gif_max_side.", status=413)
+        if frames < 2:
+            raise ToolError(f"GIF export needs enough video for at least two frames at {fps} fps", status=400)
+        encoded.replace(out)
+    return {
+        "output": out.name,
+        "metadata": _output_metadata(
+            out, format="gif", preset="gif", width=probe["width"], height=probe["height"], fps=fps,
+        ),
+    }
 
 
 @tool(
@@ -1948,11 +2049,22 @@ _EXPORT_PRESETS: dict[str, dict] = {
             "enum": ["letterbox", "center-crop"],
             "default": "letterbox",
         },
+        # GIF delays use centiseconds. At 50 fps every frame still gets two ticks.
+        "gif_fps": {
+            "type": "integer", "min": 1, "max": 50, "default": _GIF_DEFAULT_FPS,
+            "description": "GIF frame rate. Applies to the gif preset.",
+        },
+        "gif_max_side": {
+            "type": "integer", "min": 1, "max": 1920, "default": _GIF_DEFAULT_MAX_SIDE,
+            "description": "Longest GIF side in pixels. Preserves aspect ratio and avoids upscaling.",
+        },
     },
     description=(
-        "Re-encode a video for a platform target. Presets cover the "
-        "main social specs plus generic 720p/1080p and audio-only "
-        "(mp3/aac/wav). 'letterbox' preserves aspect ratio with bars; "
+        "Export video using social platform, 720p, 1080p, or audio-only "
+        "(mp3/aac/wav) presets. The 'gif' preset exports a continuously "
+        "looping animation. Set 'gif_fps' and 'gif_max_side' to override "
+        "the defaults of 15 fps and 480 pixels on the longest side. For MP4 "
+        "exports, 'letterbox' preserves aspect ratio with bars, and "
         "'center-crop' fills the frame and crops overflow."
     ),
 )
@@ -1970,6 +2082,11 @@ def ffmpeg_export(params: dict, work_dir: Path, auth: dict) -> dict:
             status=400,
         )
     [inp] = sdk.fetch_inputs([src], work_dir)
+    if preset == "gif":
+        return _export_gif(
+            inp, work_dir, fps=params.get("gif_fps", _GIF_DEFAULT_FPS),
+            max_side=params.get("gif_max_side", _GIF_DEFAULT_MAX_SIDE),
+        )
     if "audio_only" in cfg:
         ext = cfg["audio_only"]
         out = work_dir / f"out.{ext}"

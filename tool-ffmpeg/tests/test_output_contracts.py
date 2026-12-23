@@ -29,6 +29,12 @@ def media(tmp_path_factory):
     fixtures = {
         "long.mp4": [*long_video, *tone, *av_codecs, "-f", "mp4"],
         "short.mp4": [*short_video, "-c:v", "libx264", "-f", "mp4"],
+        "one-frame.mp4": [*short_video, "-frames:v", "1", "-c:v", "libx264", "-f", "mp4"],
+        "one-frame.mkv": [*short_video, "-frames:v", "1", "-c:v", "libx264", "-f", "matroska"],
+        "two-frames.mp4": [
+            "-itsoffset", "0.04", *short_video, *tone, "-frames:v", "2", *av_codecs, "-f", "mp4",
+        ],
+        "two-frames.mkv": [*short_video, "-frames:v", "2", "-c:v", "libx264", "-f", "matroska"],
         "slow.mp4": [
             "-f", "lavfi", "-i", "testsrc2=s=160x90:r=1:d=2",
             "-c:v", "libx264", "-f", "mp4",
@@ -94,7 +100,7 @@ def _tile_pixels(path, at, x=0, y=0):
 
 @pytest.fixture
 def render(tmp_path, client, local_worker, media):
-    def run(tool, **params):
+    def run(tool, *, filename="out.mp4", **params):
         local_worker(media)
         response = client.post(
             f"/run/{tool}", json={"params": params, "work_dir": str(tmp_path), "auth": {}},
@@ -102,7 +108,7 @@ def render(tmp_path, client, local_worker, media):
         assert response.status_code == 200, response.text
         body = response.json()
         assert set(body) == {"output", "metadata", "_output_abs_path"}
-        assert body["output"] == "out.mp4"
+        assert body["output"] == filename
         path = Path(body["_output_abs_path"])
         assert path == tmp_path.resolve() / body["output"]
         assert body["metadata"]["size_bytes"] == path.stat().st_size
@@ -254,3 +260,142 @@ def test_reframe_rejects_invalid_crop_geometry(tmp_path, client, local_worker, m
     )
     assert response.status_code == 400, response.text
     assert error in response.json()["error"]
+
+
+@pytest.mark.parametrize("name", ["two-frames.mp4", "two-frames.mkv"])
+def test_gif_export_preserves_two_frames(render, name):
+    metadata, streams = render(
+        "ffmpeg-export", source_url=f"https://example.com/{name}", preset="gif", filename="out.gif",
+    )
+    assert list(streams) == ["video"]
+    video = streams["video"]
+    assert video["nb_frames"] == "2"
+    assert (video["width"], video["height"]) == (160, 90)
+    assert (metadata["format"], metadata["preset"]) == ("gif", "gif")
+    assert (metadata["width"], metadata["height"]) == (160, 90)
+    assert metadata["fps"] == 15
+
+
+def test_gif_export_uses_automatically_selected_video(render, tmp_path):
+    from PIL import Image
+
+    render(
+        "ffmpeg-export", source_url="https://example.com/multi-track.mp4", preset="gif",
+        gif_max_side=800, filename="out.gif",
+    )
+    with Image.open(tmp_path / "out.gif") as gif:
+        assert gif.size == (746, 422)
+        assert gif.convert("RGB").getbbox() == (0, 0, *gif.size)
+
+
+@pytest.mark.parametrize(("name", "options", "error"), [
+    ("still.gif", {}, "GIF export requires an animated source"),
+    ("one-frame.mp4", {"gif_fps": 50}, "GIF export requires an animated source"),
+    ("one-frame.mkv", {"gif_fps": 50}, "GIF export requires an animated source"),
+    ("two-frames.mp4", {"gif_fps": 10}, "GIF export needs enough video for at least two frames at 10 fps"),
+    ("music.wav", {}, "the source has no video stream"),
+])
+def test_gif_export_rejects_non_animated_output(tmp_path, client, local_worker, media, name, options, error):
+    local_worker(media)
+    response = client.post("/run/ffmpeg-export", json={
+        "params": {"source_url": f"https://example.com/{name}", "preset": "gif", **options},
+        "work_dir": str(tmp_path),
+    })
+    assert response.status_code == 400, response.text
+    assert response.json()["error"] == error
+
+
+@pytest.mark.parametrize(("field", "value"), [
+    ("gif_fps", 0), ("gif_fps", 51), ("gif_fps", 12.5),
+    ("gif_max_side", 0), ("gif_max_side", 1921), ("gif_max_side", True),
+])
+def test_gif_export_validates_options(client, tmp_path, field, value):
+    response = client.post("/run/ffmpeg-export", json={
+        "params": {"preset": "gif", field: value}, "work_dir": str(tmp_path),
+    })
+    assert response.status_code == 400
+    assert f"param '{field}'" in response.json()["error"]
+
+
+@pytest.mark.parametrize(("setting", "limit", "error"), [
+    ("_GIF_MAX_ARTIFACT_BYTES", 4096, "GIF export reached the artifact size limit"),
+    ("_MAX_RENDER_PIXEL_FRAMES", 160 * 90 * 2 * 2, "GIF render is too large"),
+])
+def test_gif_export_enforces_render_limits(tmp_path, media, monkeypatch, setting, limit, error):
+    from livepeer_tool_ffmpeg import tool_app, tools
+    from livepeer_tool_sdk import ToolError, sdk
+
+    url = "https://example.com/short.mp4"
+    monkeypatch.setattr(sdk, "fetch_inputs", lambda urls, work_dir: [media[url]])
+    monkeypatch.setattr(tools, setting, limit)
+    run_ffmpeg = sdk.run_ffmpeg
+    written = []
+
+    def measure(args, **kwargs):
+        try:
+            return run_ffmpeg(args, **kwargs)
+        finally:
+            if "max_file_bytes" in kwargs:
+                written.append(Path(args[-1]).stat().st_size)
+
+    monkeypatch.setattr(sdk, "run_ffmpeg", measure)
+    with pytest.raises(ToolError, match=error) as exc:
+        tool_app.handle("ffmpeg-export", {
+            "params": {"source_url": url, "preset": "gif"}, "work_dir": str(tmp_path),
+        })
+    assert exc.value.status == 413
+    if setting == "_GIF_MAX_ARTIFACT_BYTES":
+        assert written == [limit]
+    assert not list(tmp_path.iterdir())
+
+
+def test_gif_export_pads_smaller_frames_without_upscaling(render, media, monkeypatch, tmp_path):
+    from PIL import Image
+
+    source = tmp_path / "changing.ts"
+    with source.open("wb") as stream:
+        for offset, size in enumerate(("640x360", "160x90")):
+            segment = subprocess.check_output([
+                "ffmpeg", "-v", "error", "-f", "lavfi", "-i", f"color=white:s={size}:r=15:d=1",
+                "-c:v", "libx264", "-output_ts_offset", str(offset), "-f", "mpegts", "-",
+            ], timeout=30)
+            stream.write(segment)
+    url = "https://example.com/changing.ts"
+    monkeypatch.setitem(media, url, source)
+    render("ffmpeg-export", source_url=url, preset="gif", filename="out.gif")
+    with Image.open(tmp_path / "out.gif") as gif:
+        assert gif.size == (480, 270)
+        assert gif.convert("L").getbbox() == (0, 0, 480, 270)
+        gif.seek(gif.n_frames - 1)
+        assert gif.convert("L").getbbox() == (160, 90, 320, 180)
+
+
+@pytest.mark.parametrize(("orientation", "coded_size", "sar", "max_side", "size"), [
+    ("stream", "320x240", "2/1", 480, (180, 480)),
+    ("frame", "320x240", "2/1", 480, (180, 480)),
+    ("frame", "320x240", "2/1", 800, (240, 640)),
+    ("frame", "240x240", "2/1", 480, (240, 480)),
+    ("frame", "320x240", "1/2", 480, (240, 160)),
+])
+def test_gif_export_fills_rotated_anamorphic_canvas(
+    render, media, monkeypatch, tmp_path, orientation, coded_size, sar, max_side, size,
+):
+    from PIL import Image
+
+    source = tmp_path / "wide.mp4"
+    rotated = tmp_path / "rotated.mp4"
+    subprocess.run([
+        "ffmpeg", "-v", "error", "-f", "lavfi", "-i", f"color=white:s={coded_size}:r=15:d=1",
+        "-vf", f"setsar={sar}", "-c:v", "libx264", str(source),
+    ], check=True, timeout=30)
+    input_args = ["-display_rotation", "90"] if orientation == "stream" else []
+    output_args = ["-bsf:v", "h264_metadata=display_orientation=insert:rotate=90"] if orientation == "frame" else []
+    subprocess.run([
+        "ffmpeg", "-v", "error", *input_args, "-i", str(source), "-c", "copy", *output_args, str(rotated),
+    ], check=True, timeout=30)
+    url = "https://example.com/rotated.mp4"
+    monkeypatch.setitem(media, url, rotated)
+    render("ffmpeg-export", source_url=url, preset="gif", filename="out.gif", gif_max_side=max_side)
+    with Image.open(tmp_path / "out.gif") as gif:
+        assert gif.size == size
+        assert gif.convert("L").getbbox() == (0, 0, *size)

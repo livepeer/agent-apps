@@ -216,7 +216,8 @@
       "1080p",
       "mp3",
       "aac",
-      "wav"
+      "wav",
+      "gif"
      ]
     },
     "crop": {
@@ -226,6 +227,18 @@
       "center-crop"
      ],
      "default": "letterbox"
+    },
+    "gif_fps": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 50,
+     "default": 15
+    },
+    "gif_max_side": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 1920,
+     "default": 480
     }
    }
   },
