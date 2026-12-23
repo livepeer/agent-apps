@@ -296,21 +296,28 @@ class SizeAboveVariant(web.HTTPClientError):
 
 def size_checked(meta: dict) -> bool:
     """Whether a job on this registration gets the phase-2 size check (size_refusal): when FAL_SIZE_VARIANTS is on
-    (the fleet; exactly simple-infra's phase-2 runner), or for an entry with_variants marked `sized`. A Control
-    Center runtime host builds its catalog with managed_variants instead, which marks nothing `sized`: with the flag
-    unset it behaves as on agent-apps main (managed_size_refusal)."""
+    (the fleet; exactly simple-infra's phase-2 runner), or for an entry marked `sized`. Managed variants of
+    paused bases use `managed_size_refusal` even when they inject priced defaults."""
     return size_variants_enabled() or bool(meta.get("sized"))
 
 
 MAIN_SIZES_FILE = pathlib.Path(__file__).with_name("lcc-main-sizes.json")
 
 
-def never_runs_on_lcc(size: dict, variant: dict) -> bool:
+def sized_by_input(size: dict, variant: dict) -> bool:
     """A variant new in phase 2 whose size is an input file's length (rule `input` or `sum`, or a length read from
-    an input, as sonilo-v2m's `inputs`): an LCC host cannot measure it, so main's check refuses every request. It is
-    not listed or registered there (runtime-app/generate.py applies the same rule)."""
+    an input, as sonilo-v2m's `inputs`)."""
     rule = size.get("rule") or {}
     return (rule.get("kind") in ("input", "sum") or bool(rule.get("inputs"))) and "phase1_max" not in variant
+
+
+def never_runs_on_lcc(size: dict, variant: dict) -> bool:
+    """A variant sized by an input file's length (sized_by_input) on an LCC host without FAL_PRICE_GUARD=refuse:
+    main's check cannot measure the input, so it refuses every request, and the variant is not registered. With
+    refuse the host reads each input's length from the file header (guard_measure) and the price guard alone decides
+    (size_check), so the variant runs. runtime-app/generate.py lists these variants: the Control Center definition
+    sets FAL_PRICE_GUARD=refuse."""
+    return sized_by_input(size, variant) and price_guard_mode() != "refuse"
 
 
 def legacy_maxes(size: dict) -> dict[str, float]:
@@ -347,6 +354,8 @@ def managed_variants(catalog: dict, main_sizes: dict | None = None) -> dict:
         legacy = legacy_maxes(base["size"])
         if legacy:  # main's own block: its rule and each variant's max are main's check, kept as phase-1 terms
             base = {**base, "size": {**base["size"], "phase1_rule": base["size"]["rule"]}}
+        if base.get("managed_base_paused"):
+            base = {**base, "sized": True}  # Send the same defaults used to price the variant.
         for v in variants:
             if v["name"] in catalog:
                 log.error("size variant %s skipped: a model has that name", v["name"])
@@ -1922,6 +1931,13 @@ def size_check(meta: dict, payload: dict, measured: dict | None = None) -> dict 
     if price_guard_mode() == "refuse" and (
             refusal := price_guard_refusal(meta, payload, measured, refuse_unknown=True)) is not None:
         return refusal
+    if (price_guard_mode() == "refuse" and meta.get("managed_variant")
+            and sized_by_input(meta.get("size") or {}, meta["variant"])):
+        # Priced above at the input lengths this host read (guard_measure); main's check cannot measure an input.
+        return None
+    if meta.get("managed_base_paused") and meta.get("variant"):
+        # These managed variants require cost coverage even in phase-2 mode.
+        return managed_size_refusal(meta, payload)
     if size_checked(meta):
         return size_refusal(meta, payload)
     if meta.get("managed_variant"):

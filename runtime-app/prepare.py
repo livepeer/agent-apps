@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import sys
 
-from generate import DAYDREAM_PRICES, load_catalogs
+from generate import DAYDREAM_PRICES, _unique, load_catalogs
 
 
 def app_config(context):
@@ -91,7 +91,14 @@ def main():
     for name, source in files.items():
         dest = args.output / name
         dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, dest)
+        if name == "models.json":
+            # Keep the underlying model capacity available to its cost-checked variants.
+            catalog = json.loads(source.read_text(), object_pairs_hook=_unique)
+            for model in json.loads((runtime / "paused-fal-base-models.json").read_text()):
+                catalog["models"][model]["managed_base_paused"] = True
+            dest.write_text(json.dumps(catalog, indent=2, allow_nan=False) + "\n")
+        else:
+            shutil.copyfile(source, dest)
         manifest[name] = hashlib.sha256(dest.read_bytes()).hexdigest()
     sys.dont_write_bytecode = True
     sys.path[:0] = [str(args.output / package / "src") for package in ("tool-sdk", "tool-ffmpeg")]

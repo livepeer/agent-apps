@@ -84,16 +84,17 @@ def fal_apps(catalog):
         if model.get("capacity") == 0 or not model.get("price"):
             continue
         app = f"storyboard/fal-{name}"
-        yield app, model
-        if name in shared_models:
-            offer_shared = True
+        base_paused = model.get("managed_base_paused")
+        if not base_paused:
+            yield app, model
+            if name in shared_models:
+                offer_shared = True
         size = model.get("size") or {}
         for variant in size.get("variants") or []:
-            rule = size.get("rule") or {}
-            if (rule.get("kind") in ("input", "sum") or rule.get("inputs")) and "phase1_max" not in variant:
-                # A new variant sized by an input file's length always fails on a managed host (fal-app cannot
-                # measure inputs): not listed (fal_app.never_runs_on_lcc).
-                continue
+            if base_paused and "phase1_max" in variant:
+                continue  # Legacy variants check size rather than provider cost.
+            # A variant sized by an input file's length is listed too: the definition sets FAL_PRICE_GUARD=refuse, so
+            # the host reads each input's length and prices the job by it (fal_app.never_runs_on_lcc).
             # LPA-819 phase 2: a variant has no size limit of its own. The runner refuses a request whose fal cost
             # (prices/size_variants.request_cost) its price does not cover.
             yield f"{app}--{variant['label']}", {"model_id": model["model_id"], "price": variant["price"]}
@@ -126,6 +127,10 @@ def definition(kind, rows, config, image, openapi_url):
         "", "[container]", f"image = {quote(image)}", 'user = "10001:10001"',
         "", "[container.environment]", f"BACKEND_KIND = {quote(kind)}",
     ])
+    if kind == "fal":
+        # Apply the price guard to base apps and variants with a priced size rule before dispatch.
+        # The guard skips models with no size block or a size exception.
+        lines.append('FAL_PRICE_GUARD = "refuse"')
     served = sorted(n[len("storyboard/fal-"):] for n in rows if n.startswith("storyboard/fal-") and "--" not in n)
     if kind == "fal" and served:
         # The models the shared price-step apps (storyboard/falpay-*) may run here. Removing a model's apps above?

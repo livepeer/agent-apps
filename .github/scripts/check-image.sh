@@ -46,9 +46,9 @@ case $kind in
     ;;
   runtime)
     checks=$(mktemp -d "$RUNNER_TEMP/managed-tests.XXXXXX")
-    cp runtime-app/test_*.py runtime-app/{prepare,generate,openapi_spec}.py "$checks"
+    cp runtime-app/test_*.py runtime-app/{prepare,generate,openapi_spec}.py runtime-app/paused-fal-base-models.json "$checks"
     chmod -R a+rX "$checks"
-    docker run --rm --network=none -e PYTHONPATH=/app --entrypoint python \
+    docker run --rm --network=none -e PYTHONPATH=/app -e FAL_PRICE_GUARD=refuse --entrypoint python \
       -v "$checks:/checks:ro" "$image" -m unittest discover -s /checks -p 'test_*.py'
     ;;
   *)
