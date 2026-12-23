@@ -164,7 +164,8 @@ that orphaned FFmpeg children are reaped.
 (
   checks=$(mktemp -d) || exit
   trap 'rm -rf "$checks"' EXIT
-  cp runtime-app/test_*.py runtime-app/prepare.py runtime-app/generate.py runtime-app/openapi_spec.py "$checks" &&
+  cp runtime-app/test_*.py runtime-app/prepare.py runtime-app/generate.py runtime-app/openapi_spec.py \
+    runtime-app/paused-fal-models.json "$checks" &&
     chmod -R a+rX "$checks" &&
   docker run --rm --network=none -e PYTHONPATH=/app --entrypoint python \
       -v "$checks:/checks:ro" \
