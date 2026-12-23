@@ -134,7 +134,10 @@ change without affecting existing instances.
 The image owns the app routes and local capacity. Use the TOML generated from the
 same image build. To stop offering a Fal model, remove its apps from `fal.toml`
 and its name from `LR_FAL_MODELS` under `[container.environment]`. Shared
-`storyboard/falpay-*` apps run only the listed models. Restrict pod
+`storyboard/falpay-*` apps run only the listed models. `FAL_PRICE_GUARD =
+"refuse"` in the same section makes every Fal app, the base app included,
+refuse a job whose Fal cost its price does not cover, before anything is sent
+to Fal. Keep it: without it a base app runs such a job and only logs it. Restrict pod
 ingress to Node and readiness probes. At job admission, the app scopes the
 client's `App-Job-Id` to its backend path and runner route. Later requests must
 match both. Node forwards the key independently of its session bindings.

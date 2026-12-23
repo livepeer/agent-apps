@@ -84,6 +84,8 @@ class DefinitionTests(unittest.TestCase):
                  if a["name"].startswith("storyboard/fal-") and "--" not in a["name"]}
         self.assertEqual(fal["container"]["environment"]["BACKEND_KIND"], "fal")
         self.assertEqual(set(fal["container"]["environment"]["LR_FAL_MODELS"].split(",")), bases)
+        # every fal app on a Control Center host, the base app included, refuses a job its price does not cover
+        self.assertEqual(fal["container"]["environment"]["FAL_PRICE_GUARD"], "refuse")
         for kind, name in (("daydream", "daydream/music"), ("daydream-livepeer", "daydream/livepeer")):
             daydream = definitions[kind]
             self.assertEqual(daydream["name"], f"agent-{kind}")

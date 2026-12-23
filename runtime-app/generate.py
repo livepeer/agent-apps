@@ -126,6 +126,11 @@ def definition(kind, rows, config, image, openapi_url):
         "", "[container]", f"image = {quote(image)}", 'user = "10001:10001"',
         "", "[container.environment]", f"BACKEND_KIND = {quote(kind)}",
     ])
+    if kind == "fal":
+        # Every app on the host, the base app included, refuses a job whose fal cost its price does not cover, before
+        # anything reaches fal (fal_app.price_guard_refusal). Unset, a base app runs it and only logs `size over base`,
+        # so a caller that skips sdk-service could pay the base price for a larger job and the host pays fal the rest.
+        lines.append('FAL_PRICE_GUARD = "refuse"')
     served = sorted(n[len("storyboard/fal-"):] for n in rows if n.startswith("storyboard/fal-") and "--" not in n)
     if kind == "fal" and served:
         # The models the shared price-step apps (storyboard/falpay-*) may run here. Removing a model's apps above?
